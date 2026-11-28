@@ -121,7 +121,7 @@
     "FoxPounceGoalMixin",
     "GameEventDispatcherMixin",
     "GameEventListenerInfoMixin",
-    "GenerationChunkHolderMixin",
+    "GenerationChunkHolderAccessor",
     "GeodeFeatureMixin",
     "GhastFacingAimMixin",
     "GhastFireballAimMixin",
