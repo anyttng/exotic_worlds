@@ -8,30 +8,51 @@ import com.exoticworlds.engine.fold.NearestCopy;
 
 import net.minecraft.world.level.ChunkPos;
 
-public final class RegionReach {
-    public static @Nullable ChunkPos nearestPastTheReach(@Nullable WorldFold fold, ChunkPos center, int reachChunks,
-            int chunkX, int chunkZ) {
-        if (center.getChessboardDistance(chunkX, chunkZ) < reachChunks) {
+public record RegionReach(@Nullable WorldFold fold, ChunkPos center, int reachChunks, DeckTransformation frame) {
+    public static RegionReach of(@Nullable WorldFold fold, ChunkPos center, int reachChunks) {
+        return new RegionReach(fold, center, reachChunks, DeckTransformation.IDENTITY);
+    }
+
+    public RegionReach framedBy(DeckTransformation placementToRegion) {
+        return new RegionReach(this.fold, this.center, this.reachChunks, placementToRegion);
+    }
+
+    public @Nullable ChunkPos restatedName(int chunkX, int chunkZ) {
+        if (this.fold == null) {
             return null;
         }
 
-        ChunkPos nearest = NearestCopy.toward(fold, center, new ChunkPos(chunkX, chunkZ));
+        ChunkPos framed = this.frame.isIdentity() ? null : this.frame.apply(new ChunkPos(chunkX, chunkZ));
+        if (framed == null ? isInsideTheReach(chunkX, chunkZ) : isInsideTheReach(framed.x(), framed.z())) {
+            return framed;
+        }
+
+        ChunkPos nearest = NearestCopy.toward(this.fold, this.center, framed == null ? new ChunkPos(chunkX, chunkZ) : framed);
         return nearest.x() == chunkX && nearest.z() == chunkZ ? null : nearest;
     }
 
-    public static DeckTransformation moveToAnsweredChunk(@Nullable WorldFold fold, ChunkPos center, int reachChunks,
-            int chunkX, int chunkZ) {
-        if (fold == null) {
+    public DeckTransformation restatingMove(int chunkX, int chunkZ) {
+        if (this.fold == null || (this.frame.isIdentity() && isInsideTheReach(chunkX, chunkZ))) {
+            return DeckTransformation.IDENTITY;
+        }
+
+        ChunkPos framed = this.frame.apply(new ChunkPos(chunkX, chunkZ));
+        return isInsideTheReach(framed.x(), framed.z())
+                ? this.frame
+                : this.frame.then(this.fold.nearestCopyTransformation(this.center, framed));
+    }
+
+    public DeckTransformation moveToAnsweredChunk(int chunkX, int chunkZ) {
+        if (this.fold == null) {
             return DeckTransformation.IDENTITY;
         }
 
         ChunkPos raw = new ChunkPos(chunkX, chunkZ);
-        ChunkPos nearest = nearestPastTheReach(fold, center, reachChunks, chunkX, chunkZ);
-        return nearest == null
-                ? fold.deckTransformationFrom(center, raw)
-                : fold.nearestCopyTransformation(center, raw).then(fold.deckTransformationFrom(center, nearest));
+        DeckTransformation restating = restatingMove(chunkX, chunkZ);
+        return restating.then(this.fold.deckTransformationFrom(this.center, restating.apply(raw)));
     }
 
-    private RegionReach() {
+    private boolean isInsideTheReach(int chunkX, int chunkZ) {
+        return this.center.getChessboardDistance(chunkX, chunkZ) < this.reachChunks;
     }
 }
