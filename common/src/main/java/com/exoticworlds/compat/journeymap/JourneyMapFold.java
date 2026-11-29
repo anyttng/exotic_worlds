@@ -147,12 +147,7 @@ public final class JourneyMapFold {
     }
 
     public static int loopedAxes() {
-        WorldFold fold = ClientFolds.getCurrent();
-        if (fold == null) {
-            return 0;
-        }
-
-        return (fold.isLooped(Direction.Axis.X) ? 1 : 0) + (fold.isLooped(Direction.Axis.Z) ? 1 : 0);
+        return (axisCopies(Direction.Axis.X).isLooped() ? 1 : 0) + (axisCopies(Direction.Axis.Z).isLooped() ? 1 : 0);
     }
 
     public static int zoomFloor() {
@@ -307,8 +302,7 @@ public final class JourneyMapFold {
     }
 
     public static List<WorldCopies.Edge> fullscreenSeams(Context.UI ui, double centerX, double centerZ, int zoom) {
-        if (ui != Context.UI.Fullscreen || loopedAxes() == 0
-                || !getCopies(Context.UI.Fullscreen).isDrawingSeamLines()) {
+        if (ui != Context.UI.Fullscreen || !getCopies(Context.UI.Fullscreen).isDrawingSeamLines()) {
             return List.of();
         }
 
