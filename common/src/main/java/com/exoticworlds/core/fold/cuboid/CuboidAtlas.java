@@ -1,5 +1,6 @@
 package com.exoticworlds.core.fold.cuboid;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
@@ -64,6 +65,9 @@ public record CuboidAtlas(List<CuboidFace> faces, List<CuboidEdge> edges, List<C
         return new CuboidAtlas(facesOf(layout), edgesOf(layout), verticesOf(layout));
     }
 
+    public record Segment(int fromX, int fromZ, int toX, int toZ) {
+    }
+
     public @Nullable CuboidFace faceAt(int blockX, int blockZ) {
         for (CuboidFace face : this.faces) {
             if (face.contains(blockX, blockZ)) {
@@ -72,6 +76,42 @@ public record CuboidAtlas(List<CuboidFace> faces, List<CuboidEdge> edges, List<C
         }
 
         return null;
+    }
+
+    public List<Segment> outline() {
+        List<Segment> outline = new ArrayList<>();
+        for (CuboidEdge edge : this.edges) {
+            if (!edge.transform().isIdentity()) {
+                outline.add(sideOf(faceOf(edge.first()), edge.firstSide()));
+                outline.add(sideOf(faceOf(edge.second()), edge.secondSide()));
+            }
+        }
+
+        return outline;
+    }
+
+    private CuboidFace faceOf(Side side) {
+        for (CuboidFace face : this.faces) {
+            if (face.side() == side) {
+                return face;
+            }
+        }
+
+        throw new IllegalArgumentException("The atlas has no " + side + " face");
+    }
+
+    private static Segment sideOf(CuboidFace face, Direction side) {
+        int minX = face.minBlockX();
+        int minZ = face.minBlockZ();
+        int maxX = minX + face.widthBlocks();
+        int maxZ = minZ + face.depthBlocks();
+        return switch (side) {
+            case NORTH -> new Segment(minX, minZ, maxX, minZ);
+            case SOUTH -> new Segment(minX, maxZ, maxX, maxZ);
+            case WEST -> new Segment(minX, minZ, minX, maxZ);
+            case EAST -> new Segment(maxX, minZ, maxX, maxZ);
+            default -> throw new IllegalArgumentException("A face has no " + side + " side");
+        };
     }
 
     private static List<CuboidFace> facesOf(Layout layout) {

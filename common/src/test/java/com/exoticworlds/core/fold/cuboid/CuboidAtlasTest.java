@@ -104,6 +104,25 @@ class CuboidAtlasTest {
     }
 
     @Test
+    void theOutlineIsBothSidesOfEveryGluedPairAndRunsRoundTheNet() {
+        for (int[] box : BOXES) {
+            CuboidAtlas atlas = CuboidAtlas.of(box[0], box[1], box[2], box[3], box[4]);
+            long a = (long) box[0] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
+            long b = (long) box[1] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
+            long c = (long) box[2] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
+            List<CuboidAtlas.Segment> outline = atlas.outline();
+            long lengthBlocks = 0;
+            for (CuboidAtlas.Segment segment : outline) {
+                lengthBlocks += segment.toX() - segment.fromX() + segment.toZ() - segment.fromZ();
+            }
+
+            assertEquals(2 * GLUED_PAIRS, outline.size(), "the outline is not two sides per glued pair");
+            assertEquals(4 * a + 2 * b + 8 * c, lengthBlocks,
+                    "the outline is not every face side less the five inside edges counted twice");
+        }
+    }
+
+    @Test
     void aWalkAroundEveryVertexIsAQuarterTurn() {
         for (CuboidAtlas atlas : atlases()) {
             Set<BoxVector> points = new HashSet<>();

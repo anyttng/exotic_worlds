@@ -66,7 +66,7 @@ public final class JourneyMapFold {
     }
 
     public static MapCopies getCopies(Context.UI ui) {
-        return ui == Context.UI.Fullscreen ? MapCopies.getCurrent() : MapCopies.REPEATED;
+        return ui == Context.UI.Fullscreen ? MapCopies.of(ClientFolds.getCurrent()) : MapCopies.REPEATED;
     }
 
     public static double clampedMove(Direction.Axis axis, double center, double delta, int zoom, int windowPixels) {
@@ -166,7 +166,7 @@ public final class JourneyMapFold {
             return 0;
         }
 
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        if (MapCopies.of(fold) != MapCopies.SINGLE) {
             return FullscreenZoomFloor.journeyMapZoom(fold);
         }
 
@@ -175,7 +175,7 @@ public final class JourneyMapFold {
     }
 
     public static int seatFullscreenZoom(int zoom) {
-        return FullscreenZoomFloor.journeyMapSeatedZoom(zoom, fullscreenZoomFloor(), MapCopies.getCurrent());
+        return FullscreenZoomFloor.journeyMapSeatedZoom(zoom, fullscreenZoomFloor(), getCopies(Context.UI.Fullscreen));
     }
 
     public static int[] viewSpanBlocks(double centerBlock, int windowPixels, int zoom) {

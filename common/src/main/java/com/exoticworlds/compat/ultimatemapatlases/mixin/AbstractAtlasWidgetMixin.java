@@ -77,7 +77,7 @@ public abstract class AbstractAtlasWidgetMixin {
     private void exotic_worlds$resolveFold(CallbackInfo ci, @Local(argsOnly = true) Player player) {
         if ((Object) this instanceof BrowsedDimension browsed) {
             WorldFold fold = ClientFolds.of(browsed.exotic_worlds$getBrowsedDimension());
-            MapCopies copies = MapCopies.getCurrent();
+            MapCopies copies = MapCopies.of(fold);
             this.exotic_worlds$copyFold = copies == MapCopies.SINGLE ? null : fold;
             this.exotic_worlds$seamFold = copies.isDrawingSeamLines() ? fold : null;
         } else {

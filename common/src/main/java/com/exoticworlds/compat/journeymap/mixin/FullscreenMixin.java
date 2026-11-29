@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
+import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
 
@@ -25,7 +26,7 @@ public abstract class FullscreenMixin {
 
     @ModifyVariable(method = "setZoom(I)V", at = @At("HEAD"), argsOnly = true)
     private int exotic_worlds$keepSingleZoomOnTheLevels(int zoom) {
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        if (MapCopies.of(ClientFolds.getCurrent()) != MapCopies.SINGLE) {
             return zoom;
         }
 
@@ -34,7 +35,7 @@ public abstract class FullscreenMixin {
 
     @ModifyReturnValue(method = "getMouseDrag", at = @At("RETURN"))
     private Point2D.Double exotic_worlds$stopDragAtTheEdge(Point2D.Double drag) {
-        if (MapCopies.getCurrent() != MapCopies.SINGLE || !JourneyMapFold.isActive()) {
+        if (MapCopies.of(ClientFolds.getCurrent()) != MapCopies.SINGLE || !JourneyMapFold.isActive()) {
             return drag;
         }
 

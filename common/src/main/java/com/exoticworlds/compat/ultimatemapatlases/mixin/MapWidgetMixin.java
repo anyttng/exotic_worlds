@@ -169,13 +169,14 @@ public abstract class MapWidgetMixin implements BrowsedDimension, AtlasWorldWidg
 
     @Unique
     private static @Nullable WorldFold exotic_worlds$singleCopyFold(Player player) {
-        return MapCopies.getCurrent() == MapCopies.SINGLE ? ClientFolds.of(player.level()) : null;
+        WorldFold worldFold = ClientFolds.of(player.level());
+        return MapCopies.of(worldFold) == MapCopies.SINGLE ? worldFold : null;
     }
 
     @Unique
     private void exotic_worlds$hold(boolean shouldFold) {
-        AtlasWorldView.hold(ClientFolds.of(this.exotic_worlds$getBrowsedDimension()), MapCopies.getCurrent(), this,
-                shouldFold);
+        WorldFold worldFold = ClientFolds.of(this.exotic_worlds$getBrowsedDimension());
+        AtlasWorldView.hold(worldFold, MapCopies.of(worldFold), this, shouldFold);
     }
 
     @Unique

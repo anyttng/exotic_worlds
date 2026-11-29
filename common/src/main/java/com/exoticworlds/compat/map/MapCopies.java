@@ -2,14 +2,21 @@ package com.exoticworlds.compat.map;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.settings.SettingsService;
 
 public enum MapCopies {
     REPEATED,
     SINGLE;
 
-    public static MapCopies getCurrent() {
-        return SettingsService.get().getSettings().mapCopies();
+    public static MapCopies of(@Nullable WorldFold fold) {
+        return SettingsService.get().getSettings().mapCopies().on(fold);
+    }
+
+    public MapCopies on(@Nullable WorldFold fold) {
+        return WorldCopies.isDrawnOnce(fold) ? REPEATED : this;
     }
 
     public boolean canDrawSeamLines() {

@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -34,6 +36,10 @@ public final class MapFolds {
         return 
                 new DeckGroupFold(FlatShape.latticeTorus(new WorldLoopBounds(looped, looped), skewChunks),
                         ShapeOptions.DEFAULT);
+    }
+
+    public static WorldFold cuboid(int aChunks, int bChunks, int cChunks) {
+        return CuboidFixtures.cuboidFold(CuboidAtlas.of(aChunks, bChunks, cChunks, 0, 0));
     }
 
     public static List<WorldCopies.Window> windows(@Nullable WorldFold shape) {
