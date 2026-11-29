@@ -279,6 +279,18 @@ public final class CuboidFold implements WorldFold {
         return moveOf(x, z, Mth.floor(x), Mth.floor(z));
     }
 
+    private static Vec3 carryWithinCell(SeamTransform move, Vec3 pos) {
+        if (move.isIdentity()) {
+            return pos;
+        }
+
+        int blockX = Mth.floor(pos.x);
+        int blockZ = Mth.floor(pos.z);
+        double x = Math.min(move.applyX(pos.x, pos.z), Math.nextDown(move.applyCellX(blockX, blockZ) + 1.0));
+        double z = Math.min(move.applyZ(pos.x, pos.z), Math.nextDown(move.applyCellZ(blockX, blockZ) + 1.0));
+        return new Vec3(x, pos.y, z);
+    }
+
     private SeamTransform nearestMove(double refX, double refZ, int refBlockX, int refBlockZ,
             double x, double z, int blockX, int blockZ) {
         SeamTransform refMove = frameMoveOf(refX, refZ, refBlockX, refBlockZ);
@@ -417,7 +429,7 @@ public final class CuboidFold implements WorldFold {
 
     @Override
     public Vec3 fold(Vec3 pos) {
-        return moveOfCoord(pos.x, pos.z).apply(pos);
+        return carryWithinCell(moveOfCoord(pos.x, pos.z), pos);
     }
 
     @Override
@@ -527,7 +539,7 @@ public final class CuboidFold implements WorldFold {
     @Override
     public Folded<Vec3> foldOriented(Vec3 pos) {
         SeamTransform move = moveOfCoord(pos.x, pos.z);
-        return new Folded<>(move.apply(pos), move.getOrientation());
+        return new Folded<>(carryWithinCell(move, pos), move.getOrientation());
     }
 
     @Override

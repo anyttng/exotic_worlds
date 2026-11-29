@@ -124,6 +124,46 @@ class CuboidFoldTest {
     }
 
     @Test
+    void aPointOnTheBoundOfACellPastEveryEdgeLandsInTheCellItsBlockFoldsTo() {
+        forEveryCrossing((crossing, inside, outside) -> {
+            if (blockTied(crossing, outside)) {
+                return;
+            }
+
+            WorldFold fold = crossing.fold();
+            BlockPos landed = fold.fold(outside);
+            for (Vec3 point : boundsOf(outside)) {
+                Vec3 folded = fold.fold(point);
+                BlockPos cell = BlockPos.containing(folded);
+
+                assertEquals(landed.getX(), cell.getX(), () -> point + " folds to " + folded);
+                assertEquals(landed.getZ(), cell.getZ(), () -> point + " folds to " + folded);
+                assertSame(crossing.to(), crossing.atlas().faceAt(cell.getX(), cell.getZ()));
+                assertEquals(folded, fold.foldOriented(point).value());
+            }
+        });
+    }
+
+    private static List<Vec3> boundsOf(BlockPos block) {
+        return List.of(
+                new Vec3(block.getX() + BLOCK_CENTER, block.getY(), block.getZ()),
+                new Vec3(block.getX(), block.getY(), block.getZ() + BLOCK_CENTER));
+    }
+
+    @Test
+    void theBandWalkPointOnTheBottomEdgeOfTheBackFaceLandsOnTheBackFace() {
+        CuboidAtlas atlas = CuboidAtlas.of(20, 20, 20, -30, -30);
+        WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+        Vec3 edge = new Vec3(0.0, BLOCK_Y, 480.0);
+
+        Vec3 seated = fold.foldOriented(edge).value();
+        BlockPos cell = BlockPos.containing(seated);
+
+        assertEquals(fold.fold(BlockPos.containing(edge)), cell, () -> "the point seats at " + seated);
+        assertSame(CuboidFixtures.face(atlas, Side.BACK), atlas.faceAt(cell.getX(), cell.getZ()));
+    }
+
+    @Test
     void theOrientedFoldAnswersTheOrientationOfTheCrossing() {
         forEveryCrossing((crossing, inside, outside) -> {
             WorldFold fold = crossing.fold();
