@@ -116,11 +116,12 @@ public record TranslationContext(
 
     public DeckTransformation toClientMove(ChunkPos chunkPos) {
         ChunkPos anchor = getChunkAnchor();
-        DeckTransformation clientMove = clientPosition.nearestCopyTransformation(fold, anchor, chunkPos);
+        List<DeckTransformation> viewMoves = clientPosition.nearestCopyTransformationsInView(fold, anchor, chunkPos);
+        DeckTransformation clientMove = viewMoves.getFirst();
         ChunkPos clientPos = clientMove.apply(chunkPos);
         int viewReachChunks = getViewReachChunks();
         if (isWithinView(clientPos, anchor, viewReachChunks)) {
-            return seatInsideView(chunkPos, clientMove, clientPos, viewReachChunks);
+            return seatInsideView(chunkPos, viewMoves, anchor, viewReachChunks);
         }
 
         DeckTransformation areaMove = heldAreaMove(chunkPos);
@@ -147,18 +148,25 @@ public record TranslationContext(
                 : clientPosition.nearestCopy(fold, cameraChunk, chunkPos);
     }
 
-    private DeckTransformation seatInsideView(ChunkPos chunkPos, DeckTransformation clientMove, ChunkPos clientPos,
+    private DeckTransformation seatInsideView(ChunkPos chunkPos, List<DeckTransformation> viewMoves, ChunkPos anchor,
             int viewReachChunks) {
-        DeckTransformation cameraMove = cameraMoveInsideView(chunkPos, clientPos, viewReachChunks);
+        DeckTransformation clientMove = viewMoves.getFirst();
+        DeckTransformation cameraMove = cameraMoveInsideView(chunkPos, clientMove.apply(chunkPos), viewReachChunks);
         List<HeldArea> areas = clientPosition.getHeldAreas();
-        if (cameraMove == null && areas.isEmpty()) {
+        if (viewMoves.size() == 1 && cameraMove == null && areas.isEmpty()) {
             return clientMove;
         }
 
         List<DeckTransformation> seats = new ArrayList<>();
         seats.add(clientMove);
+        for (DeckTransformation viewMove : viewMoves) {
+            if (isWithinView(viewMove.apply(chunkPos), anchor, viewReachChunks)) {
+                addSeat(seats, chunkPos, viewMove);
+            }
+        }
+
         if (cameraMove != null) {
-            seats.add(cameraMove);
+            addSeat(seats, chunkPos, cameraMove);
         }
 
         for (HeldArea area : areas) {

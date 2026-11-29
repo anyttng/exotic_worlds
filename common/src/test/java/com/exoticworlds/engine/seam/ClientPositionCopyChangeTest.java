@@ -2,6 +2,7 @@ package com.exoticworlds.engine.seam;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
@@ -53,9 +55,9 @@ class ClientPositionCopyChangeTest {
         ChunkTrackingView view = ChunkTrackingView.of(new ChunkPos(0, 0), VIEW_RADIUS_CHUNKS);
         ChunkPos to = new ChunkPos(1, 1);
 
-        assertEquals(List.of(), new ClientPosition().chunksChangingCopy(TORUS, new ChunkPos(0, 0), to, view));
-        assertEquals(List.of(), new ClientPosition().chunksChangingCopy(CYLINDER_X, new ChunkPos(0, 0), to, view));
-        assertEquals(List.of(), new ClientPosition().chunksChangingCopy(SKEWED, new ChunkPos(0, 0), to, view));
+        assertEquals(List.of(), new ClientPosition().chunksChangingSeats(TORUS, new ChunkPos(0, 0), to, view));
+        assertEquals(List.of(), new ClientPosition().chunksChangingSeats(CYLINDER_X, new ChunkPos(0, 0), to, view));
+        assertEquals(List.of(), new ClientPosition().chunksChangingSeats(SKEWED, new ChunkPos(0, 0), to, view));
     }
 
     @Test
@@ -65,8 +67,8 @@ class ClientPositionCopyChangeTest {
         ChunkTrackingView view = ChunkTrackingView.of(from, VIEW_RADIUS_CHUNKS);
         Set<ChunkPos> expected = viewChunks(view, pos -> pos.x() <= LAST_FLIPPED_CHUNK);
 
-        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingCopy(TORUS, from, to, view)));
-        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingCopy(CYLINDER_X, from, to, view)));
+        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingSeats(TORUS, from, to, view)));
+        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingSeats(CYLINDER_X, from, to, view)));
     }
 
     @Test
@@ -75,9 +77,9 @@ class ClientPositionCopyChangeTest {
         ChunkPos to = new ChunkPos(0, NEAR_SEAM_CHUNK + STEP_CHUNKS);
         ChunkTrackingView view = ChunkTrackingView.of(from, VIEW_RADIUS_CHUNKS);
 
-        assertEquals(List.of(), new ClientPosition().chunksChangingCopy(CYLINDER_X, from, to, view));
+        assertEquals(List.of(), new ClientPosition().chunksChangingSeats(CYLINDER_X, from, to, view));
         assertEquals(viewChunks(view, pos -> pos.z() <= LAST_FLIPPED_CHUNK),
-                new HashSet<>(new ClientPosition().chunksChangingCopy(TORUS, from, to, view)));
+                new HashSet<>(new ClientPosition().chunksChangingSeats(TORUS, from, to, view)));
     }
 
     @Test
@@ -87,20 +89,44 @@ class ClientPositionCopyChangeTest {
         ChunkTrackingView view = ChunkTrackingView.of(from, VIEW_RADIUS_CHUNKS);
 
         assertEquals(viewChunks(view, pos -> true),
-                new HashSet<>(new ClientPosition().chunksChangingCopy(SKEWED, from, to, view)));
+                new HashSet<>(new ClientPosition().chunksChangingSeats(SKEWED, from, to, view)));
     }
 
     @Test
-    void aOneChunkStepBesideACuboidVertexChangesTheCopiesWhoseNearestUnfoldingChanged() {
-        int vertexChunkX = SectionPos.blockToSectionCoord(FRONT.minBlockX());
-        int vertexChunkZ = SectionPos.blockToSectionCoord(FRONT.minBlockZ());
-        ChunkPos from = new ChunkPos(vertexChunkX + ACROSS_THE_VERTEX_CHUNKS, vertexChunkZ + ALONG_THE_VERTEX_CHUNKS);
+    void aOneChunkStepBesideACuboidVertexChangesTheChunksWhoseSeatsChanged() {
+        ChunkPos from = besideTheVertex();
         ChunkPos to = new ChunkPos(from.x(), from.z() - 1);
         ChunkTrackingView view = ChunkTrackingView.of(to, CUBOID_VIEW_RADIUS_CHUNKS);
-        Set<ChunkPos> expected = viewChunks(view, pos -> !CUBOID.nearestCopy(from, CUBOID.fold(pos))
-                .equals(CUBOID.nearestCopy(to, CUBOID.fold(pos))));
+        Set<ChunkPos> expected = viewChunks(view, pos -> !seatsOf(from, CUBOID.fold(pos))
+                .equals(seatsOf(to, CUBOID.fold(pos))));
 
-        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingCopy(CUBOID, from, to, view)));
+        assertEquals(expected, new HashSet<>(new ClientPosition().chunksChangingSeats(CUBOID, from, to, view)));
+    }
+
+    @Test
+    void aOneChunkStepBesideACuboidVertexAlsoChangesAChunkThatGainsOrLosesASecondSeat() {
+        ChunkPos from = besideTheVertex();
+        ChunkPos to = new ChunkPos(from.x(), from.z() - 1);
+        ChunkTrackingView view = ChunkTrackingView.of(to, CUBOID_VIEW_RADIUS_CHUNKS);
+        Set<ChunkPos> sameNearestCopy = viewChunks(view, pos -> CUBOID.nearestCopy(from, CUBOID.fold(pos))
+                .equals(CUBOID.nearestCopy(to, CUBOID.fold(pos)))
+                && !seatsOf(from, CUBOID.fold(pos)).equals(seatsOf(to, CUBOID.fold(pos))));
+
+        assertTrue(new ClientPosition().chunksChangingSeats(CUBOID, from, to, view).containsAll(sameNearestCopy));
+    }
+
+    private static ChunkPos besideTheVertex() {
+        int vertexChunkX = SectionPos.blockToSectionCoord(FRONT.minBlockX());
+        int vertexChunkZ = SectionPos.blockToSectionCoord(FRONT.minBlockZ());
+        return new ChunkPos(vertexChunkX + ACROSS_THE_VERTEX_CHUNKS, vertexChunkZ + ALONG_THE_VERTEX_CHUNKS);
+    }
+
+    private static Set<ChunkPos> seatsOf(ChunkPos anchor, ChunkPos chunk) {
+        Set<ChunkPos> seats = new HashSet<>();
+        for (DeckTransformation move : CUBOID.nearestCopyTransformationsInView(anchor, chunk)) {
+            seats.add(move.apply(chunk));
+        }
+        return seats;
     }
 
     @Test
@@ -109,7 +135,7 @@ class ClientPositionCopyChangeTest {
         ChunkPos to = new ChunkPos(NEAR_SEAM_CHUNK + 1, NEAR_SEAM_CHUNK);
         ChunkTrackingView view = ChunkTrackingView.of(to, CUBOID_VIEW_RADIUS_CHUNKS);
 
-        assertEquals(List.of(), new ClientPosition().chunksChangingCopy(TORUS, from, to, view));
+        assertEquals(List.of(), new ClientPosition().chunksChangingSeats(TORUS, from, to, view));
     }
 
     private static Set<ChunkPos> viewChunks(ChunkTrackingView view, Predicate<ChunkPos> keep) {

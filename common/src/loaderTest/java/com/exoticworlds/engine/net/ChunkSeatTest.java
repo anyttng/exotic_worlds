@@ -14,6 +14,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
@@ -124,15 +125,17 @@ class ChunkSeatTest {
 
         assertEquals(List.of(
                         new ChunkSeatPayload(client.pack(), WEST_BY_THE_VERTEX.pack(), move.getOrientation().inverse()),
-                        "chunk " + client),
+                        "chunk " + client,
+                        new ChunkSeatPayload(WEST_BY_THE_VERTEX.pack(), WEST_BY_THE_VERTEX.pack(), FoldOrientation.IDENTITY),
+                        "chunk " + WEST_BY_THE_VERTEX),
                 sent(PacketTranslator.toClient(levelChunk(WEST_BY_THE_VERTEX), cuboidContext(true))),
-                "the chunk past Top's west side did not go out behind its canonical chunk and turn");
+                "the chunk past Top's west side did not go out behind its canonical chunk and turn at both seats");
     }
 
     @Test
     void aClientWithoutTheChannelGetsTheChunkAlone() {
         DeckTransformation move = cuboidContext(false).toClientMove(WEST_BY_THE_VERTEX);
-        assertEquals(List.of("chunk " + move.apply(WEST_BY_THE_VERTEX)),
+        assertEquals(List.of("chunk " + move.apply(WEST_BY_THE_VERTEX), "chunk " + WEST_BY_THE_VERTEX),
                 sent(PacketTranslator.toClient(levelChunk(WEST_BY_THE_VERTEX), cuboidContext(false))),
                 "a client without the mod was sent a seat");
     }

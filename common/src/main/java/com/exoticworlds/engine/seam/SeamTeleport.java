@@ -58,7 +58,7 @@ public final class SeamTeleport {
         ChunkPos toAnchor = new ChunkPos(
                 SectionPos.blockToSectionCoord(clientDestination.x),
                 SectionPos.blockToSectionCoord(clientDestination.z));
-        List<ChunkPos> flipped = mirror.chunksChangingCopy(fold, mirror.getSeatChunk(), toAnchor,
+        List<ChunkPos> flipped = mirror.chunksChangingSeats(fold, mirror.getSeatChunk(), toAnchor,
                 player.getChunkTrackingView());
         if (!flipped.isEmpty()) {
             resender.exotic_worlds$dropChunks(player, flipped);

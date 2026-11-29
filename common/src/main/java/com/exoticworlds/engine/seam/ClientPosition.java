@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.seam;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -289,16 +290,40 @@ public final class ClientPosition {
         return fold.nearestCopyTransformation(chart.apply(clientRef), target).then(chart.inverse());
     }
 
-    public List<ChunkPos> chunksChangingCopy(WorldFold fold, ChunkPos fromAnchor, ChunkPos toAnchor,
+    public List<DeckTransformation> nearestCopyTransformationsInView(WorldFold fold, ChunkPos clientRef,
+            ChunkPos target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
+        List<DeckTransformation> serverMoves = fold.nearestCopyTransformationsInView(chart.apply(clientRef), target);
+        if (chart.isIdentity()) {
+            return serverMoves;
+        }
+
+        DeckTransformation back = chart.inverse();
+        List<DeckTransformation> moves = new ArrayList<>(serverMoves.size());
+        for (DeckTransformation serverMove : serverMoves) {
+            moves.add(serverMove.then(back));
+        }
+        return moves;
+    }
+
+    public List<ChunkPos> chunksChangingSeats(WorldFold fold, ChunkPos fromAnchor, ChunkPos toAnchor,
             ChunkTrackingView view) {
         List<ChunkPos> changing = new ArrayList<>();
         view.forEach(viewPos -> {
             ChunkPos physical = fold.fold(viewPos);
-            if (!nearestCopy(fold, fromAnchor, physical).equals(nearestCopy(fold, toAnchor, physical))) {
+            if (!seatsOf(fold, fromAnchor, physical).equals(seatsOf(fold, toAnchor, physical))) {
                 changing.add(viewPos);
             }
         });
         return changing;
+    }
+
+    private Set<ChunkPos> seatsOf(WorldFold fold, ChunkPos clientRef, ChunkPos target) {
+        Set<ChunkPos> seats = new HashSet<>();
+        for (DeckTransformation move : nearestCopyTransformationsInView(fold, clientRef, target)) {
+            seats.add(move.apply(target));
+        }
+        return seats;
     }
 
     public List<ChunkPos> copiesInReach(WorldFold fold, ChunkPos clientRef, ChunkPos target, int reachChunks) {

@@ -3,6 +3,7 @@ package com.exoticworlds.engine.net;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Proxy;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +50,7 @@ class ClientboundPacketRewritersTurnTest {
                 case "isPreservingLocalIndices" -> false;
                 case "nearestCopy" -> SEAT_CHUNK;
                 case "deckTransformation", "nearestCopyTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
+                case "nearestCopyTransformationsInView" -> List.of(new DeckTransformation(CLOCKWISE_TO_THE_SEAT));
                 case "foldTransformationAlong" -> DeckTransformation.IDENTITY;
                 case "reseat" -> CLOCKWISE_TO_THE_SEAT.apply((BlockPos) arguments[0]);
                 default -> throw new UnsupportedOperationException(method.getName());

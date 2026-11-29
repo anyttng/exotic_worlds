@@ -36,6 +36,8 @@ public final class CuboidFold implements WorldFold {
     static final double NOT_PAST = -1.0;
     private static final double CELL_CENTER = 0.5;
     private static final int CHUNK_CENTER = CoordinateConstants.CHUNK_WIDTH_BLOCKS / 2;
+    private static final int LAST_LOCAL_BLOCK = CoordinateConstants.CHUNK_WIDTH_BLOCKS - 1;
+    private static final int CHUNK_CORNERS = 4;
 
     record Crossing(int face, int entrySide, SeamTransform transform) {
     }
@@ -335,8 +337,30 @@ public final class CuboidFold implements WorldFold {
     }
 
     private SeamTransform nearestMoveOfBlock(BlockPos ref, BlockPos target) {
-        return nearestMove(ref.getX() + CELL_CENTER, ref.getZ() + CELL_CENTER, ref.getX(), ref.getZ(),
-                target.getX() + CELL_CENTER, target.getZ() + CELL_CENTER, target.getX(), target.getZ());
+        return nearestMoveOfBlock(ref.getX(), ref.getZ(), target.getX(), target.getZ());
+    }
+
+    private SeamTransform nearestMoveOfBlock(int refBlockX, int refBlockZ, int blockX, int blockZ) {
+        return nearestMove(refBlockX + CELL_CENTER, refBlockZ + CELL_CENTER, refBlockX, refBlockZ,
+                blockX + CELL_CENTER, blockZ + CELL_CENTER, blockX, blockZ);
+    }
+
+    private static int cornerBlockX(ChunkPos chunk, int corner) {
+        return SectionPos.sectionToBlockCoord(chunk.x()) + (corner & 1) * LAST_LOCAL_BLOCK;
+    }
+
+    private static int cornerBlockZ(ChunkPos chunk, int corner) {
+        return SectionPos.sectionToBlockCoord(chunk.z()) + (corner >> 1) * LAST_LOCAL_BLOCK;
+    }
+
+    private static void addSeatMove(List<DeckTransformation> moves, List<ChunkPos> seats, ChunkPos target,
+            SeamTransform move) {
+        DeckTransformation carried = carried(move);
+        ChunkPos seat = carried.apply(target);
+        if (!seats.contains(seat)) {
+            seats.add(seat);
+            moves.add(carried);
+        }
     }
 
     private SeamTransform nearestMoveOfCoord(double refX, double refZ, double x, double z) {
@@ -664,6 +688,23 @@ public final class CuboidFold implements WorldFold {
     @Override
     public DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
         return carried(nearestMoveOfChunk(ref.x(), ref.z(), target.x(), target.z()));
+    }
+
+    @Override
+    public List<DeckTransformation> nearestCopyTransformationsInView(ChunkPos ref, ChunkPos target) {
+        List<DeckTransformation> moves = new ArrayList<>();
+        List<ChunkPos> seats = new ArrayList<>();
+        addSeatMove(moves, seats, target, nearestMoveOfChunk(ref.x(), ref.z(), target.x(), target.z()));
+        for (int refCorner = 0; refCorner < CHUNK_CORNERS; refCorner++) {
+            int refBlockX = cornerBlockX(ref, refCorner);
+            int refBlockZ = cornerBlockZ(ref, refCorner);
+            for (int corner = 0; corner < CHUNK_CORNERS; corner++) {
+                addSeatMove(moves, seats, target, nearestMoveOfBlock(refBlockX, refBlockZ,
+                        cornerBlockX(target, corner), cornerBlockZ(target, corner)));
+            }
+        }
+
+        return moves;
     }
 
     @Override

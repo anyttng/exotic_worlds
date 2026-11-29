@@ -159,6 +159,10 @@ public interface WorldFold {
         return deckTransformation(target, nearestCopy(ref, target));
     }
 
+    default List<DeckTransformation> nearestCopyTransformationsInView(ChunkPos ref, ChunkPos target) {
+        return List.of(nearestCopyTransformation(ref, target));
+    }
+
     default Vec3 foldDelta(Vec3 from, Vec3 to) {
         return nearestCopy(from, to).subtract(from);
     }

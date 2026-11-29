@@ -104,7 +104,7 @@ public final class ClientAnchorSync {
 
         ChunkPos nextCenter = TranslationContext.nearestCopy(fold, clientPosition, next.center());
         List<ChunkPos> reseated = new ArrayList<>();
-        for (ChunkPos changing : clientPosition.chunksChangingCopy(fold, heldCenter, nextCenter, held)) {
+        for (ChunkPos changing : clientPosition.chunksChangingSeats(fold, heldCenter, nextCenter, held)) {
             if (next.contains(changing)) {
                 reseated.add(changing);
             }

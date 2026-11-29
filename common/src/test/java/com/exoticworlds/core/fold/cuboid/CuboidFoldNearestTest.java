@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -34,6 +35,32 @@ class CuboidFoldNearestTest {
     private static final int SHORTEST_CHUNKS = 40;
     private static final double TOLERANCE = 1.0E-9;
     private static final double[] SAMPLE_SHARES = {0.03, 0.31, 0.5, 0.77, 0.97};
+    private static final CuboidAtlas CORNER_ATLAS =
+            CuboidAtlas.of(24, 16, 20, CuboidFixtures.MIN_CHUNK_X, CuboidFixtures.MIN_CHUNK_Z);
+
+    @Test
+    void aChunkTheLineOppositeTheAnchorCutsTakesBothUnfoldingsTheCenterOneFirst() {
+        WorldFold fold = CuboidFixtures.cuboidFold(CORNER_ATLAS);
+        CornerLine line = CornerLine.besideTheFrontVertex(CORNER_ATLAS);
+        List<ChunkPos> seats = seatsOf(fold.nearestCopyTransformationsInView(line.anchor(), line.cut()), line.cut());
+
+        assertEquals(fold.nearestCopy(line.anchor(), line.cut()), seats.getFirst());
+        assertEquals(Set.of(line.cut(), line.turnedSeat()), Set.copyOf(seats));
+        assertEquals(2, seats.size());
+    }
+
+    @Test
+    void aChunkAwayFromTheLineTakesOneUnfolding() {
+        WorldFold fold = CuboidFixtures.cuboidFold(CORNER_ATLAS);
+        CornerLine line = CornerLine.besideTheFrontVertex(CORNER_ATLAS);
+
+        assertEquals(List.of(line.control()),
+                seatsOf(fold.nearestCopyTransformationsInView(line.anchor(), line.control()), line.control()));
+    }
+
+    private static List<ChunkPos> seatsOf(List<DeckTransformation> moves, ChunkPos chunk) {
+        return moves.stream().map(move -> move.apply(chunk)).toList();
+    }
 
     private record Crossing(WorldFold fold, CuboidFace from, Direction fromSide, SeamTransform transform) {
         SeamTransform back() {
