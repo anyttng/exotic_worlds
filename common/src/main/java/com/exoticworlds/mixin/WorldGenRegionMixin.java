@@ -1,5 +1,7 @@
 package com.exoticworlds.mixin;
 
+import java.util.function.Function;
+
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,6 +40,7 @@ import net.minecraft.world.level.chunk.status.ChunkStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.ticks.TickContainerAccess;
 
 @Mixin(WorldGenRegion.class)
 public abstract class WorldGenRegionMixin implements LevelHolder {
@@ -223,7 +226,7 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
         }
 
         if (this.exotic_worlds$blockTicks == null) {
-            this.exotic_worlds$blockTicks = this.exotic_worlds$ticksInChunkFrame(ticks);
+            this.exotic_worlds$blockTicks = this.exotic_worlds$ticksInChunkFrame(ticks, ChunkAccess::getBlockTicks);
         }
 
         return this.exotic_worlds$blockTicks;
@@ -236,16 +239,18 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
         }
 
         if (this.exotic_worlds$fluidTicks == null) {
-            this.exotic_worlds$fluidTicks = this.exotic_worlds$ticksInChunkFrame(ticks);
+            this.exotic_worlds$fluidTicks = this.exotic_worlds$ticksInChunkFrame(ticks, ChunkAccess::getFluidTicks);
         }
 
         return this.exotic_worlds$fluidTicks;
     }
 
     @Unique
-    private <T> LevelTickAccess<T> exotic_worlds$ticksInChunkFrame(LevelTickAccess<T> ticks) {
+    private <T> LevelTickAccess<T> exotic_worlds$ticksInChunkFrame(LevelTickAccess<T> ticks,
+            Function<ChunkAccess, TickContainerAccess<T>> containerOf) {
         WorldGenRegion region = (WorldGenRegion) (Object) this;
-        return new ChunkFrameTicks<>(ticks, pos -> this.exotic_worlds$keyIn(region.getChunk(pos), pos));
+        return new ChunkFrameTicks<>(ticks, pos -> region.getChunk(pos), containerOf,
+                (chunk, pos) -> this.exotic_worlds$keyIn(chunk, pos));
     }
 
     @WrapOperation(
