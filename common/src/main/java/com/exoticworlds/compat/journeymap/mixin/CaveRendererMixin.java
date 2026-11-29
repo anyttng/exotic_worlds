@@ -18,13 +18,13 @@ public abstract class CaveRendererMixin {
             at = @At(value = "INVOKE", target = JourneyMapInjectionTargets.REGION_COORD_GET_X_OFFSET))
     private int exotic_worlds$xOffsetOfFoldedChunk(RegionCoord region, int chunkX, Operation<Integer> original,
             @Local(argsOnly = true) ChunkMD chunkMd) {
-        return original.call(region, JourneyMapFold.foldRegionChunk(chunkMd.getCoord()).x());
+        return original.call(region, JourneyMapFold.chunkSeat(chunkMd).canonical().x());
     }
 
     @WrapOperation(method = "render",
             at = @At(value = "INVOKE", target = JourneyMapInjectionTargets.REGION_COORD_GET_Z_OFFSET))
     private int exotic_worlds$zOffsetOfFoldedChunk(RegionCoord region, int chunkZ, Operation<Integer> original,
             @Local(argsOnly = true) ChunkMD chunkMd) {
-        return original.call(region, JourneyMapFold.foldRegionChunk(chunkMd.getCoord()).z());
+        return original.call(region, JourneyMapFold.chunkSeat(chunkMd).canonical().z());
     }
 }

@@ -12,23 +12,28 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.exoticworlds.engine.client.ClientFrame;
+import com.exoticworlds.engine.client.HeldChunkSeats;
 import com.exoticworlds.compat.map.AxisCopies;
 import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.map.FullscreenZoomFloor;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.MapViewSpan;
 import com.exoticworlds.compat.map.WorldCopies;
+import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 import journeymap.api.v2.common.Context;
+import journeymap.client.model.chunk.ChunkMD;
 
 public final class JourneyMapFold {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -42,6 +47,23 @@ public final class JourneyMapFold {
     private static List<WorldCopies.Copy> minimapCopies = List.of(WorldCopies.IDENTITY);
     private static @Nullable View fullscreenView;
     private static @Nullable View minimapView;
+
+    public static HeldChunkSeats.Seat chunkSeat(ChunkMD chunkMd) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return new HeldChunkSeats.Seat(chunkMd.getCoord(), FoldOrientation.IDENTITY);
+        }
+
+        return HeldChunkSeats.client().seatOf(level, ClientFolds.of(level), heldChunk(chunkMd), chunkMd.getCoord());
+    }
+
+    private static @Nullable LevelChunk heldChunk(ChunkMD chunkMd) {
+        try {
+            return chunkMd.hasChunk() ? chunkMd.getChunk() : null;
+        } catch (ChunkMD.ChunkMissingException collected) {
+            return null;
+        }
+    }
 
     public static ChunkPos foldRegionChunk(ChunkPos chunk) {
         return foldRegionChunk(ClientFolds.getCurrent(), chunk);
@@ -58,7 +80,7 @@ public final class JourneyMapFold {
     static Vec3 seatPixel(@Nullable WorldFold fold, double refX, double refZ, double blockX, double blockZ,
             MapCopies copies) {
         Vec3 pixel = new Vec3(blockX, 0.0, blockZ);
-        if (fold == null) {
+        if (fold == null || WorldCopies.isDrawnOnce(fold)) {
             return pixel;
         }
 

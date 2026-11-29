@@ -8,6 +8,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.journeymap.NetPose;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
 import com.exoticworlds.compat.map.ClientFolds;
@@ -17,9 +20,30 @@ import com.exoticworlds.compat.journeymap.JourneyMapFold;
 import journeymap.client.render.map.MapRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(targets = "journeymap.client.ui.fullscreen.Fullscreen", remap = false)
 public abstract class FullscreenMixin {
+    @ModifyExpressionValue(method = "drawMap", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_POSITION))
+    private Vec3 exotic_worlds$cameraOnTheNet(Vec3 camera) {
+        return NetPose.position(camera);
+    }
+
+    @ModifyExpressionValue(method = "drawMap", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_Y_ROT))
+    private float exotic_worlds$cameraYawOnTheNet(float yaw) {
+        return NetPose.cameraYaw(yaw);
+    }
+
+    @ModifyExpressionValue(method = "refreshState", at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_X))
+    private double exotic_worlds$playerXOnTheNet(double x) {
+        return NetPose.playerX(x);
+    }
+
+    @ModifyExpressionValue(method = "refreshState", at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_Z))
+    private double exotic_worlds$playerZOnTheNet(double z) {
+        return NetPose.playerZ(z);
+    }
+
     @Shadow(remap = false)
     @Final
     private static MapRenderer mapRenderer;

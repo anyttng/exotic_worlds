@@ -5,24 +5,32 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.exoticworlds.compat.journeymap.JourneyMapMixinPlugin",
   "client": [
+    "BaseMapTaskMixin",
+    "BaseRendererMixin",
     "BaseOverlayDrawStepMixin",
     "CaveRendererMixin",
+    "CmdChatPositionMixin",
     "ClientWaypointImplMixin",
+    "DrawEntityStepMixin",
     "DrawImageStepMixin",
     "DrawMarkerStepMixin",
     "DrawPolygonStepMixin",
     "FullscreenMixin",
+    "EntityDTOMixin",
     "LayerDelegateMixin",
     "LocationFormatMixin",
     "MapRendererAccessor",
     "MapRendererMixin",
     "MapStateMixin",
+    "MiniMapMixin",
     "ModOverlayLayerMixin",
     "PolygonGeometryDrawPassMixin",
     "RegionCoordMixin",
+    "RegionImageCacheMixin",
     "RegionImageSetMixin",
     "RegionTileAccessor",
-    "RegionTileMixin"
+    "RegionTileMixin",
+    "WorldDataMixin"
   ],
   "injectors": {
     "defaultRequire": 1

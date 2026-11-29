@@ -78,13 +78,25 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/chunk/LevelChunk;"
                     + "getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I";
 
+    public static final String CAMERA_BLOCK_POSITION = "Lnet/minecraft/client/Camera;blockPosition()Lnet/minecraft/core/BlockPos;";
+
+    public static final String CAMERA_POSITION = "Lnet/minecraft/client/Camera;position()Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String CAMERA_Y_ROT = "Lnet/minecraft/client/Camera;yRot()F";
+
     public static final String LEVEL_GET_BLOCK_STATE =
             "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)"
                     + "Lnet/minecraft/world/level/block/state/BlockState;";
 
     public static final String LIVING_ENTITY_GET_X = "Lnet/minecraft/world/entity/LivingEntity;getX()D";
 
+    public static final String LIVING_ENTITY_GET_Y_ROT = "Lnet/minecraft/world/entity/LivingEntity;getYRot()F";
+
     public static final String LIVING_ENTITY_GET_Z = "Lnet/minecraft/world/entity/LivingEntity;getZ()D";
+
+    public static final String LOCAL_PLAYER_GET_X = "Lnet/minecraft/client/player/LocalPlayer;getX()D";
+
+    public static final String LOCAL_PLAYER_GET_Z = "Lnet/minecraft/client/player/LocalPlayer;getZ()D";
 
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";

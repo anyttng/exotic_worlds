@@ -17,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.journeymap.NetPose;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -153,6 +156,11 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
         }
 
         return sets.stream().filter(set -> dir.equals(set.getRegionCoord().worldDir)).toList();
+    }
+
+    @ModifyExpressionValue(method = "<init>*", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_BLOCK_POSITION))
+    private BlockPos exotic_worlds$firstCenterOnTheNet(BlockPos camera) {
+        return NetPose.blockPosition(camera);
     }
 
     @WrapMethod(method = CENTER)

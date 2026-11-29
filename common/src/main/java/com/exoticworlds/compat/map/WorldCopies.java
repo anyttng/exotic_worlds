@@ -77,7 +77,7 @@ public final class WorldCopies {
         return edges;
     }
 
-    static boolean isDrawnOnce(@Nullable WorldFold fold) {
+    public static boolean isDrawnOnce(@Nullable WorldFold fold) {
         return fold != null && fold.getCuboidAtlas() != null;
     }
 
