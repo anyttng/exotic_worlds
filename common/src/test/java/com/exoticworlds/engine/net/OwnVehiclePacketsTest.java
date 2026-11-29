@@ -45,7 +45,7 @@ class OwnVehiclePacketsTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     @Test

@@ -52,6 +52,11 @@ public final class LoaderlessPlatform implements Platform {
     }
 
     @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        throw new UnsupportedOperationException(NO_LOADER);
+    }
+
+    @Override
     public boolean sendDimensionChoices(ServerPlayer player, DimensionChoicesPayload choices) {
         throw new UnsupportedOperationException(NO_LOADER);
     }

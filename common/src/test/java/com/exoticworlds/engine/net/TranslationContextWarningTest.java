@@ -167,7 +167,7 @@ class TranslationContextWarningTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static org.apache.logging.log4j.core.Logger logger() {

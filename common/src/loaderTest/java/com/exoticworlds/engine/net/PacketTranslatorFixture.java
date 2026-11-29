@@ -65,14 +65,14 @@ final class PacketTranslatorFixture {
         ClientPosition mirror = new ClientPosition();
         mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, MIRRORED_FOLD);
         return new TranslationContext(MIRRORED_FOLD, mirror, BUFFERS, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
     }
 
     static TranslationContext contextAt(double x, double z) {
         ClientPosition receiver = new ClientPosition();
         receiver.rebase(x, z, Level.OVERWORLD, FOLD);
         return new TranslationContext(FOLD, receiver, BUFFERS, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
     }
 
     static TranslationContext context(IntFunction<Vec3> entityPosition) {
@@ -83,7 +83,7 @@ final class PacketTranslatorFixture {
         ClientPosition mirror = new ClientPosition();
         mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
         return new TranslationContext(FOLD, mirror, BUFFERS, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entity, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entity, () -> {}, false);
     }
 
     private PacketTranslatorFixture() {

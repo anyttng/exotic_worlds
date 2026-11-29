@@ -101,7 +101,7 @@ class ClientboundPacketRewritersEntityTurnTest {
                 entityId -> entityPosition,
                 entityId -> new TagPositions.Subject(entityClass, null),
                 () -> {
-                });
+                }, false);
     }
 
     private static TranslationContext torus(Class<?> entityClass) {

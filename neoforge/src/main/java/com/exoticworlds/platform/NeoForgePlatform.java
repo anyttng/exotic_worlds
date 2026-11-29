@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 
 import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -71,6 +72,11 @@ public final class NeoForgePlatform implements Platform {
         if (player.connection.hasChannel(PositionRowsPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, rows);
         }
+    }
+
+    @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return player.connection.hasChannel(ChunkSeatPayload.TYPE);
     }
 
     @Override

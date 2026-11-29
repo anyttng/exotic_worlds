@@ -309,7 +309,6 @@ public final class PacketTranslator {
         return (packet, context) -> perCopy(once, packet, context);
     }
 
-    @SuppressWarnings("unchecked")
     private static Packet<?> perCopy(BiFunction<Packet<?>, TranslationContext, Packet<?>> once, Packet<?> packet,
             TranslationContext context) {
         SeatPass seatPass = context.seatPass();
@@ -321,17 +320,26 @@ public final class PacketTranslator {
         }
 
         List<Packet<? super ClientGamePacketListener>> copies = new ArrayList<>(seats);
-        copies.add((Packet<? super ClientGamePacketListener>) held);
+        addFlat(copies, held);
         try {
             for (int seat = SINGLE_SEAT; seat < seats; seat++) {
                 seatPass.answer(seat);
-                copies.add((Packet<? super ClientGamePacketListener>) once.apply(packet, context));
+                addFlat(copies, once.apply(packet, context));
             }
         } finally {
             seatPass.reset();
         }
 
         return new ClientboundBundlePacket(copies);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void addFlat(List<Packet<? super ClientGamePacketListener>> copies, Packet<?> copy) {
+        if (copy instanceof ClientboundBundlePacket bundle) {
+            bundle.subPackets().forEach(copies::add);
+        } else {
+            copies.add((Packet<? super ClientGamePacketListener>) copy);
+        }
     }
 
     private record PacketRoute(Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> table,

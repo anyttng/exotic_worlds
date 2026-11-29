@@ -38,6 +38,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAddTransientBlockPacket;
@@ -103,15 +104,21 @@ final class ClientboundPacketRewriters {
 
     private static final int DEFAULT_BUFFER_CAPACITY = 256;
 
-    static ClientboundLevelChunkWithLightPacket levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
+    static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
         ChunkPos serverPos = new ChunkPos(packet.x(), packet.z());
         DeckTransformation move = context.toClientMove(serverPos);
         ChunkPos clientPos = move.apply(serverPos);
         FoldOrientation orientation = move.getOrientation();
-        return new ClientboundLevelChunkWithLightPacket(
+        ClientboundLevelChunkWithLightPacket seated = new ClientboundLevelChunkWithLightPacket(
                 clientPos.x(), clientPos.z(),
                 TurnedChunkData.turned(packet.chunkData(), orientation, () -> buffer(context).registryAccess()),
                 TurnedChunkData.turned(packet.lightData(), orientation));
+        if (!context.isSendingChunkSeats() || context.fold().isPreservingLocalIndices()) {
+            return seated;
+        }
+
+        ChunkSeatPayload seat = new ChunkSeatPayload(clientPos.pack(), serverPos.pack(), orientation.inverse());
+        return new ClientboundBundlePacket(List.of(new ClientboundCustomPayloadPacket(seat), seated));
     }
 
     static ClientboundLightUpdatePacket lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {

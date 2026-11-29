@@ -69,7 +69,7 @@ class ClientboundPacketRewritersTurnTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static BlockState facing(Direction face) {

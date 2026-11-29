@@ -31,6 +31,8 @@ public interface Platform {
 
     void sendPositionRows(ServerPlayer player, PositionRowsPayload rows);
 
+    boolean canSendChunkSeats(ServerPlayer player);
+
     boolean sendDimensionChoices(ServerPlayer player, DimensionChoicesPayload choices);
 
     void sendDimensionChoicesUpdate(DimensionChoicesUpdatePayload update);
