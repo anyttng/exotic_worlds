@@ -155,7 +155,7 @@ class CuboidFoldFromTest {
 
     @Test
     void theNeighborAcrossTheDiagonalOfAnEmptyCornerIsTheChunkPastTheVertex() {
-        assertFalse(isOnNet(CUBE_32, CUBE_32.foldChunkKey(key(-17, -17))));
+        assertTrue(isOnNet(CUBE_32, CUBE_32.foldChunkKey(key(-17, -17))));
         assertEquals(key(-16, -17), CUBE_32.foldChunkKeyFrom(key(-17, -16), key(-17, -17)));
         assertEquals(key(-17, -16), CUBE_32.foldChunkKeyFrom(key(-16, -17), key(-17, -17)));
     }
@@ -225,7 +225,7 @@ class CuboidFoldFromTest {
         Vec3 onWest = new Vec3(-264.0, BLOCK_Y, -248.0);
         Vec3 onNorth = new Vec3(-248.0, BLOCK_Y, -264.0);
 
-        assertTrue(CUBE_32.isOver(CUBE_32.fold(diagonal)));
+        assertFalse(CUBE_32.isOver(CUBE_32.fold(diagonal)));
         assertEquals(CUBE_32.deckTransformationFrom(new ChunkPos(-17, -16), diagonalChunk).apply(diagonal),
                 CUBE_32.foldFrom(onWest, diagonal));
         assertEquals(CUBE_32.deckTransformationFrom(new ChunkPos(-16, -17), diagonalChunk).apply(diagonal),

@@ -193,19 +193,41 @@ public final class CuboidFold implements WorldFold {
     private int nearestBand(double x, double z, int blockX, int blockZ) {
         int nearest = NO_BAND;
         double nearestDistance = Double.MAX_VALUE;
-        boolean tied = false;
         for (int band = 0; band < this.faces.length * SIDES; band++) {
             double distance = this.faces[band / SIDES].bandDistance(band % SIDES, x, z, blockX, blockZ);
-            if (distance == NOT_PAST || distance > nearestDistance) {
+            if (distance == NOT_PAST || distance >= nearestDistance) {
                 continue;
             }
 
-            tied = distance == nearestDistance;
             nearest = band;
             nearestDistance = distance;
         }
 
-        return tied ? NO_BAND : nearest;
+        return nearest;
+    }
+
+    private boolean isBandTied(int nearest, double x, double z, int blockX, int blockZ) {
+        double nearestDistance = this.faces[nearest / SIDES].bandDistance(nearest % SIDES, x, z, blockX, blockZ);
+        for (int band = nearest + 1; band < this.faces.length * SIDES; band++) {
+            if (this.faces[band / SIDES].bandDistance(band % SIDES, x, z, blockX, blockZ) == nearestDistance) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private SeamTransform frameMoveOf(double x, double z, int blockX, int blockZ) {
+        if (faceOf(blockX, blockZ) != NO_FACE) {
+            return SeamTransform.IDENTITY;
+        }
+
+        int band = nearestBand(x, z, blockX, blockZ);
+        if (band == NO_BAND || isBandTied(band, x, z, blockX, blockZ)) {
+            return SeamTransform.IDENTITY;
+        }
+
+        return walk(band / SIDES, band % SIDES, blockX, blockZ);
     }
 
     private SeamTransform moveOf(double x, double z, int blockX, int blockZ) {
@@ -259,8 +281,8 @@ public final class CuboidFold implements WorldFold {
 
     private SeamTransform nearestMove(double refX, double refZ, int refBlockX, int refBlockZ,
             double x, double z, int blockX, int blockZ) {
-        SeamTransform refMove = moveOf(refX, refZ, refBlockX, refBlockZ);
-        SeamTransform targetMove = moveOf(x, z, blockX, blockZ);
+        SeamTransform refMove = frameMoveOf(refX, refZ, refBlockX, refBlockZ);
+        SeamTransform targetMove = frameMoveOf(x, z, blockX, blockZ);
         int refFace = faceOf(refMove.applyCellX(refBlockX, refBlockZ), refMove.applyCellZ(refBlockX, refBlockZ));
         int targetFace = faceOf(targetMove.applyCellX(blockX, blockZ), targetMove.applyCellZ(blockX, blockZ));
         if (refFace == NO_FACE || targetFace == NO_FACE || (refFace == targetFace && refMove.equals(targetMove))) {
@@ -674,8 +696,8 @@ public final class CuboidFold implements WorldFold {
         int refBlockZ = SectionPos.sectionToBlockCoord(ref.z());
         int blockX = SectionPos.sectionToBlockCoord(target.x());
         int blockZ = SectionPos.sectionToBlockCoord(target.z());
-        SeamTransform refMove = moveOf(refBlockX + CHUNK_CENTER, refBlockZ + CHUNK_CENTER, refBlockX, refBlockZ);
-        SeamTransform targetMove = moveOf(blockX + CHUNK_CENTER, blockZ + CHUNK_CENTER, blockX, blockZ);
+        SeamTransform refMove = frameMoveOf(refBlockX + CHUNK_CENTER, refBlockZ + CHUNK_CENTER, refBlockX, refBlockZ);
+        SeamTransform targetMove = frameMoveOf(blockX + CHUNK_CENTER, blockZ + CHUNK_CENTER, blockX, blockZ);
         int refFace = faceOf(refMove.applyCellX(refBlockX, refBlockZ), refMove.applyCellZ(refBlockX, refBlockZ));
         int targetFace = faceOf(targetMove.applyCellX(blockX, blockZ), targetMove.applyCellZ(blockX, blockZ));
         if (refFace == NO_FACE || targetFace == NO_FACE) {

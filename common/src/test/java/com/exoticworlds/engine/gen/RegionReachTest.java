@@ -137,11 +137,11 @@ class RegionReachTest {
 
     @Test
     void theSlotPastTheVertexIsCarriedWhereTheAbsoluteFoldMisses() {
-        ChunkPos center = CENTERS_BESIDE_A_VERTEX.getFirst();
+        ChunkPos center = CENTERS_BESIDE_A_VERTEX.getLast();
         DeckTransformation move = RegionReach.of(CUBE_32, center, REACH_CHUNKS)
                 .moveToAnsweredChunk(PAST_THE_VERTEX.x(), PAST_THE_VERTEX.z());
 
-        assertEquals(new ChunkPos(-16, -17), move.apply(PAST_THE_VERTEX));
+        assertEquals(new ChunkPos(-17, -16), move.apply(PAST_THE_VERTEX));
         assertNotEquals(move.apply(PAST_THE_VERTEX), CUBE_32.fold(PAST_THE_VERTEX));
     }
 

@@ -306,7 +306,7 @@ class CuboidFoldNearestTest {
     }
 
     @Test
-    void aPositionWithNoFaceLeavesTheTargetUnmoved() {
+    void aNearestCopyOnTheDiagonalOfAnEmptyCornerLeavesTheTargetUnmoved() {
         for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
             WorldFold fold = CuboidFixtures.cuboidFold(atlas);
             CuboidFace top = CuboidFixtures.face(atlas, Side.TOP);
@@ -316,7 +316,6 @@ class CuboidFoldNearestTest {
             BlockPos seated = new BlockPos(back.minBlockX(), BLOCK_Y, back.minBlockZ());
 
             assertTrue(fold.isOver(unseated));
-            assertSame(unseated, fold.fold(unseated));
             assertSame(unseated, fold.nearestCopy(seated, unseated));
             assertSame(seated, fold.nearestCopy(unseated, seated));
             assertTrue(fold.nearestCopyTransformation(unseated, seated).isIdentity());

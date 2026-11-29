@@ -19,6 +19,7 @@ import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
 
 import net.minecraft.core.BlockPos;
@@ -84,6 +85,17 @@ class CuboidFoldTest {
         return false;
     }
 
+    private static FoldOrientation tiedOrientation(Crossing crossing, int landedBlockX, int landedBlockZ) {
+        return crossing.atlas().faceAt(landedBlockX, landedBlockZ) == crossing.to()
+                ? crossing.transform().getOrientation()
+                : crossing.transform().inverse().getOrientation();
+    }
+
+    private static void assertTiedLandsBesideTheCorner(Crossing crossing, BlockPos landed) {
+        CuboidFace face = crossing.atlas().faceAt(landed.getX(), landed.getZ());
+        assertTrue(face == crossing.to() || face == crossing.from(), () -> landed + " lands on " + face);
+    }
+
     private static Vec3 centerOf(BlockPos block) {
         return new Vec3(block.getX() + BLOCK_CENTER, block.getY(), block.getZ() + BLOCK_CENTER);
     }
@@ -94,8 +106,8 @@ class CuboidFoldTest {
             WorldFold fold = crossing.fold();
             assertSame(inside, fold.fold(inside));
             if (blockTied(crossing, outside)) {
-                assertSame(outside, fold.fold(outside));
                 assertTrue(fold.isOver(outside));
+                assertTiedLandsBesideTheCorner(crossing, fold.fold(outside));
                 return;
             }
 
@@ -115,8 +127,9 @@ class CuboidFoldTest {
     void theOrientedFoldAnswersTheOrientationOfTheCrossing() {
         forEveryCrossing((crossing, inside, outside) -> {
             WorldFold fold = crossing.fold();
+            BlockPos landed = fold.fold(outside);
             FoldOrientation orientation = blockTied(crossing, outside)
-                    ? FoldOrientation.IDENTITY
+                    ? tiedOrientation(crossing, landed.getX(), landed.getZ())
                     : crossing.transform().getOrientation();
 
             WorldFold.Folded<BlockPos> block = fold.foldOriented(outside);
@@ -128,7 +141,10 @@ class CuboidFoldTest {
             assertEquals(orientation, point.orientation());
 
             ChunkPos chunk = ChunkPos.containing(outside);
-            assertEquals(chunkTied(crossing, chunk) ? FoldOrientation.IDENTITY : crossing.transform().getOrientation(),
+            ChunkPos landedChunk = fold.fold(chunk);
+            assertEquals(chunkTied(crossing, chunk)
+                            ? tiedOrientation(crossing, landedChunk.getMinBlockX(), landedChunk.getMinBlockZ())
+                            : crossing.transform().getOrientation(),
                     fold.foldOriented(chunk).orientation());
             assertEquals(orientation, fold.foldTransformation(centerOf(outside)).getOrientation());
             assertEquals(fold.fold(outside), fold.foldTransformation(centerOf(outside)).apply(outside));
@@ -154,12 +170,36 @@ class CuboidFoldTest {
     }
 
     @Test
+    void everyChunkAndBlockInTheRectangleOfTheNetFoldsOntoTheNet() {
+        for (CuboidAtlas atlas : List.of(new CuboidShape(32, 32, 32).atlas(), new CuboidShape(16, 16, 16).atlas())) {
+            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+            int minX = atlas.faces().stream().mapToInt(CuboidFace::minBlockX).min().orElseThrow();
+            int endX = atlas.faces().stream().mapToInt(face -> face.minBlockX() + face.widthBlocks()).max().orElseThrow();
+            int minZ = atlas.faces().stream().mapToInt(CuboidFace::minBlockZ).min().orElseThrow();
+            int endZ = atlas.faces().stream().mapToInt(face -> face.minBlockZ() + face.depthBlocks()).max().orElseThrow();
+            for (int chunkX = minX / CHUNK; chunkX < endX / CHUNK; chunkX++) {
+                for (int chunkZ = minZ / CHUNK; chunkZ < endZ / CHUNK; chunkZ++) {
+                    ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
+                    assertFalse(fold.isOver(fold.fold(chunk)), () -> "chunk " + chunk + " folds off the net");
+                }
+            }
+
+            for (int blockX = minX; blockX < endX; blockX++) {
+                for (int blockZ = minZ; blockZ < endZ; blockZ++) {
+                    BlockPos block = new BlockPos(blockX, BLOCK_Y, blockZ);
+                    assertFalse(fold.isOver(fold.fold(block)), () -> "block " + block + " folds off the net");
+                }
+            }
+        }
+    }
+
+    @Test
     void aChunkFoldsAsItsBlocksDo() {
         forEveryCrossing((crossing, inside, outside) -> {
             WorldFold fold = crossing.fold();
             ChunkPos chunk = ChunkPos.containing(outside);
             if (chunkTied(crossing, chunk)) {
-                assertSame(chunk, fold.fold(chunk));
+                assertFalse(fold.isOver(fold.fold(chunk)));
                 return;
             }
 
@@ -253,29 +293,43 @@ class CuboidFoldTest {
     }
 
     @Test
-    void aPositionWithNoAskingFaceStaysWhereItIs() {
+    void aPositionOutsideEveryBandStaysWhereItIs() {
         for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
             WorldFold fold = CuboidFixtures.cuboidFold(atlas);
             CuboidFace west = CuboidFixtures.face(atlas, Side.WEST);
             CuboidFace top = CuboidFixtures.face(atlas, Side.TOP);
+            BlockPos block = new BlockPos(west.minBlockX() - 1, BLOCK_Y, top.minBlockZ() - 1);
+            ChunkPos chunk = ChunkPos.containing(block);
+
+            assertTrue(fold.isOver(block));
+            assertSame(block, fold.fold(block));
+            assertSame(chunk, fold.fold(chunk));
+            assertTrue(fold.foldOriented(block).isIdentity());
+            assertTrue(fold.foldTransformation(centerOf(block)).isIdentity());
+            assertTrue(fold.chunkOvershoot(chunk) > 0);
+        }
+    }
+
+    @Test
+    void aPositionOnTheDiagonalOfAnEmptyCornerFoldsOntoTheNet() {
+        for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
+            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+            CuboidFace top = CuboidFixtures.face(atlas, Side.TOP);
             CuboidFace bottom = CuboidFixtures.face(atlas, Side.BOTTOM);
             int topEast = top.minBlockX() + top.widthBlocks();
             int topSouth = top.minBlockZ() + top.depthBlocks() - 1;
-            List<BlockPos> unseated = List.of(
+            List<BlockPos> diagonal = List.of(
                     new BlockPos(top.minBlockX() - 1, BLOCK_Y, topSouth),
                     new BlockPos(topEast, BLOCK_Y, topSouth),
                     new BlockPos(bottom.minBlockX() - 1, BLOCK_Y, bottom.minBlockZ()),
-                    new BlockPos(topEast, BLOCK_Y, bottom.minBlockZ()),
-                    new BlockPos(west.minBlockX() - 1, BLOCK_Y, top.minBlockZ() - 1));
-            for (BlockPos block : unseated) {
-                ChunkPos chunk = ChunkPos.containing(block);
+                    new BlockPos(topEast, BLOCK_Y, bottom.minBlockZ()));
+            for (BlockPos block : diagonal) {
+                BlockPos folded = fold.fold(block);
 
                 assertTrue(fold.isOver(block));
-                assertSame(block, fold.fold(block));
-                assertSame(chunk, fold.fold(chunk));
-                assertTrue(fold.foldOriented(block).isIdentity());
-                assertTrue(fold.foldTransformation(centerOf(block)).isIdentity());
-                assertTrue(fold.chunkOvershoot(chunk) > 0);
+                assertFalse(fold.isOver(folded));
+                assertEquals(folded, fold.foldOriented(block).value());
+                assertEquals(folded, fold.foldTransformation(centerOf(block)).apply(block));
             }
         }
     }
