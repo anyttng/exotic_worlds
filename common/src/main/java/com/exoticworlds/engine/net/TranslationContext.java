@@ -265,10 +265,7 @@ public record TranslationContext(
     public List<ChunkPos> forgetCandidates(ChunkPos chunkPos) {
         List<ChunkPos> candidates = new ArrayList<>(clientPosition.copiesInReach(
                 fold, clientPosition.getAnchorChunk(), chunkPos, copyAmbiguityReachChunks()));
-        if (clientPosition.getCameraChunk() != null) {
-            addCandidate(candidates, clientPosition.nearestCopy(fold, getChunkAnchor(), chunkPos));
-        }
-
+        addCandidate(candidates, clientPosition.nearestCopy(fold, getChunkAnchor(), chunkPos));
         DeckTransformation areaMove = heldAreaMove(chunkPos);
         if (areaMove != null) {
             addCandidate(candidates, areaMove.apply(chunkPos));

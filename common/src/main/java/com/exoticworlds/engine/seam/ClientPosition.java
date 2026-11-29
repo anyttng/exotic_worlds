@@ -22,6 +22,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
@@ -286,6 +287,18 @@ public final class ClientPosition {
     public DeckTransformation nearestCopyTransformation(WorldFold fold, ChunkPos clientRef, ChunkPos target) {
         DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
         return fold.nearestCopyTransformation(chart.apply(clientRef), target).then(chart.inverse());
+    }
+
+    public List<ChunkPos> chunksChangingCopy(WorldFold fold, ChunkPos fromAnchor, ChunkPos toAnchor,
+            ChunkTrackingView view) {
+        List<ChunkPos> changing = new ArrayList<>();
+        view.forEach(viewPos -> {
+            ChunkPos physical = fold.fold(viewPos);
+            if (!nearestCopy(fold, fromAnchor, physical).equals(nearestCopy(fold, toAnchor, physical))) {
+                changing.add(viewPos);
+            }
+        });
+        return changing;
     }
 
     public List<ChunkPos> copiesInReach(WorldFold fold, ChunkPos clientRef, ChunkPos target, int reachChunks) {
