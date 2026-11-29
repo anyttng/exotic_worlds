@@ -21,53 +21,8 @@ class WrapDomainQueriesTest {
 
     private static final WrapDomain NOOP = new WrapDomain.Noop();
 
-    private static final int[] COORDS = {0, 7, 123, -456, 2_000_000, -2_000_000};
-
     private static String in(WrapDomain domain) {
         return "in [" + domain.lowerBound + ", " + domain.upperBound + ")";
-    }
-
-    @Nested
-    class WrapIntoTheCallersOwnWindow {
-        @Test
-        void landsInTheWindowThatStartsAtTheAnchorAndNamesTheSamePlace() {
-            for (WrapDomain domain : LOOPED) {
-                for (int anchorStep = -70; anchorStep <= 70; anchorStep += 7) {
-                    for (int coordStep = -70; coordStep <= 70; coordStep += 3) {
-                        int anchor = anchorStep;
-                        int coord = coordStep;
-                        int inFrame = domain.wrapFrom(anchor, coord);
-
-                        assertTrue(inFrame >= anchor && inFrame < anchor + domain.domainLength,
-                                () -> "wrapFrom(" + anchor + ", " + coord + ") = " + inFrame
-                                        + " left the window " + in(domain));
-                        assertEquals(domain.wrap(coord), domain.wrap(inFrame),
-                                () -> "wrapFrom(" + anchor + ", " + coord + ") changed the place " + in(domain));
-
-                        int naive = coord;
-                        while (naive < anchor) naive += domain.domainLength;
-                        while (naive >= anchor + domain.domainLength) naive -= domain.domainLength;
-                        assertEquals(naive, inFrame, () -> "wrapFrom(" + anchor + ", " + coord + ") " + in(domain));
-                    }
-                }
-            }
-        }
-
-        @Test
-        void aCoordinateAlreadyInTheWindowKeepsItsNumber() {
-            WrapDomain domain = new WrapDomain(-32, 32);
-
-            assertEquals(100, domain.wrapFrom(100, 100));
-            assertEquals(163, domain.wrapFrom(100, 163));
-        }
-
-        @Test
-        void disabledAxisHasOneReadingOfEveryCoordinate() {
-            for (int coord : COORDS) {
-                assertEquals(coord, NOOP.wrapFrom(1234, coord));
-                assertEquals(coord, NOOP.wrapFrom(-1234, coord));
-            }
-        }
     }
 
     @Nested

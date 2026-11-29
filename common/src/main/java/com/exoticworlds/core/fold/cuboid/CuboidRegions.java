@@ -225,6 +225,52 @@ final class CuboidRegions {
         return false;
     }
 
+    boolean isCoveringEmptyCorner(BoundingBox region) {
+        Piece whole = Piece.of(region);
+        int[] bands = new int[this.faces.length * CuboidFold.SIDES];
+        for (int column = 0; column + 1 < this.xLines.length; column++) {
+            for (int row = 0; row + 1 < this.zLines.length; row++) {
+                Piece cell = whole.between(
+                        this.xLines[column], this.xLines[column + 1], this.zLines[row], this.zLines[row + 1]);
+                if (cell != null && isEmptyCorner(cell, bands)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private boolean isEmptyCorner(Piece cell, int[] bands) {
+        double x = SeamBoxes.center(cell.minX(), cell.maxX());
+        double z = SeamBoxes.center(cell.minZ(), cell.maxZ());
+        int blockX = Mth.floor(x);
+        int blockZ = Mth.floor(z);
+        if (CuboidFold.faceOf(this.faces, blockX, blockZ) != CuboidFold.NO_FACE) {
+            return false;
+        }
+
+        int count = bandsPast(x, z, blockX, blockZ, bands);
+        int carrying = 0;
+        for (int index = 0; index < count; index++) {
+            carrying += hasNearerBand(cell, bands, count, index) ? 0 : 1;
+        }
+
+        return carrying != 1;
+    }
+
+    private int bandsPast(double x, double z, int blockX, int blockZ, int[] bands) {
+        int count = 0;
+        for (int band = 0; band < bands.length; band++) {
+            Rect face = this.faces[band / CuboidFold.SIDES];
+            if (face.bandDistance(band % CuboidFold.SIDES, x, z, blockX, blockZ) != CuboidFold.NOT_PAST) {
+                bands[count++] = band;
+            }
+        }
+
+        return count;
+    }
+
     private Cut cut(Piece whole) {
         Cut cut = new Cut();
         for (int column = 0; column + 1 < this.xLines.length; column++) {
@@ -251,14 +297,7 @@ final class CuboidRegions {
         }
 
         int[] bands = new int[this.faces.length * CuboidFold.SIDES];
-        int count = 0;
-        for (int band = 0; band < bands.length; band++) {
-            Rect face = this.faces[band / CuboidFold.SIDES];
-            if (face.bandDistance(band % CuboidFold.SIDES, x, z, blockX, blockZ) != CuboidFold.NOT_PAST) {
-                bands[count++] = band;
-            }
-        }
-
+        int count = bandsPast(x, z, blockX, blockZ, bands);
         boolean carried = false;
         for (int index = 0; index < count; index++) {
             if (!hasNearerBand(cell, bands, count, index)) {

@@ -218,6 +218,15 @@ public interface WorldFold {
 
     boolean isFoldedOntoItself(BoundingBox region);
 
+    default boolean isCoveringEmptyCorner(BoundingBox region) {
+        return false;
+    }
+
+    default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
+        WrapDomain domain = getBlockLattice().getAxis(axis);
+        return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;
+    }
+
     int stepsToCoverTheWorld(int step);
 
     default List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {

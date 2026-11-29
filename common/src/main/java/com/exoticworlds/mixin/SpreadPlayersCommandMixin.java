@@ -8,10 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -30,14 +28,20 @@ public class SpreadPlayersCommandMixin {
     @Unique
     private static final String SPREAD_FOLD = "spreadFold";
 
+    @Unique
+    private static final String SPREAD_AREA = "spreadArea";
+
     @Inject(method = "spreadPositions", at = @At("HEAD"))
     private static void exotic_worlds$resolveSpreadFold(Vec2 center, double spreadDistanceBlocks, ServerLevel level,
             RandomSource random, double minX, double minZ, double maxX, double maxZ, int maxHeight,
             SpreadPlayersCommand.Position[] positions, boolean respectTeams, CallbackInfo ci,
-            @Share(SPREAD_FOLD) LocalRef<@Nullable WorldFold> spreadFold) {
+            @Share(SPREAD_FOLD) LocalRef<@Nullable WorldFold> spreadFold,
+            @Share(SPREAD_AREA) LocalRef<@Nullable SpreadArea> spreadArea) {
         WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
-        if (fold != null && !SpreadArea.canFitInHalfTheWorld(fold, maxX - minX, maxZ - minZ)) {
+        SpreadArea area = fold == null ? null : SpreadArea.of(fold, new SpreadArea.Bounds(minX, minZ, maxX, maxZ));
+        if (area != null) {
             spreadFold.set(fold);
+            spreadArea.set(area);
         }
     }
 
@@ -56,15 +60,14 @@ public class SpreadPlayersCommandMixin {
                     target = "Lnet/minecraft/server/commands/SpreadPlayersCommand$Position;clamp(DDDD)Z"))
     private static boolean exotic_worlds$confineAcrossSeam(SpreadPlayersCommand.Position position, double minX,
             double minZ, double maxX, double maxZ, Operation<Boolean> original,
-            @Share(SPREAD_FOLD) LocalRef<@Nullable WorldFold> spreadFold) {
-        WorldFold fold = spreadFold.get();
-        if (fold == null) {
+            @Share(SPREAD_AREA) LocalRef<@Nullable SpreadArea> spreadArea) {
+        SpreadArea area = spreadArea.get();
+        if (area == null) {
             return original.call(position, minX, minZ, maxX, maxZ);
         }
 
         SpreadPositionAccessor accessor = (SpreadPositionAccessor) position;
-        SpreadArea.Confined confined = SpreadArea.confine(fold, accessor.exotic_worlds$getX(),
-                accessor.exotic_worlds$getZ(), minX, minZ, maxX, maxZ);
+        SpreadArea.Confined confined = area.confine(accessor.exotic_worlds$getX(), accessor.exotic_worlds$getZ());
         accessor.exotic_worlds$setX(confined.x());
         accessor.exotic_worlds$setZ(confined.z());
         return confined.isClamped();
@@ -78,19 +81,15 @@ public class SpreadPlayersCommandMixin {
                             + "randomize(Lnet/minecraft/util/RandomSource;DDDD)V"))
     private static void exotic_worlds$randomizeAcrossSeam(SpreadPlayersCommand.Position position, RandomSource random,
             double minX, double minZ, double maxX, double maxZ, Operation<Void> original,
-            @Share(SPREAD_FOLD) LocalRef<@Nullable WorldFold> spreadFold) {
-        WorldFold fold = spreadFold.get();
-        if (fold == null) {
+            @Share(SPREAD_AREA) LocalRef<@Nullable SpreadArea> spreadArea) {
+        SpreadArea area = spreadArea.get();
+        if (area == null) {
             original.call(position, random, minX, minZ, maxX, maxZ);
             return;
         }
 
-        TranslationLattice lattice = fold.getBlockLattice();
-        WrapDomain xAxis = lattice.getX();
-        WrapDomain zAxis = lattice.getZ();
-        original.call(position, random,
-                SpreadArea.randomMin(xAxis, minX, maxX), SpreadArea.randomMin(zAxis, minZ, maxZ),
-                SpreadArea.randomMax(xAxis, minX, maxX), SpreadArea.randomMax(zAxis, minZ, maxZ));
+        SpreadArea.Bounds bounds = area.getRandomBounds();
+        original.call(position, random, bounds.minX(), bounds.minZ(), bounds.maxX(), bounds.maxZ());
     }
 
     @WrapOperation(

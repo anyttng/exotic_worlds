@@ -3,7 +3,9 @@
   "advancements.exotic_worlds.circumnavigate.description": "Obejděte celý svět dokola",
 
   "argument.exotic_worlds.pos.outside_world": "%s je mimo tento svět. Musí ležet mezi %s a %s",
+  "argument.exotic_worlds.pos.outside_faces": "%s, %s je mimo tento svět. Leží v rohu mezi dvěma jeho stěnami",
   "commands.exotic_worlds.region.across_seam": "Tato oblast přesahuje okraj světa a může znamenat kteroukoli jeho stranu. Spusťte příkaz pro každou stranu zvlášť",
+  "commands.exotic_worlds.region.over_corner": "Tato oblast zasahuje do rohu mezi stěnami světa, kde není žádná zem. Spusťte příkaz pro každou stěnu zvlášť",
   "message.exotic_worlds.create.structure_circles_the_world": "Tato stavba obepíná celý svět, takže se nemůže pohnout jako jedno udělátko. Nechte v ní mezeru",
   "message.exotic_worlds.schematic.selection_wider_than_world": "Tento výběr je širší než svět a některé bloky by pokryl dvakrát. Položte druhý roh blíž k prvnímu",
   "message.exotic_worlds.schematic.selection_cannot_grow_past_world": "Takovým zvětšením by byl výběr širší než svět a některé bloky by pokryl dvakrát. Točte kolečkem na druhou stranu",

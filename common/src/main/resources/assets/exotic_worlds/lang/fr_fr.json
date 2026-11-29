@@ -3,7 +3,9 @@
   "advancements.exotic_worlds.circumnavigate.description": "Faites un tour complet du monde",
 
   "argument.exotic_worlds.pos.outside_world": "%s est en dehors de ce monde. Doit être entre %s et %s",
+  "argument.exotic_worlds.pos.outside_faces": "%s, %s est en dehors de ce monde. Ce point se trouve dans un coin entre deux de ses faces",
   "commands.exotic_worlds.region.across_seam": "Cette zone traverse le bord du monde et peut désigner l'un ou l'autre côté. Exécutez la commande une fois par côté",
+  "commands.exotic_worlds.region.over_corner": "Cette zone couvre un coin entre les faces du monde, où il n'y a pas de sol. Exécutez la commande une fois par face",
   "message.exotic_worlds.create.structure_circles_the_world": "Cette structure fait le tour complet du monde et ne peut donc pas se déplacer comme une seule machine. Laisse un espace dedans",
   "message.exotic_worlds.schematic.selection_wider_than_world": "Cette sélection est plus large que le monde et couvrirait certains blocs deux fois. Place le second coin plus près du premier",
   "message.exotic_worlds.schematic.selection_cannot_grow_past_world": "Agrandir cette sélection la rendrait plus large que le monde et couvrirait certains blocs deux fois. Fais défiler dans l'autre sens",

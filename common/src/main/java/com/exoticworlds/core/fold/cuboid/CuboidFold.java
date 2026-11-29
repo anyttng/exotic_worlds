@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
@@ -104,6 +105,10 @@ public final class CuboidFold implements WorldFold {
 
     private final int netSideBlocks;
 
+    private final AxisExtent extentX;
+
+    private final AxisExtent extentZ;
+
     public CuboidFold(CuboidAtlas atlas, ShapeOptions options) {
         this.atlas = atlas;
         this.options = options;
@@ -121,6 +126,19 @@ public final class CuboidFold implements WorldFold {
         this.smallestEdgeChunks = smallestEdge;
         this.maxViewDistanceChunks = Math.max(1, smallestEdge / 2 - CoordinateConstants.VIEW_DISTANCE_MARGIN_CHUNKS);
         this.netSideBlocks = netSideBlocks(this.faces);
+        this.extentX = extentOf(this.faces, Direction.Axis.X);
+        this.extentZ = extentOf(this.faces, Direction.Axis.Z);
+    }
+
+    private static AxisExtent extentOf(Rect[] faces, Direction.Axis axis) {
+        int min = Integer.MAX_VALUE;
+        int end = Integer.MIN_VALUE;
+        for (Rect face : faces) {
+            min = Math.min(min, axis == Direction.Axis.X ? face.minX() : face.minZ());
+            end = Math.max(end, axis == Direction.Axis.X ? face.endX() : face.endZ());
+        }
+
+        return new AxisExtent(min, end - 1);
     }
 
     private static int netSideBlocks(Rect[] faces) {
@@ -698,6 +716,20 @@ public final class CuboidFold implements WorldFold {
     @Override
     public boolean isFoldedOntoItself(BoundingBox region) {
         return this.regions.isFoldedOntoItself(region);
+    }
+
+    @Override
+    public boolean isCoveringEmptyCorner(BoundingBox region) {
+        return this.regions.isCoveringEmptyCorner(region);
+    }
+
+    @Override
+    public @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
+        return switch (axis) {
+            case X -> this.extentX;
+            case Z -> this.extentZ;
+            case Y -> null;
+        };
     }
 
     @Override
