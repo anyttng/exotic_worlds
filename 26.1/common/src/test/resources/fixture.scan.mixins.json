@@ -1,5 +1,0 @@
-{
-  "package": "com.exoticworlds.compat.fixture.scan.mixin",
-  "plugin": "com.exoticworlds.compat.fixture.scan.FixtureScanPlugin",
-  "client": []
-}

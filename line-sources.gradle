@@ -1,7 +1,7 @@
 def repoRoot = rootProject.file('..')
 def lineVersion = project.minecraft_version as String
 def generationMark = '+'
-def sharedFolders = ['common', 'game-bridge']
+def sharedFolders = ['common', 'api', 'game-bridge']
 def compatFolder = 'compat'
 def compatShared = 'common'
 def compatLines = 'lines.properties'
