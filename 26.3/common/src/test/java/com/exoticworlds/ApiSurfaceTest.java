@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ApiSurfaceTest {
-    private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
+    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
     private static final String SOURCE_ROOT = "common/src/main/java";
     private static final String API_PACKAGE = "com.exoticworlds.api";
     private static final String API_PREFIX = API_PACKAGE + ".";
@@ -130,10 +130,10 @@ class ApiSurfaceTest {
     }
 
     private static List<Class<?>> publicApiTypes() throws IOException {
-        String repositoryRoot = System.getProperty(REPO_ROOT_PROPERTY);
-        assertNotNull(repositoryRoot, "the " + REPO_ROOT_PROPERTY + " system property names no repository root");
+        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
+        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
 
-        Path root = Path.of(repositoryRoot, SOURCE_ROOT, API_PACKAGE.replace('.', '/'));
+        Path root = Path.of(lineRoot, SOURCE_ROOT, API_PACKAGE.replace('.', '/'));
         List<Class<?>> types = new ArrayList<>();
         try (Stream<Path> files = Files.walk(root)) {
             for (Path file : files.toList()) {
