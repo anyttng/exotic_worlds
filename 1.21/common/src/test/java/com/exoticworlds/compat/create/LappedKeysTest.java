@@ -1,0 +1,114 @@
+package com.exoticworlds.compat.create;
+
+import static com.exoticworlds.compat.CompatFoldFixture.DECK_TORUS;
+import static com.exoticworlds.compat.CompatFoldFixture.PER_AXIS;
+import static com.exoticworlds.compat.CompatFoldFixture.WORLD_BLOCKS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.WorldFolds;
+
+import net.minecraft.core.BlockPos;
+
+class LappedKeysTest {
+    private static final List<WorldFold> WRAPPING = List.of(PER_AXIS, DECK_TORUS);
+
+    private static final BlockPos INSIDE = new BlockPos(250, 64, 10);
+    private static final BlockPos ONE_LAP_ON = new BlockPos(250 + WORLD_BLOCKS, 64, 10);
+    private static final BlockPos ANOTHER_BLOCK = new BlockPos(249, 64, 10);
+
+    @Test
+    void aNameOneLapOnIsRefusedTheClaimAndWitnessedAsALap() {
+        for (WorldFold fold : WRAPPING) {
+            LappedKeys keys = new LappedKeys(fold);
+
+            assertTrue(keys.add(INSIDE), "in " + fold);
+            assertFalse(keys.add(ONE_LAP_ON), "in " + fold);
+            assertEquals(1, keys.size(), "in " + fold);
+            assertTrue(keys.isLapped(), "in " + fold);
+        }
+    }
+
+    @Test
+    void containsAnswersForANameOneLapOnAndWitnessesIt() {
+        for (WorldFold fold : WRAPPING) {
+            LappedKeys keys = new LappedKeys(fold);
+            keys.add(INSIDE);
+
+            assertTrue(keys.contains(ONE_LAP_ON), "in " + fold);
+            assertTrue(keys.isLapped(), "in " + fold);
+        }
+    }
+
+    @Test
+    void theSameNameTwiceIsNotALap() {
+        for (WorldFold fold : WRAPPING) {
+            LappedKeys keys = new LappedKeys(fold);
+            keys.add(INSIDE);
+
+            assertFalse(keys.add(INSIDE), "in " + fold);
+            assertTrue(keys.contains(INSIDE), "in " + fold);
+            assertFalse(keys.isLapped(), "in " + fold);
+        }
+    }
+
+    @Test
+    void twoDifferentPhysicalBlocksNeverWitness() {
+        for (WorldFold fold : WRAPPING) {
+            LappedKeys keys = new LappedKeys(fold);
+
+            assertTrue(keys.add(INSIDE), "in " + fold);
+            assertTrue(keys.add(ANOTHER_BLOCK), "in " + fold);
+            assertEquals(2, keys.size(), "in " + fold);
+            assertFalse(keys.isLapped(), "in " + fold);
+        }
+    }
+
+    @Test
+    void theSetHandsBackTheRawNamesThatClaimedItsKeys() {
+        for (WorldFold fold : WRAPPING) {
+            LappedKeys keys = new LappedKeys(fold);
+            keys.add(ONE_LAP_ON);
+            keys.add(ANOTHER_BLOCK);
+
+            assertEquals(Set.of(ONE_LAP_ON, ANOTHER_BLOCK), Set.copyOf(keys), "in " + fold);
+        }
+    }
+
+    @Test
+    void aFoldThatWrapsNothingKeepsBothNamesAndWitnessesNothing() {
+        LappedKeys keys = new LappedKeys(WorldFolds.NOOP);
+
+        assertTrue(keys.add(INSIDE));
+        assertTrue(keys.add(ONE_LAP_ON));
+        assertFalse(keys.contains(new BlockPos(250 + 2 * WORLD_BLOCKS, 64, 10)));
+        assertEquals(2, keys.size());
+        assertFalse(keys.isLapped());
+    }
+
+    @Test
+    void aReaderWithoutAFoldKeepsTheSetItWasHanded() {
+        Set<BlockPos> built = new HashSet<>();
+
+        assertSame(built, LappedKeys.set(null, built));
+    }
+
+    @Test
+    void onlyALappedKeysClaimDropsAHead() {
+        Set<BlockPos> plain = new HashSet<>(Set.of(INSIDE));
+        LappedKeys keys = new LappedKeys(PER_AXIS);
+        keys.add(INSIDE);
+
+        assertFalse(LappedKeys.isClaimedByACopy(plain, INSIDE));
+        assertTrue(LappedKeys.isClaimedByACopy(keys, ONE_LAP_ON));
+    }
+}

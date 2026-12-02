@@ -1,0 +1,37 @@
+package com.exoticworlds.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.engine.fold.FoldedBoxQuery;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+@Mixin(Player.class)
+public class PlayerMixin {
+    @WrapOperation(
+            method = "isWithinBlockInteractionRange",
+            at = @At(value = "INVOKE", target = InjectionTargets.AABB_DISTANCE_TO_SQR))
+    private double exotic_worlds$wrappedBlockReach(AABB block, Vec3 eye, Operation<Double> original) {
+        return original.call(FoldedBoxQuery.toward((Player) (Object) this, eye, block), eye);
+    }
+
+    @WrapMethod(method = "isWithinEntityInteractionRange(Lnet/minecraft/world/phys/AABB;D)Z")
+    private boolean exotic_worlds$wrappedEntityReach(AABB aabb, double buffer, Operation<Boolean> original) {
+        Player player = (Player) (Object) this;
+        return original.call(FoldedBoxQuery.toward(player, player.getEyePosition(), aabb), buffer);
+    }
+
+    @WrapMethod(method = "isWithinAttackRange(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/AABB;D)Z")
+    private boolean exotic_worlds$wrappedAttackReach(ItemStack weapon, AABB aabb, double buffer, Operation<Boolean> original) {
+        Player player = (Player) (Object) this;
+        return original.call(weapon, FoldedBoxQuery.toward(player, player.getEyePosition(), aabb), buffer);
+    }
+}

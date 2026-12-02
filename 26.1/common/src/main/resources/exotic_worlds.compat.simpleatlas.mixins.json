@@ -1,0 +1,22 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.simpleatlas.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.simpleatlas.SimpleAtlasMixinPlugin",
+  "mixins": [
+    "AtlasMapSelectorMixin",
+    "AtlasWaypointDecorationsMixin",
+    "ModNetworkingMixin"
+  ],
+  "client": [
+    "AtlasIconMixin",
+    "AtlasIconPointAccessor",
+    "AtlasScreenMixin",
+    "AtlasSingleViewMixin",
+    "AtlasViewportAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

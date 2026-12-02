@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.reterraforged.preview.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.reterraforged.preview.ReTerraForgedPreviewMixinPlugin",
+  "client": [
+    "PreGenContextMixin",
+    "PresetEditorPageMixin",
+    "Preview2DStateMixin",
+    "Preview3DStateMixin",
+    "PreviewEdgesMixin",
+    "PreviewMapMixin",
+    "PreviewMixin",
+    "PreviewSpawnMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

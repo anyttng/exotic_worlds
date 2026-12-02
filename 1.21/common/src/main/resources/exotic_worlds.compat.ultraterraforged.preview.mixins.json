@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.ultraterraforged.preview.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.ultraterraforged.preview.UltraTerraForgedPreviewMixinPlugin",
+  "client": [
+    "EditorSessionAccessor",
+    "TerrainPreviewCopiesMixin",
+    "TerrainPreviewMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,32 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'FabricMC'
+            url = 'https://maven.fabricmc.net/'
+        }
+    }
+
+    plugins {
+        id 'net.neoforged.moddev' version '2.0.148'
+        // Loom ships two plugin ids: 'net.fabricmc.fabric-loom' is LoomNoRemapGradlePlugin, which forces
+        // disableObfuscation and suits the unobfuscated 26.x line; 1.21.x is obfuscated and needs the remapping one.
+        id 'net.fabricmc.fabric-loom-remap' version "${fabric_loom_version}"
+        id 'net.ltgt.errorprone' version '5.1.1'
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'exotic-worlds'
+
+def sharedVersion = new Properties()
+file('../version.properties').withInputStream { sharedVersion.load(it) }
+gradle.beforeProject { project -> sharedVersion.each { key, value -> project.ext.set(key, value) } }
+
+include 'common'
+include 'frames'
+include 'neoforge'
+include 'fabric'

@@ -1,0 +1,39 @@
+package com.exoticworlds.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+
+import net.minecraft.world.level.levelgen.DensityFunction;
+
+// A rarity-divided coordinate is no block position, so the noise gets the raw X and Z and folds them itself; Y does not wrap.
+@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$WeirdScaledSampler")
+public class DensityFunctionsWeirdScaledSamplerMixin {
+    @WrapOperation(
+            method = "transform",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/levelgen/DensityFunction$NoiseHolder;getValue(DDD)D"))
+    private double exotic_worlds$periodicRaritySample(
+            DensityFunction.NoiseHolder noiseHolder,
+            double scaledX,
+            double scaledY,
+            double scaledZ,
+            Operation<Double> original,
+            @Local(argsOnly = true) DensityFunction.FunctionContext context,
+            @Local(ordinal = 1) double rarity) {
+        Context generation = GenerationFoldContext.getContext();
+        if (!generation.getFold().isWrapped()) {
+            return original.call(noiseHolder, scaledX, scaledY, scaledZ);
+        }
+
+        try (Context.ScaleScope scope = generation.withScale(1.0 / rarity)) {
+            return original.call(noiseHolder, (double) context.blockX(), scaledY, (double) context.blockZ());
+        }
+    }
+}
