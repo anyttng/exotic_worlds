@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.supplementaries.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.supplementaries.SupplementariesMixinPlugin",
+  "mixins": [
+    "AntiqueMapHolderSeatMixin",
+    "BellowsGapSeatMixin",
+    "EndermanSkullWatchSeatMixin",
+    "PignataRopeHoldSeatMixin",
+    "PistonCooperatorEventSeatMixin",
+    "PistonCooperatorSeatMixin",
+    "PlundererCannonAimSeatMixin",
+    "PulleyCooperatorSeatMixin",
+    "RedMerchantWanderTargetSeatMixin",
+    "SignPostCompassTargetSeatMixin",
+    "SpringLauncherPushSeatMixin",
+    "StructureLocatorSeamMixin",
+    "TurnTableOffsetSeatMixin",
+    "UseCannonGoalSeatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.freeterraforged.preview.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.freeterraforged.preview.FreeTerraForgedPreviewMixinPlugin",
+  "client": [
+    "IPreviewHandlerMixin",
+    "PreGenContextMixin",
+    "PresetEditorPageMixin",
+    "PreviewEdgesMixin",
+    "PreviewHandleMixin",
+    "PreviewMapMixin",
+    "PreviewSpawnMixin",
+    "PreviewStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

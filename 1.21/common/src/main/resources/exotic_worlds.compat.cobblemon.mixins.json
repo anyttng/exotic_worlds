@@ -1,0 +1,37 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.cobblemon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.cobblemon.CobblemonMixinPlugin",
+  "mixins": [
+    "BerryBushHarvestMixin",
+    "BerryBushWalkMixin",
+    "BlockDistanceMixin",
+    "CanSeeAimMixin",
+    "ChallengeProximityMixin",
+    "EnderPearlLookMixin",
+    "EntityTraceMixin",
+    "FleeDistanceMixin",
+    "FlowerPathMixin",
+    "FollowWalkTargetMixin",
+    "HabitatRangeMixin",
+    "HiveSideOrderMixin",
+    "HoneyHoverMixin",
+    "InteractionRangeMixin",
+    "NpcMeleeMixin",
+    "PCLinkRangeMixin",
+    "PastureLinkRangeMixin",
+    "PastureTetherMixin",
+    "PollinateHoverMixin",
+    "RiderEyeSeatMixin",
+    "SendAroundRangeMixin",
+    "SendOutPositionMixin",
+    "SpawnSpacingMixin",
+    "TetherBoxMixin",
+    "WanderCenterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
