@@ -1,0 +1,50 @@
+package com.exoticworlds.mixin;
+
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+import com.exoticworlds.engine.net.PacketTranslator;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
+import io.netty.channel.ChannelFutureListener;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+
+@Mixin(Connection.class)
+public class ConnectionMixin {
+    @Shadow
+    public @Nullable PacketListener getPacketListener() {
+        throw new AssertionError();
+    }
+
+    @WrapMethod(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;Z)V")
+    private void exotic_worlds$translateOutgoing(Packet<?> packet, @Nullable ChannelFutureListener listener, boolean flush,
+            Operation<Void> original) {
+        ServerPlayer player = exotic_worlds$playerOf(this.getPacketListener());
+        if (player == null) {
+            original.call(packet, listener, flush);
+            return;
+        }
+
+        original.call(PacketTranslator.toClient(packet, player), listener, flush);
+    }
+
+    @ModifyVariable(method = "channelRead0", at = @At("HEAD"), argsOnly = true)
+    private Packet<?> exotic_worlds$translateIncoming(Packet<?> packet) {
+        ServerPlayer player = exotic_worlds$playerOf(this.getPacketListener());
+        return player == null ? packet : PacketTranslator.toServer(packet, player);
+    }
+
+    @Unique
+    private static @Nullable ServerPlayer exotic_worlds$playerOf(@Nullable PacketListener listener) {
+        return listener instanceof ServerGamePacketListenerImpl gameListener ? gameListener.player : null;
+    }
+}

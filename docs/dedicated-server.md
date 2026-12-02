@@ -31,7 +31,7 @@ WorldWeaver, the library behind BetterEnd and BetterNether, replaces `level-type
 
 ## Custom sizes
 
-Two ready packs sit next to this page. [`datapacks/torus/`](datapacks/torus) loops both axes, and [`datapacks/cylinder/`](datapacks/cylinder) loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy the folder into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
+Ready packs sit next to this page in [`datapacks/`](datapacks), one folder for each game version (`1.21.1`, `26.1.2`, `26.2`, `26.3`). In each of them `torus/` loops both axes, and `cylinder/` loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy `torus/` or `cylinder/` from the folder of your game version into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
 
 For a size outside the preset spread, define your own world preset in a datapack:
 
@@ -59,7 +59,7 @@ The `world/` folder does not exist yet on a fresh server. Create it with just th
 }
 ```
 
-121 is the data pack format of Minecraft 26.3. For another game version, read `pack_version.data_major` out of the `version.json` inside the game jar.
+121 is the data pack format of Minecraft 26.3. For another game version, copy `pack.mcmeta` from the ready pack of that version.
 
 `my_toroidal.json` carries the `tiny` configuration. In the `exotic_worlds:shape` object of each generator, `id` names the shape, `exotic_worlds:torus` or `exotic_worlds:cylinder`, and `wrapping` gives its bounds, which you change per dimension.
 

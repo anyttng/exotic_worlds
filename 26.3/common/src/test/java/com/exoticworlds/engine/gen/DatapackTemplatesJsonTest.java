@@ -30,6 +30,7 @@ import net.minecraft.server.packs.PackType;
 
 class DatapackTemplatesJsonTest {
     private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
+    private static final String MINECRAFT_VERSION_PROPERTY = "toroidal.minecraftVersion";
     private static final String TEMPLATE_DIR = "docs/datapacks";
     private static final String PRESET_DIR = "data/my_pack/worldgen/world_preset";
     private static final String PACK_METADATA = "pack.mcmeta";
@@ -128,7 +129,9 @@ class DatapackTemplatesJsonTest {
     private static Path templateDir(String template) {
         String root = System.getProperty(REPO_ROOT_PROPERTY);
         assertNotNull(root, "the " + REPO_ROOT_PROPERTY + " system property names no repository root");
-        return Path.of(root, TEMPLATE_DIR, template);
+        String minecraftVersion = System.getProperty(MINECRAFT_VERSION_PROPERTY);
+        assertNotNull(minecraftVersion, "the " + MINECRAFT_VERSION_PROPERTY + " system property names no game version");
+        return Path.of(root, TEMPLATE_DIR, minecraftVersion, template);
     }
 
     private static JsonObject readJson(Path path) throws IOException {
