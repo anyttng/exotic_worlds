@@ -289,7 +289,9 @@ dependencies {
 def compatIndexDir = layout.buildDirectory.dir('generated/compat-index')
 def compatIndex = tasks.register('compatIndex') {
     def classesDir = sourceSets.main.java.classesDirectory
-    def compatConfigs = fileTree('src/main/resources') { include 'exotic_worlds.compat.*.mixins.json' }
+    def compatConfigs = sourceSets.main.resources.sourceDirectories.asFileTree.matching {
+        include 'exotic_worlds.compat.*.mixins.json'
+    }
     def outputDir = compatIndexDir
     inputs.dir(classesDir)
     inputs.files(compatConfigs)
