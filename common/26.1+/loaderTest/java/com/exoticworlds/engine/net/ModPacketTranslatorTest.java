@@ -245,6 +245,6 @@ class ModPacketTranslatorTest {
                 new ClientboundLevelParticlesPacket(particle, false, false,
                         SERVER_X, PARTICLE_Y, SERVER_Z, 0.0F, 0.0F, 0.0F, 0.0F, 1),
                 context());
-        return translated.getParticle();
+        return ClientboundPacketFields.getParticle(translated);
     }
 }

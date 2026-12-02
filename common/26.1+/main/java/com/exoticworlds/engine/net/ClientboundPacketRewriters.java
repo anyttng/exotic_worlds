@@ -367,7 +367,7 @@ final class ClientboundPacketRewriters {
     }
 
     static ClientboundOpenSignEditorPacket openSignEditor(ClientboundOpenSignEditorPacket packet, TranslationContext context) {
-        return new ClientboundOpenSignEditorPacket(context.toClient(packet.getPos()), packet.isFrontText());
+        return ClientboundPacketFields.withPos(packet, context.toClient(ClientboundPacketFields.getPos(packet)));
     }
 
     static ClientboundSoundPacket sound(ClientboundSoundPacket packet, TranslationContext context) {
@@ -381,21 +381,17 @@ final class ClientboundPacketRewriters {
 
     static ClientboundLevelParticlesPacket levelParticles(ClientboundLevelParticlesPacket packet, TranslationContext context) {
         Vec3 clientOrigin = context.toClientMeasured(
-                new Vec3(packet.getX(), packet.getY(), packet.getZ()),
-                packet.isOverrideLimiter() ? FORCED_PARTICLE_KIND : PARTICLE_KIND);
-        return new ClientboundLevelParticlesPacket(
-                toClientParticle(context, packet.getParticle(), clientOrigin),
-                packet.isOverrideLimiter(), packet.alwaysShow(),
-                clientOrigin.x, clientOrigin.y, clientOrigin.z,
-                packet.getXDist(), packet.getYDist(), packet.getZDist(), packet.getMaxSpeed(), packet.getCount());
+                ClientboundPacketFields.getOrigin(packet),
+                ClientboundPacketFields.isOverrideLimiter(packet) ? FORCED_PARTICLE_KIND : PARTICLE_KIND);
+        return ClientboundPacketFields.withParticle(packet,
+                toClientParticle(context, ClientboundPacketFields.getParticle(packet), clientOrigin), clientOrigin);
     }
 
     static ClientboundExplodePacket explode(ClientboundExplodePacket packet, TranslationContext context) {
         Vec3 clientCenter = context.toClientMeasured(packet.center(), EXPLOSION_KIND);
-        return new ClientboundExplodePacket(
-                clientCenter, packet.radius(), packet.blockCount(), toClientKnockback(context, packet.playerKnockback()),
+        return ClientboundPacketFields.withPositionedParts(packet, clientCenter,
+                toClientKnockback(context, packet.playerKnockback()),
                 toClientParticle(context, packet.explosionParticle(), clientCenter),
-                packet.explosionSound(),
                 toClientBlockParticles(context, packet.blockParticles(), clientCenter));
     }
 
@@ -450,7 +446,7 @@ final class ClientboundPacketRewriters {
 
     static ClientboundTrackedWaypointPacket trackedWaypoint(ClientboundTrackedWaypointPacket packet, TranslationContext context) {
         if (packet.waypoint() instanceof Vec3iWaypointAccessor waypoint) {
-            BlockPos serverPos = new BlockPos(waypoint.exotic_worlds$getVector());
+            BlockPos serverPos = BlockPos.ZERO.offset(waypoint.exotic_worlds$getVector());
             BlockPos clientPos = context.nearestCopy(serverPos);
             return clientPos.equals(serverPos) ? packet : withWaypoint(packet, context,
                     copy -> ((Vec3iWaypointAccessor) copy).exotic_worlds$setVector(clientPos));
