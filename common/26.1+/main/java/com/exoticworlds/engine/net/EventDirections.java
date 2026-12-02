@@ -40,9 +40,11 @@ final class EventDirections {
             return data;
         }
 
+        if (DirectionalLevelEvents.isCarryingDirection(type)) {
+            return turnedDirection(data, orientation);
+        }
+
         return switch (type) {
-            case LevelEvent.PARTICLES_SHOOT_SMOKE, LevelEvent.PARTICLES_SHOOT_WHITE_SMOKE ->
-                    turnedDirection(data, orientation);
             case LevelEvent.PARTICLES_ELECTRIC_SPARK -> turnedAxis(data, orientation);
             case LevelEvent.PARTICLES_SCULK_CHARGE ->
                     (data & ~FACE_SET_MASK) | turnedFaceSet(data & FACE_SET_MASK, orientation);

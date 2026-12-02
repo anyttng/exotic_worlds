@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.net;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -89,7 +90,7 @@ public final class PacketTranslator {
     private static final StartupRegistry<Class<?>, BiFunction<CustomPacketPayload, TranslationContext, CustomPacketPayload>>
             CHUNK_PAYLOAD_REWRITERS = new StartupRegistry<>("Clientbound chunk payload rewriters");
 
-    private static final Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> TO_CLIENT = Map.ofEntries(
+    private static final Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> TO_CLIENT = withLineRoutes(Map.ofEntries(
             Map.entry(ClientboundLevelChunkWithLightPacket.class, perCopy(ClientboundPacketRewriters::levelChunk)),
             Map.entry(ClientboundLightUpdatePacket.class, perCopy(ClientboundPacketRewriters::lightUpdate)),
             Map.entry(ClientboundForgetLevelChunkPacket.class, rewriter(ClientboundPacketRewriters::forgetChunk)),
@@ -127,7 +128,7 @@ public final class PacketTranslator {
             Map.entry(ClientboundPlayerLookAtPacket.class, rewriter(ClientboundPacketRewriters::playerLookAt)),
             Map.entry(ClientboundDamageEventPacket.class, rewriter(ClientboundPacketRewriters::damageEvent)),
             Map.entry(ClientboundMoveMinecartPacket.class, rewriter(ClientboundPacketRewriters::moveMinecart)),
-            Map.entry(ClientboundCustomPayloadPacket.class, rewriter(PacketTranslator::clientboundPayload)));
+            Map.entry(ClientboundCustomPayloadPacket.class, rewriter(PacketTranslator::clientboundPayload))));
 
     private static final Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> TO_TURNED_CLIENT = Map.of(
             ClientboundMoveEntityPacket.Pos.class, rewriter(EntityPacketTurns::moveEntity),
@@ -296,8 +297,15 @@ public final class PacketTranslator {
         return (Packet<T>) packet;
     }
 
+    private static Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> withLineRoutes(
+            Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> shared) {
+        Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> routes = new HashMap<>(shared);
+        routes.putAll(LinePacketRoutes.CLIENTBOUND);
+        return Map.copyOf(routes);
+    }
+
     @SuppressWarnings("unchecked")
-    private static <P extends Packet<?>> BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter(BiFunction<P, TranslationContext, Packet<?>> typed) {
+    static <P extends Packet<?>> BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter(BiFunction<P, TranslationContext, Packet<?>> typed) {
         return (packet, player) -> typed.apply((P) packet, player);
     }
 

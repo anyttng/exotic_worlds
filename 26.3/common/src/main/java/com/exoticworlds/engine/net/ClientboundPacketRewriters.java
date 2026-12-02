@@ -40,7 +40,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundAddTransientBlockPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
@@ -311,12 +310,6 @@ final class ClientboundPacketRewriters {
     static ClientboundBlockEntityDataPacket blockEntityData(ClientboundBlockEntityDataPacket packet, TranslationContext context) {
         return BlockEntityDataPacketAccessor.exotic_worlds$create(
                 context.toClient(packet.getPos()), packet.getType(), packet.getTag());
-    }
-
-    static ClientboundAddTransientBlockPacket addTransientBlock(ClientboundAddTransientBlockPacket packet, TranslationContext context) {
-        BlockSeat seat = BlockSeat.of(context, packet.getPos());
-        return new ClientboundAddTransientBlockPacket(
-                seat.pos(), seat.orientation().applyToState(packet.getBlockState()));
     }
 
     static ClientboundBlockDestructionPacket blockDestruction(ClientboundBlockDestructionPacket packet, TranslationContext context) {

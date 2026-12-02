@@ -21,11 +21,9 @@ import net.minecraft.world.phys.BlockHitResult;
 
 final class ServerboundPacketRewriters {
     static ServerboundUseItemOnPacket useItemOn(ServerboundUseItemOnPacket packet, TranslationContext context) {
-        BlockHitResult hit = packet.getHitResult();
+        BlockHitResult hit = ServerboundPacketFields.getHitResult(packet);
         BlockHitResult wrapped = SeamHit.reseat(hit, context.toServerOriented(hit.getBlockPos()));
-        return wrapped == hit
-                ? packet
-                : new ServerboundUseItemOnPacket(packet.getHand(), wrapped, packet.getSequence());
+        return wrapped == hit ? packet : ServerboundPacketFields.withHitResult(packet, wrapped);
     }
 
     static ServerboundPlayerActionPacket playerAction(ServerboundPlayerActionPacket packet, TranslationContext context) {
@@ -40,9 +38,7 @@ final class ServerboundPacketRewriters {
     }
 
     static ServerboundSignUpdatePacket signUpdate(ServerboundSignUpdatePacket packet, TranslationContext context) {
-        String[] lines = packet.getLines();
-        return new ServerboundSignUpdatePacket(context.toServer(packet.getPos()),
-                packet.isFrontText(), lines[0], lines[1], lines[2], lines[3]);
+        return ServerboundPacketFields.withPos(packet, context.toServer(ServerboundPacketFields.getPos(packet)));
     }
 
     static ServerboundBlockEntityTagQueryPacket blockEntityTagQuery(ServerboundBlockEntityTagQueryPacket packet, TranslationContext context) {
