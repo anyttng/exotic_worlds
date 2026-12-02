@@ -28,7 +28,6 @@ import com.google.common.base.Suppliers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.PositionAndRotation;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
@@ -71,8 +70,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.PositionMoveRotation;
-import net.minecraft.world.entity.PositionPath;
-import net.minecraft.world.entity.PositionStep;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.level.ChunkPos;
@@ -273,28 +270,15 @@ final class ClientboundPacketRewriters {
 
     static ClientboundEntityPositionSyncPacket entityPositionSync(ClientboundEntityPositionSyncPacket packet,
             TranslationContext context) {
-        PositionPath clientPath = toClientPath(context, packet.position());
-        return new ClientboundEntityPositionSyncPacket(
-                packet.id(), clientPath,
-                EntitySeat.orientationAt(context, clientPath.endPosition()).applyToYaw(packet.yRot()), packet.xRot(),
-                packet.onGround());
-    }
-
-    private static PositionPath toClientPath(TranslationContext context, PositionPath path) {
         PacketReach reach = context.getTrackedReach();
-        return switch (path) {
-            case PositionPath.Linear(Vec3 end) -> PositionPath.of(context.toClient(end, reach));
-            case PositionPath.Stepped(Vec3 _, List<PositionStep> steps) -> PositionPath.stepped(steps.stream()
-                    .map(step -> new PositionStep(context.toClient(step.position(), reach), step.tickOffset()))
-                    .toList());
-        };
+        return EntityMotionForms.movedSync(packet, position -> context.toClient(position, reach),
+                position -> EntitySeat.orientationAt(context, position));
     }
 
     static Packet<?> moveVehicle(ClientboundMoveVehiclePacket packet, TranslationContext context) {
-        PositionAndRotation movingTo = packet.movingTo();
-        Vec3 clientPos = context.toClient(movingTo.position(), context.getTrackedReach());
-        float clientYaw = ClientPosition.orientationAt(context.fold(), clientPos).applyToYaw(movingTo.yRot());
-        return new ClientboundMoveVehiclePacket(PositionAndRotation.of(clientPos, clientYaw, movingTo.xRot()));
+        PacketReach reach = context.getTrackedReach();
+        return EntityMotionForms.movedVehicle(packet, position -> context.toClient(position, reach),
+                position -> ClientPosition.orientationAt(context.fold(), position));
     }
 
     static ClientboundBlockUpdatePacket blockUpdate(ClientboundBlockUpdatePacket packet, TranslationContext context) {

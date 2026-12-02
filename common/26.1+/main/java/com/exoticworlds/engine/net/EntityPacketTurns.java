@@ -11,7 +11,6 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.VecDelta;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -37,10 +36,7 @@ final class EntityPacketTurns {
             return new ClientboundMoveEntityPacket.Rot(packet.entityId, yaw, pitch, packet.isOnGround());
         }
 
-        VecDelta delta = turnedDelta(packet.getPositionDelta(), orientation);
-        return packet.hasRotation()
-                ? new ClientboundMoveEntityPacket.PosRot(packet.entityId, delta, yaw, pitch, packet.isOnGround())
-                : new ClientboundMoveEntityPacket.Pos(packet.entityId, delta, packet.isOnGround());
+        return EntityMotionForms.turnedMove(packet, orientation, yaw, pitch);
     }
 
     static Packet<?> rotateHead(ClientboundRotateHeadPacket packet, TranslationContext context) {
@@ -94,24 +90,12 @@ final class EntityPacketTurns {
         return entityClass != null && family.isAssignableFrom(entityClass);
     }
 
-    private static VecDelta turnedDelta(VecDelta delta, FoldOrientation orientation) {
-        return switch (delta) {
-            case VecDelta.Linear(short xa, short ya, short za) ->
-                    new VecDelta.Linear(turnedX(xa, za, orientation), ya, turnedZ(xa, za, orientation));
-            case VecDelta.Stepped(var steps) -> new VecDelta.Stepped(steps.stream()
-                    .map(step -> new VecDelta.Stepped.DeltaStep(
-                            turnedX(step.xa(), step.za(), orientation), step.ya(),
-                            turnedZ(step.xa(), step.za(), orientation), step.ticks()))
-                    .toList());
-        };
-    }
-
-    private static short turnedX(short xa, short za, FoldOrientation orientation) {
+    static short turnedX(short xa, short za, FoldOrientation orientation) {
         short source = orientation.isSwappingAxes() ? za : xa;
         return orientation.isXFlipped() ? reversed(source) : source;
     }
 
-    private static short turnedZ(short xa, short za, FoldOrientation orientation) {
+    static short turnedZ(short xa, short za, FoldOrientation orientation) {
         short source = orientation.isSwappingAxes() ? xa : za;
         return orientation.isZFlipped() ? reversed(source) : source;
     }

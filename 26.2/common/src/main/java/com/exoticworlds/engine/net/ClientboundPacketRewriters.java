@@ -270,20 +270,15 @@ final class ClientboundPacketRewriters {
 
     static ClientboundEntityPositionSyncPacket entityPositionSync(ClientboundEntityPositionSyncPacket packet,
             TranslationContext context) {
-        PositionMoveRotation values = packet.values();
-        Vec3 clientPos = context.toClient(values.position(), context.getTrackedReach());
-        FoldOrientation orientation = EntitySeat.orientationAt(context, clientPos);
-        return new ClientboundEntityPositionSyncPacket(
-                packet.id(),
-                new PositionMoveRotation(clientPos, orientation.applyToDelta(values.deltaMovement()),
-                        orientation.applyToYaw(values.yRot()), values.xRot()),
-                packet.onGround());
+        PacketReach reach = context.getTrackedReach();
+        return EntityMotionForms.movedSync(packet, position -> context.toClient(position, reach),
+                position -> EntitySeat.orientationAt(context, position));
     }
 
     static Packet<?> moveVehicle(ClientboundMoveVehiclePacket packet, TranslationContext context) {
-        Vec3 clientPos = context.toClient(packet.position(), context.getTrackedReach());
-        float clientYaw = ClientPosition.orientationAt(context.fold(), clientPos).applyToYaw(packet.yRot());
-        return new ClientboundMoveVehiclePacket(clientPos, clientYaw, packet.xRot());
+        PacketReach reach = context.getTrackedReach();
+        return EntityMotionForms.movedVehicle(packet, position -> context.toClient(position, reach),
+                position -> ClientPosition.orientationAt(context.fold(), position));
     }
 
     static ClientboundBlockUpdatePacket blockUpdate(ClientboundBlockUpdatePacket packet, TranslationContext context) {
