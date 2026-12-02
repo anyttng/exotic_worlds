@@ -48,6 +48,7 @@ sharedFolders.each { name ->
             sourceRoots << findGeneration(compat)
         }
 sourceRoots = sourceRoots.findAll { it != null && it.directory }
+ext.lineSourceRoots = sourceRoots
 
 sourceSets {
     main {

@@ -221,7 +221,7 @@ neoForge.addModdingDependenciesTo(sourceSets.test)
 apply from: rootProject.file('../line-sources.gradle')
 
 sourceSets.test.java.srcDir 'src/testFixtures/java'
-sourceSets.test.java.srcDir rootProject.file('../common/src/testFixtures/java')
+lineSourceRoots.each { root -> sourceSets.test.java.srcDir new File(root, 'testFixtures/java') }
 
 dependencies {
     testCompileOnly rootProject.ext.ascendiaCoreModule
