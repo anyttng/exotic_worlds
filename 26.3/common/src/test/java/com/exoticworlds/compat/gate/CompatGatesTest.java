@@ -33,7 +33,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 class CompatGatesTest {
-    private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
+    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
     private static final String RESOURCES = "common/src/main/resources";
     private static final String COMPAT_CONFIGS = "exotic_worlds.compat.*.mixins.json";
     private static final String PLUGIN_KEY = "plugin";
@@ -106,7 +106,7 @@ class CompatGatesTest {
     static List<Path> configs() throws IOException {
         List<Path> configs = new ArrayList<>();
         try (DirectoryStream<Path> found = Files.newDirectoryStream(
-                Path.of(System.getProperty(REPO_ROOT_PROPERTY)).resolve(RESOURCES), COMPAT_CONFIGS)) {
+                Path.of(System.getProperty(LINE_ROOT_PROPERTY)).resolve(RESOURCES), COMPAT_CONFIGS)) {
             found.forEach(configs::add);
         }
 
@@ -145,7 +145,7 @@ class CompatGatesTest {
 
     @Test
     void theSharedBetterEndGateAdmitsTheOriginalBuildToo() throws Exception {
-        Path config = Path.of(System.getProperty(REPO_ROOT_PROPERTY)).resolve(RESOURCES).resolve(BETTER_END_CONFIG);
+        Path config = Path.of(System.getProperty(LINE_ROOT_PROPERTY)).resolve(RESOURCES).resolve(BETTER_END_CONFIG);
         assertAdmittedOnTheOriginalBetterEnd(read(config), config);
     }
 

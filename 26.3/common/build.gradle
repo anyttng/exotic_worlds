@@ -338,7 +338,8 @@ test {
     // The working directory is not the module, so a test that writes a report is told where the module's reports go.
     systemProperty 'toroidal.reports', layout.buildDirectory.dir('reports').get().asFile.absolutePath
     // The datapack templates under docs/ are not on the classpath, so the test that gates them is given the repo root.
-    systemProperty 'toroidal.repoRoot', rootDir.absolutePath
+    systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
+    systemProperty 'toroidal.lineRoot', rootDir.absolutePath
     FileCollection betterEndOriginalJars = configurations.betterEndOriginal
     inputs.files(betterEndOriginalJars)
     jvmArgumentProviders.add({ ['-Dtoroidal.betterEndOriginal=' + betterEndOriginalJars.asPath] } as CommandLineArgumentProvider)

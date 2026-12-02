@@ -36,7 +36,7 @@ subprojects {
     repositories {
         ivy {
             name = 'AscendiaCore'
-            url = rootProject.file('../ascendia-core/build/libs')
+            url = rootProject.file('../../ascendia-core/26.3/build/libs')
             patternLayout {
                 artifact "[artifact]-[revision]+mc${minecraft_version}.[ext]"
             }

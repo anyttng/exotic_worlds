@@ -35,7 +35,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 class UnreachedMembersTest {
-    private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
+    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
     private static final List<String> MAIN_CLASS_ROOTS = List.of("common/build/classes/java/main",
             "frames/build/classes/java/main", "neoforge/build/classes/java/main", "fabric/build/classes/java/main");
     private static final List<String> TEST_CLASS_ROOTS = List.of("common/build/classes/java/test",
@@ -81,7 +81,7 @@ class UnreachedMembersTest {
 
     @Test
     void noMainMemberIsCalledByTestsAlone() throws IOException {
-        Path root = repositoryRoot();
+        Path root = lineRoot();
         Map<String, ClassNode> mainClasses = readClasses(root, MAIN_CLASS_ROOTS);
         Map<String, ClassNode> testClasses = readClasses(root, TEST_CLASS_ROOTS);
         Map<String, ClassNode> allClasses = new HashMap<>(testClasses);
@@ -233,10 +233,10 @@ class UnreachedMembersTest {
         }
     }
 
-    private static Path repositoryRoot() {
-        String repositoryRoot = System.getProperty(REPO_ROOT_PROPERTY);
-        assertNotNull(repositoryRoot, "the " + REPO_ROOT_PROPERTY + " system property names no repository root");
-        return Path.of(repositoryRoot);
+    private static Path lineRoot() {
+        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
+        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
+        return Path.of(lineRoot);
     }
 
     private static String topLevelOf(String owner) {
