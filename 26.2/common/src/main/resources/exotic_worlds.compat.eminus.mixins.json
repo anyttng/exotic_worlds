@@ -1,0 +1,43 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.eminus.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.eminus.EminusMixinPlugin",
+  "client": [
+    "BeamPassMixin",
+    "BeamSetMixin",
+    "BiomeWindowAccessor",
+    "CellCacheMixin",
+    "CellMergerMixin",
+    "ClientSessionMixin",
+    "ColumnCoverageHoldsMixin",
+    "ColumnCoverageMissingMixin",
+    "ColumnCoverageMixin",
+    "DimensionRuntimeBeamsMixin",
+    "DimensionRuntimeMixin",
+    "FarRendererMixin",
+    "GameHandlesMixin",
+    "IngestServiceBiomeMixin",
+    "MeshServiceFailuresMixin",
+    "MeshServiceFillRequestMixin",
+    "MeshServiceMixin",
+    "NodeTableMixin",
+    "PipelineSpecMixin",
+    "SaveImportMixin",
+    "SaveImportTileRunMixin",
+    "SavedChunkMixin",
+    "SavedColumnMixin",
+    "ServerSaveMixin",
+    "ShaderManagerConfigsMixin",
+    "TreeChangesMixin",
+    "TreeManagerMixin",
+    "TreeNodeAccessor",
+    "TreeRootsMixin",
+    "TreeTraversalMixin",
+    "TreeTraversalWaitingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

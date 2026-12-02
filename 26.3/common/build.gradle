@@ -340,6 +340,7 @@ test {
     // The datapack templates under docs/ are not on the classpath, so the test that gates them is given the repo root.
     systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
     systemProperty 'toroidal.lineRoot', rootDir.absolutePath
+    systemProperty 'toroidal.minecraftVersion', minecraft_version
     FileCollection betterEndOriginalJars = configurations.betterEndOriginal
     inputs.files(betterEndOriginalJars)
     jvmArgumentProviders.add({ ['-Dtoroidal.betterEndOriginal=' + betterEndOriginalJars.asPath] } as CommandLineArgumentProvider)

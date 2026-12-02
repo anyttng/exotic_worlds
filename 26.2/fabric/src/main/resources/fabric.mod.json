@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "exotic_worlds",
+  "version": "${version}",
+  "name": "Exotic Worlds",
+  "description": "Circumnavigate the world — walk, sail or fly past the border and come out on the far side. No walls, no teleports, one seamless world.",
+  "authors": [
+    "Anyttng"
+  ],
+  "license": "PolyForm-Shield-1.0.0",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.exoticworlds.ExoticWorldsFabric"
+    ],
+    "client": [
+      "com.exoticworlds.client.ExoticWorldsFabricClient"
+    ],
+    "modmenu": [
+      "com.exoticworlds.client.ExoticWorldsModMenu"
+    ]
+  },
+  "mixins": [
+    "exotic_worlds.mixins.json",
+    "exotic_worlds.shape.mixins.json",
+    "exotic_worlds.migration.mixins.json",
+    "exotic_worlds.fabric.mixins.json",
+    "exotic_worlds.compat.journeymap.mixins.json",
+    "exotic_worlds.compat.xaero.mixins.json",
+    "exotic_worlds.compat.c2me.mixins.json",
+    "exotic_worlds.compat.distanthorizons.mixins.json",
+    "exotic_worlds.compat.terrablender.mixins.json",
+    "exotic_worlds.compat.scalablelux.mixins.json",
+    "exotic_worlds.compat.biolith.mixins.json",
+    "exotic_worlds.compat.wover.mixins.json",
+    "exotic_worlds.compat.wover.ambertation.mixins.json",
+    "exotic_worlds.compat.ultraterraforged.mixins.json",
+    "exotic_worlds.compat.ultraterraforged.preview.mixins.json",
+    "exotic_worlds.compat.betterend.mixins.json",
+    "exotic_worlds.compat.betterend.betterx.mixins.json",
+    "exotic_worlds.compat.betterend.ambertation.mixins.json",
+    "exotic_worlds.compat.sodium.mixins.json",
+    "exotic_worlds.compat.simpleatlas.mixins.json",
+    "exotic_worlds.compat.seedviewer.mixins.json",
+    "exotic_worlds.compat.lithium.mixins.json",
+    "exotic_worlds.compat.eminus.mixins.json",
+    "exotic_worlds.compat.mapfrontiers.mixins.json",
+    "exotic_worlds.compat.ultimatemapatlases.mixins.json",
+    "exotic_worlds.compat.immersiveoverlays.mixins.json",
+    "exotic_worlds.compat.naturaltemperature.mixins.json",
+    "exotic_worlds.compat.lithostitched.mixins.json",
+    "exotic_worlds.compat.tectonic.mixins.json",
+    "exotic_worlds.compat.adlods.mixins.json",
+    "exotic_worlds.compat.create.mixins.json"
+  ],
+  "accessWidener": "exotic_worlds.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "26.2",
+    "ascendia_core": ">=${ascendia_core_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "breaks": {
+    "journeymap": "<${journeymap_min_version}",
+    "c2me": "<${c2me_min_version}",
+    "eminus": "<${eminus_min_version}"
+  }
+}
