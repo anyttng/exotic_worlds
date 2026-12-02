@@ -1,0 +1,65 @@
+def repoRoot = rootProject.file('..')
+def lineVersion = project.minecraft_version as String
+def generationMark = '+'
+def sharedFolders = ['common', 'game-bridge']
+def compatFolder = 'compat'
+def compatShared = 'common'
+def compatLines = 'lines.properties'
+
+def compareVersions = { String left, String right ->
+    def leftParts = left.tokenize('.').collect { it as int }
+    def rightParts = right.tokenize('.').collect { it as int }
+    for (int i = 0; i < Math.max(leftParts.size(), rightParts.size()); i++) {
+        int order = (i < leftParts.size() ? leftParts[i] : 0) <=> (i < rightParts.size() ? rightParts[i] : 0)
+        if (order != 0) {
+            return order
+        }
+    }
+    return 0
+}
+
+def findGeneration = { File folder ->
+    def generations = (folder.listFiles() ?: [] as File[]).findAll { candidate ->
+        candidate.directory && candidate.name.endsWith(generationMark)
+                && compareVersions(candidate.name - generationMark, lineVersion) <= 0
+    }
+    return generations.max { a, b -> compareVersions(a.name - generationMark, b.name - generationMark) }
+}
+
+def isServingLine = { File compat ->
+    def lines = new Properties()
+    new File(compat, compatLines).withInputStream { lines.load(it) }
+    def from = lines.getProperty('from')
+    def until = lines.getProperty('until')
+    return compareVersions(from, lineVersion) <= 0 && (until == null || compareVersions(lineVersion, until) <= 0)
+}
+
+def sourceRoots = []
+sharedFolders.each { name ->
+    def folder = new File(repoRoot, name)
+    sourceRoots << new File(folder, 'src')
+    sourceRoots << findGeneration(folder)
+}
+(new File(repoRoot, compatFolder).listFiles() ?: [] as File[])
+        .findAll { it.directory && isServingLine(it) }
+        .sort { it.name }
+        .each { compat ->
+            sourceRoots << new File(compat, "$compatShared/src")
+            sourceRoots << findGeneration(compat)
+        }
+sourceRoots = sourceRoots.findAll { it != null && it.directory }
+
+sourceSets {
+    main {
+        sourceRoots.each { root ->
+            java.srcDir new File(root, 'main/java')
+            resources.srcDir new File(root, 'main/resources')
+        }
+    }
+    test {
+        sourceRoots.each { root ->
+            java.srcDir new File(root, 'test/java')
+            resources.srcDir new File(root, 'test/resources')
+        }
+    }
+}

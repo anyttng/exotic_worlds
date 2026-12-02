@@ -218,7 +218,10 @@ dependencies {
 }
 
 neoForge.addModdingDependenciesTo(sourceSets.test)
+apply from: rootProject.file('../line-sources.gradle')
+
 sourceSets.test.java.srcDir 'src/testFixtures/java'
+sourceSets.test.java.srcDir rootProject.file('../common/src/testFixtures/java')
 
 dependencies {
     testCompileOnly rootProject.ext.ascendiaCoreModule
@@ -341,6 +344,8 @@ test {
     systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
     systemProperty 'toroidal.lineRoot', rootDir.absolutePath
     systemProperty 'toroidal.minecraftVersion', minecraft_version
+    systemProperty 'toroidal.javaDirs', sourceSets.main.java.srcDirs.join(File.pathSeparator)
+    systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
     FileCollection betterEndOriginalJars = configurations.betterEndOriginal
     inputs.files(betterEndOriginalJars)
     jvmArgumentProviders.add({ ['-Dtoroidal.betterEndOriginal=' + betterEndOriginalJars.asPath] } as CommandLineArgumentProvider)

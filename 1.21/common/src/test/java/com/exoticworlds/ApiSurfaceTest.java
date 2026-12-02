@@ -1,7 +1,6 @@
 package com.exoticworlds;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -23,8 +22,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ApiSurfaceTest {
-    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final String SOURCE_ROOT = "common/src/main/java";
     private static final String API_PACKAGE = "com.exoticworlds.api";
     private static final String API_PREFIX = API_PACKAGE + ".";
     private static final String MOD_PREFIX = "com.exoticworlds.";
@@ -130,10 +127,20 @@ class ApiSurfaceTest {
     }
 
     private static List<Class<?>> publicApiTypes() throws IOException {
-        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
-        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
+        String apiPath = API_PACKAGE.replace('.', '/');
+        List<Class<?>> types = new ArrayList<>();
+        for (Path javaDir : LineSourceDirs.getJavaDirs()) {
+            Path root = javaDir.resolve(apiPath);
+            if (Files.isDirectory(root)) {
+                types.addAll(publicTypesUnder(root));
+            }
+        }
 
-        Path root = Path.of(lineRoot, SOURCE_ROOT, API_PACKAGE.replace('.', '/'));
+        assertFalse(types.isEmpty(), "no public type found under " + apiPath);
+        return types;
+    }
+
+    private static List<Class<?>> publicTypesUnder(Path root) throws IOException {
         List<Class<?>> types = new ArrayList<>();
         try (Stream<Path> files = Files.walk(root)) {
             for (Path file : files.toList()) {
@@ -148,8 +155,6 @@ class ApiSurfaceTest {
                 }
             }
         }
-
-        assertFalse(types.isEmpty(), "no public type found under " + root);
         return types;
     }
 

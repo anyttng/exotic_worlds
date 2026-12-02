@@ -32,9 +32,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import com.exoticworlds.LineSourceDirs;
+
 class CompatGatesTest {
-    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final String RESOURCES = "common/src/main/resources";
     private static final String COMPAT_CONFIGS = "exotic_worlds.compat.*.mixins.json";
     private static final String PLUGIN_KEY = "plugin";
     private static final String PACKAGE_KEY = "package";
@@ -105,12 +105,13 @@ class CompatGatesTest {
 
     static List<Path> configs() throws IOException {
         List<Path> configs = new ArrayList<>();
-        try (DirectoryStream<Path> found = Files.newDirectoryStream(
-                Path.of(System.getProperty(LINE_ROOT_PROPERTY)).resolve(RESOURCES), COMPAT_CONFIGS)) {
-            found.forEach(configs::add);
+        for (Path resourceDir : LineSourceDirs.getResourceDirs()) {
+            try (DirectoryStream<Path> found = Files.newDirectoryStream(resourceDir, COMPAT_CONFIGS)) {
+                found.forEach(configs::add);
+            }
         }
 
-        assertTrue(!configs.isEmpty(), "no compat config found under " + RESOURCES);
+        assertTrue(!configs.isEmpty(), "no compat config found in the line's resource dirs");
         return configs;
     }
 
@@ -145,7 +146,8 @@ class CompatGatesTest {
 
     @Test
     void theSharedBetterEndGateAdmitsTheOriginalBuildToo() throws Exception {
-        Path config = Path.of(System.getProperty(LINE_ROOT_PROPERTY)).resolve(RESOURCES).resolve(BETTER_END_CONFIG);
+        Path config = LineSourceDirs.findResource(BETTER_END_CONFIG)
+                .orElseThrow(() -> new AssertionError(BETTER_END_CONFIG + " is in no resource dir of the line"));
         assertAdmittedOnTheOriginalBetterEnd(read(config), config);
     }
 

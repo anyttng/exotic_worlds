@@ -31,9 +31,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import com.exoticworlds.LineSourceDirs;
+
 class MixinTargetFrameCostScan {
-    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final String RESOURCES = "common/src/main/resources";
     private static final String CONFIGS = "exotic_worlds*.mixins.json";
     private static final String PACKAGE_KEY = "package";
     private static final List<String> MIXIN_LIST_KEYS = List.of("mixins", "client", "server");
@@ -67,7 +67,7 @@ class MixinTargetFrameCostScan {
 
         ClassLoader loader = MixinTargetFrameCostScan.class.getClassLoader();
         Map<String, Set<String>> targets = targets(loader);
-        assertTrue(!targets.isEmpty(), "no mixin of the configs under " + RESOURCES + " is on this runtime");
+        assertTrue(!targets.isEmpty(), "no mixin of the line's configs is on this runtime");
         List<Measured> measured = new ArrayList<>();
         List<String> absent = new ArrayList<>();
         List<String> unmeasured = new ArrayList<>();
@@ -156,12 +156,13 @@ class MixinTargetFrameCostScan {
 
     private static List<Path> configs() throws IOException {
         List<Path> configs = new ArrayList<>();
-        try (DirectoryStream<Path> found = Files.newDirectoryStream(
-                Path.of(System.getProperty(LINE_ROOT_PROPERTY)).resolve(RESOURCES), CONFIGS)) {
-            found.forEach(configs::add);
+        for (Path resourceDir : LineSourceDirs.getResourceDirs()) {
+            try (DirectoryStream<Path> found = Files.newDirectoryStream(resourceDir, CONFIGS)) {
+                found.forEach(configs::add);
+            }
         }
 
-        assertTrue(!configs.isEmpty(), "no mixin config found under " + RESOURCES);
+        assertTrue(!configs.isEmpty(), "no mixin config found in the line's resource dirs");
         return configs;
     }
 
