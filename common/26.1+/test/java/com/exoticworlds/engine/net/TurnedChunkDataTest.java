@@ -10,11 +10,11 @@ import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.engine.gen.WorldgenLookups;
 import com.mojang.serialization.Lifecycle;
 
 import io.netty.buffer.Unpooled;
@@ -26,18 +26,18 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData.BlockEntityInfo;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -63,13 +63,17 @@ class TurnedChunkDataTest {
     private static final List<ResourceKey<Biome>> BIOME_KEYS = List.of(Biomes.PLAINS, Biomes.DESERT, Biomes.OCEAN);
 
     private static final HolderLookup.RegistryLookup<Biome> VANILLA_BIOMES =
-            VanillaRegistries.createWorldLookup().lookupOrThrow(Registries.BIOME);
+            WorldgenLookups.create().lookupOrThrow(Registries.BIOME);
 
     private static final MappedRegistry<Biome> BIOMES = biomeRegistry();
 
-    private static final RegistryAccess REGISTRIES = new RegistryAccess.ImmutableRegistryAccess(List.of(BIOMES));
+    private static final RegistryAccess REGISTRIES =
+            new RegistryAccess.ImmutableRegistryAccess(List.of(BIOMES, BuiltInRegistries.BLOCK_ENTITY_TYPE));
 
     private static final PalettedContainerFactory CONTAINERS = PalettedContainerFactory.create(REGISTRIES);
+
+    private static final BlockEntityType<?> CHEST =
+            BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("chest"));
 
     private static final int SENT_SECTIONS = 2;
     private static final int SENT_HEIGHT_BITS = 6;
@@ -146,11 +150,10 @@ class TurnedChunkDataTest {
         heights.set(SENT_Z * BLOCK_WIDTH + SENT_X, SENT_HEIGHT);
         Map<Heightmap.Types, long[]> heightmaps = new EnumMap<>(Heightmap.Types.class);
         heightmaps.put(Heightmap.Types.WORLD_SURFACE, heights.getRaw());
-        return new ClientboundLevelChunkPacketData(
-                heightmaps,
-                vanillaBuffer(List.of(mixedSection(), new LevelChunkSection(CONTAINERS))),
-                List.of(new BlockEntityInfo((byte) (SENT_X << 4 | SENT_Z), SENT_Y, BlockEntityTypes.CHEST,
-                        Optional.empty())));
+        byte[] sections = vanillaBuffer(List.of(mixedSection(), new LevelChunkSection(CONTAINERS)));
+        List<ChunkDataParts.BlockEntityRow> blockEntities =
+                List.of(new ChunkDataParts.BlockEntityRow((byte) (SENT_X << 4 | SENT_Z), SENT_Y, CHEST, null));
+        return ChunkPacketForms.toData(new ChunkDataParts(heightmaps, sections, blockEntities), REGISTRIES);
     }
 
     @Test
@@ -176,16 +179,18 @@ class TurnedChunkDataTest {
         int seatX = orientation.applyToLocalX(SENT_X, SENT_Z, BLOCK_WIDTH);
         int seatZ = orientation.applyToLocalZ(SENT_X, SENT_Z, BLOCK_WIDTH);
 
-        List<BlockPos> blockEntities = new ArrayList<>();
-        turned.forEachBlockEntityTag(0, 0, (pos, type, tag) -> blockEntities.add(pos.immutable()));
+        ChunkDataParts parts = ChunkPacketForms.toParts(turned, REGISTRIES);
+        List<BlockPos> blockEntities = parts.blockEntities().stream()
+                .map(row -> new BlockPos(row.packedXZ() >> 4 & BLOCK_WIDTH - 1, row.y(), row.packedXZ() & BLOCK_WIDTH - 1))
+                .toList();
         assertEquals(List.of(new BlockPos(seatX, SENT_Y, seatZ)), blockEntities,
                 orientation + " misplaced the block entity");
 
         SimpleBitStorage heights = new SimpleBitStorage(SENT_HEIGHT_BITS, HEIGHTMAP_CELLS,
-                turned.getHeightmaps().get(Heightmap.Types.WORLD_SURFACE));
+                parts.heightmaps().get(Heightmap.Types.WORLD_SURFACE));
         assertEquals(SENT_HEIGHT, heights.get(seatZ * BLOCK_WIDTH + seatX), orientation + " misplaced the height");
 
-        List<LevelChunkSection> sections = TurnedChunkData.read(turned.buffer, CONTAINERS);
+        List<LevelChunkSection> sections = TurnedChunkData.read(parts.sections(), CONTAINERS);
         assertSame(orientation.applyToState(stateAt(SENT_X, SENT_Y, SENT_Z)),
                 sections.getFirst().getBlockState(seatX, SENT_Y, seatZ), orientation + " misplaced the block");
     }
@@ -294,8 +299,8 @@ class TurnedChunkDataTest {
     }
 
     private static ClientboundLightUpdatePacketData sentLight() {
-        return new ClientboundLightUpdatePacketData(sections(1), sections(2), sections(3), sections(4),
-                List.of(lightLayer(0)), List.of(lightLayer(BLOCK_LIGHT_SHIFT)));
+        return ChunkPacketForms.toData(new LightDataParts(sections(1), sections(2), sections(3), sections(4),
+                List.of(lightLayer(0)), List.of(lightLayer(BLOCK_LIGHT_SHIFT))));
     }
 
     @Test
@@ -318,14 +323,15 @@ class TurnedChunkDataTest {
                 continue;
             }
 
-            ClientboundLightUpdatePacketData sent = sentLight();
-            ClientboundLightUpdatePacketData turned = TurnedChunkData.turned(sent, orientation);
+            ClientboundLightUpdatePacketData sentData = sentLight();
+            LightDataParts sent = ChunkPacketForms.toParts(sentData);
+            LightDataParts turned = ChunkPacketForms.toParts(TurnedChunkData.turned(sentData, orientation));
             int[] seats = orientation.localIndexTable(BLOCK_WIDTH);
 
-            assertSame(sent.skyYMask(), turned.skyYMask(), orientation + " changed the sky mask");
-            assertSame(sent.blockYMask(), turned.blockYMask(), orientation + " changed the block mask");
-            assertSame(sent.emptySkyYMask(), turned.emptySkyYMask(), orientation + " changed the empty sky mask");
-            assertSame(sent.emptyBlockYMask(), turned.emptyBlockYMask(),
+            assertEquals(sent.skyYMask(), turned.skyYMask(), orientation + " changed the sky mask");
+            assertEquals(sent.blockYMask(), turned.blockYMask(), orientation + " changed the block mask");
+            assertEquals(sent.emptySkyYMask(), turned.emptySkyYMask(), orientation + " changed the empty sky mask");
+            assertEquals(sent.emptyBlockYMask(), turned.emptyBlockYMask(),
                     orientation + " changed the empty block mask");
             assertEquals(1, turned.skyUpdates().size(), orientation + " changed the sky layer count");
             assertEquals(1, turned.blockUpdates().size(), orientation + " changed the block layer count");

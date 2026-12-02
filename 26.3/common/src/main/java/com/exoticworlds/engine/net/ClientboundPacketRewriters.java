@@ -102,21 +102,30 @@ final class ClientboundPacketRewriters {
 
     private static final int DEFAULT_BUFFER_CAPACITY = 256;
 
-    static ClientboundLevelChunkWithLightPacket levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
-        ChunkPos serverPos = new ChunkPos(packet.x(), packet.z());
+    static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
+        ChunkPos serverPos = ChunkPacketForms.getPos(packet);
         ChunkPos clientPos = context.toClient(serverPos);
         FoldOrientation orientation = orientation(context, serverPos, clientPos);
-        return new ClientboundLevelChunkWithLightPacket(
-                clientPos.x(), clientPos.z(),
-                TurnedChunkData.turned(packet.chunkData(), orientation, () -> buffer(context).registryAccess()),
-                TurnedChunkData.turned(packet.lightData(), orientation));
+        if (orientation.isIdentity()) {
+            return ChunkPacketForms.movedTo(packet, clientPos);
+        }
+
+        RegistryFriendlyByteBuf target = buffer(context);
+        return ChunkPacketForms.chunkPacket(clientPos,
+                TurnedChunkData.turned(ChunkPacketForms.getChunkData(packet), orientation, target::registryAccess),
+                TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), target);
     }
 
-    static ClientboundLightUpdatePacket lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {
-        ChunkPos serverPos = new ChunkPos(packet.x(), packet.z());
+    static Packet<?> lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {
+        ChunkPos serverPos = ChunkPacketForms.getPos(packet);
         ChunkPos clientPos = context.toClient(serverPos);
-        return new ClientboundLightUpdatePacket(clientPos.x(), clientPos.z(),
-                TurnedChunkData.turned(packet.lightData(), orientation(context, serverPos, clientPos)));
+        FoldOrientation orientation = orientation(context, serverPos, clientPos);
+        if (orientation.isIdentity()) {
+            return ChunkPacketForms.movedTo(packet, clientPos);
+        }
+
+        return ChunkPacketForms.lightPacket(clientPos,
+                TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), buffer(context));
     }
 
     private static FoldOrientation orientation(TranslationContext context, ChunkPos serverPos, ChunkPos clientPos) {

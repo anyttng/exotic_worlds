@@ -11,8 +11,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
-import com.exoticworlds.accessors.ChunkPacketCopy;
-import com.exoticworlds.accessors.ChunkPacketPosition;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.fold.SeamDelta;
@@ -102,46 +100,33 @@ final class ClientboundPacketRewriters {
     private static final int DEFAULT_BUFFER_CAPACITY = 256;
 
     static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
-        ChunkPos serverPos = new ChunkPos(packet.getX(), packet.getZ());
+        ChunkPos serverPos = ChunkPacketForms.getPos(packet);
         ChunkPos clientPos = context.toClient(serverPos);
         FoldOrientation orientation = orientation(context, serverPos, clientPos);
         if (orientation.isIdentity()) {
-            return movedCopy(packet, clientPos);
+            return ChunkPacketForms.movedTo(packet, clientPos);
         }
 
         RegistryFriendlyByteBuf target = buffer(context);
-        target.writeInt(clientPos.x());
-        target.writeInt(clientPos.z());
-        TurnedChunkData.turned(packet.getChunkData(), orientation, target::registryAccess).write(target);
-        TurnedChunkData.turned(packet.getLightData(), orientation).write(target);
-        return ClientboundLevelChunkWithLightPacket.STREAM_CODEC.decode(target);
+        return ChunkPacketForms.chunkPacket(clientPos,
+                TurnedChunkData.turned(ChunkPacketForms.getChunkData(packet), orientation, target::registryAccess),
+                TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), target);
     }
 
     static Packet<?> lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {
-        ChunkPos serverPos = new ChunkPos(packet.getX(), packet.getZ());
+        ChunkPos serverPos = ChunkPacketForms.getPos(packet);
         ChunkPos clientPos = context.toClient(serverPos);
         FoldOrientation orientation = orientation(context, serverPos, clientPos);
         if (orientation.isIdentity()) {
-            return movedCopy(packet, clientPos);
+            return ChunkPacketForms.movedTo(packet, clientPos);
         }
 
-        RegistryFriendlyByteBuf target = buffer(context);
-        target.writeVarInt(clientPos.x());
-        target.writeVarInt(clientPos.z());
-        TurnedChunkData.turned(packet.getLightData(), orientation).write(target);
-        return ClientboundLightUpdatePacket.STREAM_CODEC.decode(target);
+        return ChunkPacketForms.lightPacket(clientPos,
+                TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), buffer(context));
     }
 
     private static FoldOrientation orientation(TranslationContext context, ChunkPos serverPos, ChunkPos clientPos) {
         return context.fold().deckTransformation(serverPos, clientPos).getOrientation();
-    }
-
-    private static Packet<?> movedCopy(Packet<?> packet, ChunkPos clientPos) {
-        Packet<?> copy = ((ChunkPacketCopy) packet).exotic_worlds$copy();
-        ChunkPacketPosition accessor = (ChunkPacketPosition) copy;
-        accessor.exotic_worlds$setX(clientPos.x());
-        accessor.exotic_worlds$setZ(clientPos.z());
-        return copy;
     }
 
     static Packet<?> forgetChunk(ClientboundForgetLevelChunkPacket packet, TranslationContext context) {

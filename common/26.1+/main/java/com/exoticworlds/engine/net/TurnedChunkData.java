@@ -10,23 +10,17 @@ import java.util.function.UnaryOperator;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.FoldOrientation;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -48,14 +42,6 @@ final class TurnedChunkData {
 
     private static final int SECTION_Z_SHIFT = 4;
 
-    private static final StreamCodec<ByteBuf, byte[]> LIGHT_LAYER_CODEC = ByteBufCodecs.byteArray(DataLayer.SIZE);
-
-    static final StreamCodec<ByteBuf, Map<Heightmap.Types, long[]>> HEIGHTMAPS_CODEC = ByteBufCodecs.map(
-            size -> new EnumMap<>(Heightmap.Types.class), Heightmap.Types.STREAM_CODEC, ByteBufCodecs.LONG_ARRAY);
-
-    static final StreamCodec<RegistryFriendlyByteBuf, BlockEntityType<?>> BLOCK_ENTITY_TYPE_CODEC =
-            ByteBufCodecs.registry(Registries.BLOCK_ENTITY_TYPE);
-
     static ClientboundLevelChunkPacketData turned(ClientboundLevelChunkPacketData data, FoldOrientation orientation,
             Supplier<RegistryAccess> registries) {
         if (orientation.isIdentity()) {
@@ -64,35 +50,20 @@ final class TurnedChunkData {
 
         RegistryAccess access = registries.get();
         PalettedContainerFactory containers = PalettedContainerFactory.create(access);
-        RegistryFriendlyByteBuf sent = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
-        data.write(sent);
-        Map<Heightmap.Types, long[]> sentHeightmaps = HEIGHTMAPS_CODEC.decode(sent);
-        byte[] sentSections = new byte[sent.readVarInt()];
-        sent.readBytes(sentSections);
-        List<LevelChunkSection> sections = read(sentSections, containers);
+        ChunkDataParts sent = ChunkPacketForms.toParts(data, access);
+        List<LevelChunkSection> sections = read(sent.sections(), containers);
 
         Map<Heightmap.Types, long[]> heightmaps = new EnumMap<>(Heightmap.Types.class);
-        sentHeightmaps.forEach((type, cells) -> heightmaps.put(type, heightmap(cells, orientation, sections.size())));
+        sent.heightmaps().forEach((type, cells) -> heightmaps.put(type, heightmap(cells, orientation, sections.size())));
 
-        RegistryFriendlyByteBuf turned = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
-        HEIGHTMAPS_CODEC.encode(turned, heightmaps);
-        byte[] turnedSections = write(turnedSections(sections, orientation, containers));
-        turned.writeVarInt(turnedSections.length);
-        turned.writeBytes(turnedSections);
-        copyTurnedBlockEntities(sent, turned, orientation);
-        return new ClientboundLevelChunkPacketData(turned, 0, 0);
-    }
-
-    private static void copyTurnedBlockEntities(RegistryFriendlyByteBuf sent, RegistryFriendlyByteBuf turned,
-            FoldOrientation orientation) {
-        int count = ByteBufCodecs.readCount(sent, Integer.MAX_VALUE);
-        ByteBufCodecs.writeCount(turned, count, Integer.MAX_VALUE);
-        for (int i = 0; i < count; i++) {
-            turned.writeByte(packedXZ(sent.readByte(), orientation));
-            turned.writeShort(sent.readShort());
-            BLOCK_ENTITY_TYPE_CODEC.encode(turned, BLOCK_ENTITY_TYPE_CODEC.decode(sent));
-            turned.writeNbt(sent.readNbt());
+        List<ChunkDataParts.BlockEntityRow> blockEntities = new ArrayList<>(sent.blockEntities().size());
+        for (ChunkDataParts.BlockEntityRow blockEntity : sent.blockEntities()) {
+            blockEntities.add(blockEntity.withPackedXZ(packedXZ(blockEntity.packedXZ(), orientation)));
         }
+
+        return ChunkPacketForms.toData(
+                new ChunkDataParts(heightmaps, write(turnedSections(sections, orientation, containers)), blockEntities),
+                access);
     }
 
     static List<LevelChunkSection> read(byte[] buffer, PalettedContainerFactory containers) {
@@ -179,14 +150,9 @@ final class TurnedChunkData {
         }
 
         int[] seats = orientation.localIndexTable(SECTION_WIDTH_BLOCKS);
-        FriendlyByteBuf turned = new FriendlyByteBuf(Unpooled.buffer());
-        turned.writeBitSet(data.getSkyYMask());
-        turned.writeBitSet(data.getBlockYMask());
-        turned.writeBitSet(data.getEmptySkyYMask());
-        turned.writeBitSet(data.getEmptyBlockYMask());
-        turned.writeCollection(lightLayers(data.getSkyUpdates(), seats), LIGHT_LAYER_CODEC);
-        turned.writeCollection(lightLayers(data.getBlockUpdates(), seats), LIGHT_LAYER_CODEC);
-        return new ClientboundLightUpdatePacketData(turned, 0, 0);
+        LightDataParts sent = ChunkPacketForms.toParts(data);
+        return ChunkPacketForms.toData(
+                sent.withUpdates(lightLayers(sent.skyUpdates(), seats), lightLayers(sent.blockUpdates(), seats)));
     }
 
     private static List<byte[]> lightLayers(List<byte[]> layers, int[] seats) {
