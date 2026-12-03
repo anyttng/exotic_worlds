@@ -22,7 +22,8 @@
     "RegionCoordMixin",
     "RegionImageSetMixin",
     "RegionTileAccessor",
-    "RegionTileMixin"
+    "RegionTileMixin",
+    "RegionTileRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

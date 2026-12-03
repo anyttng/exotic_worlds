@@ -2,6 +2,7 @@ package com.exoticworlds.compat.journeymap.mixin;
 
 import java.awt.geom.Point2D;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -23,33 +24,28 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.exoticworlds.compat.map.WorldCopies;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
-import com.exoticworlds.compat.journeymap.JourneyMapSeamPass;
+import com.exoticworlds.compat.journeymap.JourneyMapSeams;
+import com.exoticworlds.compat.journeymap.JourneyMapView;
+import com.exoticworlds.compat.journeymap.JourneyMapViews;
 
 import journeymap.api.v2.client.util.UIState;
-import journeymap.api.v2.common.Context;
 import journeymap.client.model.map.MapState;
 import journeymap.client.model.map.MapType;
 import journeymap.client.model.region.RegionCoord;
 import journeymap.client.model.region.RegionImageCache;
 import journeymap.client.model.region.RegionImageSet;
-import journeymap.client.render.JmRenderRouter;
 import journeymap.client.render.map.RegionTile;
+import journeymap.client.render.map.Renderer;
 import journeymap.client.render.map.TileGrid;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3x2f;
-import org.joml.Matrix3x2fStack;
 
 @Mixin(targets = "journeymap.client.render.map.MapRenderer", remap = false)
-public abstract class MapRendererMixin implements JourneyMapSeamPass {
+public abstract class MapRendererMixin implements JourneyMapSeams {
     @Unique
     private static final String CENTER = "center(Ljava/io/File;Ljourneymap/client/model/map/MapType;DDI)Z";
 
@@ -95,14 +91,8 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
     public abstract Point2D.Double getBlockPixelInGrid(BlockPos pos);
 
     @Shadow(remap = false)
-    public abstract Context.UI getContext();
-
-    @Shadow(remap = false)
     private void markSurfaceDirty() {
     }
-
-    @Unique
-    private static final int SEAM_ARGB = 0x59FFFFFF;
 
     @Unique
     private static boolean exotic_worlds$isAnchorPass;
@@ -137,7 +127,8 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
             method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;DDFZLjava/util/List;DDLorg/joml/Matrix3x2f;)V",
             at = @At("HEAD"))
     private void exotic_worlds$recordView(CallbackInfo ci) {
-        JourneyMapFold.recordView(this.getContext(), this.centerBlockX, this.centerBlockZ, this.regions.size());
+        JourneyMapFold.recordView(JourneyMapViews.toView(((Renderer) (Object) this).getContext()), this.centerBlockX,
+                this.centerBlockZ, this.regions.size());
     }
 
     @WrapOperation(
@@ -158,7 +149,7 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
     @WrapMethod(method = CENTER)
     private boolean exotic_worlds$foldCenter(File worldDir, MapType mapType, double blockX, double blockZ, int zoom,
             Operation<Boolean> original) {
-        JourneyMapFold.Center center = JourneyMapFold.centerView(this.getUIState().ui, blockX, blockZ, zoom);
+        JourneyMapFold.Center center = JourneyMapFold.centerView(this.exotic_worlds$getView(), blockX, blockZ, zoom);
         return original.call(worldDir, mapType, center.x(), center.z(), center.zoom());
     }
 
@@ -179,18 +170,18 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
         }
 
         Vec3 seated = JourneyMapFold.seatPixel(this.centerBlockX, this.centerBlockZ, blockX, blockZ,
-                JourneyMapFold.getCopies(this.getUIState().ui));
+                JourneyMapFold.getCopies(this.exotic_worlds$getView()));
         return original.call(seated.x, seated.z);
     }
 
     @ModifyVariable(method = MOVE, at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private double exotic_worlds$stopMoveXAtTheEdge(double deltaBlockX) {
-        return JourneyMapFold.moveDelta(this.getUIState().ui, Direction.Axis.X, this.centerBlockX, deltaBlockX, this.zoom);
+        return JourneyMapFold.moveDelta(this.exotic_worlds$getView(), Direction.Axis.X, this.centerBlockX, deltaBlockX, this.zoom);
     }
 
     @ModifyVariable(method = MOVE, at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private double exotic_worlds$stopMoveZAtTheEdge(double deltaBlockZ) {
-        return JourneyMapFold.moveDelta(this.getUIState().ui, Direction.Axis.Z, this.centerBlockZ, deltaBlockZ, this.zoom);
+        return JourneyMapFold.moveDelta(this.exotic_worlds$getView(), Direction.Axis.Z, this.centerBlockZ, deltaBlockZ, this.zoom);
     }
 
     @Inject(method = "updateGrid", at = @At(value = "FIELD", target = LAST_GRID_TOKEN, opcode = Opcodes.PUTFIELD))
@@ -209,27 +200,29 @@ public abstract class MapRendererMixin implements JourneyMapSeamPass {
 
     @ModifyVariable(method = "setZoom(D)Z", at = @At("HEAD"), argsOnly = true)
     private double exotic_worlds$floorFullscreenZoom(double zoom) {
-        return JourneyMapFold.flooredZoom(this.getUIState().ui, zoom);
+        return JourneyMapFold.flooredZoom(this.exotic_worlds$getView(), zoom);
     }
 
     @Override
-    public void exotic_worlds$drawSeams(GuiGraphicsExtractor graphics, Matrix3x2fStack pose, double offsetX, double offsetZ) {
-        List<WorldCopies.Edge> seams = JourneyMapFold.fullscreenSeams(this.getUIState().ui, this.centerBlockX,
+    public List<JourneyMapSeams.Rect> exotic_worlds$seamRects(double offsetXPixels, double offsetZPixels) {
+        List<WorldCopies.Edge> seams = JourneyMapFold.fullscreenSeams(this.exotic_worlds$getView(), this.centerBlockX,
                 this.centerBlockZ, this.zoom);
-        if (seams.isEmpty()) {
-            return;
-        }
-
-        Matrix3x2f poseSnapshot = new Matrix3x2f(pose);
+        List<JourneyMapSeams.Rect> rects = new ArrayList<>(seams.size());
         for (WorldCopies.Edge seam : seams) {
             Point2D.Double from = this.getBlockPixelInGrid(new BlockPos(seam.fromX(), 0, seam.fromZ()));
             Point2D.Double to = this.getBlockPixelInGrid(new BlockPos(seam.toX(), 0, seam.toZ()));
-            int x0 = (int) (from.x + offsetX);
-            int y0 = (int) (from.y + offsetZ);
-            int x1 = Math.max((int) (to.x + offsetX), x0 + 1);
-            int y1 = Math.max((int) (to.y + offsetZ), y0 + 1);
-            JmRenderRouter.addGuiElement(graphics, new ColoredRectangleRenderState(
-                    RenderPipelines.GUI, TextureSetup.noTexture(), poseSnapshot, x0, y0, x1, y1, SEAM_ARGB, SEAM_ARGB, null));
+            int minXPixels = (int) (from.x + offsetXPixels);
+            int minYPixels = (int) (from.y + offsetZPixels);
+            rects.add(new JourneyMapSeams.Rect(minXPixels, minYPixels,
+                    Math.max((int) (to.x + offsetXPixels), minXPixels + 1),
+                    Math.max((int) (to.y + offsetZPixels), minYPixels + 1)));
         }
+
+        return rects;
+    }
+
+    @Unique
+    private JourneyMapView exotic_worlds$getView() {
+        return JourneyMapViews.toView(this.getUIState().ui);
     }
 }

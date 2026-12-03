@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
+import com.exoticworlds.compat.journeymap.JourneyMapViews;
 import com.exoticworlds.compat.journeymap.OverlayCopies;
 
 import journeymap.client.render.draw.DrawUtil;
@@ -42,7 +43,8 @@ public abstract class BaseOverlayDrawStepMixin implements OverlayCopies {
             return isOnScreen;
         }
 
-        exotic_worlds$copies = JourneyMapFold.copyOffsets(renderer.getContext(), renderer.getZoom(), bounds, screen);
+        exotic_worlds$copies = JourneyMapFold.copyOffsets(JourneyMapViews.toView(renderer.getContext()), renderer.getZoom(),
+                bounds, screen);
         return exotic_worlds$copies.length > 0;
     }
 

@@ -28,8 +28,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
-import journeymap.api.v2.common.Context;
-
 public final class JourneyMapFold {
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -65,8 +63,8 @@ public final class JourneyMapFold {
         return copies == MapCopies.SINGLE ? fold.fold(pixel) : fold.nearestCopy(new Vec3(refX, 0.0, refZ), pixel);
     }
 
-    public static MapCopies getCopies(Context.UI ui) {
-        return ui == Context.UI.Fullscreen ? MapCopies.getCurrent() : MapCopies.REPEATED;
+    public static MapCopies getCopies(JourneyMapView ui) {
+        return ui == JourneyMapView.FULLSCREEN ? MapCopies.getCurrent() : MapCopies.REPEATED;
     }
 
     public static double clampedMove(Direction.Axis axis, double center, double delta, int zoom, int windowPixels) {
@@ -79,7 +77,7 @@ public final class JourneyMapFold {
         return clamped == target ? delta : clamped - center;
     }
 
-    public static double moveDelta(Context.UI ui, Direction.Axis axis, double center, double delta, int zoom) {
+    public static double moveDelta(JourneyMapView ui, Direction.Axis axis, double center, double delta, int zoom) {
         if (getCopies(ui) != MapCopies.SINGLE) {
             return delta;
         }
@@ -89,11 +87,11 @@ public final class JourneyMapFold {
                 axis == Direction.Axis.X ? window.getWidth() : window.getHeight());
     }
 
-    public static double flooredZoom(Context.UI ui, double zoom) {
-        return ui == Context.UI.Fullscreen ? Math.max(zoom, fullscreenZoomFloor()) : zoom;
+    public static double flooredZoom(JourneyMapView ui, double zoom) {
+        return ui == JourneyMapView.FULLSCREEN ? Math.max(zoom, fullscreenZoomFloor()) : zoom;
     }
 
-    public static Center centerView(Context.UI ui, double blockX, double blockZ, int zoom) {
+    public static Center centerView(JourneyMapView ui, double blockX, double blockZ, int zoom) {
         Vec3 folded = ClientFolds.fold(ClientFolds.getCurrent(), blockX, blockZ);
         if (getCopies(ui) != MapCopies.SINGLE || !isActive()) {
             return new Center(folded.x, folded.z, zoom);
@@ -306,9 +304,9 @@ public final class JourneyMapFold {
         return region * FullscreenZoomFloor.JOURNEYMAP_REGION_BLOCKS;
     }
 
-    public static List<WorldCopies.Edge> fullscreenSeams(Context.UI ui, double centerX, double centerZ, int zoom) {
-        if (ui != Context.UI.Fullscreen || loopedAxes() == 0
-                || !getCopies(Context.UI.Fullscreen).isDrawingSeamLines()) {
+    public static List<WorldCopies.Edge> fullscreenSeams(JourneyMapView ui, double centerX, double centerZ, int zoom) {
+        if (ui != JourneyMapView.FULLSCREEN || loopedAxes() == 0
+                || !getCopies(JourneyMapView.FULLSCREEN).isDrawingSeamLines()) {
             return List.of();
         }
 
@@ -320,33 +318,33 @@ public final class JourneyMapFold {
         return WorldCopies.seams(ClientFolds.getCurrent(), spanX[0], spanZ[0], spanX[1], spanZ[1]);
     }
 
-    public static void recordView(Context.UI ui, double centerX, double centerZ, int tiles) {
+    public static void recordView(JourneyMapView ui, double centerX, double centerZ, int tiles) {
         View view = new View(centerX, centerZ, tiles);
-        if (ui == Context.UI.Fullscreen) {
+        if (ui == JourneyMapView.FULLSCREEN) {
             fullscreenView = view;
-        } else if (ui == Context.UI.Minimap) {
+        } else if (ui == JourneyMapView.MINIMAP) {
             minimapView = view;
         }
     }
 
-    public static @Nullable View getView(Context.UI ui) {
-        return ui == Context.UI.Fullscreen ? fullscreenView : ui == Context.UI.Minimap ? minimapView : null;
+    public static @Nullable View getView(JourneyMapView ui) {
+        return ui == JourneyMapView.FULLSCREEN ? fullscreenView : ui == JourneyMapView.MINIMAP ? minimapView : null;
     }
 
     public record View(double centerX, double centerZ, int tiles) {
     }
 
-    public static void recordCopies(Context.UI ui, List<WorldCopies.Copy> copies) {
-        if (ui == Context.UI.Fullscreen) {
+    public static void recordCopies(JourneyMapView ui, List<WorldCopies.Copy> copies) {
+        if (ui == JourneyMapView.FULLSCREEN) {
             fullscreenCopies = copies;
-        } else if (ui == Context.UI.Minimap) {
+        } else if (ui == JourneyMapView.MINIMAP) {
             minimapCopies = copies;
         }
     }
 
-    public static double[][] copyOffsets(Context.UI ui, int zoom, Rectangle2D.Double bounds, Rectangle2D.Double screen) {
-        List<WorldCopies.Copy> copies = ui == Context.UI.Fullscreen ? fullscreenCopies
-                : ui == Context.UI.Minimap ? minimapCopies : List.of(WorldCopies.IDENTITY);
+    public static double[][] copyOffsets(JourneyMapView ui, int zoom, Rectangle2D.Double bounds, Rectangle2D.Double screen) {
+        List<WorldCopies.Copy> copies = ui == JourneyMapView.FULLSCREEN ? fullscreenCopies
+                : ui == JourneyMapView.MINIMAP ? minimapCopies : List.of(WorldCopies.IDENTITY);
         return offsetsOnScreen(copies, pixelsPerBlock(zoom), bounds, screen);
     }
 
