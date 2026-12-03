@@ -7,15 +7,12 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.exoticworlds.compat.xaero.XaeroFold;
+import com.exoticworlds.compat.xaero.XaeroInjectionTargets;
 
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(targets = "xaero.hud.minimap.element.render.MinimapElementRendererHandler", remap = false)
 public abstract class MinimapElementRendererHandlerMixin {
-    @Unique
-    private static final String TRANSFORM_AND_RENDER = "transformAndRenderForRenderer(Ljava/lang/Object;Lxaero/hud/minimap/element/render/MinimapElementRenderer;Ljava/lang/Object;IDLxaero/hud/minimap/element/render/MinimapElementRenderInfo;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)Z";
-    @Unique
-    private static final String TRANSFORM_AND_RENDER_AT = "Lxaero/hud/minimap/element/render/MinimapElementRendererHandler;transformAndRenderForRenderer(Ljava/lang/Object;DDDLxaero/hud/minimap/element/render/MinimapElementRenderer;Ljava/lang/Object;IDLxaero/hud/minimap/element/render/MinimapElementRenderInfo;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)Z";
     @Unique
     private static final int ELEMENT_X_INDEX = 1;
     @Unique
@@ -27,16 +24,20 @@ public abstract class MinimapElementRendererHandlerMixin {
     private Vec3 exotic_worlds$seated = Vec3.ZERO;
 
     @ModifyArg(
-            method = TRANSFORM_AND_RENDER,
-            at = @At(value = "INVOKE", target = TRANSFORM_AND_RENDER_AT, ordinal = 0),
+            method = XaeroInjectionTargets.MINIMAP_ELEMENT_RENDERER_HANDLER_TRANSFORM_AND_RENDER_FOR_RENDERER,
+            at = @At(value = "INVOKE",
+                    target = XaeroInjectionTargets.MINIMAP_ELEMENT_RENDERER_HANDLER_TRANSFORM_AND_RENDER_FOR_RENDERER_AT_POSITION,
+                    ordinal = 0),
             index = ELEMENT_X_INDEX)
     private double exotic_worlds$seatElementX(double elementX, @Local(name = "elementZ") double elementZ) {
         return exotic_worlds$seat(elementX, elementZ).x;
     }
 
     @ModifyArg(
-            method = TRANSFORM_AND_RENDER,
-            at = @At(value = "INVOKE", target = TRANSFORM_AND_RENDER_AT, ordinal = 0),
+            method = XaeroInjectionTargets.MINIMAP_ELEMENT_RENDERER_HANDLER_TRANSFORM_AND_RENDER_FOR_RENDERER,
+            at = @At(value = "INVOKE",
+                    target = XaeroInjectionTargets.MINIMAP_ELEMENT_RENDERER_HANDLER_TRANSFORM_AND_RENDER_FOR_RENDERER_AT_POSITION,
+                    ordinal = 0),
             index = ELEMENT_Z_INDEX)
     private double exotic_worlds$seatElementZ(double elementZ, @Local(name = "elementX") double elementX) {
         return exotic_worlds$seat(elementX, elementZ).z;

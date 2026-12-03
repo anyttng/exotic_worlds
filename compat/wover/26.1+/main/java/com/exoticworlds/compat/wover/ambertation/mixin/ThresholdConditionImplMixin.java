@@ -1,6 +1,5 @@
 package com.exoticworlds.compat.wover.ambertation.mixin;
 
-import de.ambertation.wunderlib.math.MathHelper;
 import de.ambertation.wover.surface.api.conditions.SurfaceRulesContext;
 import de.ambertation.wover.surface.impl.conditions.ThresholdConditionImpl;
 import org.spongepowered.asm.mixin.Final;
@@ -13,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.compat.worldgen.LapNoise;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
+import com.exoticworlds.compat.wover.ambertation.WoverSeeds;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -67,7 +67,7 @@ public class ThresholdConditionImplMixin {
         double noise = LapNoise.eval(this.exotic_worlds$standIn, fold, x * this.scaleX, z * this.scaleZ, this.scaleX,
                 this.scaleZ);
         RandomSource random = RandomSource.create(
-                MathHelper.getSeed(Long.hashCode(this.exotic_worlds$seed), x, ROUGHNESS_Y, z));
+                WoverSeeds.positionSeed(Long.hashCode(this.exotic_worlds$seed), x, ROUGHNESS_Y, z));
         return noise + this.roughness.sample(random) > this.threshold;
     }
 }
