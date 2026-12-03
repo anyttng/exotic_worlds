@@ -52,7 +52,7 @@ public final class AtlasLayoutFold {
         int minCellZ = Integer.MAX_VALUE;
         for (int i = 0; i < indices.size(); i++) {
             BlockPos center = center(tiles.get(indices.get(i)));
-            BlockPos seated = copies == MapCopies.SINGLE ? center : fold.nearestCopy(origin, center);
+            BlockPos seated = copies.on(fold) == MapCopies.SINGLE ? center : fold.nearestCopy(origin, center);
             cellXs[i] = cell(seated.getX() - origin.getX(), blocksPerTile);
             cellZs[i] = cell(seated.getZ() - origin.getZ(), blocksPerTile);
             minCellX = Math.min(minCellX, cellXs[i]);

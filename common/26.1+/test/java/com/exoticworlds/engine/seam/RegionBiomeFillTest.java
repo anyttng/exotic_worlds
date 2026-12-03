@@ -1,10 +1,8 @@
 package com.exoticworlds.engine.seam;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -20,7 +18,6 @@ import com.exoticworlds.core.world.WorldLoopBounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 class RegionBiomeFillTest {
@@ -54,24 +51,11 @@ class RegionBiomeFillTest {
     }
 
     @Test
-    void aJoinedResolverAsksThePieceHoldingEachQuart() {
-        List<Integer> asked = new ArrayList<>();
+    void eachQuartIsAnsweredByThePieceHoldingIt() {
         List<BoundingBox> pieces = List.of(new BoundingBox(0, Y, 0, 3, Y, 3), new BoundingBox(8, Y, 8, 11, Y, 11));
-        List<BiomeResolver> resolvers = List.of(recording(asked, 0), recording(asked, 1));
-        BiomeResolver joined = RegionBiomeFill.joined(pieces, resolvers);
 
-        joined.getNoiseBiome(QuartPos.fromBlock(8), QuartPos.fromBlock(Y), QuartPos.fromBlock(8));
-        joined.getNoiseBiome(QuartPos.fromBlock(0), QuartPos.fromBlock(Y), QuartPos.fromBlock(0));
-        joined.getNoiseBiome(QuartPos.fromBlock(4), QuartPos.fromBlock(Y), QuartPos.fromBlock(4));
-
-        assertEquals(List.of(1, 0, 0), asked);
-    }
-
-    @Test
-    void aSinglePieceKeepsItsOwnResolver() {
-        BiomeResolver only = recording(new ArrayList<>(), 0);
-
-        assertSame(only, RegionBiomeFill.joined(List.of(new BoundingBox(0, Y, 0, 3, Y, 3)), List.of(only)));
+        assertEquals(List.of(1, 0, 0), List.of(pieceIndexAt(pieces, 8), pieceIndexAt(pieces, 0),
+                pieceIndexAt(pieces, 4)));
     }
 
     private static void assertEveryBlockSeated(WorldFold fold, BoundingBox region) {
@@ -83,10 +67,8 @@ class RegionBiomeFillTest {
         }
     }
 
-    private static BiomeResolver recording(List<Integer> asked, int index) {
-        return (quartX, quartY, quartZ) -> {
-            asked.add(index);
-            return null;
-        };
+    private static int pieceIndexAt(List<BoundingBox> pieces, int block) {
+        return RegionBiomeFill.pieceIndexAt(pieces, QuartPos.fromBlock(block), QuartPos.fromBlock(Y),
+                QuartPos.fromBlock(block));
     }
 }

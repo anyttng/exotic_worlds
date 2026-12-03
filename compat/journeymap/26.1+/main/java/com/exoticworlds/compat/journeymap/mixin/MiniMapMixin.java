@@ -6,7 +6,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.compat.journeymap.NetPose;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,9 +22,9 @@ public abstract class MiniMapMixin {
         return NetPose.position(camera);
     }
 
-    @ModifyExpressionValue(method = DRAW_MAP, at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_Y_ROT))
-    private float exotic_worlds$cameraYawOnTheNet(float yaw) {
-        return NetPose.cameraYaw(yaw);
+    @WrapOperation(method = DRAW_MAP, at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_Y_ROT))
+    private float exotic_worlds$cameraYawOnTheNet(Camera camera, Operation<Float> original) {
+        return NetPose.yaw(camera.position(), original.call(camera));
     }
 
     @ModifyExpressionValue(method = "initGridRenderer",

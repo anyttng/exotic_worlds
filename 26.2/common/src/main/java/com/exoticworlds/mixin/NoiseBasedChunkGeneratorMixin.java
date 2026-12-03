@@ -18,6 +18,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
@@ -43,7 +45,8 @@ public class NoiseBasedChunkGeneratorMixin {
             int cellCountY,
             Operation<ChunkAccess> original) {
         WorldFold fold = GeneratorShapes.getFold((NoiseBasedChunkGenerator) (Object) this);
-        try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
+        try (GenerationFoldContext.Context.FoldScope _ =
+                GenerationFoldContext.getContext().withFold(fold, centerChunk.getPos())) {
             return original.call(blender, structureManager, randomState, centerChunk, cellYMin, cellCountY);
         }
     }
@@ -56,7 +59,8 @@ public class NoiseBasedChunkGeneratorMixin {
             ChunkAccess protoChunk,
             Operation<Void> original) {
         WorldFold fold = GeneratorShapes.getFold((NoiseBasedChunkGenerator) (Object) this);
-        try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
+        try (GenerationFoldContext.Context.FoldScope _ =
+                GenerationFoldContext.getContext().withFold(fold, protoChunk.getPos())) {
             original.call(blender, randomState, structureManager, protoChunk);
         }
     }
@@ -78,7 +82,8 @@ public class NoiseBasedChunkGeneratorMixin {
             @Nullable Set<Holder<Biome>> possibleBiomes,
             Operation<Void> original) {
         WorldFold fold = GeneratorShapes.getFold((NoiseBasedChunkGenerator) (Object) this);
-        try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
+        try (GenerationFoldContext.Context.FoldScope _ =
+                GenerationFoldContext.getContext().withFold(fold, protoChunk.getPos())) {
             original.call(protoChunk, context, randomState, structureManager, biomeManager, blender, possibleBiomes);
         }
     }
@@ -104,7 +109,10 @@ public class NoiseBasedChunkGeneratorMixin {
             @Nullable Predicate<BlockState> tester,
             Operation<OptionalInt> original) {
         WorldFold fold = GeneratorShapes.getFold((NoiseBasedChunkGenerator) (Object) this);
-        try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
+        ChunkPos columnChunk =
+                new ChunkPos(SectionPos.blockToSectionCoord(blockX), SectionPos.blockToSectionCoord(blockZ));
+        try (GenerationFoldContext.Context.FoldScope _ =
+                GenerationFoldContext.getContext().withFold(fold, columnChunk)) {
             return original.call(heightAccessor, randomState, blockX, blockZ, columnReference, tester);
         }
     }

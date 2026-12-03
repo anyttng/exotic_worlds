@@ -15,6 +15,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.engine.gen.FlatStructureStates;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
 
@@ -84,8 +85,8 @@ class CuboidRingPositionsTest {
         ConcentricRingsStructurePlacement placement = new ConcentricRingsStructurePlacement(
                 STRONGHOLD_DISTANCE_CHUNKS, STRONGHOLD_SPREAD, STRONGHOLD_COUNT, biomes);
         RandomState randomState = ClimateScanFixture.randomState(OVERWORLD, fold, SEED);
-        ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForFlat(randomState, SEED,
-                new ChunkPos(0, 0), biomeSource, Stream.of(Holder.direct(new StructureSet(structure, placement))));
+        ChunkGeneratorStructureState state = FlatStructureStates.createAtZero(randomState, SEED, biomeSource,
+                Stream.of(Holder.direct(new StructureSet(structure, placement))));
         ((FoldHolder) (Object) state).exotic_worlds$setFold(fold);
         return state.getRingPositionsFor(placement);
     }

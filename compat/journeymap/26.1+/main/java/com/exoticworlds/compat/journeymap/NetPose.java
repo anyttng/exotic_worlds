@@ -43,10 +43,6 @@ public final class NetPose {
         return seat == null ? yaw : turnedYaw(seat.toCanonical(), yaw);
     }
 
-    public static float cameraYaw(float yaw) {
-        return yaw(Minecraft.getInstance().gameRenderer.mainCamera().position(), yaw);
-    }
-
     public static double playerX(double clientX) {
         Player player = Minecraft.getInstance().player;
         return player == null ? clientX : position(player.position()).x;

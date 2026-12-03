@@ -1,9 +1,13 @@
 package com.exoticworlds.engine.noise.check;
 
+import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_X;
+import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
+import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.SEED_BASE;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.biomeSource;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.cylinderOfWidth;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.randomState;
+import static com.exoticworlds.engine.noise.ClimateScanFixture.settingsOf;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.torusOfWidth;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,16 +26,20 @@ import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 
 class SeamCauseSearchTest {
@@ -49,6 +57,10 @@ class SeamCauseSearchTest {
             new SeamCauseSearch.Point(0, 64, 0),
             new SeamCauseSearch.Point(100, 64, 137),
             new SeamCauseSearch.Point(255, 64, -211));
+    private static final int QUART_BLOCKS = QuartPos.toBlock(1);
+    private static final int CUBOID_EDGE_CHUNKS = 16;
+    private static final CuboidAtlas CUBOID = CuboidAtlas.of(CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS,
+            CUBOID_EDGE_CHUNKS, MIN_CHUNK_X, MIN_CHUNK_Z);
 
     private record RawX() implements DensityFunction.SimpleFunction {
         @Override
@@ -203,6 +215,70 @@ class SeamCauseSearchTest {
 
         assertEquals(List.of(new SeamVerdict.Break(SeamField.BIOME.getId(),
                 new SeamCause.Biomes(MULTI_NOISE.toString(), Identifier.DEFAULT_NAMESPACE))), breaks);
+    }
+
+    @Test
+    void theOverworldRouterReadsTheSameFromBothFacesOfEveryEdge() {
+        WorldFold fold = cuboidFold(CUBOID);
+        RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
+
+        for (SeamPassage passage : SeamPassage.of(fold)) {
+            for (SeamField field : SeamField.values()) {
+                DensityFunction root = field.getDensity(state.router());
+                if (root != null) {
+                    assertInstanceOf(SeamCause.NotFound.class,
+                            SeamCauseSearch.densityCause(root, passage.samples(), passage, fold),
+                            field.getId() + " across " + passage.edge());
+                }
+            }
+        }
+    }
+
+    @Test
+    void theClimateReadsTheSameFromBothFacesOfEveryEdge() {
+        WorldFold fold = cuboidFold(CUBOID);
+        RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
+        Climate.Sampler sampler = state.sampler();
+
+        for (SeamPassage passage : SeamPassage.of(fold)) {
+            for (SeamCauseSearch.Point sample : passage.samples()) {
+                assertEquals(List.of(), PeriodicityCheck.climateBreaks(sampler, fold, passage, sample),
+                        sample + " across " + passage.edge());
+            }
+        }
+    }
+
+    @Test
+    void theBiomeReadsTheSameFromBothFacesAlongEveryEdge() {
+        WorldFold fold = cuboidFold(CUBOID);
+        RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
+        BiomeSource biomes = overworldBiomes();
+
+        for (EdgePassage passage : EdgePassage.of(fold, CUBOID)) {
+            for (int along = QUART_BLOCKS; along < passage.lengthBlocks(); along += QUART_BLOCKS) {
+                SeamCauseSearch.Point sample = passage.pointAt(along);
+
+                assertFalse(PeriodicityCheck.biomeBreaks(biomes, state.sampler(), fold, passage, sample),
+                        sample + " across " + passage.edge());
+            }
+        }
+    }
+
+    @Test
+    void aNodeThatReadsTheRawCoordinateBreaksOnAnEdgeAndTheBreakNamesIt() {
+        WorldFold fold = cuboidFold(CUBOID);
+        RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
+        DensityFunction root = DensityFunctions.add(state.router().erosion(), new RawX());
+
+        for (SeamPassage passage : SeamPassage.of(fold)) {
+            SeamCause.Node node = assertInstanceOf(SeamCause.Node.class,
+                    SeamCauseSearch.densityCause(root, passage.samples(), passage, fold));
+            List<SeamVerdict.Break> breaks = SeamCauseSearch.causesOf(
+                    Map.of(SeamField.EROSION, passage.samples()), passage, state, fold, overworldBiomes());
+
+            assertEquals(RawX.class.getName(), node.type());
+            assertEquals(passage.edge(), breaks.getFirst().edge());
+        }
     }
 
     private static RandomState overworld() {

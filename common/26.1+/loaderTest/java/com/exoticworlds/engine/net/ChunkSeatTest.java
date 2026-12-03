@@ -18,6 +18,7 @@ import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.engine.gen.WorldgenLookups;
 import com.exoticworlds.engine.seam.ClientPosition;
 
 import com.mojang.serialization.Lifecycle;
@@ -28,7 +29,6 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.registries.VanillaRegistries;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -56,7 +56,7 @@ class ChunkSeatTest {
 
     private static MappedRegistry<Biome> biomes() {
         MappedRegistry<Biome> registry = new MappedRegistry<>(Registries.BIOME, Lifecycle.stable());
-        registry.register(Biomes.PLAINS, VanillaRegistries.createWorldLookup().lookupOrThrow(Registries.BIOME)
+        registry.register(Biomes.PLAINS, WorldgenLookups.create().lookupOrThrow(Registries.BIOME)
                 .getOrThrow(Biomes.PLAINS).value(), RegistrationInfo.BUILT_IN);
         registry.freeze();
         return registry;
@@ -108,7 +108,7 @@ class ChunkSeatTest {
         List<Object> sent = new ArrayList<>();
         for (Packet<?> sub : packets) {
             sent.add(switch (sub) {
-                case ClientboundLevelChunkWithLightPacket chunk -> "chunk " + new ChunkPos(chunk.x(), chunk.z());
+                case ClientboundLevelChunkWithLightPacket chunk -> "chunk " + ChunkPacketForms.getPos(chunk);
                 case ClientboundCustomPayloadPacket custom -> custom.payload();
                 default -> sub;
             });

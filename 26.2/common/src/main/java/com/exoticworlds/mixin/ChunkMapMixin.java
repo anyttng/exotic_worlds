@@ -27,6 +27,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.gen.SeamDriveRequest;
+import com.exoticworlds.engine.net.ClientAnchorSync;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -42,6 +43,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.GenerationChunkHolder;
@@ -49,6 +51,7 @@ import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.TicketStorage;
@@ -131,6 +134,19 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         }
     }
 
+    @WrapOperation(
+            method = "applyChunkTrackingView",
+            at = @At(value = "INVOKE", target = InjectionTargets.SERVER_GAME_PACKET_LISTENER_SEND))
+    private void exotic_worlds$reseatAroundCacheCenter(ServerGamePacketListenerImpl connection, Packet<?> packet,
+            Operation<Void> original, @Local(argsOnly = true) ServerPlayer player,
+            @Local(argsOnly = true) ChunkTrackingView next) {
+        List<ChunkPos> reseated = next instanceof ChunkTrackingView.Positioned to
+                ? ClientAnchorSync.dropBeforeCacheCenter(player, player.getChunkTrackingView(), to)
+                : List.of();
+        original.call(connection, packet);
+        ClientAnchorSync.resendAfterCacheCenter(player, reseated);
+    }
+
     @Override
     public void exotic_worlds$refreshTrackedEntities(ServerPlayer player) {
         if (WorldLoopAttachments.getWrappedFold(this.level) == null) {
@@ -178,8 +194,10 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
     @WrapOperation(
             method = "getChunkRangeFuture",
             at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
-    private long exotic_worlds$rangeOverPhysicalChunks(int chunkX, int chunkZ, Operation<Long> original) {
-        long folded = WorldLoopAttachments.getFold(this.level).foldChunkKey(ChunkPos.pack(chunkX, chunkZ));
+    private long exotic_worlds$rangeOverPhysicalChunks(int chunkX, int chunkZ, Operation<Long> original,
+            @Local(argsOnly = true) ChunkHolder centerChunk) {
+        long folded = WorldLoopAttachments.getFold(this.level)
+                .foldChunkKeyFrom(centerChunk.getPos().pack(), ChunkPos.pack(chunkX, chunkZ));
         return original.call(ChunkPos.getX(folded), ChunkPos.getZ(folded));
     }
 
@@ -321,6 +339,19 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
     @ModifyExpressionValue(method = "isChunkTracked", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$pendingPhysicalChunk(long chunkKey) {
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(chunkKey);
+    }
+
+    @WrapOperation(
+            method = "isChunkOnTrackedBorder",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/level/ChunkMap;isChunkTracked(Lnet/minecraft/server/level/ServerPlayer;II)Z"))
+    private boolean exotic_worlds$borderNeighborFromItsChunk(ChunkMap chunkMap, ServerPlayer player, int neighborX,
+            int neighborZ, Operation<Boolean> original, @Local(argsOnly = true, ordinal = 0) int chunkX,
+            @Local(argsOnly = true, ordinal = 1) int chunkZ) {
+        long folded = WorldLoopAttachments.getFold(this.level)
+                .foldChunkKeyFrom(ChunkPos.pack(chunkX, chunkZ), ChunkPos.pack(neighborX, neighborZ));
+        return original.call(chunkMap, player, ChunkPos.getX(folded), ChunkPos.getZ(folded));
     }
 
     @ModifyReturnValue(method = "getPlayerViewDistance", at = @At("RETURN"))

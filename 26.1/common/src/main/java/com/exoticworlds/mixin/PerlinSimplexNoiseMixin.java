@@ -5,10 +5,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.periodic.SimplexLattice;
 import com.exoticworlds.engine.noise.SimplexSlots;
+import com.exoticworlds.engine.noise.cuboid.CuboidSimplexStandIn;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -39,7 +42,13 @@ public class PerlinSimplexNoiseMixin {
             return original.call(x, z, shouldUseNoiseStart);
         }
 
-        SimplexLattice[] lattices = this.exotic_worlds$slots.octaves(generation.getFold(), generation.getHorizontalScale(),
+        WorldFold fold = generation.getFold();
+        CuboidAtlas atlas = fold.getCuboidAtlas();
+        if (atlas != null) {
+            return this.exotic_worlds$cuboidValue(fold, atlas, generation.getHorizontalScale(), x, z);
+        }
+
+        SimplexLattice[] lattices = this.exotic_worlds$slots.octaves(fold, generation.getHorizontalScale(),
                 this.highestFreqInputFactor, this.noiseLevels.length);
         double value = 0.0;
         double valueFactor = this.highestFreqValueFactor;
@@ -48,6 +57,23 @@ public class PerlinSimplexNoiseMixin {
             if (noiseLevel != null) {
                 value += lattices[i].sample(((SimplexNoiseAccessor) (Object) noiseLevel).exotic_worlds$permutations(),
                         shouldUseNoiseStart ? noiseLevel.xo : 0.0, shouldUseNoiseStart ? noiseLevel.yo : 0.0, x, z) * valueFactor;
+            }
+
+            valueFactor *= 2.0;
+        }
+
+        return value;
+    }
+
+    @Unique
+    private double exotic_worlds$cuboidValue(WorldFold fold, CuboidAtlas atlas, double scale, double x, double z) {
+        CuboidSimplexStandIn[] standIns = this.exotic_worlds$slots.standIns(fold, atlas, scale,
+                this.highestFreqInputFactor, this.noiseLevels);
+        double value = 0.0;
+        double valueFactor = this.highestFreqValueFactor;
+        for (CuboidSimplexStandIn standIn : standIns) {
+            if (standIn != null) {
+                value += standIn.sample(x, z) * valueFactor;
             }
 
             valueFactor *= 2.0;

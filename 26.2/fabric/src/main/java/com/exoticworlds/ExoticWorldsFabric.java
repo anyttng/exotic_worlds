@@ -5,6 +5,7 @@ import com.exoticworlds.compat.northbound.NorthboundLatitude;
 import com.exoticworlds.compat.ultimatemapatlases.AtlasLecternTranslation;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.OpenMenuTranslation;
@@ -47,6 +48,7 @@ public class ExoticWorldsFabric implements ModInitializer {
 
         PayloadTypeRegistry.clientboundPlay().register(WrappingSettingsPayload.TYPE, WrappingSettingsPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(PositionRowsPayload.TYPE, PositionRowsPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ChunkSeatPayload.TYPE, ChunkSeatPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(DimensionChoicesPayload.TYPE, DimensionChoicesPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DimensionChoicesUpdatePayload.TYPE,
                 DimensionChoicesUpdatePayload.STREAM_CODEC);

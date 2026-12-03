@@ -12,12 +12,15 @@ import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.compat.journeymap.NetPose;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
 
 import journeymap.client.render.map.MapRenderer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -29,9 +32,9 @@ public abstract class FullscreenMixin {
         return NetPose.position(camera);
     }
 
-    @ModifyExpressionValue(method = "drawMap", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_Y_ROT))
-    private float exotic_worlds$cameraYawOnTheNet(float yaw) {
-        return NetPose.cameraYaw(yaw);
+    @WrapOperation(method = "drawMap", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_Y_ROT))
+    private float exotic_worlds$cameraYawOnTheNet(Camera camera, Operation<Float> original) {
+        return NetPose.yaw(camera.position(), original.call(camera));
     }
 
     @ModifyExpressionValue(method = "refreshState", at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_X))

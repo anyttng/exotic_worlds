@@ -44,6 +44,9 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/block/state/BlockState;getOffset(Lnet/minecraft/core/BlockPos;)"
                     + "Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING =
+            "Lnet/minecraft/world/level/chunk/ChunkAccess;markPosForPostProcessing(Lnet/minecraft/core/BlockPos;)V";
+
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;pack(II)J";
 
     public static final String CONSUMER_ACCEPT = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V";
@@ -65,6 +68,10 @@ public final class InjectionTargets {
             "Lnet/minecraft/advancements/predicates/DistancePredicate;matches(DDDDDD)Z";
 
     public static final String ENDERMAN = "net.minecraft.world.entity.monster.Enderman";
+
+    public static final String ENTITY_COLLECT_COLLIDERS =
+            "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;"
+                    + "Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;";
 
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
@@ -236,6 +243,8 @@ public final class InjectionTargets {
 
     public static final String WORLD_BORDER_GET_COLLISION_SHAPE =
             "Lnet/minecraft/world/level/border/WorldBorder;getCollisionShape()Lnet/minecraft/world/phys/shapes/VoxelShape;";
+
+    public static final String WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING = "markPosForPostProcessing";
 
     private InjectionTargets() {
     }

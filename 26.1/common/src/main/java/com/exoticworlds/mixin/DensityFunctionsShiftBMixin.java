@@ -4,6 +4,8 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
+import com.exoticworlds.accessors.CuboidOctavesHolder;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
@@ -13,6 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 @Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftB")
 public class DensityFunctionsShiftBMixin {
@@ -25,6 +28,15 @@ public class DensityFunctionsShiftBMixin {
         Context generation = GenerationFoldContext.wrappedContext();
         if (generation == null) {
             return original.call(context);
+        }
+
+        CuboidAtlas atlas = generation.getCuboidAtlasInDefaultFrame();
+        NormalNoise noise = this.offsetNoise.noise();
+        if (atlas != null && noise != null) {
+            try (Context.ScaleScope _ = generation.withScale(NoiseConstants.SHIFT_SCALE)) {
+                return ((CuboidOctavesHolder) (Object) noise).exotic_worlds$cuboidOctaves(generation, atlas)
+                        .sampleSecond(context.blockX(), 0.0, context.blockZ()) * NoiseConstants.SHIFT_AMPLITUDE_BLOCKS;
+            }
         }
 
         try (Context.BindingScope _ = generation.bind(generation.getFold(), DensityFunctionSlotAxes.SHIFT_B,

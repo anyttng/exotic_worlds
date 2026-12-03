@@ -23,7 +23,7 @@ public final class CuboidStraightWalk {
 
     private static final Reading<Landing> LANDED = (landing, atlasFace, localX, y, localZ) -> {
         landing.at(atlasFace, localX, localZ);
-        return 0.0F;
+        return 0.0;
     };
 
     @FunctionalInterface
@@ -33,7 +33,7 @@ public final class CuboidStraightWalk {
 
     @FunctionalInterface
     interface Reading<T> {
-        float at(T field, int atlasFace, double localX, double y, double localZ);
+        double at(T field, int atlasFace, double localX, double y, double localZ);
     }
 
     private final List<CuboidFace> faces;
@@ -80,7 +80,7 @@ public final class CuboidStraightWalk {
         return NO_FACE;
     }
 
-    <T> float read(T field, Reading<T> reading, int atlasFace, double startX, double startZ, double endX, double endZ,
+    <T> double read(T field, Reading<T> reading, int atlasFace, double startX, double startZ, double endX, double endZ,
             double y) {
         CuboidFace face = this.faces.get(atlasFace);
         for (int crossed = 0; crossed < MOST_CROSSINGS; crossed++) {

@@ -7,10 +7,11 @@ import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class RegionBiomeFill {
+    private static final int FIRST_PIECE = 0;
+
     public static List<BoundingBox> piecesOn(WorldFold fold, BoundingBox region, ChunkPos chunk) {
         List<BoundingBox> pieces = new ArrayList<>();
         for (WorldFold.Folded<BoundingBox> piece : fold.split(region)) {
@@ -27,23 +28,17 @@ public final class RegionBiomeFill {
                 && piece.minZ() <= chunk.getMaxBlockZ() && piece.maxZ() >= chunk.getMinBlockZ();
     }
 
-    public static BiomeResolver joined(List<BoundingBox> pieces, List<BiomeResolver> resolvers) {
-        if (resolvers.size() == 1) {
-            return resolvers.getFirst();
+    public static int pieceIndexAt(List<BoundingBox> pieces, int quartX, int quartY, int quartZ) {
+        int blockX = QuartPos.toBlock(quartX);
+        int blockY = QuartPos.toBlock(quartY);
+        int blockZ = QuartPos.toBlock(quartZ);
+        for (int index = 0; index < pieces.size(); index++) {
+            if (pieces.get(index).isInside(blockX, blockY, blockZ)) {
+                return index;
+            }
         }
 
-        return (quartX, quartY, quartZ) -> {
-            int blockX = QuartPos.toBlock(quartX);
-            int blockY = QuartPos.toBlock(quartY);
-            int blockZ = QuartPos.toBlock(quartZ);
-            for (int index = 0; index < pieces.size(); index++) {
-                if (pieces.get(index).isInside(blockX, blockY, blockZ)) {
-                    return resolvers.get(index).getNoiseBiome(quartX, quartY, quartZ);
-                }
-            }
-
-            return resolvers.getFirst().getNoiseBiome(quartX, quartY, quartZ);
-        };
+        return FIRST_PIECE;
     }
 
     private RegionBiomeFill() {

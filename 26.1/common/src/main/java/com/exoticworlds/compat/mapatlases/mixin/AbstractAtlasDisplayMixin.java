@@ -72,7 +72,7 @@ public abstract class AbstractAtlasDisplayMixin {
     private void exotic_worlds$resolveFold(CallbackInfo ci) {
         if ((Object) this instanceof MapWidgetAccessor widget) {
             WorldFold fold = ClientFolds.of(widget.exotic_worlds$getMapScreen().getSelectedSlice().dimension());
-            MapCopies copies = MapCopies.getCurrent();
+            MapCopies copies = MapCopies.of(fold);
             this.exotic_worlds$copyFold = copies == MapCopies.SINGLE ? null : fold;
             this.exotic_worlds$seamFold = copies.isDrawingSeamLines() ? fold : null;
         } else {

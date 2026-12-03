@@ -54,7 +54,7 @@ public final class CuboidWarp {
         double held = held(face, localX, localZ, Math.hypot(warpX, warpZ));
         double startX = face.minBlockX() + localX;
         double startZ = face.minBlockZ() + localZ;
-        return this.walk.read(field, ON_FACE, atlasFace, startX, startZ,
+        return (float) this.walk.read(field, ON_FACE, atlasFace, startX, startZ,
                 startX + warpX * held, startZ + warpZ * held, y);
     }
 

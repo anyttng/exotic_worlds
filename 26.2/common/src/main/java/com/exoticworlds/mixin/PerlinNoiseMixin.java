@@ -14,11 +14,14 @@ import com.exoticworlds.accessors.IndexableNoise;
 import com.exoticworlds.accessors.NoiseHalfHolder;
 import com.exoticworlds.accessors.WrappedPerlinNoise;
 import com.exoticworlds.core.feature.NoiseFeature;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.noise.ContextKeyedCache;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseOrigin;
+import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
 import com.exoticworlds.engine.noise.periodic.PeriodicOctaveSampler;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression.Resolved;
@@ -40,6 +43,9 @@ public class PerlinNoiseMixin implements ClimateCompressionCache, IndexableNoise
 
     @Unique
     private volatile boolean exotic_worlds$isSecondHalf;
+
+    @Unique
+    private final ContextKeyedCache<CuboidOctaves> exotic_worlds$cuboidOctaves = new ContextKeyedCache<>();
 
     @Shadow
     @Final
@@ -70,6 +76,11 @@ public class PerlinNoiseMixin implements ClimateCompressionCache, IndexableNoise
     @Override
     public double exotic_worlds$sampleWrapped(Context generation, double x, double y, double z, double yScale,
             double yFudge) {
+        CuboidAtlas atlas = generation.getCuboidAtlasInDefaultFrame();
+        if (atlas != null) {
+            return exotic_worlds$cuboidOctaves(generation, atlas).sample(x, y, z, yScale, yFudge);
+        }
+
         return PeriodicOctaveSampler.sample(generation, generation.getHorizontalScale(),
                 this.exotic_worlds$octaveFactors(generation), this.noiseLevels, this.amplitudes,
                 this.lowestFreqInputFactor, this.lowestFreqValueFactor, x, y, z, yScale, yFudge);
@@ -77,9 +88,20 @@ public class PerlinNoiseMixin implements ClimateCompressionCache, IndexableNoise
 
     @Override
     public boolean exotic_worlds$isIndexable(Context context) {
-        return context.getWrappedFold() == null || PeriodicOctaveSampler.isIndexable(context,
+        return context.getWrappedFold() == null || context.getCuboidAtlasInDefaultFrame() != null
+                || PeriodicOctaveSampler.isIndexable(context,
                 context.getHorizontalScale(), this.exotic_worlds$octaveFactors(context), this.noiseLevels,
                 this.lowestFreqInputFactor);
+    }
+
+    @Unique
+    private CuboidOctaves exotic_worlds$cuboidOctaves(Context context, CuboidAtlas atlas) {
+        WorldFold fold = context.getFold();
+        CuboidOctaves cached = this.exotic_worlds$cuboidOctaves.find(fold, context);
+        return cached != null
+                ? cached
+                : this.exotic_worlds$cuboidOctaves.put(fold, context, CuboidOctaves.compile(atlas,
+                        context.getHorizontalScale(), context.getBoxDivisors(), (PerlinNoise) (Object) this));
     }
 
     @Unique

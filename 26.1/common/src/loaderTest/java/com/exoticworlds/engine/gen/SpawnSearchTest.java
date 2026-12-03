@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -11,14 +12,17 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.ShapeStamp;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.dimension.DeclaredShapes;
 
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.SharedConstants;
@@ -45,6 +49,7 @@ class SpawnSearchTest {
     private static final int WIDE_CHUNKS = 1024;
     private static final SpawnPoint FAR_POINT = new SpawnPoint(300, -300);
     private static final int SEARCH_REACH_BLOCKS = 2560;
+    private static final int CUBE_CHUNKS = 16;
 
     private static final Identifier SHAPE_WITHOUT_SPAWN =
             Identifier.fromNamespaceAndPath("example_mod", "shape_without_spawn");
@@ -127,6 +132,22 @@ class SpawnSearchTest {
 
         assertEquals(new ChunkPos(FAR_POINT.chunkX(), FAR_POINT.chunkZ()),
                 ChunkPos.containing(SpawnSearch.from(generator, sampler::findSpawnPosition)));
+    }
+
+    @Test
+    void theSpawnSearchOnACuboidAnswersOnAFace() {
+        NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(
+                new FixedBiomeSource(holders.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)),
+                overworldSettings);
+        ((ShapeStamp) generator).exotic_worlds$stamp(new CarriedShape(DeclaredShapes.CUBOID,
+                new CuboidShape(CUBE_CHUNKS, CUBE_CHUNKS, CUBE_CHUNKS), ShapeOptions.DEFAULT));
+        WorldFold fold = GeneratorShapes.getFold(generator);
+        Climate.Sampler sampler = randomState(generator, overworldSettings.value()).sampler();
+
+        BlockPos spawn = GenerationFoldContext.withFold(fold,
+                () -> SpawnSearch.overSurface(generator, sampler::findSpawnPosition));
+
+        assertFalse(fold.isOver(ChunkPos.containing(spawn)), "spawn " + spawn + " is on no face");
     }
 
     private static NoiseBasedChunkGenerator noiseGenerator(SpawnPoint point) {

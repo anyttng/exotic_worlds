@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.LevelHolder;
 import com.exoticworlds.accessors.RegionPlacementFrame;
 import com.exoticworlds.accessors.RegionReachSource;
@@ -213,10 +214,8 @@ public abstract class WorldGenRegionMixin implements LevelHolder, RegionPlacemen
     }
 
     @WrapOperation(
-            method = "markPosForPostProcessing",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;markPosForPostProcessing(Lnet/minecraft/core/BlockPos;)V"))
+            method = InjectionTargets.WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING,
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING))
     private void exotic_worlds$markInChunkFrame(ChunkAccess chunk, BlockPos pos, Operation<Void> original) {
         original.call(chunk, this.exotic_worlds$cellIn(chunk, pos));
     }

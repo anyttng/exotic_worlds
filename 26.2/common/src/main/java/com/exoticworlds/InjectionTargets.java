@@ -44,6 +44,9 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/block/state/BlockState;getOffset(Lnet/minecraft/core/BlockPos;)"
                     + "Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING =
+            "Lnet/minecraft/world/level/chunk/ChunkAccess;markPosForPostProcessing(Lnet/minecraft/core/BlockPos;)V";
+
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;pack(II)J";
 
     public static final String CONSUMER_ACCEPT = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V";
@@ -55,6 +58,10 @@ public final class InjectionTargets {
             "Lnet/minecraft/advancements/predicates/DistancePredicate;matches(DDDDDD)Z";
 
     public static final String ENDERMAN = "net.minecraft.world.entity.monster.EnderMan";
+
+    public static final String ENTITY_COLLECT_COLLIDERS =
+            "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;"
+                    + "Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;";
 
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
@@ -80,13 +87,25 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/chunk/LevelChunk;"
                     + "getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I";
 
+    public static final String CAMERA_BLOCK_POSITION = "Lnet/minecraft/client/Camera;blockPosition()Lnet/minecraft/core/BlockPos;";
+
+    public static final String CAMERA_POSITION = "Lnet/minecraft/client/Camera;position()Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String CAMERA_Y_ROT = "Lnet/minecraft/client/Camera;yRot()F";
+
     public static final String LEVEL_GET_BLOCK_STATE =
             "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)"
                     + "Lnet/minecraft/world/level/block/state/BlockState;";
 
     public static final String LIVING_ENTITY_GET_X = "Lnet/minecraft/world/entity/LivingEntity;getX()D";
 
+    public static final String LIVING_ENTITY_GET_Y_ROT = "Lnet/minecraft/world/entity/LivingEntity;getYRot()F";
+
     public static final String LIVING_ENTITY_GET_Z = "Lnet/minecraft/world/entity/LivingEntity;getZ()D";
+
+    public static final String LOCAL_PLAYER_GET_X = "Lnet/minecraft/client/player/LocalPlayer;getX()D";
+
+    public static final String LOCAL_PLAYER_GET_Z = "Lnet/minecraft/client/player/LocalPlayer;getZ()D";
 
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
@@ -210,6 +229,11 @@ public final class InjectionTargets {
 
     public static final String VEC3_SUBTRACT =
             "Lnet/minecraft/world/phys/Vec3;subtract(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String WORLD_BORDER_GET_COLLISION_SHAPE =
+            "Lnet/minecraft/world/level/border/WorldBorder;getCollisionShape()Lnet/minecraft/world/phys/shapes/VoxelShape;";
+
+    public static final String WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING = "markPosForPostProcessing";
 
     private InjectionTargets() {
     }

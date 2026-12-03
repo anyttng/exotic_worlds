@@ -17,6 +17,7 @@ import com.exoticworlds.accessors.AddedStartsHolder;
 import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.engine.gen.BiomeSourceForms;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
 import com.exoticworlds.engine.gen.structure.RingPositions;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -103,7 +104,7 @@ public abstract class ChunkGeneratorStructureStateMixin implements FoldHolder, A
 
     @Unique
     private ChunkPos exotic_worlds$searchAround(ConcentricRingsStructurePlacement placement, ChunkPos center) {
-        Pair<BlockPos, Holder<Biome>> closest = this.biomeSource.findBiomeHorizontal(
+        Pair<BlockPos, Holder<Biome>> closest = BiomeSourceForms.findBiomeHorizontal(this.biomeSource,
                 SectionPos.sectionToBlockCoord(center.x(), RingPositions.RING_CHUNK_CENTER_BLOCKS),
                 0,
                 SectionPos.sectionToBlockCoord(center.z(), RingPositions.RING_CHUNK_CENTER_BLOCKS),

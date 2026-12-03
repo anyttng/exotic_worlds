@@ -152,8 +152,7 @@ public class EntityMixin implements FoldSource {
     }
 
     @WrapOperation(
-            method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;"
-                    + "Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+            method = InjectionTargets.ENTITY_COLLECT_COLLIDERS,
             at = @At(value = "INVOKE", target = InjectionTargets.WORLD_BORDER_GET_COLLISION_SHAPE))
     private static VoxelShape exotic_worlds$borderWallInColliderFrame(WorldBorder border, Operation<VoxelShape> original,
             @Local(argsOnly = true) Entity source) {

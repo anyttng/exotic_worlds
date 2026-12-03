@@ -9,7 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.journeymap.NetPose;
 import com.exoticworlds.compat.journeymap.OverlayCopies;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import journeymap.api.v2.client.model.ShapeProperties;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,6 +22,18 @@ import org.joml.Matrix3x2fStack;
 
 @Mixin(targets = "journeymap.client.render.draw.DrawPolygonStep", remap = false)
 public abstract class DrawPolygonStepMixin {
+    @ModifyExpressionValue(method = "isTextInMinimap",
+            at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_X))
+    private double exotic_worlds$playerXOnTheNet(double x) {
+        return NetPose.playerX(x);
+    }
+
+    @ModifyExpressionValue(method = "isTextInMinimap",
+            at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_Z))
+    private double exotic_worlds$playerZOnTheNet(double z) {
+        return NetPose.playerZ(z);
+    }
+
     @Unique
     private static final String GEOMETRY_TAIL = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
             + "DDLjourneymap/client/render/map/Renderer;DD)V";

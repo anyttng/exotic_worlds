@@ -10,8 +10,12 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.accessors.NoiseScaleRungs;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.engine.noise.cuboid.CuboidScaleCells;
 import com.exoticworlds.engine.noise.periodic.LapFloor;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -29,12 +33,54 @@ public final class NoiseScaleLadder {
         this.separated = separated;
     }
 
-    public static NoiseScaleLadder of(WorldFold fold, List<DensityFunction> roots) {
-        int lapBlocks = ClimateScaleCompression.lapBlocks(fold);
-        if (lapBlocks == ClimateScaleCompression.UNBOUNDED_LAP) {
-            return NONE;
+    private interface Span {
+        int rungBlocks();
+
+        long rungCells(double layerScale);
+
+        Object latticeCells(double layerScale);
+    }
+
+    private record LapSpan(int rungBlocks) implements Span {
+        @Override
+        public long rungCells(double layerScale) {
+            return Math.max(FLOOR_CELLS, Math.round(this.rungBlocks * layerScale));
         }
 
+        @Override
+        public Object latticeCells(double layerScale) {
+            return rungCells(layerScale);
+        }
+    }
+
+    private record CuboidSpan(CuboidAtlas atlas, int rungBlocks) implements Span {
+        @Override
+        public long rungCells(double layerScale) {
+            return CuboidScaleCells.alongEdge(this.rungBlocks, layerScale);
+        }
+
+        @Override
+        public Object latticeCells(double layerScale) {
+            return CuboidScaleCells.perBoxAxis(this.atlas, layerScale);
+        }
+    }
+
+    public static NoiseScaleLadder of(WorldFold fold, List<DensityFunction> roots) {
+        Span span = spanOf(fold);
+        return span == null ? NONE : of(span, roots);
+    }
+
+    private static @Nullable Span spanOf(WorldFold fold) {
+        CuboidAtlas atlas = fold.getCuboidAtlas();
+        if (atlas != null) {
+            return new CuboidSpan(atlas, CuboidScaleCells.shortestEdgeBlocks(atlas));
+        }
+
+        int lap = ClimateScaleCompression.lapBlocks(fold);
+        return lap == ClimateScaleCompression.UNBOUNDED_LAP ? null : new LapSpan(lap);
+    }
+
+    private static NoiseScaleLadder of(Span span, List<DensityFunction> roots) {
         IdentityHashMap<NormalNoise, Map<Double, Double>> separated = new IdentityHashMap<>();
         for (Scales scales : scalesOf(roots).values()) {
             if (scales.ascending().size() < 2) {
@@ -42,8 +88,8 @@ public final class NoiseScaleLadder {
             }
 
             double[] frequencies = frequencies(scales.parameters());
-            if (isColliding(lapBlocks, scales.ascending(), frequencies)) {
-                separated.put(scales.noise(), rungs(lapBlocks, scales.ascending(), lowestFrequency(frequencies)));
+            if (isColliding(span, scales.ascending(), frequencies)) {
+                separated.put(scales.noise(), rungs(span, scales.ascending(), lowestFrequency(frequencies)));
             }
         }
 
@@ -107,14 +153,14 @@ public final class NoiseScaleLadder {
         return frequencies.stream().mapToDouble(Double::doubleValue).toArray();
     }
 
-    private static boolean isColliding(int lapBlocks, SortedSet<Double> scales, double[] frequencies) {
+    private static boolean isColliding(Span span, SortedSet<Double> scales, double[] frequencies) {
         for (double frequency : frequencies) {
-            Set<Long> periods = new HashSet<>();
+            Set<Object> lattices = new HashSet<>();
             for (double scale : scales) {
-                periods.add(cells(lapBlocks, scale, frequency));
+                lattices.add(span.latticeCells(scale * frequency));
             }
 
-            if (periods.size() < scales.size()) {
+            if (lattices.size() < scales.size()) {
                 return true;
             }
         }
@@ -122,20 +168,16 @@ public final class NoiseScaleLadder {
         return false;
     }
 
-    private static Map<Double, Double> rungs(int lapBlocks, SortedSet<Double> ascending, double lowestFrequency) {
+    private static Map<Double, Double> rungs(Span span, SortedSet<Double> ascending, double lowestFrequency) {
         Map<Double, Double> rungs = new HashMap<>();
         long previous = 0L;
         for (double scale : ascending) {
-            long cells = Math.max(cells(lapBlocks, scale, lowestFrequency), previous + 1L);
-            rungs.put(scale, cells / (lapBlocks * lowestFrequency));
+            long cells = Math.max(span.rungCells(scale * lowestFrequency), previous + 1L);
+            rungs.put(scale, cells / (span.rungBlocks() * lowestFrequency));
             previous = cells;
         }
 
         return Map.copyOf(rungs);
-    }
-
-    private static long cells(int lapBlocks, double scale, double frequency) {
-        return Math.max(FLOOR_CELLS, Math.round(lapBlocks * scale * frequency));
     }
 
     private static double lowestFrequency(double[] frequencies) {

@@ -73,6 +73,16 @@ public class FillBiomeCommandMixin {
             resolvers.add(original.call(count, chunk, piece, toFill, filter));
         }
 
-        return RegionBiomeFill.joined(pieces, resolvers);
+        return exotic_worlds$joined(pieces, resolvers);
+    }
+
+    @Unique
+    private static BiomeResolver exotic_worlds$joined(List<BoundingBox> pieces, List<BiomeResolver> resolvers) {
+        if (resolvers.size() == 1) {
+            return resolvers.getFirst();
+        }
+
+        return (quartX, quartY, quartZ) -> resolvers.get(RegionBiomeFill.pieceIndexAt(pieces, quartX, quartY, quartZ))
+                .getNoiseBiome(quartX, quartY, quartZ);
     }
 }

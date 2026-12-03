@@ -158,7 +158,8 @@ public abstract class MapWidgetMixin implements AtlasWorldWidget {
 
     @Unique
     private void exotic_worlds$hold(boolean shouldFold) {
-        AtlasWorldView.hold(this.exotic_worlds$getBrowsedFold(), MapCopies.getCurrent(), this, shouldFold);
+        WorldFold fold = this.exotic_worlds$getBrowsedFold();
+        AtlasWorldView.hold(fold, MapCopies.of(fold), this, shouldFold);
     }
 
     @Unique

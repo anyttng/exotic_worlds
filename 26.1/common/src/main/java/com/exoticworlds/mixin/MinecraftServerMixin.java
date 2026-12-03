@@ -104,7 +104,8 @@ public class MinecraftServerMixin implements SeamDetailsPendingHolder, SeamCheck
             return original.call(sampler);
         }
 
-        return fold.fold(GenerationFoldContext.withFold(fold, () -> original.call(sampler)));
+        return fold.fold(GenerationFoldContext.withFold(fold, () -> SpawnSearch.overSurface(
+                level.getChunkSource().getGenerator(), () -> original.call(sampler))));
     }
 
     @WrapOperation(
@@ -113,8 +114,8 @@ public class MinecraftServerMixin implements SeamDetailsPendingHolder, SeamCheck
                     value = "INVOKE",
                     target = "Lnet/minecraft/server/level/PlayerSpawnFinder;getSpawnPosInChunk(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ChunkPos;)Lnet/minecraft/core/BlockPos;"))
     private static @Nullable BlockPos exotic_worlds$searchWrappedChunk(ServerLevel level, ChunkPos chunkPos,
-            Operation<@Nullable BlockPos> original) {
-        return original.call(level, WorldLoopAttachments.getFold(level).fold(chunkPos));
+            Operation<@Nullable BlockPos> original, @Local(name = "spawnChunk") ChunkPos spawnChunk) {
+        return original.call(level, WorldLoopAttachments.getFold(level).foldFrom(spawnChunk, chunkPos));
     }
 
     @WrapOperation(

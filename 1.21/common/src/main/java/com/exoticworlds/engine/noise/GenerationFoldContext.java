@@ -13,10 +13,13 @@ import com.exoticworlds.engine.DoubleStack;
 import com.exoticworlds.engine.ObjectStack;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.dimension.LevelStem;
 
 public final class GenerationFoldContext {
     public static final double UNDECLARED_VERTICAL_SHARE = -1.0;
+
+    private static final ChunkPos NO_ASKING_CHUNK = new ChunkPos(Integer.MIN_VALUE, Integer.MIN_VALUE);
 
     public static double verticalShare(double xzScale, double yScale) {
         return xzScale == 0.0 ? UNDECLARED_VERTICAL_SHARE : yScale / xzScale;
@@ -24,6 +27,7 @@ public final class GenerationFoldContext {
 
     public static final class Context {
         private WorldFold fold = WorldFolds.NOOP;
+        private ChunkPos askingChunk = NO_ASKING_CHUNK;
         private @Nullable WorldFold routerBuild;
         private ResourceKey<LevelStem> routerBuildDimension = LevelStem.OVERWORLD;
         private List<GenerationFeature> routerBuildFeatures = List.of();
@@ -33,6 +37,7 @@ public final class GenerationFoldContext {
         private double verticalShare = UNDECLARED_VERTICAL_SHARE;
         private double xDivisor = NoiseConstants.UNDIVIDED;
         private double zDivisor = NoiseConstants.UNDIVIDED;
+        private BoxDivisors boxDivisors = BoxDivisors.UNDIVIDED;
         private SlotAxes slotAxes = SlotAxes.DEFAULT;
         private final ScaleScope scaleScope = new ScaleScope();
         private final DivisorScope divisorScope = new DivisorScope();
@@ -45,6 +50,10 @@ public final class GenerationFoldContext {
 
         public @Nullable WorldFold getWrappedFold() {
             return this.fold.isWrapped() ? this.fold : null;
+        }
+
+        public @Nullable ChunkPos getAskingChunk() {
+            return this.askingChunk == NO_ASKING_CHUNK ? null : this.askingChunk;
         }
 
         public @Nullable WorldFold getRouterBuildFold() {
@@ -84,6 +93,10 @@ public final class GenerationFoldContext {
             return this.zDivisor;
         }
 
+        public BoxDivisors getBoxDivisors() {
+            return this.boxDivisors;
+        }
+
         // mc/26.2: the noise samplers read the slot axes through it.
         public SlotAxes getSlotAxes() {
             return this.slotAxes;
@@ -94,6 +107,12 @@ public final class GenerationFoldContext {
             this.foldScope.push();
             this.fold = boundFold;
             return this.foldScope;
+        }
+
+        public FoldScope withFold(WorldFold boundFold, ChunkPos boundAskingChunk) {
+            FoldScope scope = withFold(boundFold);
+            this.askingChunk = boundAskingChunk;
+            return scope;
         }
 
         public ScaleScope withScale(double scale) {
@@ -121,6 +140,12 @@ public final class GenerationFoldContext {
             this.divisorScope.push();
             this.xDivisor = xDivisor;
             this.zDivisor = zDivisor;
+            return this.divisorScope;
+        }
+
+        public DivisorScope withBoxDivisors(BoxDivisors boxDivisors) {
+            this.divisorScope.push();
+            this.boxDivisors = boxDivisors;
             return this.divisorScope;
         }
 
@@ -181,17 +206,20 @@ public final class GenerationFoldContext {
 
         public final class FoldScope implements AutoCloseable {
             private final ObjectStack<WorldFold> previousFolds = new ObjectStack<>();
+            private final ObjectStack<ChunkPos> previousAskingChunks = new ObjectStack<>();
 
             private FoldScope() {
             }
 
             private void push() {
                 this.previousFolds.push(fold);
+                this.previousAskingChunks.push(askingChunk);
             }
 
             @Override
             public void close() {
                 fold = this.previousFolds.pop();
+                askingChunk = this.previousAskingChunks.pop();
             }
         }
 
@@ -229,6 +257,7 @@ public final class GenerationFoldContext {
         public final class DivisorScope implements AutoCloseable {
             private final DoubleStack previousXDivisors = new DoubleStack();
             private final DoubleStack previousZDivisors = new DoubleStack();
+            private final ObjectStack<BoxDivisors> previousBoxDivisors = new ObjectStack<>();
 
             private DivisorScope() {
             }
@@ -236,12 +265,14 @@ public final class GenerationFoldContext {
             private void push() {
                 this.previousXDivisors.push(xDivisor);
                 this.previousZDivisors.push(zDivisor);
+                this.previousBoxDivisors.push(boxDivisors);
             }
 
             @Override
             public void close() {
                 xDivisor = this.previousXDivisors.pop();
                 zDivisor = this.previousZDivisors.pop();
+                boxDivisors = this.previousBoxDivisors.pop();
             }
         }
     }

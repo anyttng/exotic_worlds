@@ -110,12 +110,12 @@ public abstract class AtlasSingleViewMixin implements AtlasViews {
         this.exotic_worlds$view = view;
         this.exotic_worlds$singleWorld = null;
         this.exotic_worlds$tileBeforeHold = 0.0F;
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        String dimension = this.getSelectedDimension();
+        WorldFold fold = AtlasTileFold.getFold(dimension);
+        if (MapCopies.of(fold) != MapCopies.SINGLE) {
             return viewport;
         }
 
-        String dimension = this.getSelectedDimension();
-        WorldFold fold = AtlasTileFold.getFold(dimension);
         int blocksPerTile = AtlasTileFold.getBlocksPerTile(Minecraft.getInstance().level,
                 AtlasTileFold.firstOf(this.tiles, dimension));
         if (fold == null || blocksPerTile == 0) {

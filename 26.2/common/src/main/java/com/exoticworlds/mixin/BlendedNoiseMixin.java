@@ -86,9 +86,13 @@ public class BlendedNoiseMixin {
         double mainScale = this.xzMultiplier / this.xzFactor;
         double limitSmear = this.yMultiplier * this.smearScaleMultiplier;
         double mainSmear = limitSmear / this.yFactor;
-        TranslationLattice lattice = generation.getFold().getBlockLattice();
-        double limitX = lattice.foldX(context.blockX(), context.blockZ()) * this.xzMultiplier;
-        double limitZ = lattice.foldZ(context.blockZ()) * this.xzMultiplier;
+        TranslationLattice lattice = generation.getCuboidAtlasInDefaultFrame() == null
+                ? generation.getFold().getBlockLattice()
+                : null;
+        double foldedX = lattice == null ? blockX : lattice.foldX(context.blockX(), context.blockZ());
+        double foldedZ = lattice == null ? blockZ : lattice.foldZ(context.blockZ());
+        double limitX = foldedX * this.xzMultiplier;
+        double limitZ = foldedZ * this.xzMultiplier;
         double mainX = limitX / this.xzFactor;
         double mainZ = limitZ / this.xzFactor;
         int indexableStacks = exotic_worlds$indexableStacks(generation, mainScale);
