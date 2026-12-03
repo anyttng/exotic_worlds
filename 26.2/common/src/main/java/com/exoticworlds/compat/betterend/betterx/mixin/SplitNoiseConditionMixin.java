@@ -3,12 +3,10 @@ package com.exoticworlds.compat.betterend.betterx.mixin;
 import org.betterx.betterend.noise.OpenSimplexNoise;
 import org.betterx.betterend.world.surface.SplitNoiseCondition;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import com.exoticworlds.compat.worldgen.LapNoise;
-import com.exoticworlds.compat.worldgen.StandInHolder;
 import com.exoticworlds.compat.betterend.BetterEndInjectionTargets;
+import com.exoticworlds.compat.betterend.BetterEndSurfaceNoise;
 import com.exoticworlds.compat.wover.WoverInjectionTargets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
@@ -17,9 +15,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 @Mixin(SplitNoiseCondition.class)
 public class SplitNoiseConditionMixin {
-    @Unique
-    private static final double SCALE = 0.1;
-
     @WrapOperation(
             method = {WoverInjectionTargets.GET_NUMBER, "getNoise(III)D"},
             at = @At(value = "INVOKE", target = BetterEndInjectionTargets.NOISE_EVAL_2D))
@@ -27,6 +22,6 @@ public class SplitNoiseConditionMixin {
         WorldFold fold = GenerationFoldContext.getContext().getWrappedFold();
         return fold == null
                 ? original.call(noise, x, z)
-                : LapNoise.eval(((StandInHolder) (Object) noise).exotic_worlds$getStandIn(), fold, x, z, SCALE, SCALE);
+                : BetterEndSurfaceNoise.split(noise, fold, x, z);
     }
 }
