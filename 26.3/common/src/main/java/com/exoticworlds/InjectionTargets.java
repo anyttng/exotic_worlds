@@ -97,6 +97,8 @@ public final class InjectionTargets {
     public static final String MAP_PUT =
             "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;";
 
+    public static final String MOVE_VEHICLE_PACKET_Y_ROT = "Lnet/minecraft/core/PositionAndRotation;yRot()F";
+
     public static final String MTH_ATAN2 = "Lnet/minecraft/util/Mth;atan2(DD)D";
 
     public static final String MTH_SQUARE_LONG = "Lnet/minecraft/util/Mth;square(J)J";
@@ -135,6 +137,11 @@ public final class InjectionTargets {
 
     public static final String SERVER_CHUNK_CACHE_TICK_CHUNKS = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;)V";
 
+    public static final String SERVER_GAME_PACKET_LISTENER_CLAMP_HORIZONTAL =
+            "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clampHorizontal(D)D";
+
+    public static final String SERVER_GAME_PACKET_LISTENER_HANDLE_PLAYER_MOVE = "handlePlayerPositionChange(DDDFFZZ)V";
+
     public static final String SERVER_GAME_PACKET_LISTENER_SEND =
             "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V";
 
@@ -170,6 +177,9 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/entity/animal/turtle/Turtle;getHomePos()Lnet/minecraft/core/BlockPos;";
 
     public static final int TURTLE_HOME_POS_OPCODE = -1;
+
+    public static final String USE_ITEM_PACKET_Y_ROT =
+            "Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;yRot()F";
 
     public static final String VEC3_ADD =
             "Lnet/minecraft/world/phys/Vec3;add(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
