@@ -73,6 +73,10 @@ public final class InjectionTargets {
     public static final String ENTITY_POSITION =
             "Lnet/minecraft/world/entity/Entity;position()Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String GUI_GRAPHICS_EXTRACTOR_BLIT =
+            "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"
+                    + "Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+
     public static final String ITEM_STACK_GET =
             "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;";
 

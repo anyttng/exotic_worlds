@@ -1,6 +1,5 @@
 package com.exoticworlds.compat.xaero.mixin.map;
 
-import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.exoticworlds.compat.xaero.XaeroExportAssembly;
+import com.exoticworlds.compat.xaero.XaeroExportAssemblyHolder;
 import com.exoticworlds.compat.xaero.XaeroInjectionTargets;
 
 import net.minecraft.core.Registry;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.biome.Biome;
 import xaero.map.MapProcessor;
 import xaero.map.file.RegionDetection;
 import xaero.map.file.export.PNGExporter;
-import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRenderer;
 import xaero.map.highlight.DimensionHighlighterHandler;
 import xaero.map.region.ExportMapRegion;
 import xaero.map.region.ExportMapTileChunk;
@@ -28,9 +26,14 @@ import xaero.map.region.MapRegion;
 import xaero.map.world.MapDimension;
 
 @Mixin(value = PNGExporter.class, remap = false)
-public abstract class PNGExporterMixin {
+public abstract class PNGExporterMixin implements XaeroExportAssemblyHolder {
     @Unique
     private final XaeroExportAssembly exotic_worlds$assembly = new XaeroExportAssembly();
+
+    @Override
+    public XaeroExportAssembly exotic_worlds$getExportAssembly() {
+        return this.exotic_worlds$assembly;
+    }
 
     @ModifyVariable(method = "export", at = @At("STORE"), name = "minRegionX")
     private int exotic_worlds$walkFromRegionX(int minRegionX, @Local(name = "minTileChunkX") int minTileChunkX,
@@ -112,17 +115,5 @@ public abstract class PNGExporterMixin {
             at = @At(value = "INVOKE", target = "Lxaero/map/region/ExportMapTileChunk;getZ()I"))
     private int exotic_worlds$slotZ(ExportMapTileChunk chunk, Operation<Integer> original) {
         return this.exotic_worlds$assembly.isWalking() ? this.exotic_worlds$assembly.tileChunkZ(chunk) : original.call(chunk);
-    }
-
-    @WrapOperation(
-            method = "export",
-            at = @At(value = "INVOKE", target = XaeroInjectionTargets.GUI_MAP_RENDER_TEXTURED_MODAL_RECT_WITH_LIGHTING_3))
-    private void exotic_worlds$drawTileCopies(Matrix4f matrix, float x, float y, float widthPixels, float heightPixels,
-            GpuTextureView texture, boolean hasLight, MultiTextureRenderTypeRenderer renderer, Operation<Void> original) {
-        if (this.exotic_worlds$assembly.isWalking()) {
-            this.exotic_worlds$assembly.draw(matrix, x, y, texture, hasLight, renderer);
-        } else {
-            original.call(matrix, x, y, widthPixels, heightPixels, texture, hasLight, renderer);
-        }
     }
 }

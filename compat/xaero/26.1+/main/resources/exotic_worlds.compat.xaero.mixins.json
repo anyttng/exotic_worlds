@@ -15,6 +15,7 @@
     "map.MapWriterMixin",
     "map.MinimapElementReaderWrapperMixin",
     "map.PNGExporterMixin",
+    "map.PNGExporterTileCopiesMixin",
     "map.SupportXaeroWorldmapMixin",
     "map.WaypointWrapperMixin"
   ],

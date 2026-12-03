@@ -4,18 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.WorldCopies;
 import com.exoticworlds.compat.xaero.XaeroWorldMapFold.TilePlacement;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.world.level.ChunkPos;
 
-import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRenderer;
-import xaero.map.gui.GuiMap;
 import xaero.map.region.ExportMapTileChunk;
 
 public final class XaeroExportAssembly {
@@ -99,12 +95,14 @@ public final class XaeroExportAssembly {
         return !this.placements.isEmpty();
     }
 
-    public void draw(Matrix4f matrix, float x, float y, GpuTextureView texture, boolean hasLight,
-            MultiTextureRenderTypeRenderer renderer) {
+    public void drawPlacements(float x, float y, PlacementDraw draw) {
         for (TilePlacement placement : this.placements) {
-            GuiMap.renderTexturedModalSubRectWithLighting(matrix, x + (placement.minX() - this.frameMinX),
-                    y + (placement.minZ() - this.frameMinZ), placement.u1(), placement.v1(), placement.u2(),
-                    placement.v2(), placement.widthBlocks(), placement.heightBlocks(), texture, hasLight, renderer);
+            draw.draw(x + (placement.minX() - this.frameMinX), y + (placement.minZ() - this.frameMinZ), placement);
         }
+    }
+
+    @FunctionalInterface
+    public interface PlacementDraw {
+        void draw(float x, float y, TilePlacement placement);
     }
 }

@@ -24,8 +24,8 @@ public class XaeroMixinPlugin extends ModPresenceGatePlugin {
     private static final String WORLDMAP_PACKAGE = "xaero/map/";
     private static final String XAERO_LIB_PACKAGE = "xaero/lib/";
     private static final List<String> WORLDMAP_CLASSES = Stream.of(XaeroCursorLap.class, XaeroExportAssembly.class,
-                    XaeroMapView.class, XaeroRegionFrame.class, XaeroRegionLoads.class, XaeroWorldMapFold.class,
-                    XaeroFrameBudget.class)
+                    XaeroExportAssemblyHolder.class, XaeroMapView.class, XaeroRegionFrame.class, XaeroRegionLoads.class,
+                    XaeroWorldMapFold.class, XaeroFrameBudget.class)
             .map(Class::getSimpleName)
             .toList();
     private static final String BOTH_CLASS = XaeroMinimapTiles.class.getSimpleName();

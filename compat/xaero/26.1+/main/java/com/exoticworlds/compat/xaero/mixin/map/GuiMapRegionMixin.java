@@ -225,9 +225,7 @@ public abstract class GuiMapRegionMixin {
             slice = @Slice(
                     from = @At(
                             value = "INVOKE",
-                            target = "Lxaero/map/gui/GuiMap;renderTexturedModalSubRectWithLighting(Lorg/joml/Matrix4f;"
-                                    + "FFFFFFFFLcom/mojang/blaze3d/textures/GpuTextureView;Z"
-                                    + "Lxaero/map/graphics/renderer/multitexture/MultiTextureRenderTypeRenderer;)V")))
+                            target = XaeroInjectionTargets.GUI_MAP_RENDER_TEXTURED_MODAL_SUB_RECT_WITH_LIGHTING)))
     private @Nullable GpuTextureAndView exotic_worlds$drawClippedPeriodCopies(@Nullable GpuTextureAndView texture,
             @Local(name = "matrix") Matrix4f matrix, @Local(name = "textureX") int textureX,
             @Local(name = "textureZ") int textureZ, @Local(name = "flooredCameraX") int flooredCameraX,

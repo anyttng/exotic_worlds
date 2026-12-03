@@ -7,6 +7,10 @@ public final class XaeroInjectionTargets {
             "Lxaero/map/gui/GuiMap;renderTexturedModalRectWithLighting3(Lorg/joml/Matrix4f;FFFF"
                     + "Lcom/mojang/renderpearl/api/textures/GpuTextureView;Z"
                     + "Lxaero/map/graphics/renderer/multitexture/MultiTextureRenderTypeRenderer;)V";
+    public static final String GUI_MAP_RENDER_TEXTURED_MODAL_SUB_RECT_WITH_LIGHTING =
+            "Lxaero/map/gui/GuiMap;renderTexturedModalSubRectWithLighting(Lorg/joml/Matrix4f;FFFFFFFF"
+                    + "Lcom/mojang/renderpearl/api/textures/GpuTextureView;Z"
+                    + "Lxaero/map/graphics/renderer/multitexture/MultiTextureRenderTypeRenderer;)V";
 
     private XaeroInjectionTargets() {
     }

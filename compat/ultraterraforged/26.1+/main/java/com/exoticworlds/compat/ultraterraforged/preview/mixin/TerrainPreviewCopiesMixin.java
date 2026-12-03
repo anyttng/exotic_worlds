@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.SeamLine;
 import com.exoticworlds.compat.preview.CreationShape;
@@ -110,8 +111,7 @@ public abstract class TerrainPreviewCopiesMixin implements DrawnPreview {
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
-                    + "Lnet/minecraft/resources/Identifier;IIFFIIII)V",
+            target = InjectionTargets.GUI_GRAPHICS_EXTRACTOR_BLIT,
             shift = At.Shift.AFTER))
     private void exotic_worlds$drawTheWorldEdges(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
             float partialTick, CallbackInfo callback) {
