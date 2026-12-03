@@ -4,7 +4,7 @@
 
 <img src="https://raw.githubusercontent.com/anyttng/exotic_worlds/main/docs/images/flight.avif" alt="Flying straight across a tiny toroidal world and arriving back at the landmark from the opposite side">
 
-Make a world small enough that every player on the server lives a short walk away, or just keep going in one direction until you spot your own base ahead of you. Mobs, arrows, maps and compasses all treat the world as round; the details are in [how it works](https://github.com/anyttng/exotic_worlds/blob/main/docs/how-it-works.md).
+Make a world small enough that every player on the server lives a short walk away, or just keep going in one direction until you spot your own base ahead of you. Mobs, arrows, maps and compasses all treat the world as round. The details are in [how it works](https://github.com/anyttng/exotic_worlds/blob/main/docs/how-it-works.md).
 
 ## World shapes
 
@@ -26,7 +26,7 @@ The world loops one way, east to west or north to south, and goes on forever the
 
 <img src="https://raw.githubusercontent.com/anyttng/exotic_worlds/main/docs/images/cylinder-map.png" width="480" alt="A tiny cylinder world on JourneyMap">
 
-*A cylinder. The world repeats along X and runs on along Z.*
+*A cylinder. The world repeats east to west and runs on north to south.*
 
 ## Settings
 
@@ -50,7 +50,7 @@ Runs on **NeoForge** and **Fabric**.
 
 - [Sodium](https://modrinth.com/mod/sodium) and [Iris Shaders](https://modrinth.com/mod/iris).
 - [JourneyMap](https://modrinth.com/mod/journeymap), [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) and [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map).
-- [Distant Horizons](https://modrinth.com/mod/distanthorizons): the far side of the world shows across the world's edge, out to half the world width.
+- [Distant Horizons](https://modrinth.com/mod/distanthorizons).
 
 Every mod we have checked against a shaped world, with the game versions and loaders it applies to, is in the [supported mods list](https://github.com/anyttng/exotic_worlds/blob/main/docs/supported-mods.md).
 
