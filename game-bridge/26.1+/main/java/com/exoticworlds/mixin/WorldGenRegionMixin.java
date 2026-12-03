@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import com.exoticworlds.accessors.LevelHolder;
+import com.exoticworlds.accessors.RegionReachSource;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.ChunkFrame;
@@ -43,7 +44,7 @@ import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.TickContainerAccess;
 
 @Mixin(WorldGenRegion.class)
-public abstract class WorldGenRegionMixin implements LevelHolder {
+public abstract class WorldGenRegionMixin implements LevelHolder, RegionReachSource {
     @Unique
     private static final String NEW_BLOCK_ENTITY =
             "Lnet/minecraft/world/level/block/EntityBlock;newBlockEntity(Lnet/minecraft/core/BlockPos;"
@@ -72,8 +73,8 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
         return this.level;
     }
 
-    @Unique
-    private @Nullable ChunkPos exotic_worlds$nearestPastTheReach(int chunkX, int chunkZ) {
+    @Override
+    public @Nullable ChunkPos exotic_worlds$nearestPastTheReach(int chunkX, int chunkZ) {
         return RegionReach.nearestPastTheReach(WorldLoopAttachments.getWrappedFold(this.level),
                 this.center.getPos(), this.generatingStep.directDependencies().size(), chunkX, chunkZ);
     }
@@ -86,14 +87,6 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
         return nearest == null
                 ? original.call(chunkX, chunkZ, targetStatus, loadOrGenerate)
                 : original.call(nearest.x(), nearest.z(), targetStatus, loadOrGenerate);
-    }
-
-    @WrapMethod(method = "isWithinWriteZone(II)Z")
-    private boolean exotic_worlds$writeZoneThroughTheSeam(int chunkX, int chunkZ, Operation<Boolean> original) {
-        ChunkPos nearest = this.exotic_worlds$nearestPastTheReach(chunkX, chunkZ);
-        return nearest == null
-                ? original.call(chunkX, chunkZ)
-                : original.call(nearest.x(), nearest.z());
     }
 
     @WrapMethod(method = "ensureCanWrite")

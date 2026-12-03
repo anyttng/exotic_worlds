@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.engine.level.BoundLevelFold;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -94,8 +95,8 @@ public class ServerChunkCacheMixin {
     }
 
     @ModifyExpressionValue(
-            method = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;J)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/NaturalSpawner;createState(ILjava/lang/Iterable;Lnet/minecraft/world/level/NaturalSpawner$ChunkGetter;Lnet/minecraft/world/level/LocalMobCapCalculator;)Lnet/minecraft/world/level/NaturalSpawner$SpawnState;"))
+            method = InjectionTargets.SERVER_CHUNK_CACHE_TICK_CHUNKS,
+            at = @At(value = "INVOKE", target = InjectionTargets.NATURAL_SPAWNER_CREATE_STATE))
     private NaturalSpawner.SpawnState exotic_worlds$bindSpawnPotentialToLevel(NaturalSpawner.SpawnState spawnState) {
         ((FoldHolder) spawnState.spawnPotential).exotic_worlds$setFold(this.exotic_worlds$bound.getFold());
         return spawnState;

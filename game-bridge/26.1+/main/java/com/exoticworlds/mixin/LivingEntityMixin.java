@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -32,12 +31,6 @@ public class LivingEntityMixin {
     @ModifyVariable(method = "startSleeping", at = @At("HEAD"), argsOnly = true)
     private BlockPos exotic_worlds$wrapBedPosition(BlockPos bedPosition) {
         return WorldLoopAttachments.getFold(((LivingEntity) (Object) this).level()).fold(bedPosition);
-    }
-
-    @WrapMethod(method = "knockback(DDD)V")
-    private void exotic_worlds$knockbackThroughSeam(double power, double xd, double zd, Operation<Void> original) {
-        Vec3 direction = SeamAim.foldDelta((LivingEntity) (Object) this, xd, zd);
-        original.call(power, direction.x, direction.z);
     }
 
     @ModifyExpressionValue(

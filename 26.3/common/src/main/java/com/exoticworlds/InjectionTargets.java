@@ -101,6 +101,11 @@ public final class InjectionTargets {
 
     public static final String MTH_SQUARE_LONG = "Lnet/minecraft/util/Mth;square(J)J";
 
+    public static final String NATURAL_SPAWNER_CREATE_STATE =
+            "Lnet/minecraft/world/level/NaturalSpawner;createState(ILnet/minecraft/server/level/ServerLevel;"
+                    + "Lnet/minecraft/world/level/NaturalSpawner$ChunkGetter;Lnet/minecraft/world/level/LocalMobCapCalculator;)"
+                    + "Lnet/minecraft/world/level/NaturalSpawner$SpawnState;";
+
     public static final String NOISE_GET ="Lnet/minecraft/world/level/levelgen/synth/Noise;get(DDD)F";
 
     public static final String PATHFINDER_MOB_GET_HOME_POSITION =
@@ -128,6 +133,8 @@ public final class InjectionTargets {
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
 
+    public static final String SERVER_CHUNK_CACHE_TICK_CHUNKS = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;)V";
+
     public static final String SERVER_GAME_PACKET_LISTENER_SEND =
             "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V";
 
@@ -144,6 +151,13 @@ public final class InjectionTargets {
 
     public static final String STREAM_SORTED =
             "Ljava/util/stream/Stream;sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;";
+
+    public static final String STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE =
+            "Lnet/minecraft/world/level/StructureManager;addReferenceForStructure("
+                    + "Lnet/minecraft/world/level/levelgen/structure/Structure;J"
+                    + "Lnet/minecraft/world/level/chunk/StructureAccess;)V";
+
+    public static final int STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE_REFERENCE_INDEX = 1;
 
     public static final String TAG_VALUE_INPUT_CREATE =
             "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"

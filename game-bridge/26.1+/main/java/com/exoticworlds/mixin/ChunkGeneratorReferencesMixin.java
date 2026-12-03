@@ -6,7 +6,9 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldFold;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -15,12 +17,9 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 
-import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.StructureAccess;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -72,18 +71,13 @@ public class ChunkGeneratorReferencesMixin {
                 foldedCenter.getMaxBlockX(), foldedCenter.getMaxBlockZ());
     }
 
-    @WrapOperation(
+    @ModifyArg(
             method = "createReferences",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/StructureManager;addReferenceForStructure("
-                            + "Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/levelgen/structure/Structure;J"
-                            + "Lnet/minecraft/world/level/chunk/StructureAccess;)V"))
-    private void exotic_worlds$referencePhysicalSource(StructureManager structureManager, SectionPos centerSection,
-            Structure structure, long reference, StructureAccess centerChunk, Operation<Void> original,
+            at = @At(value = "INVOKE", target = InjectionTargets.STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE),
+            index = InjectionTargets.STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE_REFERENCE_INDEX)
+    private long exotic_worlds$referencePhysicalSource(long reference,
             @Share(SOURCE_POS) LocalRef<@Nullable ChunkPos> sourcePos) {
         ChunkPos physical = sourcePos.get();
-        original.call(structureManager, centerSection, structure, physical == null ? reference : physical.pack(),
-                centerChunk);
+        return physical == null ? reference : physical.pack();
     }
 }

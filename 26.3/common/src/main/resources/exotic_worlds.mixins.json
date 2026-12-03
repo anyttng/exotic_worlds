@@ -148,6 +148,7 @@
     "LevitationBoundsMixin",
     "LightEngineMixin",
     "LightNodeStepMixin",
+    "LivingEntityKnockbackMixin",
     "LivingEntityMixin",
     "LlamaFollowCaravanGoalMixin",
     "LlamaSpitAimMixin",
@@ -268,6 +269,7 @@
     "StructureCheckMixin",
     "StructureGenerateBindingMixin",
     "StructureManagerAccessor",
+    "StructureManagerLookupMixin",
     "StructureManagerMixin",
     "StructurePieceAccessor",
     "StructureStartMixin",
@@ -306,7 +308,8 @@
     "WorldBorderCommandMixin",
     "WorldBorderMixin",
     "WorldDimensionsMixin",
-    "WorldGenRegionMixin"
+    "WorldGenRegionMixin",
+    "WorldGenRegionWriteZoneMixin"
   ],
   "client": [
     "BiomeGrassColorMixin",
@@ -314,6 +317,7 @@
     "ClientboundAddEntityPacketMixin",
     "ClientChunkCacheMixin",
     "ClientLevelMixin",
+    "ClientLevelPrecipitationMixin",
     "ClientPacketListenerMixin",
     "CompassAngleStateMixin",
     "DataComponentHolderMixin",
