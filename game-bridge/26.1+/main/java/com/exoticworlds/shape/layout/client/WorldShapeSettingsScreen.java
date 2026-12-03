@@ -30,6 +30,7 @@ import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.ascendiacore.gui.widget.scrollarea.ScrollArea;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.client.ScreenNavigation;
 import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.layout.LayoutPreset;
 import com.exoticworlds.shape.layout.DimensionMode;
@@ -137,7 +138,7 @@ public final class WorldShapeSettingsScreen extends Screen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(this.parent);
+        ScreenNavigation.open(Minecraft.getInstance(), this.parent);
     }
 
     private void fillSlots() {

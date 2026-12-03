@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(SignBlockEntity.class)
 public class SignFacingMixin {
     @WrapOperation(
-            method = "isFacingFrontText",
+            method = InjectionTargets.SIGN_BLOCK_ENTITY_FACING_SIDE,
             at = @At(value = "INVOKE", target = InjectionTargets.MTH_ATAN2))
     private double exotic_worlds$facingAngleThroughSeam(double deltaZ, double deltaX, Operation<Double> original,
             @Local(argsOnly = true) Player player) {

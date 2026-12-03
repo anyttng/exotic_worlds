@@ -44,9 +44,9 @@ public final class WorldShapeRow implements WorldTabRow {
 
     private void openSettings() {
         Minecraft minecraft = Minecraft.getInstance();
-        Screen parent = minecraft.screen;
+        Screen parent = ScreenNavigation.getOpenScreen(minecraft);
         if (parent != null) {
-            minecraft.setScreen(this.settingsScreen.apply(parent));
+            ScreenNavigation.open(minecraft, this.settingsScreen.apply(parent));
         }
     }
 

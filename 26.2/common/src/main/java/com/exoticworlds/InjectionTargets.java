@@ -51,6 +51,8 @@ public final class InjectionTargets {
     public static final String DISTANCE_PREDICATE_MATCHES =
             "Lnet/minecraft/advancements/predicates/DistancePredicate;matches(DDDDDD)Z";
 
+    public static final String ENDERMAN = "net.minecraft.world.entity.monster.EnderMan";
+
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
 
@@ -104,6 +106,14 @@ public final class InjectionTargets {
     public static final String POSITIONAL_RANDOM_FACTORY_AT =
             "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;";
 
+    public static final String PROJECTILE_UTIL_GET_MANY_ENTITY_HIT_RESULT =
+            "getManyEntityHitResult(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;"
+                    + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;"
+                    + "Ljava/util/function/Predicate;FLnet/minecraft/world/level/ClipContext$Block;Z)"
+                    + "Ljava/util/Collection;";
+
+    public static final String PROTO_CHUNK_MARK_POS_FOR_POST_PROCESSING = "markPosForPostProcessing";
+
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
 
     public static final String SERVER_GAME_PACKET_LISTENER_SEND =
@@ -112,6 +122,8 @@ public final class InjectionTargets {
     public static final String SERVER_PLAYER_GET_X = "Lnet/minecraft/server/level/ServerPlayer;getX()D";
 
     public static final String SERVER_PLAYER_GET_Z = "Lnet/minecraft/server/level/ServerPlayer;getZ()D";
+
+    public static final String SIGN_BLOCK_ENTITY_FACING_SIDE = "isFacingFrontText";
 
     public static final String STATIC_CACHE_2D_CREATE =
             "Lnet/minecraft/util/StaticCache2D;create(IIILnet/minecraft/util/StaticCache2D$Initializer;)Lnet/minecraft/util/StaticCache2D;";
@@ -125,6 +137,13 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"
                     + "Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)"
                     + "Lnet/minecraft/world/level/storage/ValueInput;";
+
+    public static final String TURTLE_HOME_POS_AT = "INVOKE";
+
+    public static final String TURTLE_HOME_POS =
+            "Lnet/minecraft/world/entity/animal/turtle/Turtle;getHomePos()Lnet/minecraft/core/BlockPos;";
+
+    public static final int TURTLE_HOME_POS_OPCODE = -1;
 
     public static final String VEC3_ADD =
             "Lnet/minecraft/world/phys/Vec3;add(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";

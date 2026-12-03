@@ -12,6 +12,7 @@ import com.exoticworlds.engine.gen.DimensionChoices;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.platform.Platforms;
+import com.exoticworlds.shape.client.ScreenNavigation;
 import com.exoticworlds.shape.layout.LayoutDimensions;
 import com.exoticworlds.shape.layout.WorldLayout;
 
@@ -39,7 +40,7 @@ public final class DimensionChoicesScreens {
         }
 
         StemFacts facts = new StemFacts(scales, endTerrain);
-        Minecraft.getInstance().gui.setScreen(WorldShapeSettingsScreen.forExistingWorld(
+        ScreenNavigation.open(Minecraft.getInstance(), WorldShapeSettingsScreen.forExistingWorld(
                 LayoutDimensions.ofRows(entries), modStems,
                 facts, locks,
                 chosen -> send(chosen, modStems, locks)));

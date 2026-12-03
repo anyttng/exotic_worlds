@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.ChunkWriteListenerHolder;
 import com.exoticworlds.core.feature.ChunkWriteListener;
 import com.exoticworlds.core.fold.WorldFold;
@@ -62,7 +63,7 @@ public class ProtoChunkMixin implements ChunkWriteListenerHolder {
 
     // Must stay above notifyWriteListener: Mixin runs them in declaration order, and the write listener takes the seated position.
     @ModifyVariable(
-            method = {SET_BLOCK_STATE, "getFluidState", "markPosForPostprocessing"},
+            method = {SET_BLOCK_STATE, "getFluidState", InjectionTargets.PROTO_CHUNK_MARK_POS_FOR_POST_PROCESSING},
             at = @At("HEAD"), argsOnly = true, require = 3)
     private BlockPos exotic_worlds$seatInOwnFrame(BlockPos pos) {
         ChunkPos own = ((ProtoChunk) (Object) this).getPos();
