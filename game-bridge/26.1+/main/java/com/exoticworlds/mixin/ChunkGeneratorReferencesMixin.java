@@ -1,0 +1,84 @@
+package com.exoticworlds.mixin;
+
+import java.util.Map;
+
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.fold.WorldFold;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+
+@Mixin(ChunkGenerator.class)
+public class ChunkGeneratorReferencesMixin {
+    @Unique
+    private static final String SOURCE_POS = "sourcePos";
+
+    @WrapOperation(
+            method = "createReferences",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkAccess;getAllStarts()Ljava/util/Map;"))
+    private Map<Structure, StructureStart> exotic_worlds$startsOfNearestCopy(ChunkAccess sourceChunk,
+            Operation<Map<Structure, StructureStart>> original, @Local(argsOnly = true) ChunkAccess centerChunk,
+            @Local(name = "sourceX") int sourceX, @Local(name = "sourceZ") int sourceZ,
+            @Share(SOURCE_POS) LocalRef<@Nullable ChunkPos> sourcePos) {
+        WorldFold fold = GeneratorShapes.getWrappedFold((ChunkGenerator) (Object) this);
+        if (fold == null) {
+            return original.call(sourceChunk);
+        }
+
+        ChunkPos center = centerChunk.getPos();
+        ChunkPos source = new ChunkPos(sourceX, sourceZ);
+        if (!fold.nearestCopy(center, fold.foldFrom(center, source)).equals(source)) {
+            return Map.of();
+        }
+
+        sourcePos.set(sourceChunk.getPos());
+        return original.call(sourceChunk);
+    }
+
+    @WrapOperation(
+            method = "createReferences",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;intersects(IIII)Z"))
+    private boolean exotic_worlds$intersectsInSourceFrame(BoundingBox box, int minX, int minZ, int maxX, int maxZ,
+            Operation<Boolean> original, @Local(argsOnly = true) ChunkAccess centerChunk,
+            @Local(name = "sourceX") int sourceX, @Local(name = "sourceZ") int sourceZ,
+            @Share(SOURCE_POS) LocalRef<@Nullable ChunkPos> sourcePos) {
+        WorldFold fold = GeneratorShapes.getWrappedFold((ChunkGenerator) (Object) this);
+        ChunkPos physical = sourcePos.get();
+        if (fold == null || physical == null) {
+            return original.call(box, minX, minZ, maxX, maxZ);
+        }
+
+        ChunkPos center = centerChunk.getPos();
+        ChunkPos foldedCenter = fold.deckTransformationFrom(center, new ChunkPos(sourceX, sourceZ)).apply(center);
+        return original.call(box, foldedCenter.getMinBlockX(), foldedCenter.getMinBlockZ(),
+                foldedCenter.getMaxBlockX(), foldedCenter.getMaxBlockZ());
+    }
+
+    @ModifyArg(
+            method = "createReferences",
+            at = @At(value = "INVOKE", target = InjectionTargets.STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE),
+            index = InjectionTargets.STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE_REFERENCE_INDEX)
+    private long exotic_worlds$referencePhysicalSource(long reference,
+            @Share(SOURCE_POS) LocalRef<@Nullable ChunkPos> sourcePos) {
+        ChunkPos physical = sourcePos.get();
+        return physical == null ? reference : physical.pack();
+    }
+}

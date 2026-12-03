@@ -243,7 +243,10 @@ dependencies {
 }
 
 neoForge.addModdingDependenciesTo(sourceSets.test)
+apply from: rootProject.file('../line-sources.gradle')
+
 sourceSets.test.java.srcDir 'src/testFixtures/java'
+lineSourceRoots.each { root -> sourceSets.test.java.srcDir new File(root, 'testFixtures/java') }
 
 dependencies {
     testCompileOnly rootProject.ext.ascendiaCoreModule
@@ -316,7 +319,9 @@ dependencies {
 def compatIndexDir = layout.buildDirectory.dir('generated/compat-index')
 def compatIndex = tasks.register('compatIndex') {
     def classesDir = sourceSets.main.java.classesDirectory
-    def compatConfigs = fileTree('src/main/resources') { include 'exotic_worlds.compat.*.mixins.json' }
+    def compatConfigs = sourceSets.main.resources.sourceDirectories.asFileTree.matching {
+        include 'exotic_worlds.compat.*.mixins.json'
+    }
     def outputDir = compatIndexDir
     inputs.dir(classesDir)
     inputs.files(compatConfigs)
@@ -377,6 +382,8 @@ test {
     systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
     systemProperty 'toroidal.lineRoot', rootDir.absolutePath
     systemProperty 'toroidal.minecraftVersion', minecraft_version
+    systemProperty 'toroidal.javaDirs', sourceSets.main.java.srcDirs.join(File.pathSeparator)
+    systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
     def betterEndNeoForgeJar = configurations.betterEndNeoForge
     inputs.files(betterEndNeoForgeJar)
     doFirst { systemProperty 'toroidal.betterEndNeoForgeJar', betterEndNeoForgeJar.singleFile.absolutePath }

@@ -373,7 +373,10 @@ dependencies {
 }
 
 neoForge.addModdingDependenciesTo(sourceSets.test)
+apply from: rootProject.file('../line-sources.gradle')
+
 sourceSets.test.java.srcDir 'src/testFixtures/java'
+lineSourceRoots.each { root -> sourceSets.test.java.srcDir new File(root, 'testFixtures/java') }
 sourceSets.test.java.srcDir registerFreeTerraForgedSources('generateFreeTerraForgedTest', 'src/test/java',
         reTerraForgedCompat, [])
 
@@ -547,6 +550,10 @@ test {
     systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
     systemProperty 'toroidal.lineRoot', rootDir.absolutePath
     systemProperty 'toroidal.minecraftVersion', minecraft_version
+    def buildPath = layout.buildDirectory.get().asFile.toPath()
+    // Generated sources stay out: the tests that read the sources rule the hand-written ones.
+    systemProperty 'toroidal.javaDirs',
+            sourceSets.main.java.srcDirs.findAll { !it.toPath().startsWith(buildPath) }.join(File.pathSeparator)
     // The compat configs are read off disk, and a generated one lives outside src/main/resources.
     systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
     jacoco {

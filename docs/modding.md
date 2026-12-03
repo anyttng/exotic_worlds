@@ -46,7 +46,7 @@ The view is immutable and cheap, so hold it for as long as the level lives.
 Optional<WorldGeometryV2> geometry = ClientGeometriesV2.of(clientLevel);
 ```
 
-Every looping level arrives on login and on dimension change, before the first chunk, so a geometry is there by the time anything is drawn. `ClientGeometriesV2.of(dimension)` takes a `ResourceKey<Level>` and answers for a dimension the player is not standing in, which a fullscreen map browsing another dimension folds by.
+`ClientGeometriesV2.of(dimension)` takes a `ResourceKey<Level>` and answers for a dimension the player is not standing in, which a fullscreen map browsing another dimension folds by.
 
 Client coordinates near the seam run whole world widths away from the server's, because the client holds whichever copy it was sent. Fold before you key anything by position, and measure against the player rather than against raw coordinates.
 

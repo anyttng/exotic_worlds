@@ -141,6 +141,11 @@ sourceSets.test.java.srcDir '../common/src/testFixtures/java'
 
 // The scans are measurements over the same folded router, run by the scan tool rather than by the gate.
 sourceSets.test.java.srcDir '../common/src/scan/java'
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.test.java.srcDir new File(root, 'loaderTest/java')
+    sourceSets.test.java.srcDir new File(root, 'testFixtures/java')
+    sourceSets.test.java.srcDir new File(root, 'scan/java')
+}
 
 test {
     useJUnitPlatform()

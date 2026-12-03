@@ -25,6 +25,7 @@ accessible field net/minecraft/world/level/levelgen/RandomState router Lnet/mine
 accessible class net/minecraft/world/level/levelgen/NoiseSpawnFinder$Result
 accessible class net/minecraft/world/level/PotentialCalculator$PointCharge
 accessible field net/minecraft/world/level/PotentialCalculator$PointCharge pos Lnet/minecraft/core/BlockPos;
+accessible field net/minecraft/world/level/NaturalSpawner$SpawnState spawnPotential Lnet/minecraft/world/level/PotentialCalculator;
 accessible method net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData <init> (Ljava/util/Map;[BLjava/util/List;)V
 accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData buffer [B
 accessible field net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData blockEntitiesData Ljava/util/List;

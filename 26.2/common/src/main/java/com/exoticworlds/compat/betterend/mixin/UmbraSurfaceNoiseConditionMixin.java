@@ -6,9 +6,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import com.exoticworlds.compat.worldgen.LapNoise;
-import com.exoticworlds.compat.worldgen.StandInHolder;
 import com.exoticworlds.compat.betterend.BetterEndInjectionTargets;
+import com.exoticworlds.compat.betterend.BetterEndSurfaceNoise;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -19,12 +18,6 @@ public class UmbraSurfaceNoiseConditionMixin {
     @Unique
     private static final String GET_DEPTH = "getDepth(III)I";
 
-    @Unique
-    private static final double BROAD_SCALE = 0.03;
-
-    @Unique
-    private static final double FINE_SCALE = 0.1;
-
     @WrapOperation(
             method = GET_DEPTH,
             at = @At(value = "INVOKE", target = BetterEndInjectionTargets.NOISE_EVAL_2D, ordinal = 0))
@@ -33,8 +26,7 @@ public class UmbraSurfaceNoiseConditionMixin {
         WorldFold fold = GenerationFoldContext.getContext().getWrappedFold();
         return fold == null
                 ? original.call(noise, x, z)
-                : LapNoise.eval(((StandInHolder) (Object) noise).exotic_worlds$getStandIn(), fold, x, z, BROAD_SCALE,
-                        BROAD_SCALE);
+                : BetterEndSurfaceNoise.umbra(noise, fold, x, z, BetterEndSurfaceNoise.UMBRA_BROAD_SCALE);
     }
 
     @WrapOperation(
@@ -45,7 +37,6 @@ public class UmbraSurfaceNoiseConditionMixin {
         WorldFold fold = GenerationFoldContext.getContext().getWrappedFold();
         return fold == null
                 ? original.call(noise, x, z)
-                : LapNoise.eval(((StandInHolder) (Object) noise).exotic_worlds$getStandIn(), fold, x, z, FINE_SCALE,
-                        FINE_SCALE);
+                : BetterEndSurfaceNoise.umbra(noise, fold, x, z, BetterEndSurfaceNoise.UMBRA_FINE_SCALE);
     }
 }

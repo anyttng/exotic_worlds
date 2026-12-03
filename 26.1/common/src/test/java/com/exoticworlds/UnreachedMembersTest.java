@@ -40,8 +40,8 @@ class UnreachedMembersTest {
             "frames/build/classes/java/main", "neoforge/build/classes/java/main", "fabric/build/classes/java/main");
     private static final List<String> TEST_CLASS_ROOTS = List.of("common/build/classes/java/test",
             "neoforge/build/classes/java/test", "fabric/build/classes/java/test");
-    private static final List<String> SOURCE_ROOTS = List.of("common/src/main/java", "frames/src/main/java",
-            "neoforge/src/main/java", "fabric/src/main/java");
+    private static final List<String> MODULE_SOURCE_ROOTS =
+            List.of("frames/src/main/java", "neoforge/src/main/java", "fabric/src/main/java");
     private static final String OWN_PREFIX = "com/exoticworlds/";
     private static final String API_PREFIX = OWN_PREFIX + "api/";
     private static final String MIXIN_SEGMENT = "/mixin/";
@@ -172,21 +172,32 @@ class UnreachedMembersTest {
     private static Markers markedForLines(Path root) throws IOException {
         Set<String> types = new HashSet<>();
         Set<String> members = new HashSet<>();
-        for (String sourceRoot : SOURCE_ROOTS) {
-            Path sources = root.resolve(sourceRoot);
-            assertTrue(Files.isDirectory(sources), "missing source root " + sources);
+        for (Path sources : sourceDirs(root)) {
             for (Path source : filesEndingIn(sources, JAVA_SUFFIX)) {
                 String relative = sources.relativize(source).toString().replace('\\', '/');
                 String fileType = relative.substring(0, relative.length() - JAVA_SUFFIX.length());
-                List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
-                for (int i = 0; i < lines.size(); i++) {
-                    if (lines.get(i).strip().startsWith(LINE_MARKER)) {
-                        markDeclaration(declarationAfter(lines, i + 1), fileType, types, members);
-                    }
-                }
+                markLines(Files.readAllLines(source, StandardCharsets.UTF_8), fileType, types, members);
             }
         }
         return new Markers(types, members);
+    }
+
+    private static List<Path> sourceDirs(Path root) {
+        List<Path> dirs = new ArrayList<>(LineSourceDirs.getJavaDirs());
+        for (String sourceRoot : MODULE_SOURCE_ROOTS) {
+            Path sources = root.resolve(sourceRoot);
+            assertTrue(Files.isDirectory(sources), "missing source root " + sources);
+            dirs.add(sources);
+        }
+        return dirs;
+    }
+
+    private static void markLines(List<String> lines, String fileType, Set<String> types, Set<String> members) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).strip().startsWith(LINE_MARKER)) {
+                markDeclaration(declarationAfter(lines, i + 1), fileType, types, members);
+            }
+        }
     }
 
     private static void markDeclaration(String declaration, String fileType, Set<String> types, Set<String> members) {
