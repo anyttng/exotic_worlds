@@ -1,8 +1,14 @@
 package com.exoticworlds;
 
 public final class InjectionTargets {
+    public static final String AABB_DISTANCE_TO_SQR =
+            "Lnet/minecraft/world/phys/AABB;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D";
+
     public static final String AABB_INTERSECTS =
             "Lnet/minecraft/world/phys/AABB;intersects(Lnet/minecraft/world/phys/AABB;)Z";
+
+    public static final String BIOME_SOURCE_GET_NOISE_BIOME =
+            "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;";
 
     public static final String BLOCK_POS_CLOSER_THAN =
             "Lnet/minecraft/core/BlockPos;closerThan(Lnet/minecraft/core/Vec3i;D)Z";
@@ -174,6 +180,9 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"
                     + "Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)"
                     + "Lnet/minecraft/world/level/storage/ValueInput;";
+
+    public static final String TRANSPORT_ITEMS_TARGET_CENTER =
+            "Lnet/minecraft/world/phys/Vec3;atCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;";
 
     public static final String TURTLE_HOME_POS_AT = "INVOKE";
 

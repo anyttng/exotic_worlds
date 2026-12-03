@@ -120,6 +120,9 @@ public final class InjectionTargets {
     public static final String PHANTOM_MOVE_TARGET_POINT =
             "Lnet/minecraft/world/entity/monster/Phantom;moveTargetPoint:Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String PLAYER_GET_EYE_POSITION =
+            "Lnet/minecraft/world/entity/player/Player;getEyePosition()Lnet/minecraft/world/phys/Vec3;";
+
     public static final String POSITIONAL_RANDOM_FACTORY_AT =
             "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;";
 
@@ -168,6 +171,9 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"
                     + "Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)"
                     + "Lnet/minecraft/world/level/storage/ValueInput;";
+
+    public static final String TRANSPORT_ITEMS_TARGET_CENTER =
+            "Lnet/minecraft/core/BlockPos;getCenter()Lnet/minecraft/world/phys/Vec3;";
 
     public static final String TURTLE_HOME_POS_AT = "FIELD";
 

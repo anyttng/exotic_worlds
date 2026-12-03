@@ -45,7 +45,7 @@ public class TransportItemsBetweenContainersMixin {
 
     @ModifyExpressionValue(
             method = "canSeeAnyTargetSide",
-            at = @At(value = "INVOKE", target = InjectionTargets.VEC3_AT_CENTER_OF))
+            at = @At(value = "INVOKE", target = InjectionTargets.TRANSPORT_ITEMS_TARGET_CENTER))
     private Vec3 exotic_worlds$sightCenterThroughSeam(Vec3 center, @Local(argsOnly = true) PathfinderMob body) {
         return SeamSteering.nearestCopy(body, center);
     }

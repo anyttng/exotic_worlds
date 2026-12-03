@@ -58,7 +58,7 @@ import net.minecraft.world.phys.AABB;
 @Mixin(Level.class)
 public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureStateHolder, PeriodicityMark {
     @Unique
-    private static final String exotic_worlds$GET_ENTITIES =
+    private static final String GET_ENTITIES =
             "getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;";
 
     @Unique
@@ -139,7 +139,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
     }
 
     @WrapOperation(
-            method = exotic_worlds$GET_ENTITIES,
+            method = GET_ENTITIES,
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/entity/LevelEntityGetter;get(Lnet/minecraft/world/phys/AABB;Ljava/util/function/Consumer;)V"))
@@ -150,7 +150,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
     }
 
     @WrapOperation(
-            method = exotic_worlds$GET_ENTITIES,
+            method = GET_ENTITIES,
             at = @At(value = "INVOKE", target = InjectionTargets.AABB_INTERSECTS))
     private boolean exotic_worlds$partBoxTowardQuery(AABB query, AABB part, Operation<Boolean> original) {
         return original.call(query, FoldedBoxQuery.toward(exotic_worlds$getFold(), query.getCenter(), part));
