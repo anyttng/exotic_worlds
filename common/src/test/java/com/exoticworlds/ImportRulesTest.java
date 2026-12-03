@@ -15,9 +15,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ImportRulesTest {
-    private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
-    private static final List<String> SOURCE_ROOTS =
-            List.of("common/src/main/java", "neoforge/src/main/java", "fabric/src/main/java");
+    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
+    private static final List<String> MODULE_SOURCE_ROOTS = List.of("neoforge/src/main/java", "fabric/src/main/java");
     private static final String PACKAGE_PATH = "com/exoticworlds";
     private static final String PACKAGE_PREFIX = "com.exoticworlds.";
     private static final String IMPORT_KEYWORD = "import ";
@@ -205,12 +204,15 @@ class ImportRulesTest {
     }
 
     private static List<Path> sourceFiles() throws IOException {
-        String repositoryRoot = System.getProperty(REPO_ROOT_PROPERTY);
-        assertNotNull(repositoryRoot, "the " + REPO_ROOT_PROPERTY + " system property names no repository root");
+        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
+        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
+
+        List<Path> roots = new ArrayList<>();
+        LineSourceDirs.getJavaDirs().forEach(javaDir -> roots.add(javaDir.resolve(PACKAGE_PATH)));
+        MODULE_SOURCE_ROOTS.forEach(sourceRoot -> roots.add(Path.of(lineRoot, sourceRoot, PACKAGE_PATH)));
 
         List<Path> sources = new ArrayList<>();
-        for (String sourceRoot : SOURCE_ROOTS) {
-            Path root = Path.of(repositoryRoot, sourceRoot, PACKAGE_PATH);
+        for (Path root : roots) {
             assertTrue(Files.isDirectory(root), "missing source root " + root);
             try (Stream<Path> files = Files.walk(root)) {
                 files.filter(file -> file.getFileName().toString().endsWith(JAVA_SUFFIX)).forEach(sources::add);

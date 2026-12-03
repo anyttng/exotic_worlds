@@ -1,0 +1,663 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+    id 'idea'
+    id 'jacoco'
+}
+
+version = exotic_worlds_version
+group = mod_group_id
+
+// 1.21.1 runs on Java 21 — that is what NeoForge 21.1.x and its Fabric contemporaries are built against.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// NeoForm mode: plain vanilla (Mojmap) on the classpath, no loader — the compile-time proof that this module is
+// loader-free. The AT in src/main/resources/META-INF is auto-detected and applied to the vanilla artifact.
+neoForge {
+    neoFormVersion = project.neoform_version
+}
+
+sourceSets.main.resources {
+    // Exclude common development only resources from finalized outputs
+    exclude("**/*.bbmodel") // BlockBench project files
+}
+
+apply from: rootProject.file('gradle/freeterraforged.gradle')
+
+def reTerraForgedCompat = ['**/compat/reterraforged/**']
+
+sourceSets.main.java.srcDir registerFreeTerraForgedSources('generateFreeTerraForgedMain', 'src/main/java',
+        reTerraForgedCompat, [
+        '**/compat/reterraforged/ReTerraForgedRiverReach.java',
+        '**/compat/reterraforged/mixin/ArchipelagoPopulatorMixin.java',
+        '**/compat/reterraforged/mixin/ContinentGeneratorWarpMixin.java',
+        '**/compat/reterraforged/mixin/ContinentPosWarpMixin.java',
+        '**/compat/reterraforged/mixin/UpliftContinentGeneratorMixin.java',
+        '**/compat/reterraforged/preview/**'])
+sourceSets.main.resources.srcDir registerFreeTerraForgedSources('generateFreeTerraForgedResources',
+        'src/main/resources', ['exotic_worlds.compat.reterraforged.mixins.json'], [])
+
+repositories {
+    // JourneyMap API mirror (TeamJM's own maven is flaky).
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
+    // Xaero's Minimap / World Map and Create jars for the compat mixins.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    // ReTerraForged and Eminus are on CurseForge alone.
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    // MixinSquared — the C2ME compat mixin injects into C2ME's own handler.
+    maven {
+        name = 'Bawnorton'
+        url = 'https://maven.bawnorton.com/releases'
+        content {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+    // FTB Chunks and ftb-library for the map compat mixins — FTB publishes nowhere else.
+    maven {
+        name = 'FTB'
+        url = 'https://maven.ftb.dev/releases'
+        content {
+            includeGroup 'dev.ftb.mods'
+        }
+    }
+    // Fabric Loader, for the one enum unpacked out of it below.
+    maven {
+        name = 'FabricMC'
+        url = 'https://maven.fabricmc.net/'
+        content {
+            includeGroup 'net.fabricmc'
+        }
+    }
+}
+
+// C2ME publishes one jar that carries no classes of its own — every module rides inside it as a jar-in-jar, and no
+// maven serves them separately. The chunk-system compat mixins name C2ME types in their signatures, so the inner jars
+// are unpacked here and put on the compile classpath alone; at runtime those classes come from the installed C2ME.
+configurations {
+    c2meModules
+}
+
+dependencies {
+    c2meModules "maven.modrinth:c2me-neoforge:${c2me_version}"
+}
+
+var c2meModuleJars = tasks.register('unpackC2meModules', Sync) {
+    from(zipTree(configurations.c2meModules.singleFile)) {
+        include 'META-INF/jars/c2me-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('c2me-modules')
+}
+
+// Sodium's NeoForge file keeps its own classes in a jar-in-jar beside the Fabric API modules it bundles; the
+// offset-seed mixin names its level slice, so that inner jar is unpacked and rides compileOnly beside the others.
+configurations {
+    sodiumModJar
+}
+
+dependencies {
+    sodiumModJar "maven.modrinth:sodium:${sodium_version}"
+}
+
+var sodiumModJars = tasks.register('unpackSodiumMod', Sync) {
+    from(zipTree(configurations.sodiumModJar.singleFile)) {
+        include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-*-mod.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('sodium-mod')
+}
+
+// Eminus's published file carries no classes of its own: each loader's build rides inside it, the NeoForge one in
+// jarjar. The fold mixins name its internals, so that inner jar is unpacked and rides compileOnly beside the others.
+configurations {
+    eminusModJar
+}
+
+dependencies {
+    eminusModJar "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+}
+
+var eminusModJars = tasks.register('unpackEminusMod', Sync) {
+    from(zipTree(configurations.eminusModJar.singleFile)) {
+        include 'META-INF/jarjar/eminus-neoforge-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('eminus-mod')
+}
+
+// Two of the jars Create carries in jar-in-jar have to be on the compile classpath, and neither is reachable from the
+// plain artifact. Ponder: every Create block entity inherits SmartBlockEntity, which implements
+// net.createmod.ponder.api.VirtualBlockEntity, so reading any member off one fails with "cannot access
+// VirtualBlockEntity". Flywheel: Create's visual classes descend from AbstractBlockEntityVisual, so a mixin naming
+// one as its target does not resolve either. Those two types are the whole gap — nothing else in either hierarchy
+// names something the compile classpath is missing.
+configurations {
+    createJarJar
+}
+
+dependencies {
+    createJarJar "maven.modrinth:create:${create_version}"
+}
+
+var createBundledJars = tasks.register('unpackCreateBundled', Sync) {
+    from(zipTree(configurations.createJarJar.singleFile)) {
+        include 'META-INF/jarjar/ponder-*.jar'
+        include 'META-INF/jarjar/flywheel-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('create-bundled')
+}
+
+// NeoForm brings only vanilla; the mixin annotations the sources carry come from the same artifacts the NeoForge
+// runtime ships (pinned in gradle.properties from the neo_version userdev config). compileOnly — applying them is
+// the loaders' business.
+// Sable keeps its companion library (Pose3d, BoundingBox3d) jar-in-jar, so the pose fold cannot compile against the
+// Modrinth jar alone: the nested jar is unpacked at build time and rides compileOnly beside it.
+configurations {
+    sableJarJar
+}
+
+dependencies {
+    sableJarJar "maven.modrinth:sable:${sable_version}"
+}
+
+var sableCompanionJars = tasks.register('unpackSableCompanion', Sync) {
+    from(zipTree(configurations.sableJarJar.singleFile)) {
+        include 'META-INF/jarjar/sable-companion-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('sable-companion')
+}
+
+// Sable's physics backend rides its own nested jar; the Sable compat gate reads the Rapier classes its mixins target.
+var sableRapierJars = tasks.register('unpackSableRapier', Sync) {
+    from(zipTree(configurations.sableJarJar.singleFile)) {
+        include 'META-INF/jarjar/dev.ryanhcode.sable.sable-sable_rapier-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('sable-rapier')
+}
+
+// Create Aeronautics publishes a container jar: its three mods ride jar-in-jar and the outer jar holds no classes at
+// all. The payload rewriters name types from two of them, so those two are unpacked and ride compileOnly beside it;
+// the eriksonn module is content no rewriter touches.
+configurations {
+    aeronauticsJarJar
+}
+
+dependencies {
+    aeronauticsJarJar "maven.modrinth:create-aeronautics:${aeronautics_version}"
+}
+
+var aeronauticsModJars = tasks.register('unpackAeronautics', Sync) {
+    from(zipTree(configurations.aeronauticsJarJar.singleFile)) {
+        include 'META-INF/jarjar/dev.simulated_team.simulated.*.jar'
+        include 'META-INF/jarjar/dev.ryanhcode.offroad.*.jar'
+        include 'META-INF/jarjar/dev.eriksonn.aeronautics.*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('aeronautics')
+}
+
+// Xaero's World Map keeps its own library jar-in-jar on this game line, and the export fold names a config option
+// declared there, so the nested jar is unpacked at build time and rides compileOnly beside the mod jar.
+configurations {
+    xaeroLibJarJar
+}
+
+dependencies {
+    xaeroLibJarJar "maven.modrinth:xaeros-world-map:${xaero_worldmap_version}"
+}
+
+var xaeroLibJars = tasks.register('unpackXaeroLib', Sync) {
+    from(zipTree(configurations.xaeroLibJarJar.singleFile)) {
+        include 'META-INF/jarjar/xaerolib-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('xaero-lib')
+}
+
+// Simple Clouds keeps its API jar-in-jar, and the cloud regions and managers the weather-field folds name implement
+// its interfaces, so the nested jar is unpacked at build time and rides compileOnly beside the mod jar.
+configurations {
+    simpleCloudsJarJar
+}
+
+dependencies {
+    simpleCloudsJarJar "maven.modrinth:simple-clouds:${simpleclouds_version}"
+}
+
+var simpleCloudsApiJars = tasks.register('unpackSimpleCloudsApi', Sync) {
+    from(zipTree(configurations.simpleCloudsJarJar.singleFile)) {
+        include 'META-INF/jarjar/simplecloudsapi-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('simpleclouds-api')
+}
+
+// BetterEnd, BCLib and Distant Horizons annotate classes with Fabric's @Environment, and javac warns unconditionally
+// on the enum it names when that is missing. The enum's class file alone is unpacked from the pinned loader, so the
+// rest of Fabric Loader stays off this module's classpath.
+configurations {
+    fabricEnvType {
+        transitive = false
+    }
+}
+
+dependencies {
+    fabricEnvType "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}
+
+var fabricEnvTypeClass = tasks.register('unpackFabricEnvType', Sync) {
+    from(zipTree(configurations.fabricEnvType.singleFile)) {
+        include 'net/fabricmc/api/EnvType.class'
+        include 'net/fabricmc/api/ModInitializer.class'
+    }
+    into layout.buildDirectory.dir('fabric-envtype')
+}
+
+configurations {
+    naturalTemperatureFabric {
+        transitive = false
+    }
+}
+
+dependencies {
+    naturalTemperatureFabric "maven.modrinth:natural-temperature:${natural_temperature_fabric_version}"
+}
+
+// The NeoForge compat jars annotate their subscribers with the event bus's EventPriority, absent from this NeoForm
+// classpath; as with EnvType, the enum's class file alone is unpacked.
+configurations {
+    neoEventPriority {
+        transitive = false
+    }
+}
+
+dependencies {
+    neoEventPriority "net.neoforged:bus:${neoforge_bus_version}"
+}
+
+var neoEventPriorityClass = tasks.register('unpackNeoEventPriority', Sync) {
+    from(zipTree(configurations.neoEventPriority.singleFile)) {
+        include 'net/neoforged/bus/api/EventPriority.class'
+    }
+    into layout.buildDirectory.dir('neo-eventpriority')
+}
+
+// NeoForm brings only vanilla; the mixin annotations the sources carry come from the same artifacts the NeoForge
+// runtime ships (pinned in gradle.properties from the neo_version userdev config). compileOnly — applying them is
+// the loaders' business.
+dependencies {
+    compileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(createBundledJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(sableCompanionJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(aeronauticsModJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(xaeroLibJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(simpleCloudsApiJars).asFileTree.matching { include '*.jar' }
+    compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    compileOnly "org.jspecify:jspecify:${jspecify_version}"
+    compileOnly "info.journeymap:journeymap-api-neoforge:${journeymap_api_version}"
+    compileOnly "maven.modrinth:journeymap:${journeymap_version}"
+    compileOnly "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
+    compileOnly "maven.modrinth:xaeros-world-map:${xaero_worldmap_version}"
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    compileOnly "maven.modrinth:create:${create_version}"
+    compileOnly "maven.modrinth:sable:${sable_version}"
+    compileOnly "maven.modrinth:simple-clouds:${simpleclouds_version}"
+    compileOnly "maven.modrinth:mekanism:${mekanism_version}"
+    compileOnly "curse.maven:ultraterraforged-${ultraterraforged_cf_project}:${ultraterraforged_cf_file}"
+    compileOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    compileOnly "maven.modrinth:moonlight:${moonlight_version}"
+    compileOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+    compileOnly "maven.modrinth:vista_tv:${vista_version}"
+    compileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+    compileOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    compileOnly "maven.modrinth:immersive-overlays:${immersive_overlays_version}"
+    compileOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
+    compileOnly files(configurations.naturalTemperatureFabric)
+    compileOnly "maven.modrinth:tectonic:${tectonic_version}"
+    compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+    compileOnly "curse.maven:large-ore-deposits-${adlods_cf_project}:${adlods_cf_file}"
+    // Non-transitive: the FTB poms ask for Architectury, whose types no map fold names — pulling its maven in would
+    // put a whole mod on the compile classpath to satisfy a reference nothing makes.
+    compileOnly("dev.ftb.mods:ftb-chunks-neoforge:${ftbchunks_version}") { transitive = false }
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:${ftblibrary_version}") { transitive = false }
+    compileOnly "maven.modrinth:terrablender:${terrablender_version}"
+    compileOnly "maven.modrinth:astikorcarts-redux:${astikorcarts_version}"
+    compileOnly "maven.modrinth:ars-nouveau:${ars_nouveau_version}"
+    compileOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
+    compileOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
+    compileOnly "maven.modrinth:create-electro-energetics:${electroenergetics_version}"
+    compileOnly "maven.modrinth:biolith:${biolith_version}"
+    compileOnly "maven.modrinth:cobblemon:${cobblemon_version}"
+    compileOnly "curse.maven:reterraforged-unofficial-1607000:${reterraforged_version}"
+    compileOnly "maven.modrinth:freeterraforged:${freeterraforged_version}"
+    compileOnly "curse.maven:mt-chunk-generation-1120044:${mtchunkgeneration_version}"
+    compileOnly "maven.modrinth:worldweaver-neoforge:${worldweaver_version}"
+    compileOnly files(sodiumModJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(eminusModJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(fabricEnvTypeClass)
+    compileOnly files(neoEventPriorityClass)
+    compileOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    compileOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+    compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    compileOnly "com.uber.nullaway:nullaway-annotations:${nullaway_version}"
+    compileOnly rootProject.ext.ascendiaCoreNeoforge
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+apply from: rootProject.file('../line-sources.gradle')
+
+sourceSets.test.java.srcDir 'src/testFixtures/java'
+lineSourceRoots.each { root -> sourceSets.test.java.srcDir new File(root, 'testFixtures/java') }
+sourceSets.test.java.srcDir registerFreeTerraForgedSources('generateFreeTerraForgedTest', 'src/test/java',
+        reTerraForgedCompat, [])
+
+dependencies {
+    testCompileOnly "org.jspecify:jspecify:${jspecify_version}"
+    testCompileOnly rootProject.ext.ascendiaCoreNeoforge
+    testRuntimeOnly rootProject.ext.ascendiaCoreNeoforge
+    testCompileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+    testCompileOnly files(aeronauticsModJars).asFileTree.matching { include '*.jar' }
+    // The rope seam test builds Simulated's own RopeAttachment records, so the nested jars ride the test runtime too.
+    testRuntimeOnly files(aeronauticsModJars).asFileTree.matching { include '*.jar' }
+    // The Create fold tests build Create's own identifiers, so the compat jars ride the test classpath too — the
+    // bundled pair because catnip's BlockFace ships inside ponder, not in Create's outer jar.
+    testCompileOnly "maven.modrinth:create:${create_version}"
+    testCompileOnly files(createBundledJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly "maven.modrinth:create:${create_version}"
+    testRuntimeOnly files(createBundledJars).asFileTree.matching { include '*.jar' }
+    // The Sable fold tests read Sable's plot constants off the outer jar and build companion bounding boxes, and the
+    // seam-distance helpers name MixinExtras' Operation in the fold-taking overloads the tests call.
+    testCompileOnly "maven.modrinth:sable:${sable_version}"
+    testCompileOnly files(sableCompanionJars).asFileTree.matching { include '*.jar' }
+    testCompileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    testRuntimeOnly "maven.modrinth:sable:${sable_version}"
+    testRuntimeOnly files(sableCompanionJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(sableRapierJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    testCompileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    testRuntimeOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    // The claim-request fold takes and returns FTB Library's own XZ keys, so the tests build them.
+    testCompileOnly("dev.ftb.mods:ftb-library-neoforge:${ftblibrary_version}") { transitive = false }
+    testRuntimeOnly("dev.ftb.mods:ftb-library-neoforge:${ftblibrary_version}") { transitive = false }
+    testCompileOnly "maven.modrinth:terrablender:${terrablender_version}"
+    testRuntimeOnly "maven.modrinth:terrablender:${terrablender_version}"
+    testCompileOnly "maven.modrinth:biolith:${biolith_version}"
+    testRuntimeOnly "maven.modrinth:biolith:${biolith_version}"
+    testCompileOnly "maven.modrinth:cobblemon:${cobblemon_version}"
+    testRuntimeOnly "maven.modrinth:cobblemon:${cobblemon_version}"
+    testRuntimeOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_stdlib_version}"
+    testCompileOnly "curse.maven:reterraforged-unofficial-1607000:${reterraforged_version}"
+    testRuntimeOnly "curse.maven:reterraforged-unofficial-1607000:${reterraforged_version}"
+    testCompileOnly "maven.modrinth:freeterraforged:${freeterraforged_version}"
+    testRuntimeOnly "maven.modrinth:freeterraforged:${freeterraforged_version}"
+    testCompileOnly "maven.modrinth:worldweaver-neoforge:${worldweaver_version}"
+    testRuntimeOnly "maven.modrinth:worldweaver-neoforge:${worldweaver_version}"
+    testCompileOnly "curse.maven:ultraterraforged-${ultraterraforged_cf_project}:${ultraterraforged_cf_file}"
+    testRuntimeOnly "curse.maven:ultraterraforged-${ultraterraforged_cf_project}:${ultraterraforged_cf_file}"
+    testCompileOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    testRuntimeOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    testCompileOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+    testRuntimeOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+    testRuntimeOnly "maven.modrinth:wunderlib-neoforge:${wunderlib_version}"
+    testCompileOnly "maven.modrinth:moonlight:${moonlight_version}"
+    testRuntimeOnly "maven.modrinth:moonlight:${moonlight_version}"
+    testCompileOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+    testRuntimeOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+    testCompileOnly "maven.modrinth:vista_tv:${vista_version}"
+    testRuntimeOnly "maven.modrinth:vista_tv:${vista_version}"
+    testCompileOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    testRuntimeOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    testCompileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+    testRuntimeOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+    testCompileOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    testRuntimeOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    testRuntimeOnly "maven.modrinth:immersive-overlays:${immersive_overlays_version}"
+    testRuntimeOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
+    testRuntimeOnly "maven.modrinth:tectonic:${tectonic_version}"
+    testCompileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+    testRuntimeOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+    testRuntimeOnly "curse.maven:large-ore-deposits-${adlods_cf_project}:${adlods_cf_file}"
+    // The compat jars on the test runtime alone: every compat gate reads its mixins' targets from these class files,
+    // and a config plugin cannot even load without IMixinConfigPlugin.
+    testRuntimeOnly "maven.modrinth:journeymap:${journeymap_version}"
+    testRuntimeOnly "info.journeymap:journeymap-api-neoforge:${journeymap_api_version}"
+    testRuntimeOnly "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
+    testRuntimeOnly "maven.modrinth:xaeros-world-map:${xaero_worldmap_version}"
+    testRuntimeOnly files(xaeroLibJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(sodiumModJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly "maven.modrinth:mekanism:${mekanism_version}"
+    testRuntimeOnly "maven.modrinth:simple-clouds:${simpleclouds_version}"
+    testRuntimeOnly files(simpleCloudsApiJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly("dev.ftb.mods:ftb-chunks-neoforge:${ftbchunks_version}") { transitive = false }
+    testRuntimeOnly "maven.modrinth:astikorcarts-redux:${astikorcarts_version}"
+    testRuntimeOnly "maven.modrinth:ars-nouveau:${ars_nouveau_version}"
+    testRuntimeOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
+    testCompileOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
+    testRuntimeOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
+    testRuntimeOnly "maven.modrinth:create-electro-energetics:${electroenergetics_version}"
+    testRuntimeOnly "curse.maven:mt-chunk-generation-1120044:${mtchunkgeneration_version}"
+    testRuntimeOnly "maven.modrinth:journeymap-integration:${jmi_version}"
+    testCompileOnly files(eminusModJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(eminusModJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly "maven.modrinth:lithium:${lithium_version}"
+    testRuntimeOnly "maven.modrinth:scalablelux:${scalablelux_version}"
+    testRuntimeOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    testRuntimeOnly "org.ow2.asm:asm:${asm_version}"
+    testRuntimeOnly "org.ow2.asm:asm-tree:${asm_version}"
+    testRuntimeOnly project(':frames')
+    // The checker's fixture mixins carry the real annotations.
+    testCompileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    testCompileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    testCompileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+}
+
+def compatIndexDir = layout.buildDirectory.dir('generated/compat-index')
+def compatIndex = tasks.register('compatIndex') {
+    def classesDir = sourceSets.main.java.classesDirectory
+    def compatConfigs = sourceSets.main.resources.sourceDirectories.asFileTree.matching {
+        include 'exotic_worlds.compat.*.mixins.json'
+    }
+    def outputDir = compatIndexDir
+    inputs.dir(classesDir)
+    inputs.files(compatConfigs)
+    outputs.dir(outputDir)
+    doLast {
+        def root = classesDir.get().asFile.toPath()
+        def names = new TreeSet<String>()
+        compatConfigs.files.each { config ->
+            def plugin = new groovy.json.JsonSlurper().parse(config).plugin
+            if (plugin == null) {
+                return
+            }
+            def pluginPackage = root.resolve(plugin.substring(0, plugin.lastIndexOf('.')).replace('.', '/'))
+            if (java.nio.file.Files.isDirectory(pluginPackage)) {
+                java.nio.file.Files.walk(pluginPackage).withCloseable { files ->
+                    files.filter { it.toString().endsWith('.class') }.forEach { file ->
+                        def relative = root.relativize(file).toString().replace('\\', '/')
+                        names << relative.substring(0, relative.length() - '.class'.length())
+                    }
+                }
+            }
+        }
+        def index = outputDir.get().file('exotic_worlds.compat.classes.txt').asFile.toPath()
+        java.nio.file.Files.createDirectories(index.parent)
+        java.nio.file.Files.writeString(index, names.collect { it + '\n' }.join(''))
+    }
+}
+sourceSets.main.output.dir(compatIndexDir.get().asFile, builtBy: compatIndex)
+
+test {
+    useJUnitPlatform()
+    // UnreachedMembersTest reads every module's compiled classes, so they are current before it runs.
+    dependsOn ':frames:classes', ':neoforge:testClasses', ':fabric:testClasses'
+    filter {
+        // A --tests pattern that names nothing in this module is a zero-test run, not a failed one.
+        failOnNoMatchingTests = false
+        // The scans are measurements, not the gate: test leaves them out, -Pscans runs nothing else.
+        if (project.hasProperty('scans')) {
+            includeTestsMatching 'com.exoticworlds.scan.*'
+        } else {
+            excludeTestsMatching 'com.exoticworlds.scan.*'
+        }
+    }
+    if (project.hasProperty('scans')) {
+        // Only scan classes are in this run, so concurrency here can never reach a gate test.
+        systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+        systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+        systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+        systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', '4'
+        maxHeapSize = '4g'
+    }
+    // The vanilla log4j config writes logs/latest.log into the working directory — kept under build/, as FML does.
+    workingDir = layout.buildDirectory.dir('test-run').get().asFile
+    doFirst { workingDir.mkdirs() }
+    // The working directory is not the module, so a test that writes a report is told where the module's reports go.
+    systemProperty 'toroidal.reports', layout.buildDirectory.dir('reports').get().asFile.absolutePath
+    // The datapack templates under docs/ are not on the classpath, so the test that gates them is given the repo root.
+    systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
+    systemProperty 'toroidal.lineRoot', rootDir.absolutePath
+    systemProperty 'toroidal.minecraftVersion', minecraft_version
+    def buildPath = layout.buildDirectory.get().asFile.toPath()
+    // Generated sources stay out: the tests that read the sources rule the hand-written ones.
+    systemProperty 'toroidal.javaDirs',
+            sourceSets.main.java.srcDirs.findAll { !it.toPath().startsWith(buildPath) }.join(File.pathSeparator)
+    // The compat configs are read off disk, and a generated one lives outside src/main/resources.
+    systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
+    jacoco {
+        enabled = project.hasProperty('coverage')
+        includes = ['com.exoticworlds.*']
+    }
+    if (project.hasProperty('coverage')) {
+        finalizedBy 'jacocoTestReport'
+    }
+}
+
+jacoco {
+    toolVersion = jacoco_version
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.collect {
+        fileTree(it) { exclude '**/mixin/**' }
+    })
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// The artifact a foreign mod compiles against: com/exoticworlds/api alone, out of this module's own output, so a
+// consumer's compile classpath cannot reach an internal type at all. That the API's own signatures name no internal
+// is a separate guarantee, held by ApiSurfaceTest. The loader jars are not compile targets — the NeoForge one carries
+// the whole mod, the Fabric one is remapped.
+def apiPackage = 'com/exoticworlds/api/**'
+def apiArtifactId = 'exotic-worlds-api'
+
+var apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = apiArtifactId
+    from sourceSets.main.output
+    include apiPackage
+}
+
+var apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
+    archiveBaseName = apiArtifactId
+    archiveClassifier = 'sources'
+    from sourceSets.main.allJava
+    include apiPackage
+}
+
+// The doc comments on the three public types are what the API explains itself with, so javadoc is an artifact, not a
+// by-product: vanilla and the module's own classes are on the classpath, only the api sources are documented.
+var apiJavadoc = tasks.register('apiJavadoc', Javadoc) {
+    source = sourceSets.main.allJava.matching { include apiPackage }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDir = layout.buildDirectory.dir('docs/api-javadoc').get().asFile
+    options {
+        encoding = 'UTF-8'
+        charSet = 'UTF-8'
+        // The API documents itself in prose, not in @param/@return tags; the rest of doclint still gates a broken
+        // link or malformed HTML.
+        addStringOption('Xdoclint:all,-missing', '-quiet')
+    }
+}
+
+var apiJavadocJar = tasks.register('apiJavadocJar', Jar) {
+    archiveBaseName = apiArtifactId
+    archiveClassifier = 'javadoc'
+    from apiJavadoc
+}
+
+publishing {
+    publications {
+        register('api', MavenPublication) {
+            groupId = mod_group_id
+            artifactId = apiArtifactId
+            version = exotic_worlds_version
+            artifact apiJar
+            artifact apiSourcesJar
+            artifact apiJavadocJar
+            pom {
+                name = 'Exotic Worlds API'
+                description = 'The semver-stable surface of Exotic Worlds for other mods.'
+                url = 'https://github.com/anyttng/exotic_worlds'
+                licenses {
+                    license {
+                        name = mod_license
+                    }
+                }
+            }
+        }
+    }
+    repositories {
+        // Where the maven tree is written. The default keeps it under build/; -PtoroidalMavenDir points it at the
+        // checkout of the repository's own 'maven' branch, which is what publishes it.
+        maven {
+            name = 'toroidal'
+            url = uri(findProperty('toroidalMavenDir') ?: layout.buildDirectory.dir('maven').get().asFile)
+        }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

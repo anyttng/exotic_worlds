@@ -1,0 +1,18 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.naturaltemperature.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.naturaltemperature.NaturalTemperatureNeoForgeMixinPlugin",
+  "mixins": [
+    "NeoForgeMathUtilsAccessor",
+    "NeoForgeNaturalTemperatureHooksMixin",
+    "NeoForgeNoiseBiomeBandsGeneratorMixin",
+    "NeoForgeTemperatureContextFactoryMixin",
+    "NeoForgeWorldPainterMixin",
+    "PaintedFieldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

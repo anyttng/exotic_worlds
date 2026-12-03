@@ -1,0 +1,40 @@
+package com.exoticworlds.compat.sable.mixin;
+
+import java.util.List;
+
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.exoticworlds.compat.sable.SableSeamQuery;
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.WorldLoopAttachments;
+
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+
+import net.minecraft.world.level.Level;
+
+@Mixin(value = SubLevelContainer.class, remap = false)
+public abstract class SubLevelContainerMixin {
+    @Shadow
+    @Final
+    private List<SubLevel> allSubLevels;
+
+    @Shadow
+    @Final
+    private Level level;
+
+    @ModifyReturnValue(method = "queryIntersecting", at = @At("RETURN"))
+    private Iterable<SubLevel> exotic_worlds$intersectAcrossSeam(Iterable<SubLevel> original, BoundingBox3dc bounds) {
+        WorldFold fold = WorldLoopAttachments.getWrappedFoldOfReader(this.level);
+        if (fold == null) {
+            return original;
+        }
+
+        return SableSeamQuery.intersecting(fold, this.allSubLevels, SubLevel::boundingBox, bounds);
+    }
+}

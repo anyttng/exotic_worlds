@@ -1,6 +1,6 @@
 # Running Exotic Worlds on a Dedicated Server
 
-The five sizes the world-creation screen offers, from Tiny to Huge, ship as world presets for the toroidal world and for the cylinder, and one `server.properties` line picks one. The result is a fully shaped world (overworld, Nether and End) that behaves exactly like one created in singleplayer. Joining players need the mod installed, and they receive the world's bounds automatically on login.
+The five sizes the world-creation screen offers, from Tiny to Huge, ship as world presets for the toroidal world and for the cylinder, and one `server.properties` line picks one. The result is a fully shaped world (overworld, Nether and End) that behaves exactly like one created in singleplayer. Joining players need the mod installed.
 
 ## Setup
 
@@ -13,7 +13,7 @@ level-type=exotic_worlds\:torus_medium
 
 3. Start the server. No datapack needed.
 
-A server that has already run needs a fresh `world` folder, and fresh means the whole folder. A half-cleared one is worse than an untouched one. With `level.dat` still in place and `data/minecraft/world_gen_settings.dat` deleted, the server neither loads the old world nor creates a new one, and it stops on `Overworld settings missing` before the world type is ever read. Delete the folder, then put any datapack back into `world/datapacks/`.
+A server that has already run needs a fresh `world` folder, and fresh means the whole folder. With `level.dat` still in place and `data/minecraft/world_gen_settings.dat` deleted, the server neither loads the old world nor creates a new one, and it stops on `Overworld settings missing` before the world type is ever read. Delete the folder, then put any datapack back into `world/datapacks/`.
 
 | Size | Toroidal `level-type` | Cylinder `level-type` | Overworld | Nether (portal scale) | End |
 | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ WorldWeaver, the library behind BetterEnd and BetterNether, replaces `level-type
 
 ## Custom sizes
 
-Two ready packs sit next to this page. [`datapacks/torus/`](datapacks/torus) loops both axes, and [`datapacks/cylinder/`](datapacks/cylinder) loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy the folder into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
+Ready packs sit next to this page in [`datapacks/`](datapacks), one folder for each game version (`1.21.1`, `26.1.2`, `26.2`, `26.3`). In each of them `torus/` loops both axes, and `cylinder/` loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy `torus/` or `cylinder/` from the folder of your game version into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
 
 For a size outside the preset spread, define your own world preset in a datapack:
 
@@ -59,7 +59,7 @@ The `world/` folder does not exist yet on a fresh server. Create it with just th
 }
 ```
 
-121 is the data pack format of Minecraft 26.3. For another game version, read `pack_version.data_major` out of the `version.json` inside the game jar.
+121 is the data pack format of Minecraft 26.3. For another game version, copy `pack.mcmeta` from the ready pack of that version.
 
 `my_toroidal.json` carries the `tiny` configuration. In the `exotic_worlds:shape` object of each generator, `id` names the shape, `exotic_worlds:torus` or `exotic_worlds:cylinder`, and `wrapping` gives its bounds, which you change per dimension.
 
@@ -205,4 +205,4 @@ The list works on an overworld generator with no `exotic_worlds:shape` too, so a
 
 ## A datapack that redefines a dimension
 
-A datapack that declares `minecraft:overworld`, `minecraft:the_nether` or `minecraft:the_end` cannot take the shape away. Such a dimension entry normally replaces the world's own generator for that dimension. Here it is rebuilt on the shape the world was created with, so the pack's terrain choice applies and the world keeps looping. The `World shape:` line logged at startup reports `shape=restored` and names the pack's generator. `shape=stamp` means that generator kept its own class and the shape was stamped onto it, and `shape=stored` means it could take no shape at all and the world's own was kept.
+A datapack that declares `minecraft:overworld`, `minecraft:the_nether` or `minecraft:the_end` cannot take the shape away. Such a dimension entry normally replaces the world's own generator for that dimension. Here it is rebuilt on the shape the world was created with, so the pack's terrain choice applies and the world keeps looping. The `World shape:` line logged at startup reports `shape=restored` and names the pack's generator.

@@ -1,0 +1,38 @@
+package com.exoticworlds.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+
+import com.exoticworlds.engine.noise.ContextScaledNoise;
+import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
+import com.exoticworlds.engine.noise.NoiseConstants;
+import com.exoticworlds.engine.noise.SlotAxes;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
+import net.minecraft.world.level.levelgen.DensityFunction;
+
+@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftNoise")
+public interface DensityFunctionsShiftNoiseMixin {
+    @Shadow
+    DensityFunction.NoiseHolder offsetNoise();
+
+    @WrapMethod(method = "compute(DDD)D")
+    default double exotic_worlds$periodicCompute(double localX, double localY, double localZ, Operation<Double> original) {
+        Context generation = GenerationFoldContext.wrappedContext();
+        if (generation == null) {
+            return original.call(localX, localY, localZ);
+        }
+
+        SlotAxes axes = generation.getSlotAxes();
+
+        double sample = ContextScaledNoise.sample(generation, this.offsetNoise(),
+                axes.x().samplerInput(localX, NoiseConstants.SHIFT_SCALE),
+                axes.y().samplerInput(localY, NoiseConstants.SHIFT_SCALE),
+                axes.z().samplerInput(localZ, NoiseConstants.SHIFT_SCALE),
+                NoiseConstants.SHIFT_SCALE);
+
+        return sample * NoiseConstants.SHIFT_AMPLITUDE_BLOCKS;
+    }
+}

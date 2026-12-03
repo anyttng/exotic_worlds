@@ -1,0 +1,36 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.mapatlases.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.mapatlases.MapAtlasesMixinPlugin",
+  "mixins": [
+    "AtlasMapMixin",
+    "C2SRemoveMarkerPacketMixin",
+    "MapAtlasesServerEventsMixin",
+    "MapAtlasItemMixin",
+    "MapCollectionMixin",
+    "MapsNeighborhoodMixin",
+    "MoonlightCompatMixin",
+    "OpenAtlasScreenPacketAccessor",
+    "UpdateTicketMixin"
+  ],
+  "client": [
+    "AbstractAtlasDisplayAccessor",
+    "AbstractAtlasDisplayMixin",
+    "AtlasOverviewScreenMixin",
+    "ClientMarkersMixin",
+    "ClientMarkersRendererMixin",
+    "DecorationBookmarkButtonAccessor",
+    "DecorationHolderMixin",
+    "DecorationListPanelMixin",
+    "EntityPinDecorationRendererMixin",
+    "MapAtlasesHUDMixin",
+    "MapGridKeyMixin",
+    "MapWidgetAccessor",
+    "MapWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

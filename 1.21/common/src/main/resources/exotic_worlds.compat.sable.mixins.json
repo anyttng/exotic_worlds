@@ -1,0 +1,44 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.sable.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.sable.SableMixinPlugin",
+  "mixins": [
+    "ActiveSableCompanionMixin",
+    "BiomeFrameMixin",
+    "EntityFrameMixin",
+    "ExplosionFrameMixin",
+    "GameEventDispatcherFrameMixin",
+    "PhysicsChunkTicketInhabitedMixin",
+    "PhysicsChunkTicketManagerAccessor",
+    "PhysicsChunkTicketManagerMixin",
+    "PlayerReachFrameMixin",
+    "Pose3dcMixin",
+    "RapierConstraintHandleMixin",
+    "RapierGenericConstraintHandleMixin",
+    "RapierPhysicsPipelineMixin",
+    "ServerboundPunchSubLevelPacketMixin",
+    "ServerEntityFrameMixin",
+    "ServerGamePacketListenerImplFrameMixin",
+    "ServerLevelFrameMixin",
+    "ServerPlayerReachFrameMixin",
+    "ServerPlayerTickFrameMixin",
+    "SignFacingFrameMixin",
+    "SubLevelAccessor",
+    "SubLevelAssemblyHelperMixin",
+    "SubLevelContainerMixin",
+    "SubLevelHoldingChunkMapMixin",
+    "SubLevelInclusiveLevelEntityGetterMixin",
+    "SubLevelPhysicsSystemMixin",
+    "SubLevelTrackingSystemMixin"
+  ],
+  "client": [
+    "ClientboundSableSnapshotDualPacketMixin",
+    "ClientboundStartTrackingSubLevelPacketMixin",
+    "ClientSubLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

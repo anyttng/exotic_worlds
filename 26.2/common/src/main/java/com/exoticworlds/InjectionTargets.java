@@ -1,0 +1,216 @@
+package com.exoticworlds;
+
+public final class InjectionTargets {
+    public static final String AABB_DISTANCE_TO_SQR =
+            "Lnet/minecraft/world/phys/AABB;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D";
+
+    public static final String AABB_INTERSECTS =
+            "Lnet/minecraft/world/phys/AABB;intersects(Lnet/minecraft/world/phys/AABB;)Z";
+
+    public static final String BIOME_SOURCE_GET_NOISE_BIOME =
+            "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;";
+
+    public static final String BLOCK_POS_CLOSER_THAN =
+            "Lnet/minecraft/core/BlockPos;closerThan(Lnet/minecraft/core/Vec3i;D)Z";
+
+    public static final String BLOCK_POS_CLOSER_TO_CENTER_THAN =
+            "Lnet/minecraft/core/BlockPos;closerToCenterThan(Lnet/minecraft/core/Position;D)Z";
+
+    public static final String BLOCK_POS_DIST_MANHATTAN =
+            "Lnet/minecraft/core/BlockPos;distManhattan(Lnet/minecraft/core/Vec3i;)I";
+
+    public static final String BLOCK_POS_DIST_SQR =
+            "Lnet/minecraft/core/BlockPos;distSqr(Lnet/minecraft/core/Vec3i;)D";
+
+    public static final String BLOCK_POS_DIST_TO_CENTER_SQR =
+            "Lnet/minecraft/core/BlockPos;distToCenterSqr(Lnet/minecraft/core/Position;)D";
+
+    public static final String BLOCK_POS_EQUALS = "Lnet/minecraft/core/BlockPos;equals(Ljava/lang/Object;)Z";
+
+    public static final String BLOCK_POS_OFFSET_PACKED =
+            "Lnet/minecraft/core/BlockPos;offset(JLnet/minecraft/core/Direction;)J";
+
+    public static final String BLOCK_POS_RELATIVE =
+            "Lnet/minecraft/core/BlockPos;relative(Lnet/minecraft/core/Direction;)Lnet/minecraft/core/BlockPos;";
+
+    public static final String BLOCK_POS_SUBTRACT =
+            "Lnet/minecraft/core/BlockPos;subtract(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/core/BlockPos;";
+
+    public static final String BLOCK_STATE_BASE_GET_COLLISION_SHAPE =
+            "getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;"
+                    + "Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;";
+
+    public static final String BLOCK_STATE_GET_OFFSET =
+            "Lnet/minecraft/world/level/block/state/BlockState;getOffset(Lnet/minecraft/core/BlockPos;)"
+                    + "Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;pack(II)J";
+
+    public static final String CONSUMER_ACCEPT = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V";
+
+    public static final String DENSITY_FUNCTION_COMPUTE =
+            "Lnet/minecraft/world/level/levelgen/DensityFunction;compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D";
+
+    public static final String DISTANCE_PREDICATE_MATCHES =
+            "Lnet/minecraft/advancements/predicates/DistancePredicate;matches(DDDDDD)Z";
+
+    public static final String ENDERMAN = "net.minecraft.world.entity.monster.EnderMan";
+
+    public static final String ENTITY_GET_BOUNDING_BOX =
+            "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
+
+    public static final String ENTITY_GET_EYE_POSITION =
+            "Lnet/minecraft/world/entity/Entity;getEyePosition()Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String ENTITY_GET_X = "Lnet/minecraft/world/entity/Entity;getX()D";
+
+    public static final String ENTITY_GET_Z = "Lnet/minecraft/world/entity/Entity;getZ()D";
+
+    public static final String ENTITY_POSITION =
+            "Lnet/minecraft/world/entity/Entity;position()Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String GUI_GRAPHICS_EXTRACTOR_BLIT =
+            "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;"
+                    + "Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+
+    public static final String ITEM_STACK_GET =
+            "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;";
+
+    public static final String LEVEL_CHUNK_GET_HEIGHT =
+            "Lnet/minecraft/world/level/chunk/LevelChunk;"
+                    + "getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I";
+
+    public static final String LEVEL_GET_BLOCK_STATE =
+            "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)"
+                    + "Lnet/minecraft/world/level/block/state/BlockState;";
+
+    public static final String LIVING_ENTITY_GET_X = "Lnet/minecraft/world/entity/LivingEntity;getX()D";
+
+    public static final String LIVING_ENTITY_GET_Z = "Lnet/minecraft/world/entity/LivingEntity;getZ()D";
+
+    public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
+            "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
+
+    public static final String MAP_ITEM_SAVED_DATA_CENTER_Z =
+            "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerZ:I";
+
+    public static final String MAP_PUT =
+            "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;";
+
+    public static final String MOVE_VEHICLE_PACKET_Y_ROT =
+            "Lnet/minecraft/network/protocol/game/ServerboundMoveVehiclePacket;yRot()F";
+
+    public static final String MTH_ATAN2 = "Lnet/minecraft/util/Mth;atan2(DD)D";
+
+    public static final String MTH_SQUARE_LONG = "Lnet/minecraft/util/Mth;square(J)J";
+
+    public static final String NATURAL_SPAWNER_CREATE_STATE =
+            "Lnet/minecraft/world/level/NaturalSpawner;createState(ILjava/lang/Iterable;"
+                    + "Lnet/minecraft/world/level/NaturalSpawner$ChunkGetter;Lnet/minecraft/world/level/LocalMobCapCalculator;)"
+                    + "Lnet/minecraft/world/level/NaturalSpawner$SpawnState;";
+
+    public static final String PATHFINDER_MOB_GET_HOME_POSITION =
+            "Lnet/minecraft/world/entity/PathfinderMob;getHomePosition()Lnet/minecraft/core/BlockPos;";
+
+    public static final String PATH_GET_TARGET =
+            "Lnet/minecraft/world/level/pathfinder/Path;getTarget()Lnet/minecraft/core/BlockPos;";
+
+    public static final String PHANTOM_MOVE_TARGET_POINT =
+            "Lnet/minecraft/world/entity/monster/Phantom;moveTargetPoint:Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String PLAYER_GET_EYE_POSITION =
+            "Lnet/minecraft/world/entity/player/Player;getEyePosition()Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String POSITIONAL_RANDOM_FACTORY_AT =
+            "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;";
+
+    public static final String PROJECTILE_UTIL_GET_MANY_ENTITY_HIT_RESULT =
+            "getManyEntityHitResult(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;"
+                    + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;"
+                    + "Ljava/util/function/Predicate;FLnet/minecraft/world/level/ClipContext$Block;Z)"
+                    + "Ljava/util/Collection;";
+
+    public static final String PROTO_CHUNK_MARK_POS_FOR_POST_PROCESSING = "markPosForPostProcessing";
+
+    public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
+
+    public static final String SERVER_CHUNK_CACHE_TICK_CHUNKS = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;J)V";
+
+    public static final String SERVER_GAME_PACKET_LISTENER_CLAMP_HORIZONTAL =
+            "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clampHorizontal(D)D";
+
+    public static final String SERVER_GAME_PACKET_LISTENER_HANDLE_PLAYER_MOVE = "handleMovePlayer";
+
+    public static final String SERVER_GAME_PACKET_LISTENER_SEND =
+            "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V";
+
+    public static final String SERVER_PLAYER_GET_X = "Lnet/minecraft/server/level/ServerPlayer;getX()D";
+
+    public static final String SERVER_PLAYER_GET_Z = "Lnet/minecraft/server/level/ServerPlayer;getZ()D";
+
+    public static final String SIGN_BLOCK_ENTITY_FACING_SIDE = "isFacingFrontText";
+
+    public static final String STATIC_CACHE_2D_CREATE =
+            "Lnet/minecraft/util/StaticCache2D;create(IIILnet/minecraft/util/StaticCache2D$Initializer;)Lnet/minecraft/util/StaticCache2D;";
+
+    public static final String STREAM_MIN = "Ljava/util/stream/Stream;min(Ljava/util/Comparator;)Ljava/util/Optional;";
+
+    public static final String STREAM_SORTED =
+            "Ljava/util/stream/Stream;sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;";
+
+    public static final String STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE =
+            "Lnet/minecraft/world/level/StructureManager;addReferenceForStructure(Lnet/minecraft/core/SectionPos;"
+                    + "Lnet/minecraft/world/level/levelgen/structure/Structure;J"
+                    + "Lnet/minecraft/world/level/chunk/StructureAccess;)V";
+
+    public static final int STRUCTURE_MANAGER_ADD_REFERENCE_FOR_STRUCTURE_REFERENCE_INDEX = 2;
+
+    public static final String TAG_VALUE_INPUT_CREATE =
+            "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"
+                    + "Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)"
+                    + "Lnet/minecraft/world/level/storage/ValueInput;";
+
+    public static final String TRANSPORT_ITEMS_TARGET_CENTER =
+            "Lnet/minecraft/world/phys/Vec3;atCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String TURTLE_HOME_POS_AT = "INVOKE";
+
+    public static final String TURTLE_HOME_POS =
+            "Lnet/minecraft/world/entity/animal/turtle/Turtle;getHomePos()Lnet/minecraft/core/BlockPos;";
+
+    public static final int TURTLE_HOME_POS_OPCODE = -1;
+
+    public static final String USE_ITEM_PACKET_Y_ROT =
+            "Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;getYRot()F";
+
+    public static final String VEC3_ADD =
+            "Lnet/minecraft/world/phys/Vec3;add(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VEC3_ADD_SCALARS =
+            "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VEC3_AT_BOTTOM_CENTER_OF =
+            "Lnet/minecraft/world/phys/Vec3;atBottomCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VEC3_AT_CENTER_OF =
+            "Lnet/minecraft/world/phys/Vec3;atCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VEC3_CLOSER_THAN =
+            "Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z";
+
+    public static final String VEC3_DISTANCE_TO =
+            "Lnet/minecraft/world/phys/Vec3;distanceTo(Lnet/minecraft/world/phys/Vec3;)D";
+
+    public static final String VEC3_DISTANCE_TO_SQR =
+            "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D";
+
+    public static final String VEC3_DISTANCE_TO_SQR_XYZ ="Lnet/minecraft/world/phys/Vec3;distanceToSqr(DDD)D";
+
+    public static final String VEC3_NEW = "(DDD)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VEC3_SUBTRACT =
+            "Lnet/minecraft/world/phys/Vec3;subtract(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+
+    private InjectionTargets() {
+    }
+}

@@ -1,0 +1,37 @@
+package com.exoticworlds.shape.feature.compactbiomes;
+
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_AMPLITUDES;
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_FIRST_OCTAVE;
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_NOISE;
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_XZ_SCALE;
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.SQUARE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.gen.RouterField;
+import com.exoticworlds.engine.noise.NoiseOrigin;
+
+import net.minecraft.world.level.dimension.LevelStem;
+
+class ClimateWarpDivisorTest {
+    private static final double HORIZONTAL_SHARE = 0.0;
+
+    private static final boolean CLIMATE_FIELD = true;
+
+    @Test
+    void aCompactedFieldWarpsAgainstItsOwnLattice() {
+        double factor = ClimateCompression.factor(SQUARE, CLIMATE_FIELD, CLIMATE_AMPLITUDES,
+                Math.pow(2.0, CLIMATE_FIRST_OCTAVE), CLIMATE_XZ_SCALE, HORIZONTAL_SHARE);
+
+        assertTrue(factor > 1.0, "the fixture sits outside the compressed regime, so the case proves nothing");
+        assertEquals(CLIMATE_XZ_SCALE * factor,
+                NoiseOrigin.of(List.of(CompactBiomes.FEATURE), LevelStem.OVERWORLD, CLIMATE_NOISE.noiseData(),
+                        Set.of(RouterField.TEMPERATURE), new NoiseOffsets()).warpDivisorAt(SQUARE, CLIMATE_XZ_SCALE, HORIZONTAL_SHARE));
+    }
+}
