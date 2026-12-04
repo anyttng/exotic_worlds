@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.compat.betterend.BetterEndInjectionTargets;
+import com.exoticworlds.compat.betterend.BetterEndLineInjectionTargets;
 import com.exoticworlds.compat.betterend.TunnelNoiseScales;
 import com.exoticworlds.compat.worldgen.LapNoise;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
@@ -18,7 +19,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 @Mixin(targets = "org.betterx.betterend.world.carvers.EndTunnelCarver")
 public class EndTunnelCarverMixin {
     @WrapOperation(
-            method = "carve",
+            method = BetterEndLineInjectionTargets.END_TUNNEL_CARVER_CARVE,
             at = @At(value = "INVOKE", target = BetterEndInjectionTargets.NOISE_EVAL_3D, ordinal = 0))
     private double exotic_worlds$lapHorizontalNoise(OpenSimplexNoise noise, double x, double y, double z,
             Operation<Double> original) {
@@ -30,7 +31,7 @@ public class EndTunnelCarverMixin {
     }
 
     @WrapOperation(
-            method = "carve",
+            method = BetterEndLineInjectionTargets.END_TUNNEL_CARVER_CARVE,
             at = @At(value = "INVOKE", target = BetterEndInjectionTargets.NOISE_EVAL_2D, ordinal = 0))
     private double exotic_worlds$lapVerticalNoise(OpenSimplexNoise noise, double x, double z,
             Operation<Double> original) {
@@ -42,7 +43,7 @@ public class EndTunnelCarverMixin {
     }
 
     @WrapOperation(
-            method = "carve",
+            method = BetterEndLineInjectionTargets.END_TUNNEL_CARVER_CARVE,
             at = @At(value = "INVOKE", target = BetterEndInjectionTargets.NOISE_EVAL_3D, ordinal = 1))
     private double exotic_worlds$lapDistortionNoise(OpenSimplexNoise noise, double x, double y, double z,
             Operation<Double> original) {
