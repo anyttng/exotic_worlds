@@ -20,9 +20,9 @@ import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.engine.gen.DatapackStemOverrides.StemOverride;
+import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.platform.Platforms;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -67,7 +67,7 @@ public final class WorldShapeReport {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         Note netherScale = netherScale(server, level, shape);
         Note endWidth = endWidth(level, bounds);
-        return new Line(netherScale.isBroken() || endWidth.isBroken(), "World shape: " + level.dimension().location()
+        return new Line(netherScale.isBroken() || endWidth.isBroken(), "World shape: " + ResourceKeys.toIdText(level.dimension())
                 + " generator=" + generatorId(generator)
                 + " shape=" + shapeSource(server, level, override)
                 + " identification=" + shape.getIdentification()
@@ -82,7 +82,7 @@ public final class WorldShapeReport {
     }
 
     private static String unwrappedLine(MinecraftServer server, ServerLevel level, @Nullable FlatShape overworldShape) {
-        return "World shape: " + level.dimension().location() + " not wrapped"
+        return "World shape: " + ResourceKeys.toIdText(level.dimension()) + " not wrapped"
                 + " generator=" + generatorId(level.getChunkSource().getGenerator())
                 + ", " + unwrappedReason(server, level, overworldShape)
                 + tail();
@@ -151,7 +151,7 @@ public final class WorldShapeReport {
 
     private static String tail() {
         return " | mod=" + Platforms.get().modVersion()
-                + " mc=" + SharedConstants.getCurrentVersion().getName()
+                + " mc=" + GameVersions.getName()
                 + " loader=" + Platforms.get().loaderName() + " " + Platforms.get().loaderVersion();
     }
 

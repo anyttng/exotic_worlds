@@ -5,6 +5,8 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.registry.ResourceKeys;
+
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
@@ -32,6 +34,6 @@ public record SeamVerdict(ResourceKey<Level> dimension, List<Break> breaks,
     }
 
     public String getFingerprint() {
-        return this.dimension.location() + FINGERPRINT_SEPARATOR + this.getCauses();
+        return ResourceKeys.toIdText(this.dimension) + FINGERPRINT_SEPARATOR + this.getCauses();
     }
 }

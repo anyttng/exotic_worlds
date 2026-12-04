@@ -22,7 +22,7 @@ public final class SeamCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(ExoticWorlds.MODID)
-                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(CommandPermissions.gamemasterCheck())
                 .then(Commands.literal(CHECK_EDGE_LITERAL)
                         .executes(context -> report(context.getSource()))
                         .then(Commands.literal(DETAILS_LITERAL)

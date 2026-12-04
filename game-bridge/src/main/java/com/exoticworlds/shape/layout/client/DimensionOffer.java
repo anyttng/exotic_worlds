@@ -5,6 +5,7 @@ import java.util.function.BiFunction;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.layout.DimensionMode;
@@ -29,7 +30,7 @@ record DimensionOffer(ResourceKey<LevelStem> dimension, Component title, List<Di
             (overworld, netherScale) -> WorldLayout.derivedEnd(overworld));
 
     static DimensionOffer modDimension(ResourceKey<LevelStem> dimension, StemFacts facts) {
-        return new DimensionOffer(dimension, Component.literal(dimension.identifier().toString()), DERIVED_MODES,
+        return new DimensionOffer(dimension, Component.literal(ResourceKeys.toIdText(dimension)), DERIVED_MODES,
                 false, (overworld, netherScale) -> facts.modDimension(dimension, overworld));
     }
 }

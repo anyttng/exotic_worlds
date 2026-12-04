@@ -10,6 +10,7 @@ import java.util.Set;
 import com.ascendiacore.client.createworld.WorldTabRows;
 import com.exoticworlds.shape.client.WorldShapeRow;
 import com.exoticworlds.core.gen.EndTerrain;
+import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.engine.client.WorldLoopClientNetwork;
 import com.exoticworlds.shape.WorldShapes;
@@ -44,7 +45,7 @@ public final class LayoutShapeSetup {
     private static List<ResourceKey<LevelStem>> modDimensions(Registry<LevelStem> datapackDimensions) {
         return datapackDimensions.registryKeySet().stream()
                 .filter(key -> !DimensionTable.isVanillaStem(key))
-                .sorted(Comparator.comparing(key -> key.identifier().toString()))
+                .sorted(Comparator.comparing(ResourceKeys::toIdText))
                 .toList();
     }
 

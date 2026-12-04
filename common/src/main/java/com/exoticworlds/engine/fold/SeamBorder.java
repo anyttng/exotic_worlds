@@ -11,8 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public record SeamBorder(TranslationLattice lattice, double minX, double maxX, double minZ, double maxZ) {
-    private static final double CLAMP_INSET = 1.0E-5F;
-
     public boolean isInside(double x, double z, double marginBlocks) {
         WrapDomain xDomain = this.lattice.getX();
         WrapDomain zDomain = this.lattice.getZ();
@@ -126,7 +124,7 @@ public record SeamBorder(TranslationLattice lattice, double minX, double maxX, d
             return coord;
         }
 
-        return Mth.clamp(coord, center - half, center + half - CLAMP_INSET);
+        return Mth.clamp(coord, center - half, center + half - WorldBorders.CLAMP_INSET_BLOCKS);
     }
 
     private double getCenterX() {

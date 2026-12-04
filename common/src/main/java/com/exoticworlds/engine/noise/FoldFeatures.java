@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.feature.GenerationFeature;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.registry.RegistryReads;
 import com.exoticworlds.engine.level.CurrentServer;
 
 import net.minecraft.core.Registry;
@@ -29,7 +30,7 @@ public record FoldFeatures(ResourceKey<LevelStem> dimension, List<GenerationFeat
         }
 
         MinecraftServer server = CurrentServer.get();
-        return server == null ? null : ofStems(fold, server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM));
+        return server == null ? null : ofStems(fold, RegistryReads.getRegistry(server.registryAccess(), Registries.LEVEL_STEM));
     }
 
     private static @Nullable FoldFeatures ofStems(WorldFold fold, Registry<LevelStem> stems) {

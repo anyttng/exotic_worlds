@@ -29,9 +29,7 @@ public final class SeamCommandErrors {
             return;
         }
 
-        // get() adds the origin only for a relative coordinate, and the branch above has already returned on those, so
-        // it hands back the typed value itself. 1.21.1 keeps the field private and offers no other way to read it.
-        requireInsideWorld(fold, axis, coordinate.get(0.0));
+        requireInsideWorld(fold, axis, WorldCoordinates.getAbsoluteValue(coordinate));
     }
 
     public static void requireInsideWorld(WorldFold fold, Direction.Axis axis, double coord)

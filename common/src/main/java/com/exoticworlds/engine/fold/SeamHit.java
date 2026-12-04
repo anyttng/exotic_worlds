@@ -24,7 +24,7 @@ public final class SeamHit {
 
         return hit.getType() == HitResult.Type.MISS
                 ? BlockHitResult.miss(location, face, block)
-                : new BlockHitResult(location, face, block, hit.isInside(), hit.isWorldBorderHit());
+                : BlockHitResults.movedHit(hit, location, face, block);
     }
 
     private SeamHit() {

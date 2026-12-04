@@ -13,6 +13,7 @@ import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeDerivations;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.registry.RegistryReads;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.gen.DatapackStemOverrides.Outcome;
 import com.exoticworlds.engine.gen.DatapackStemOverrides.StemOverride;
@@ -69,7 +70,7 @@ public final class ShapedDimensions {
     public static Registry<LevelStem> restoreStoredShapes(WorldDimensions stored, Registry<LevelStem> datapackDimensions) {
         Map<ResourceKey<LevelStem>, LevelStem> restored = new HashMap<>();
         Map<ResourceKey<LevelStem>, StemOverride> overrides = new HashMap<>();
-        for (Holder.Reference<LevelStem> entry : datapackDimensions.holders().toList()) {
+        for (Holder.Reference<LevelStem> entry : RegistryReads.streamHolders(datapackDimensions).toList()) {
             LevelStem datapackStem = entry.value();
             LevelStem storedStem = stored.get(entry.key()).orElse(null);
             if (storedStem == null || hasShape(datapackStem.generator())) {
@@ -116,7 +117,7 @@ public final class ShapedDimensions {
             Map<ResourceKey<LevelStem>, LevelStem> replacements) {
         WritableRegistry<LevelStem> rebuilt = new MappedRegistry<>(Registries.LEVEL_STEM,
                 dimensions.registryLifecycle());
-        dimensions.holders().forEach(entry -> rebuilt.register(
+        RegistryReads.streamHolders(dimensions).forEach(entry -> rebuilt.register(
                 entry.key(),
                 replacements.getOrDefault(entry.key(), entry.value()),
                 dimensions.registrationInfo(entry.key()).orElse(RegistrationInfo.BUILT_IN)));
@@ -125,11 +126,11 @@ public final class ShapedDimensions {
 
     public static void stampDerived(Registry<LevelStem> dimensions) {
         Derivation derivation = Derivation.of(dimensions);
-        dimensions.holders().forEach(entry -> derivation.stamp(entry.key(), entry.value()));
+        RegistryReads.streamHolders(dimensions).forEach(entry -> derivation.stamp(entry.key(), entry.value()));
     }
 
     public static void rederive(Registry<LevelStem> dimensions, ResourceKey<LevelStem> key) {
-        LevelStem stem = dimensions.get(key);
+        LevelStem stem = RegistryReads.getValue(dimensions, key);
         if (stem == null) {
             return;
         }

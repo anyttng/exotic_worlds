@@ -4,13 +4,12 @@ import java.util.List;
 
 import com.exoticworlds.ExoticWorlds;
 
-import net.minecraft.commands.Commands;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SeamNotice {
     public static void hintTo(ServerPlayer player) {
-        if (!Commands.LEVEL_GAMEMASTERS.check(player.permissions())) {
+        if (!CommandPermissions.isGamemaster(player)) {
             return;
         }
 
