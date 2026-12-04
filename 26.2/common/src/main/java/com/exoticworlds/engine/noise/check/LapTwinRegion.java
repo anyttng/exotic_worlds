@@ -1,9 +1,6 @@
 package com.exoticworlds.engine.noise.check;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 
@@ -11,20 +8,14 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ChunkLevel;
-import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -33,14 +24,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
-import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.status.ChunkStep;
@@ -51,7 +39,6 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -59,115 +46,25 @@ import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
 
 final class LapTwinRegion extends WorldGenRegion {
-    static final int REACH_CHUNKS = 1;
-    static final int SIDE_CHUNKS = 2 * REACH_CHUNKS + 1;
-
     private static final ChunkStep FEATURES_STEP = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
     private static final Identifier REGION_RANDOM = Identifier.withDefaultNamespace("worldgen_region_random");
-    private static final String DUMMY_ID = "DUMMY";
-    private static final String ID_KEY = "id";
-    private static final String X_KEY = "x";
-    private static final String Y_KEY = "y";
-    private static final String Z_KEY = "z";
-    private static final int POST_PROCESS_SKIPPED = Block.UPDATE_KNOWN_SHAPE;
 
     private final ServerLevel level;
-    private final ChunkAccess[] chunks;
-    private final int centerX;
-    private final int centerZ;
-    private final FeatureRecording recording;
+    private final LapTwinGrid grid;
     private final RandomSource random;
-    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>(pos -> this.getChunkFor(pos).getBlockTicks());
-    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(pos -> this.getChunkFor(pos).getFluidTicks());
-    private final Map<Long, ChunkAccess> pastTheReach = new HashMap<>();
+    private final WorldGenTickAccess<Block> blockTicks;
+    private final WorldGenTickAccess<Fluid> fluidTicks;
     private final AtomicLong subTickCount = new AtomicLong();
-
-    private static final class TwinHolder extends GenerationChunkHolder {
-        private static final int TICKET_LEVEL = ChunkLevel.byStatus(ChunkStatus.FEATURES);
-
-        private final ChunkAccess chunk;
-
-        private TwinHolder(ChunkAccess chunk) {
-            super(chunk.getPos());
-            this.chunk = chunk;
-        }
-
-        @Override
-        public ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status) {
-            return this.chunk;
-        }
-
-        @Override
-        protected void addSaveDependency(CompletableFuture<?> sync) {
-        }
-
-        @Override
-        public int getTicketLevel() {
-            return TICKET_LEVEL;
-        }
-
-        @Override
-        public int getQueueLevel() {
-            return TICKET_LEVEL;
-        }
-    }
 
     LapTwinRegion(ServerLevel level, RandomState randomState, ChunkPos seedChunk, ChunkAccess[] chunks,
             FeatureRecording recording) {
-        super(level, holdersOf(chunks), FEATURES_STEP, chunks[indexOf(0, 0)]);
+        super(level, LapTwinHolder.holdersOf(chunks), FEATURES_STEP, LapTwinGrid.centerOf(chunks));
         this.level = level;
-        this.chunks = chunks;
-        ChunkPos center = chunks[indexOf(0, 0)].getPos();
-        this.centerX = center.x();
-        this.centerZ = center.z();
-        this.recording = recording;
+        LapTwinGrid grid = new LapTwinGrid(level, chunks, recording);
+        this.grid = grid;
+        this.blockTicks = new WorldGenTickAccess<>(pos -> grid.getChunkFor(pos).getBlockTicks());
+        this.fluidTicks = new WorldGenTickAccess<>(pos -> grid.getChunkFor(pos).getFluidTicks());
         this.random = randomState.getOrCreateRandomFactory(REGION_RANDOM).at(seedChunk.getWorldPosition());
-    }
-
-    private static int indexOf(int offsetX, int offsetZ) {
-        return (offsetZ + REACH_CHUNKS) * SIDE_CHUNKS + offsetX + REACH_CHUNKS;
-    }
-
-    private static StaticCache2D<GenerationChunkHolder> holdersOf(ChunkAccess[] chunks) {
-        ChunkPos center = chunks[indexOf(0, 0)].getPos();
-        return StaticCache2D.create(center.x(), center.z(), REACH_CHUNKS,
-                (chunkX, chunkZ) -> new TwinHolder(chunks[indexOf(chunkX - center.x(), chunkZ - center.z())]));
-    }
-
-    private @Nullable ChunkAccess getChunkAt(int chunkX, int chunkZ) {
-        int offsetX = chunkX - this.centerX;
-        int offsetZ = chunkZ - this.centerZ;
-        if (Math.abs(offsetX) > REACH_CHUNKS || Math.abs(offsetZ) > REACH_CHUNKS) {
-            return null;
-        }
-
-        return this.chunks[indexOf(offsetX, offsetZ)];
-    }
-
-    private ChunkAccess getChunkFor(BlockPos pos) {
-        return this.getChunkOrPast(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-    }
-
-    private ChunkAccess getChunkOrPast(int chunkX, int chunkZ) {
-        ChunkAccess chunk = this.getChunkAt(chunkX, chunkZ);
-        if (chunk != null) {
-            return chunk;
-        }
-
-        this.recording.isPastTheReach();
-        return this.pastTheReach.computeIfAbsent(ChunkPos.pack(chunkX, chunkZ),
-                _ -> new ProtoChunk(new ChunkPos(chunkX, chunkZ), UpgradeData.EMPTY, this.level,
-                        this.level.palettedContainerFactory(), null));
-    }
-
-    private boolean isWithinReach(BlockPos pos) {
-        boolean isWithin = this.getChunkAt(SectionPos.blockToSectionCoord(pos.getX()),
-                SectionPos.blockToSectionCoord(pos.getZ())) != null;
-        if (!isWithin) {
-            this.recording.isPastTheReach();
-        }
-
-        return isWithin;
     }
 
     @Override
@@ -177,12 +74,12 @@ final class LapTwinRegion extends WorldGenRegion {
 
     @Override
     public boolean ensureCanWrite(BlockPos pos) {
-        return this.isWithinReach(pos);
+        return this.grid.isWithinReach(pos);
     }
 
     @Override
     public boolean isWithinWriteZone(BlockPos pos) {
-        return this.isWithinReach(pos);
+        return this.grid.isWithinReach(pos);
     }
 
     @Override
@@ -192,43 +89,32 @@ final class LapTwinRegion extends WorldGenRegion {
 
     @Override
     public ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus targetStatus, boolean loadOrGenerate) {
-        ChunkAccess chunk = this.getChunkOrPast(chunkX, chunkZ);
-        this.recording.took(chunk);
-        return chunk;
+        return this.grid.takeChunk(chunkX, chunkZ);
     }
 
     @Override
     public boolean hasChunk(int chunkX, int chunkZ) {
-        return this.getChunkAt(chunkX, chunkZ) != null;
+        return this.grid.hasChunk(chunkX, chunkZ);
     }
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        return this.isWithinReach(pos) ? this.getChunkFor(pos).getBlockState(pos) : Blocks.AIR.defaultBlockState();
+        return this.grid.getBlockState(pos);
     }
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        return this.isWithinReach(pos) ? this.getChunkFor(pos).getFluidState(pos) : Fluids.EMPTY.defaultFluidState();
+        return this.grid.getFluidState(pos);
     }
 
     @Override
     public int getHeight(Heightmap.Types type, int x, int z) {
-        ChunkAccess chunk = this.getChunkAt(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
-        if (chunk == null) {
-            this.recording.isPastTheReach();
-            return this.getMinY();
-        }
-
-        return chunk.getHeight(type, SectionPos.sectionRelative(x), SectionPos.sectionRelative(z)) + 1;
+        return this.grid.getHeight(type, x, z);
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ) {
-        ChunkAccess chunk = this.getChunkAt(QuartPos.toSection(quartX), QuartPos.toSection(quartZ));
-        return chunk != null
-                ? chunk.getNoiseBiome(quartX, quartY, quartZ)
-                : this.getUncachedNoiseBiome(quartX, quartY, quartZ);
+        return this.grid.getNoiseBiome(quartX, quartY, quartZ);
     }
 
     @Override
@@ -238,84 +124,27 @@ final class LapTwinRegion extends WorldGenRegion {
 
     @Override
     public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
-        if (!this.isWithinReach(pos)) {
-            return null;
-        }
-
-        ChunkAccess chunk = this.getChunkFor(pos);
-        BlockEntity blockEntity = chunk.getBlockEntity(pos);
-        if (blockEntity != null) {
-            return blockEntity;
-        }
-
-        CompoundTag tag = chunk.getBlockEntityNbt(pos);
-        BlockState state = chunk.getBlockState(pos);
-        if (tag == null) {
-            return null;
-        }
-
-        if (DUMMY_ID.equals(tag.getStringOr(ID_KEY, ""))) {
-            blockEntity = state.getBlock() instanceof EntityBlock entityBlock ? entityBlock.newBlockEntity(pos, state) : null;
-        } else {
-            blockEntity = BlockEntity.loadStatic(pos, state, tag, this.level.registryAccess());
-        }
-
-        if (blockEntity != null) {
-            chunk.setBlockEntity(blockEntity);
-        }
-
-        return blockEntity;
+        return this.grid.getBlockEntity(pos);
     }
 
     @Override
     public boolean setBlock(BlockPos pos, BlockState blockState, @Block.UpdateFlags int updateFlags, int updateLimit) {
-        if (!this.isWithinReach(pos)) {
-            return false;
-        }
-
-        ChunkAccess chunk = this.getChunkFor(pos);
-        BlockState oldState = chunk.setBlockState(pos, blockState, updateFlags);
-        this.recording.wrote(pos, blockState);
-        if (blockState.hasBlockEntity()) {
-            CompoundTag tag = new CompoundTag();
-            tag.putInt(X_KEY, pos.getX());
-            tag.putInt(Y_KEY, pos.getY());
-            tag.putInt(Z_KEY, pos.getZ());
-            tag.putString(ID_KEY, DUMMY_ID);
-            chunk.setBlockEntityNbt(tag);
-        } else if (oldState != null && oldState.hasBlockEntity()) {
-            chunk.removeBlockEntity(pos);
-        }
-
-        if ((updateFlags & POST_PROCESS_SKIPPED) == 0) {
-            BlockPos postProcessPos = blockState.getPostProcessPos(this, pos);
-            if (postProcessPos != null && this.isWithinReach(postProcessPos)) {
-                this.getChunkFor(postProcessPos).markPosForPostProcessing(postProcessPos);
-            }
-        }
-
-        return true;
+        return this.grid.trySetBlock(this, pos, blockState, updateFlags);
     }
 
     @Override
     public boolean destroyBlock(BlockPos pos, boolean dropResources, @Nullable Entity breaker, int updateLimit) {
-        return !this.getBlockState(pos).isAir()
-                && this.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL, updateLimit);
+        return this.grid.tryDestroyBlock(this, pos);
     }
 
     @Override
     public boolean removeBlock(BlockPos pos, boolean movedByPiston) {
-        return this.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        return this.grid.trySetBlock(this, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 
     @Override
     public boolean addFreshEntity(Entity entity) {
-        if (!this.isWithinReach(entity.blockPosition())) {
-            return false;
-        }
-
-        this.getChunkFor(entity.blockPosition()).addEntity(entity);
-        return true;
+        return this.grid.tryAddEntity(entity);
     }
 
     @Override
