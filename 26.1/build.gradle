@@ -18,7 +18,7 @@ subprojects {
         }
 
         tasks.withType(JavaCompile).configureEach {
-            options.compilerArgs += ['-Xlint:all,-deprecation,-processing,-classfile,-serial', '-Werror']
+            options.compilerArgs += ['-Xlint:all,-deprecation,-processing,-classfile,-serial,-try', '-Werror']
             // Shadowed fields and injected handlers read as unused or unreachable outside the mixin runtime.
             options.errorprone.excludedPaths = '.*/mixin/.*'
             // Identity is the contract wherever == is written (an unchanged fold returns the same instance); format
