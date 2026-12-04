@@ -23,7 +23,7 @@ public class GameEventDispatchKeyMixin {
 
     @WrapOperation(
             method = "@MixinSquared:Handler",
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     @TargetHandler(
             mixin = LithiumInjectionTargets.GAME_EVENT_DISPATCHER_MIXIN,
             name = LithiumInjectionTargets.NULL_DISPATCHER_HANDLER)

@@ -27,7 +27,7 @@ public abstract class MagneticStabilityAnchorProtectionMixin {
             "preventsItemCollection(Lnet/minecraft/world/entity/item/ItemEntity;)Z";
 
     @ModifyExpressionValue(method = PREVENTS_ITEM_COLLECTION,
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private static long exotic_worlds$foldItemChunkKey(long chunkKey, @Local(argsOnly = true) ItemEntity item) {
         return WorldLoopAttachments.getFold(item.level()).foldChunkKey(chunkKey);
     }

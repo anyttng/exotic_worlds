@@ -177,7 +177,7 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
 
     @WrapOperation(
             method = "getChunkRangeFuture",
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$rangeOverPhysicalChunks(int chunkX, int chunkZ, Operation<Long> original) {
         long folded = WorldLoopAttachments.getFold(this.level).foldChunkKey(ChunkPos.asLong(chunkX, chunkZ));
         return original.call(ChunkPos.getX(folded), ChunkPos.getZ(folded));
@@ -308,7 +308,7 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return view.contains(ChunkPos.getX(folded), ChunkPos.getZ(folded));
     }
 
-    @ModifyExpressionValue(method = "isChunkTracked", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+    @ModifyExpressionValue(method = "isChunkTracked", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$pendingPhysicalChunk(long chunkKey) {
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(chunkKey);
     }

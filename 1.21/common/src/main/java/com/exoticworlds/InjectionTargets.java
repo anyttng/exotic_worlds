@@ -66,7 +66,7 @@ public final class InjectionTargets {
     public static final String BOUNDING_BOX_IS_INSIDE =
             "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;isInside(Lnet/minecraft/core/Vec3i;)Z";
 
-    public static final String CHUNK_POS_AS_LONG = "Lnet/minecraft/world/level/ChunkPos;asLong(II)J";
+    public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;asLong(II)J";
 
     public static final String CHUNK_POS_AS_LONG_BLOCK =
             "Lnet/minecraft/world/level/ChunkPos;asLong(Lnet/minecraft/core/BlockPos;)J";

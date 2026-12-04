@@ -15,7 +15,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 public class SchedulingUtilLockMixin {
     @WrapOperation(
             method = "scheduleTask",
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private static long exotic_worlds$foldLockKey(
             int chunkX,
             int chunkZ,

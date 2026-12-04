@@ -82,7 +82,7 @@ public class SaveImportMixin {
 
     @WrapOperation(
             method = {"saved", "whole"},
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG, remap = true))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK, remap = true))
     private long exotic_worlds$packStoredChunk(int chunkX, int chunkZ, Operation<Long> original) {
         CellFold fold = CellFoldHolder.getFold(coverage);
         return original.call(fold.foldChunkX(chunkX, chunkZ), fold.foldChunkZ(chunkZ));

@@ -70,7 +70,7 @@ public abstract class WireSyncMixin {
     @ModifyExpressionValue(
             method = {"handleWireRemoved", "handleWireAdded", "handleNodeLabelRename", "handleNodeCreate",
                     "handleNodeRemove"},
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$canonicalChunk(long chunk) {
         return WireSpan.chunkKey(this.level, chunk);
     }

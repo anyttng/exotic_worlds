@@ -27,7 +27,7 @@ public class SaveImportTileRunMixin implements CellFoldHolder {
 
     @WrapOperation(
             method = {"missingNeighbors", "accept"},
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG, remap = true))
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK, remap = true))
     private long exotic_worlds$packStoredChunk(int chunkX, int chunkZ, Operation<Long> original) {
         CellFold fold = exotic_worlds$fold;
         return original.call(fold.foldChunkX(chunkX, chunkZ), fold.foldChunkZ(chunkZ));
