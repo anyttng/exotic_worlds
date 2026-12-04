@@ -1,13 +1,14 @@
 package com.exoticworlds.shape.feature.compactbiomes;
 
-import java.util.function.DoubleSupplier;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.exoticworlds.accessors.ClimateCompressionCache;
+import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 
-import it.unimi.dsi.fastutil.doubles.DoubleList;
+import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -31,13 +32,12 @@ public final class ClimateCompression {
         return resolved.factors();
     }
 
-    public static double[] layerFactors(WorldFold fold, boolean isClimateField,
-            Holder<NormalNoise.NoiseParameters> noise, DoubleList layerFrequencies, double baseScale,
-            double verticalShare) {
+    public static double[] layerFactors(NoiseMoment moment, boolean isClimateField) {
+        DoubleList layerFrequencies = moment.layerFrequencies();
         double[] factors = new double[layerFrequencies.size()];
         for (int layer = 0; layer < factors.length; layer++) {
-            factors[layer] = factor(fold, isClimateField, noise,
-                    baseScale * detuneOf(layerFrequencies.getDouble(layer)), verticalShare);
+            factors[layer] = factor(moment.fold(), isClimateField, moment.noise(),
+                    moment.xzScale() * detuneOf(layerFrequencies.getDouble(layer)), moment.verticalShare());
         }
 
         return factors;

@@ -48,6 +48,12 @@ public final class InjectionTargets {
 
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;pack(II)J";
 
+    public static final String CHUNK_STATUS_TASKS_CARVERS_STEP = "generateCarvers";
+
+    public static final String CHUNK_STATUS_TASKS_NOISE_STEP = "generateNoise";
+
+    public static final String CHUNK_STATUS_TASKS_SURFACE_STEP = "generateSurface";
+
     public static final String CONSUMER_ACCEPT = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V";
 
     public static final String DENSITY_FUNCTION_COMPUTE =

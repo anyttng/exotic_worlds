@@ -1,10 +1,10 @@
 package com.exoticworlds.bridge.v1.gen;
 
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.engine.gen.RandomStates;
 import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -21,8 +21,7 @@ public final class ProbeBridge {
 
         RouterBuild build = RouterBuild.of(generator, level.dimension(), noise.generatorSettings().value());
         return GenerationFoldContext.withRouterBuild(build.fold(), build.dimension(), build.features(),
-                () -> RandomState.create(level.registryAccess().lookupOrThrow(Registries.NOISE), seed,
-                        build.settings()));
+                () -> RandomStates.create(level.registryAccess(), build.settings(), seed));
     }
 
     public static void withFold(ServerLevel level, Runnable body) {

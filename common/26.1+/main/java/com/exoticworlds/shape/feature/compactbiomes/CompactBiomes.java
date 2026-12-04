@@ -48,8 +48,7 @@ public final class CompactBiomes extends OptionFeature<ClimateScale> implements 
 
     @Override
     public double[] layerFactors(NoiseMoment moment) {
-        return ClimateCompression.layerFactors(moment.fold(), ClimateFields.isClimate(moment.routerFields()),
-                moment.noise(), moment.layerFrequencies(), moment.xzScale(), moment.verticalShare());
+        return ClimateCompression.layerFactors(moment, ClimateFields.isClimate(moment.routerFields()));
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.exoticworlds.shape.feature.compactbiomes;
 import java.util.Collections;
 import java.util.function.DoubleSupplier;
 
+import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 
@@ -17,13 +18,12 @@ public final class ClimateCompression {
 
     private static final double LN_2 = Math.log(2.0);
 
-    public static double[] layerFactors(WorldFold fold, boolean isClimateField, Holder<NormalNoise> noise,
-            NoiseStack stack, double baseScale, double verticalShare) {
-        NoiseStack.Layer[] layers = stack.layers;
+    public static double[] layerFactors(NoiseMoment moment, boolean isClimateField) {
+        NoiseStack.Layer[] layers = moment.stack().layers;
         double[] factors = new double[layers.length];
         for (int i = 0; i < layers.length; i++) {
-            factors[i] = factor(fold, isClimateField, noise, baseScale * detuneOf(layers[i].frequency()),
-                    verticalShare);
+            factors[i] = factor(moment.fold(), isClimateField, moment.noise(),
+                    moment.xzScale() * detuneOf(layers[i].frequency()), moment.verticalShare());
         }
 
         return factors;

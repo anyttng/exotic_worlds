@@ -21,7 +21,7 @@ final class NoiseView extends MomentView implements NoiseV2 {
 
     @Override
     public int getLayerCount() {
-        return this.moment.stack().layers.length;
+        return this.moment.getLayerCount();
     }
 
     @Override

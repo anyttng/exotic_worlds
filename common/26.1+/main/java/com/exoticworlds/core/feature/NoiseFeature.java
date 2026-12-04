@@ -6,7 +6,7 @@ public interface NoiseFeature extends GenerationFeature {
     double UNCHANGED = 1.0;
 
     default double[] layerFactors(NoiseMoment moment) {
-        double[] factors = new double[moment.layerFrequencies().size()];
+        double[] factors = new double[moment.getLayerCount()];
         Arrays.fill(factors, UNCHANGED);
         return factors;
     }

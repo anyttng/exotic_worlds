@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.BinderOrder;
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.feature.CarvedChunkFeature;
@@ -31,9 +32,9 @@ public class ChunkStatusTasksMixin {
                     "generateStructureStarts",
                     "generateStructureReferences",
                     "generateBiomes",
-                    "generateNoise",
-                    "generateSurface",
-                    "generateCarvers",
+                    InjectionTargets.CHUNK_STATUS_TASKS_NOISE_STEP,
+                    InjectionTargets.CHUNK_STATUS_TASKS_SURFACE_STEP,
+                    InjectionTargets.CHUNK_STATUS_TASKS_CARVERS_STEP,
                     "generateFeatures",
                     "generateSpawn",
                     "initializeLight",
@@ -56,7 +57,7 @@ public class ChunkStatusTasksMixin {
         }
     }
 
-    @ModifyReturnValue(method = "generateCarvers", at = @At("RETURN"))
+    @ModifyReturnValue(method = InjectionTargets.CHUNK_STATUS_TASKS_CARVERS_STEP, at = @At("RETURN"))
     private static CompletableFuture<ChunkAccess> exotic_worlds$runCarvedChunkFeatures(
             CompletableFuture<ChunkAccess> original,
             WorldGenContext context,

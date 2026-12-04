@@ -13,7 +13,7 @@ import com.exoticworlds.core.feature.NoiseOffsets;
 public final class NoiseFeatures {
 
     public static double[] layerFactors(List<NoiseFeature> features, NoiseMoment moment) {
-        double[] product = new double[moment.stack().layers.length];
+        double[] product = new double[moment.getLayerCount()];
         Arrays.fill(product, NoiseFeature.UNCHANGED);
         for (NoiseFeature feature : features) {
             double[] factors = feature.layerFactors(moment);

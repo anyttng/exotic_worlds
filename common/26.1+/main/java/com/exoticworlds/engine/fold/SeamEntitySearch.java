@@ -16,7 +16,6 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFold.Folded;
 
 import net.minecraft.util.AbortableIterationConsumer;
-import net.minecraft.util.Continuation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntitySectionStorage;
 import net.minecraft.world.phys.AABB;
@@ -81,10 +80,10 @@ public final class SeamEntitySearch {
         MutableBoolean aborted = new MutableBoolean();
         AbortableIterationConsumer<E> once = entity -> {
             if (!firstOverlap.test(entity)) {
-                return Continuation.CONTINUE;
+                return Continuations.CONTINUE;
             }
 
-            Continuation next = output.accept(entity);
+            var next = output.accept(entity);
             if (next.shouldAbort()) {
                 aborted.setTrue();
             }

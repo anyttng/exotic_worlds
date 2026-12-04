@@ -13,4 +13,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public record NoiseMoment(WorldFold fold, ResourceKey<LevelStem> dimension, Holder<NormalNoise> noise,
         Set<RouterField> routerFields, NoiseStack stack, double xzScale, double verticalShare) {
+    public int getLayerCount() {
+        return this.stack.layers.length;
+    }
 }
