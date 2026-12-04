@@ -109,7 +109,11 @@ public final class ClimateScanFixture {
     }
 
     public static NoiseGeneratorSettings settingsOf(WorldType type) {
-        return holders.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(type.settings()).value();
+        return settingsOf(type.settings());
+    }
+
+    public static NoiseGeneratorSettings settingsOf(ResourceKey<NoiseGeneratorSettings> key) {
+        return holders.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(key).value();
     }
 
     public static RandomState randomState(WorldType type, WorldFold fold, long seed) {

@@ -22,6 +22,8 @@ accessible class net/minecraft/world/level/levelgen/DensityFunctions$PureTransfo
 accessible class net/minecraft/world/level/levelgen/DensityFunctions$TransformerWithContext
 accessible class net/minecraft/world/level/levelgen/DensityFunctions$RangeChoice
 accessible class net/minecraft/world/level/levelgen/DensityFunctions$Marker
+accessible class net/minecraft/world/level/biome/Climate$SpawnFinder
+accessible class net/minecraft/world/level/biome/Climate$SpawnFinder$Result
 accessible class net/minecraft/world/level/levelgen/DensityFunctions$Marker$Type
 accessible class net/minecraft/world/level/levelgen/DensityFunctions$EndIslandDensityFunction
 accessible field net/minecraft/world/level/levelgen/synth/ImprovedNoise p [B

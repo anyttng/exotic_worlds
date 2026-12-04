@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.dimension.DimensionContext;
@@ -54,7 +54,7 @@ public final class LayoutPreset {
         }
 
         ShapeOptions options = shape.withPreset(preset, getCurrentOptions(shape, overworld));
-        FlatShape spans = DeclaredShapes.resolve(shape,
+        ShapeModel spans = DeclaredShapes.resolve(shape,
                 new DimensionContext(LevelStem.OVERWORLD, options, null, overworldScale, overworldScale));
         ShapeOptions stored = options;
         for (DimensionOption<?> parameter : shape.getParameters()) {
@@ -65,7 +65,7 @@ public final class LayoutPreset {
     }
 
     private static ShapeOptions getCurrentOptions(DimensionShape shape, DimensionLayout overworld) {
-        FlatShape spans = overworld.spans();
+        ShapeModel spans = overworld.spans();
         ShapeOptions read = spans == null || overworld.shape() == null
                 ? ShapeOptions.DEFAULT
                 : shape.optionsFor(spans).orElse(ShapeOptions.DEFAULT);

@@ -184,7 +184,7 @@ public final class FtbChunksFold {
             return 0;
         }
 
-        return MapCopies.getCurrent() == MapCopies.SINGLE
+        return MapCopies.of(fold) == MapCopies.SINGLE
                 ? FullscreenZoomFloor.ftbChunksCoverZoom(fold, windowWidthPixels, windowHeightPixels)
                 : FullscreenZoomFloor.ftbChunksZoom(fold);
     }

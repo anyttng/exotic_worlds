@@ -76,7 +76,7 @@ class ShapeV2Test {
 
     @Test
     void aShapeWorksItsSpansOutFromItsParameterOnTheOverworldAndFromTheOverworldElsewhere() {
-        FlatShape overworld = DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, chosen(), null));
+        FlatShape overworld = (FlatShape) DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, chosen(), null));
 
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, CHOSEN_WIDTH_CHUNKS), overworld);
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, CHOSEN_WIDTH_CHUNKS / (int) NETHER_SCALE),

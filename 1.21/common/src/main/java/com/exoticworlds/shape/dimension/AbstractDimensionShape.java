@@ -9,10 +9,13 @@ import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.option.DimensionOption;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.dimension.LevelStem;
 
 public abstract class AbstractDimensionShape implements DimensionShape {
     private final ResourceLocation id;
@@ -31,8 +34,13 @@ public abstract class AbstractDimensionShape implements DimensionShape {
     }
 
     @Override
-    public final FlatShape spans(DimensionContext context) {
+    public final ShapeModel spans(DimensionContext context) {
         return this.logic.spans(context);
+    }
+
+    @Override
+    public final boolean isOfferedIn(ResourceKey<LevelStem> dimension) {
+        return this.logic.isOfferedIn(dimension);
     }
 
     @Override
@@ -56,7 +64,7 @@ public abstract class AbstractDimensionShape implements DimensionShape {
     }
 
     @Override
-    public final Optional<ShapeOptions> optionsFor(FlatShape spans) {
+    public final Optional<ShapeOptions> optionsFor(ShapeModel spans) {
         return this.logic.optionsFor(spans);
     }
 

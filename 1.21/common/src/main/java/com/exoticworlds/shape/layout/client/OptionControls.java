@@ -26,6 +26,7 @@ import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.option.DimensionOption;
 import com.exoticworlds.shape.option.NumberRange;
@@ -44,7 +45,7 @@ final class OptionControls {
     private final FillStyle fill;
     private final StemTerrain stem;
     private final Supplier<@Nullable ResourceLocation> shape;
-    private final Supplier<@Nullable FlatShape> spans;
+    private final Supplier<@Nullable ShapeModel> spans;
     private final @Nullable Screen creation;
     private final List<Bound<?>> bound = new ArrayList<>();
     private final Column section = new Column();
@@ -53,7 +54,7 @@ final class OptionControls {
     }
 
     OptionControls(Theme theme, FillStyle fill, StemTerrain stem, List<Offer> offered,
-            Supplier<@Nullable ResourceLocation> shape, Supplier<@Nullable FlatShape> spans, @Nullable Screen creation) {
+            Supplier<@Nullable ResourceLocation> shape, Supplier<@Nullable ShapeModel> spans, @Nullable Screen creation) {
         this.theme = theme;
         this.fill = fill;
         this.stem = stem;
@@ -130,15 +131,19 @@ final class OptionControls {
         @Override
         public @Nullable FlatShape getSpans() {
             if (this.isResolvingSpans) {
-                return OptionControls.this.spans.get();
+                return flatOf(OptionControls.this.spans.get());
             }
 
             this.isResolvingSpans = true;
             try {
-                return OptionControls.this.spans.get();
+                return flatOf(OptionControls.this.spans.get());
             } finally {
                 this.isResolvingSpans = false;
             }
+        }
+
+        private static @Nullable FlatShape flatOf(@Nullable ShapeModel spans) {
+            return spans instanceof FlatShape flat ? flat : null;
         }
 
         @Override

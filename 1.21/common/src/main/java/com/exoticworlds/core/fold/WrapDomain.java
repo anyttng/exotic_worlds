@@ -110,14 +110,6 @@ public class WrapDomain {
         return isOver(coord) ? lowerBound + Math.floorMod(coord - lowerBound, domainLength) : coord;
     }
 
-    public int wrapFrom(int anchor, int coord) {
-        if (isForeign(anchor) || isForeign(coord)) {
-            return coord;
-        }
-
-        return anchor + Math.floorMod(coord - anchor, domainLength);
-    }
-
     public double unwrapAround(double refCoord, double coord) {
         double laps = lapsToward(refCoord, coord);
         return laps == 0.0 ? coord : coord - laps * domainLength;
@@ -320,11 +312,6 @@ public class WrapDomain {
 
         @Override
         public int wrap(int coord) {
-            return coord;
-        }
-
-        @Override
-        public int wrapFrom(int anchor, int coord) {
             return coord;
         }
 

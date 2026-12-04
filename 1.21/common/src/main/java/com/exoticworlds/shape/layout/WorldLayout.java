@@ -9,6 +9,7 @@ import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
 import com.exoticworlds.core.world.ShapeDerivations;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.shape.feature.OptionFeature;
@@ -67,19 +68,18 @@ public record WorldLayout(DimensionLayout overworld, DimensionLayout nether, Dim
         return new WorldLayout(this.overworld, this.nether, this.end, rows, this.netherScale);
     }
 
-    public @Nullable FlatShape getNetherSpans() {
+    public @Nullable ShapeModel getNetherSpans() {
         return this.nether.mode() == DimensionMode.FROM_OVERWORLD
                 ? derivedNether(this.overworld, this.netherScale)
                 : this.nether.spans();
     }
 
-    public @Nullable FlatShape getEndSpans() {
+    public @Nullable ShapeModel getEndSpans() {
         return this.end.mode() == DimensionMode.FROM_OVERWORLD ? derivedEnd(this.overworld) : this.end.spans();
     }
 
     public static @Nullable FlatShape derivedNether(DimensionLayout overworld, int netherScale) {
-        FlatShape spans = overworld.spans();
-        return spans == null
+        return !(overworld.spans() instanceof FlatShape spans)
                 ? null
                 : ShapeDerivations.derive(overworld.shape(), spans, DerivedDimension.ofKey(LevelStem.NETHER,
                         UNSCALED, NetherScales.normalize(netherScale, NetherScales.allowedFor(spans))));

@@ -3,6 +3,8 @@ package com.exoticworlds.core.fold.loop;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamBoxes;
@@ -10,6 +12,7 @@ import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -311,6 +314,16 @@ public final class WorldLoopFold implements WorldFold {
     }
 
     @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(coords.x.stepsToCoverTheWorld(step), coords.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
+    }
+
+    @Override
     public int getMaxViewDistanceChunks() {
         return maxViewDistanceChunks;
     }
@@ -391,6 +404,16 @@ public final class WorldLoopFold implements WorldFold {
     @Override
     public TranslationLattice getChunkLattice() {
         return this.chunkLattice;
+    }
+
+    @Override
+    public boolean isForeignBlock(Direction.Axis axis, double blockCoord) {
+        return this.blockLattice.getAxis(axis).isForeign(blockCoord);
+    }
+
+    @Override
+    public boolean isForeignChunk(Direction.Axis axis, int chunkCoord) {
+        return this.chunkLattice.getAxis(axis).isForeign(chunkCoord);
     }
 
     @Override

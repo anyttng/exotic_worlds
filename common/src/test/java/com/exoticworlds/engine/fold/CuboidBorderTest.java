@@ -96,7 +96,10 @@ class CuboidBorderTest {
                     Math.clamp(twin.z, CENTER_Z - HALF, CENTER_Z + HALF));
             Vec3 west = onWest(OUTWARDS[OUTWARDS.length - 1], along);
             Vec3 clamped = BORDER.clamped(west.x, west.y, west.z);
-            assertNear(FOLD.fold(clampedTwin), FOLD.fold(clamped), "west point " + west);
+            Vec3 expected = FOLD.fold(clampedTwin);
+            Vec3 actual = FOLD.fold(clamped);
+            assertEquals(expected.x, actual.x, TOLERANCE + SeamBorder.CLAMP_INSET, "west point " + west);
+            assertEquals(expected.z, actual.z, TOLERANCE + SeamBorder.CLAMP_INSET, "west point " + west);
         }
     }
 
@@ -134,10 +137,5 @@ class CuboidBorderTest {
     private static boolean walls(VoxelShape wall, Vec3 point) {
         return Shapes.joinIsNotEmpty(wall, Shapes.box(point.x - PROBE, -PROBE, point.z - PROBE,
                 point.x + PROBE, PROBE, point.z + PROBE), BooleanOp.AND);
-    }
-
-    private static void assertNear(Vec3 expected, Vec3 actual, String message) {
-        assertEquals(expected.x, actual.x, TOLERANCE, message);
-        assertEquals(expected.z, actual.z, TOLERANCE, message);
     }
 }

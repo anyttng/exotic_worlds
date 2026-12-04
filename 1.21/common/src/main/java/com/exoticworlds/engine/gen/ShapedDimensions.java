@@ -210,7 +210,7 @@ public final class ShapedDimensions {
 
     public static @Nullable FlatShape getShape(WorldDimensions dimensions, ResourceKey<LevelStem> key) {
         CarriedShape carried = getCarriedShape(dimensions, key);
-        return carried == null ? null : carried.getShape();
+        return carried != null && carried.getShape() instanceof FlatShape flat ? flat : null;
     }
 
     private static @Nullable ChunkGenerator shapedGeneratorFor(ChunkGenerator generator, CarriedShape carried) {

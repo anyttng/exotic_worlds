@@ -1,7 +1,10 @@
 package com.exoticworlds.engine.net;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
+import com.exoticworlds.accessors.ChunkResender;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.seam.ClientPosition;
@@ -79,7 +82,48 @@ public final class ClientAnchorSync {
             return;
         }
 
+        List<ChunkPos> reseated = dropBeforeCacheCenter(player, view, view);
         player.connection.send(new ClientboundSetChunkCacheCenterPacket(view.center().x, view.center().z));
+        resendAfterCacheCenter(player, reseated);
+    }
+
+    public static List<ChunkPos> dropBeforeCacheCenter(ServerPlayer player, ChunkTrackingView held,
+            ChunkTrackingView.Positioned next) {
+        ServerLevel level = player.serverLevel();
+        WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
+        ClientPosition clientPosition = ClientPosition.of(player);
+        if (fold == null || fold.isPreservingLocalIndices() || !clientPosition.isForDimension(level.dimension())) {
+            return List.of();
+        }
+
+        clientPosition.followCamera(player);
+        ChunkPos heldCenter = clientPosition.getHeldCacheCenter();
+        if (heldCenter == null) {
+            return List.of();
+        }
+
+        ChunkPos nextCenter = TranslationContext.nearestCopy(fold, clientPosition, next.center());
+        List<ChunkPos> reseated = new ArrayList<>();
+        for (ChunkPos changing : clientPosition.chunksChangingSeats(fold, heldCenter, nextCenter, held)) {
+            if (next.contains(changing)) {
+                reseated.add(changing);
+            }
+        }
+
+        if (!reseated.isEmpty()) {
+            resenderOf(level).exotic_worlds$dropChunks(player, reseated);
+        }
+        return reseated;
+    }
+
+    public static void resendAfterCacheCenter(ServerPlayer player, List<ChunkPos> reseated) {
+        if (!reseated.isEmpty()) {
+            resenderOf(player.serverLevel()).exotic_worlds$resendChunks(player, reseated);
+        }
+    }
+
+    private static ChunkResender resenderOf(ServerLevel level) {
+        return (ChunkResender) (Object) level.getChunkSource().chunkMap;
     }
 
     private ClientAnchorSync() {

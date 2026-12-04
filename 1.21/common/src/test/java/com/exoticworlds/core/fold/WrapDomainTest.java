@@ -349,12 +349,6 @@ class WrapDomainTest {
         }
 
         @Test
-        void wrapFromOfAForeignCoordinateIsItself() {
-            assertEquals(PLOT, domain.wrapFrom(-32, PLOT));
-            assertEquals(20, domain.wrapFrom(PLOT, 20));
-        }
-
-        @Test
         void spanQuestionsReadAForeignStretchPlainly() {
             assertTrue(domain.isSpanInside(PLOT, PLOT + 3));
 

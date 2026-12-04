@@ -21,7 +21,12 @@ public class AquiferSeamMixin {
                     target = InjectionTargets.POSITIONAL_RANDOM_FACTORY_AT))
     private RandomSource exotic_worlds$seedAquiferCellFromCanonical(
             PositionalRandomFactory factory, int gridX, int gridY, int gridZ, Operation<RandomSource> original) {
-        long canonical = GenerationFoldContext.getContext().getFold().foldChunkKey(ChunkPos.asLong(gridX, gridZ));
+        GenerationFoldContext.Context context = GenerationFoldContext.getContext();
+        ChunkPos asking = context.getAskingChunk();
+        long cell = ChunkPos.asLong(gridX, gridZ);
+        long canonical = asking == null
+                ? context.getFold().foldChunkKey(cell)
+                : context.getFold().foldChunkKeyFrom(asking.toLong(), cell);
         return original.call(factory, ChunkPos.getX(canonical), gridY, ChunkPos.getZ(canonical));
     }
 }

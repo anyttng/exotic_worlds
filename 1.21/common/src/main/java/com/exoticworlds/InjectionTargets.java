@@ -66,6 +66,9 @@ public final class InjectionTargets {
     public static final String BOUNDING_BOX_IS_INSIDE =
             "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;isInside(Lnet/minecraft/core/Vec3i;)Z";
 
+    public static final String CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING =
+            "Lnet/minecraft/world/level/chunk/ChunkAccess;markPosForPostprocessing(Lnet/minecraft/core/BlockPos;)V";
+
     public static final String CHUNK_POS_AS_LONG = "Lnet/minecraft/world/level/ChunkPos;asLong(II)J";
 
     public static final String CHUNK_POS_AS_LONG_BLOCK =
@@ -99,6 +102,10 @@ public final class InjectionTargets {
 
     public static final String FUNCTION_CONTEXT_BLOCK_Z =
             "Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;blockZ()I";
+
+    public static final String ENTITY_COLLECT_COLLIDERS =
+            "collectColliders(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;"
+                    + "Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;";
 
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
@@ -189,6 +196,9 @@ public final class InjectionTargets {
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
 
+    public static final String SERVER_GAME_PACKET_LISTENER_SEND =
+            "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V";
+
     public static final String SERVER_PLAYER_GET_X = "Lnet/minecraft/server/level/ServerPlayer;getX()D";
 
     public static final String SERVER_PLAYER_GET_Z = "Lnet/minecraft/server/level/ServerPlayer;getZ()D";
@@ -235,6 +245,11 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/phys/Vec3;subtract(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
 
     public static final String VECTOR3D_SUB = "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;)Lorg/joml/Vector3d;";
+
+    public static final String WORLD_BORDER_GET_COLLISION_SHAPE =
+            "Lnet/minecraft/world/level/border/WorldBorder;getCollisionShape()Lnet/minecraft/world/phys/shapes/VoxelShape;";
+
+    public static final String WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING = "markPosForPostprocessing";
 
     private InjectionTargets() {
     }

@@ -7,6 +7,7 @@ import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
 import com.exoticworlds.core.registry.RegistrationBoundary;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.cuboid.Cuboid;
 import com.exoticworlds.core.world.LegacyShapeIds;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.cylinder.Cylinder;
@@ -36,6 +37,7 @@ public final class ShapeSetup {
 
         registerTorus();
         registerCylinder();
+        registerCuboid();
         registerLayout(isClient);
     }
 
@@ -78,6 +80,11 @@ public final class ShapeSetup {
         AttachedFeatures.attach(DeclaredShapes.CYLINDER, ChosenSpawn.FEATURE, DimensionScope.of(List.of(LevelStem.OVERWORLD)));
         AttachedFeatures.attach(DeclaredShapes.CYLINDER, CompactBiomes.FEATURE, DimensionScope.ALL);
         AttachedFeatures.attach(DeclaredShapes.CYLINDER, FloatingCrumbs.FEATURE, DimensionScope.ALL);
+    }
+
+    private static void registerCuboid() {
+        DeclaredShapes.register(Cuboid.SHAPE);
+        AttachedFeatures.attach(DeclaredShapes.CUBOID, FloatingCrumbs.FEATURE, DimensionScope.ALL);
     }
 
     private static Optional<ResourceLocation> recognizeLegacy(FlatShape spans) {

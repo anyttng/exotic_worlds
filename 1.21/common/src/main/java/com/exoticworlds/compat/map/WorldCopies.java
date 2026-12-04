@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 
@@ -24,7 +25,7 @@ public final class WorldCopies {
             return List.of();
         }
 
-        if (fold == null) {
+        if (fold == null || isDrawnOnce(fold)) {
             return List.of(IDENTITY);
         }
 
@@ -51,6 +52,11 @@ public final class WorldCopies {
             return List.of();
         }
 
+        CuboidAtlas atlas = fold.getCuboidAtlas();
+        if (atlas != null) {
+            return outlineInside(atlas, minX, minZ, maxX, maxZ);
+        }
+
         AxisCopies x = AxisCopies.of(fold, Direction.Axis.X);
         AxisCopies z = AxisCopies.of(fold, Direction.Axis.Z);
         List<Edge> edges = new ArrayList<>();
@@ -65,6 +71,26 @@ public final class WorldCopies {
 
             if (z.isLooped() && z.getMin() + copy.dz() >= minZ) {
                 edges.add(new Edge(fromX, z.getMin() + copy.dz(), toX, z.getMin() + copy.dz()));
+            }
+        }
+
+        return edges;
+    }
+
+    public static boolean isDrawnOnce(@Nullable WorldFold fold) {
+        return fold != null && fold.getCuboidAtlas() != null;
+    }
+
+    private static List<Edge> outlineInside(CuboidAtlas atlas, int minX, int minZ, int maxX, int maxZ) {
+        List<Edge> edges = new ArrayList<>();
+        for (CuboidAtlas.Segment side : atlas.outline()) {
+            boolean isVertical = side.fromX() == side.toX();
+            int at = isVertical ? side.fromX() : side.fromZ();
+            int from = isVertical ? Math.max(minZ, side.fromZ()) : Math.max(minX, side.fromX());
+            int to = isVertical ? Math.min(maxZ, side.toZ()) : Math.min(maxX, side.toX());
+            boolean isInWindow = isVertical ? at >= minX && at < maxX : at >= minZ && at < maxZ;
+            if (isInWindow && from < to) {
+                edges.add(isVertical ? new Edge(at, from, at, to) : new Edge(from, at, to, at));
             }
         }
 

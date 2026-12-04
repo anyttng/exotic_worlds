@@ -55,7 +55,7 @@ class CuboidFoldRegionsTest {
         }
 
         BoundingBox across() {
-            return BoundingBox.encapsulating(inside(), outside());
+            return BoundingBox.encapsulatingBoxes(List.of(inside(), outside())).orElseThrow();
         }
     }
 

@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.seam;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -7,20 +9,23 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.exoticworlds.accessors.ClientPositionHolder;
+import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.ForeignFrames;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.engine.LogRateGate;
 import com.exoticworlds.engine.LogRateGates;
 import com.exoticworlds.engine.fold.SeamDelta;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
@@ -31,9 +36,14 @@ import net.minecraft.world.phys.Vec3;
 public final class ClientPosition {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    // Written on the server thread and read on the network thread, so the five values change together or not at all.
+    private static final double CHUNK_CENTER_BLOCKS = CoordinateConstants.CHUNK_WIDTH_BLOCKS / 2.0;
+
+    // Written on the server thread and read on the network thread, so the six values change together or not at all.
     private record Mirror(double x, double z, @Nullable ResourceKey<Level> space, @Nullable Level level,
-            WorldFold fold) {
+            WorldFold fold, DeckTransformation chart) {
+        Vec3 point() {
+            return new Vec3(this.x, 0.0, this.z);
+        }
     }
 
     private record CameraCopy(double x, double z, boolean isLeft) {
@@ -42,7 +52,7 @@ public final class ClientPosition {
     public record BorderCenter(double x, double z) {
     }
 
-    private volatile Mirror mirror = new Mirror(0.0, 0.0, null, null, WorldFolds.NOOP);
+    private volatile Mirror mirror = new Mirror(0.0, 0.0, null, null, WorldFolds.NOOP, DeckTransformation.IDENTITY);
 
     private volatile @Nullable CameraCopy cameraCopy;
 
@@ -50,7 +60,6 @@ public final class ClientPosition {
 
     private volatile @Nullable BorderCenter heldBorderCenter;
 
-    // One record because the two coordinates and their space are one fact: written on the server thread, read on the network thread.
     private volatile @Nullable ChunkPos heldCacheCenter;
 
     private volatile List<HeldArea> heldAreas = List.of();
@@ -92,8 +101,11 @@ public final class ClientPosition {
         }
 
         Vec3 seated = clientCopy(writer, isReportedForeign, currMirror, world);
-        checkStep(writer, stepOrigin(writer, currMirror), seated);
-        this.mirror = new Mirror(seated.x, seated.z, currMirror.space(), currMirror.level(), currMirror.fold());
+        DeckTransformation chart = chartAfterStep(writer, currMirror, seated);
+        if (currMirror.fold().isPreservingLocalIndices()) {
+            checkStep(writer, stepOrigin(writer, currMirror), seated);
+        }
+        this.mirror = new Mirror(seated.x, seated.z, currMirror.space(), currMirror.level(), currMirror.fold(), chart);
         if (writer == MirrorWriter.POSITION_PACKET) {
             this.cameraCopy = null;
         }
@@ -102,7 +114,8 @@ public final class ClientPosition {
     private Mirror stepOrigin(MirrorWriter writer, Mirror currMirror) {
         CameraCopy copy = this.cameraCopy;
         return writer == MirrorWriter.POSITION_PACKET && copy != null
-                ? new Mirror(copy.x(), copy.z(), currMirror.space(), currMirror.level(), currMirror.fold())
+                ? new Mirror(copy.x(), copy.z(), currMirror.space(), currMirror.level(), currMirror.fold(),
+                        currMirror.chart())
                 : currMirror;
     }
 
@@ -125,7 +138,7 @@ public final class ClientPosition {
             return;
         }
 
-        Vec3 seated = currMirror.fold().nearestCopy(anchor(currMirror, copy, 0.0),
+        Vec3 seated = nearestCopy(currMirror, currMirror.fold(), anchor(currMirror, copy, 0.0),
                 new Vec3(camera.x, 0.0, camera.z));
         this.cameraCopy = new CameraCopy(seated.x, seated.z, false);
     }
@@ -183,7 +196,7 @@ public final class ClientPosition {
 
     public void rebase(double x, double z, ResourceKey<Level> dimension, @Nullable Level level,
             WorldFold fold) {
-        this.mirror = new Mirror(x, z, dimension, level, fold);
+        this.mirror = new Mirror(x, z, dimension, level, fold, DeckTransformation.IDENTITY);
         this.cameraCopy = null;
         this.heldSpawn = null;
         this.heldBorderCenter = null;
@@ -233,15 +246,130 @@ public final class ClientPosition {
         return new ChunkPos(SectionPos.blockToSectionCoord(position.x), SectionPos.blockToSectionCoord(position.z));
     }
 
-    public FoldOrientation orientation(WorldFold fold) {
-        Mirror currMirror = getSeededMirror();
-        return orientationAt(fold, new Vec3(currMirror.x(), 0.0, currMirror.z()));
+    private static Vec3 centerOf(ChunkPos chunkPos) {
+        return new Vec3(chunkPos.getMinBlockX() + CHUNK_CENTER_BLOCKS, 0.0, chunkPos.getMinBlockZ() + CHUNK_CENTER_BLOCKS);
     }
 
-    public static FoldOrientation orientationAt(WorldFold fold, Vec3 clientPoint) {
+    public FoldOrientation orientation(WorldFold fold) {
+        Mirror currMirror = getSeededMirror();
+        return orientationAt(currMirror, fold, currMirror.point());
+    }
+
+    public FoldOrientation orientationAt(WorldFold fold, Vec3 clientPoint) {
+        return orientationAt(this.mirror, fold, clientPoint);
+    }
+
+    private static FoldOrientation orientationAt(Mirror currMirror, WorldFold fold, Vec3 clientPoint) {
         return fold.isPreservingLocalIndices()
                 ? FoldOrientation.IDENTITY
-                : fold.foldTransformation(clientPoint).getOrientation().inverse();
+                : chartAt(currMirror, fold, clientPoint).getOrientation().inverse();
+    }
+
+    public Vec3 toServerFrame(WorldFold fold, Vec3 clientPoint) {
+        return toServerMove(fold, clientPoint).apply(clientPoint);
+    }
+
+    public DeckTransformation toServerMove(WorldFold fold, Vec3 clientPoint) {
+        return chartAt(this.mirror, fold, clientPoint);
+    }
+
+    public Vec3 nearestCopy(WorldFold fold, Vec3 clientRef, Vec3 target) {
+        return nearestCopy(this.mirror, fold, clientRef, target);
+    }
+
+    private static Vec3 nearestCopy(Mirror currMirror, WorldFold fold, Vec3 clientRef, Vec3 target) {
+        DeckTransformation chart = chartAt(currMirror, fold, clientRef);
+        return chart.inverse().apply(fold.nearestCopy(chart.apply(clientRef), target));
+    }
+
+    public BlockPos nearestCopy(WorldFold fold, BlockPos clientRef, BlockPos target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, Vec3.atCenterOf(clientRef));
+        return chart.inverse().apply(fold.nearestCopy(chart.apply(clientRef), target));
+    }
+
+    public ChunkPos nearestCopy(WorldFold fold, ChunkPos clientRef, ChunkPos target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
+        return chart.inverse().apply(fold.nearestCopy(chart.apply(clientRef), target));
+    }
+
+    public DeckTransformation nearestCopyTransformation(WorldFold fold, Vec3 clientRef, Vec3 target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, clientRef);
+        return fold.nearestCopyTransformation(chart.apply(clientRef), target).then(chart.inverse());
+    }
+
+    public DeckTransformation nearestCopyTransformation(WorldFold fold, ChunkPos clientRef, ChunkPos target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
+        return fold.nearestCopyTransformation(chart.apply(clientRef), target).then(chart.inverse());
+    }
+
+    public List<DeckTransformation> nearestCopyTransformationsInView(WorldFold fold, ChunkPos clientRef,
+            ChunkPos target) {
+        DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
+        List<DeckTransformation> serverMoves = fold.nearestCopyTransformationsInView(chart.apply(clientRef), target);
+        if (chart.isIdentity()) {
+            return serverMoves;
+        }
+
+        DeckTransformation back = chart.inverse();
+        List<DeckTransformation> moves = new ArrayList<>(serverMoves.size());
+        for (DeckTransformation serverMove : serverMoves) {
+            moves.add(serverMove.then(back));
+        }
+        return moves;
+    }
+
+    public List<ChunkPos> chunksChangingSeats(WorldFold fold, ChunkPos fromAnchor, ChunkPos toAnchor,
+            ChunkTrackingView view) {
+        List<ChunkPos> changing = new ArrayList<>();
+        view.forEach(viewPos -> {
+            ChunkPos physical = fold.fold(viewPos);
+            if (!seatsOf(fold, fromAnchor, physical).equals(seatsOf(fold, toAnchor, physical))) {
+                changing.add(viewPos);
+            }
+        });
+        return changing;
+    }
+
+    private Set<ChunkPos> seatsOf(WorldFold fold, ChunkPos clientRef, ChunkPos target) {
+        Set<ChunkPos> seats = new HashSet<>();
+        for (DeckTransformation move : nearestCopyTransformationsInView(fold, clientRef, target)) {
+            seats.add(move.apply(target));
+        }
+        return seats;
+    }
+
+    public List<ChunkPos> copiesInReach(WorldFold fold, ChunkPos clientRef, ChunkPos target, int reachChunks) {
+        DeckTransformation chart = chartAt(this.mirror, fold, centerOf(clientRef));
+        List<ChunkPos> serverCopies = fold.copiesInReach(chart.apply(clientRef), target, reachChunks);
+        if (chart.isIdentity()) {
+            return serverCopies;
+        }
+
+        DeckTransformation back = chart.inverse();
+        List<ChunkPos> copies = new ArrayList<>(serverCopies.size());
+        for (ChunkPos serverCopy : serverCopies) {
+            copies.add(back.apply(serverCopy));
+        }
+        return copies;
+    }
+
+    private static DeckTransformation chartAt(Mirror currMirror, WorldFold fold, Vec3 clientPoint) {
+        if (fold.isPreservingLocalIndices()) {
+            return DeckTransformation.IDENTITY;
+        }
+
+        if (currMirror.fold() != fold) {
+            return fold.foldTransformation(clientPoint);
+        }
+
+        DeckTransformation chart = currMirror.chart();
+        Vec3 to = chart.apply(clientPoint);
+        DeckTransformation along = fold.foldTransformationAlong(chart.apply(currMirror.point()), to);
+        return chart.then(along == null ? fold.foldTransformation(to) : along);
+    }
+
+    public static Vec3 foldStep(WorldFold fold, Vec3 delta) {
+        return fold.isPreservingLocalIndices() ? SeamDelta.fold(fold, delta) : delta;
     }
 
     public Vec3 destinationOf(WorldFold fold, Vec3 position, Set<RelativeMovement> relatives) {
@@ -249,7 +377,7 @@ public final class ClientPosition {
         boolean isRelativeX = relatives.contains(RelativeMovement.X);
         boolean isRelativeZ = relatives.contains(RelativeMovement.Z);
         if (isRelativeX && isRelativeZ) {
-            Vec3 step = orientation(fold).applyToDelta(SeamDelta.fold(fold, position.x, position.z));
+            Vec3 step = orientation(fold).applyToDelta(foldStep(fold, new Vec3(position.x, 0.0, position.z)));
             return new Vec3(currMirror.x() + step.x, position.y, currMirror.z() + step.z);
         }
 
@@ -260,20 +388,41 @@ public final class ClientPosition {
         Vec3 seat = isRelativeX || isRelativeZ
                 ? new Vec3(currMirror.x(), position.y, currMirror.z())
                 : seat(currMirror, position.y);
-        return fold.nearestCopy(seat, reported);
+        return nearestCopy(currMirror, fold, seat, reported);
     }
 
     // The sub-level pose carries a rotation, so the world X of a foreign value depends on all three of its axes.
     private static boolean isForeign(WorldFold fold, Vec3 position) {
-        TranslationLattice lattice = fold.getBlockLattice();
-        return lattice.getX().isForeign(position.x) || lattice.getZ().isForeign(position.z);
+        return fold.isForeignBlock(Direction.Axis.X, position.x) || fold.isForeignBlock(Direction.Axis.Z, position.z);
     }
 
     // destinationOf unwraps a server value already, but it bails on a foreign one, so a seated value arrives raw.
     private static Vec3 clientCopy(MirrorWriter writer, boolean isSeated, Mirror currMirror, Vec3 reported) {
-        return writer.isSeatingNeeded() || isSeated
-                ? currMirror.fold().nearestCopy(new Vec3(currMirror.x(), reported.y, currMirror.z()), reported)
-                : reported;
+        if (!writer.isSeatingNeeded() && !isSeated) {
+            return reported;
+        }
+
+        WorldFold fold = currMirror.fold();
+        Vec3 serverPoint = isSeated ? reported : chartAt(currMirror, fold, reported).apply(reported);
+        return nearestCopy(currMirror, fold, currMirror.point(), serverPoint);
+    }
+
+    private DeckTransformation chartAfterStep(MirrorWriter writer, Mirror currMirror, Vec3 seated) {
+        WorldFold fold = currMirror.fold();
+        DeckTransformation chart = currMirror.chart();
+        if (fold.isPreservingLocalIndices()) {
+            return chart;
+        }
+
+        Vec3 from = chart.apply(currMirror.point());
+        Vec3 to = chart.apply(seated);
+        DeckTransformation along = fold.foldTransformationAlong(from, to);
+        if (along != null) {
+            return chart.then(along);
+        }
+
+        warnNoStraightStep(writer, currMirror, seated);
+        return chart.then(fold.foldTransformation(to));
     }
 
     private void checkStep(MirrorWriter writer, Mirror from, Vec3 to) {
@@ -283,6 +432,16 @@ public final class ClientPosition {
         }
 
         LOGGER.warn("Half-world step invariant violated in {} by {}: mirror stepped from ({}, {}) to ({}, {}) without a rebase",
+                spaceName(from.space()), writer.getKey(), from.x(), from.z(), to.x, to.z);
+    }
+
+    private void warnNoStraightStep(MirrorWriter writer, Mirror from, Vec3 to) {
+        if (!warnGate.tryPass()) {
+            return;
+        }
+
+        LOGGER.warn("No straight step carries the mirror's chart in {} by {}: from ({}, {}) to ({}, {}),"
+                        + " the chart falls back to folding the point",
                 spaceName(from.space()), writer.getKey(), from.x(), from.z(), to.x, to.z);
     }
 

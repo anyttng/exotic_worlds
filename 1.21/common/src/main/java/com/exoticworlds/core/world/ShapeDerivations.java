@@ -19,16 +19,16 @@ public final class ShapeDerivations {
         RULES.register(shape, rule);
     }
 
-    public static @Nullable FlatShape derive(@Nullable ResourceLocation overworldShape, @Nullable FlatShape overworld,
+    public static @Nullable FlatShape derive(@Nullable ResourceLocation overworldShape, @Nullable ShapeModel overworld,
             DerivedDimension dimension) {
-        if (overworld == null || overworld.mirror() != null || !isLooping(overworld)) {
+        if (!(overworld instanceof FlatShape flat) || flat.mirror() != null || !isLooping(flat)) {
             return null;
         }
 
         Rule rule = overworldShape == null ? null : RULES.getEntries().get(overworldShape);
         return rule != null
-                ? rule.derive(overworld, dimension)
-                : LegacyDerivation.derive(overworld, dimension.overworldScale(), dimension.coordinateScale());
+                ? rule.derive(flat, dimension)
+                : LegacyDerivation.derive(flat, dimension.overworldScale(), dimension.coordinateScale());
     }
 
     private static boolean isLooping(FlatShape spans) {

@@ -2,6 +2,7 @@ package com.exoticworlds.compat.vista;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.engine.net.TranslationContext;
 import com.exoticworlds.engine.seam.HeldArea;
 
@@ -11,8 +12,13 @@ public final class ZoneViewCopies {
     public static @Nullable ChunkPos owedZoneCopy(TranslationContext context, ChunkPos chunk) {
         ChunkPos viewCopy = context.viewSeat(chunk);
         for (HeldArea area : context.clientPosition().getHeldAreas()) {
-            ChunkPos zoneCopy = area.copyOf(context.fold(), chunk);
-            if (zoneCopy != null && !zoneCopy.equals(viewCopy)) {
+            DeckTransformation zoneMove = area.moveOf(context.clientPosition(), context.fold(), chunk);
+            if (zoneMove == null) {
+                continue;
+            }
+
+            ChunkPos zoneCopy = zoneMove.apply(chunk);
+            if (!zoneCopy.equals(viewCopy)) {
                 return zoneCopy;
             }
         }

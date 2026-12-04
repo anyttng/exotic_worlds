@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +32,9 @@ import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
 import com.exoticworlds.shape.feature.spawnpoint.ChosenSpawn;
+import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.core.world.WorldLoopSizes;
 
 import net.minecraft.core.Direction;
 import net.minecraft.SharedConstants;
@@ -57,6 +61,8 @@ class LayoutDimensionsTest {
     private static final ShapeOptions COMPACT_6 = PLAIN.with(CompactBiomes.FEATURE.getOption(), ClimateScale.custom(6));
 
     private static final ShapeOptions LAND = PLAIN.with(GuaranteedLand.FEATURE.getOption(), true);
+
+    private static final CuboidShape CUBOID = new CuboidShape(16, 24, 40);
 
     private static final ResourceKey<LevelStem> MOD_STEM = ResourceKey.create(Registries.LEVEL_STEM,
             ResourceLocation.fromNamespaceAndPath("example_mod", "sky"));
@@ -264,6 +270,55 @@ class LayoutDimensionsTest {
         CarriedShape carried = ShapedDimensions.getCarriedShape(dimensions, key);
         assertNotNull(carried);
         return carried.getShapeId();
+    }
+
+    @Test
+    void aCuboidOverworldWritesItsThreeSizesAndReadsBack() {
+        WorldLayout chosen = new WorldLayout(cuboid(CUBOID),
+                DimensionLayout.fromOverworld(PLAIN), DimensionLayout.fromOverworld(PLAIN), Map.of(),
+                NetherScales.DEFAULT);
+
+        WorldDimensions created = LayoutDimensions.apply(vanillaDimensions(), chosen);
+
+        CarriedShape carried = ShapedDimensions.getCarriedShape(created, LevelStem.OVERWORLD);
+        assertNotNull(carried);
+        assertEquals(CUBOID, carried.getShape());
+        assertEquals(PLAIN, carried.getOptions());
+        assertNull(ShapedDimensions.getCarriedShape(created, LevelStem.NETHER));
+        assertNull(ShapedDimensions.getCarriedShape(created, LevelStem.END));
+        assertEquals(chosen, LayoutDimensions.read(created));
+    }
+
+    @Test
+    void aLoopedNetherUnderACuboidOverworldKeepsItsOwnShape() {
+        WorldLayout chosen = new WorldLayout(cuboid(CUBOID),
+                LayoutFixtures.looped(ShapeFixtures.torus(WorldLoopBounds.ofWidths(24, 40)), COMPACT_6),
+                DimensionLayout.fromOverworld(PLAIN), Map.of(), NetherScales.DEFAULT);
+
+        assertEquals(chosen, roundTrip(chosen));
+    }
+
+    @Test
+    void aCuboidEdgeUnderTheFloorIsRefused() {
+        int underTheFloor = WorldLoopSizes.MIN_WIDTH_CHUNKS - 1;
+
+        for (CuboidShape narrow : List.of(new CuboidShape(underTheFloor, 24, 40),
+                new CuboidShape(16, underTheFloor, 40), new CuboidShape(16, 24, underTheFloor))) {
+            WorldLayout chosen = WorldLayout.newWorld().withOverworld(cuboid(narrow));
+
+            assertThrows(IllegalArgumentException.class, () -> LayoutDimensions.apply(vanillaDimensions(), chosen));
+        }
+    }
+
+    @Test
+    void theSpawnPointDoesNotMoveOnACuboidOverworld() {
+        WorldLayout cuboid = WorldLayout.newWorld().withOverworld(cuboid(CUBOID));
+
+        assertNull(cuboid.withOverworldValue(ChosenSpawn.FEATURE, new SpawnPoint(5, -7)));
+    }
+
+    private static DimensionLayout cuboid(CuboidShape shape) {
+        return DimensionLayout.shaped(DeclaredShapes.CUBOID, shape, PLAIN);
     }
 
     private static WorldLayout roundTrip(WorldLayout chosen) {

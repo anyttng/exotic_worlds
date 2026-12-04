@@ -22,6 +22,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
 class PoiSeamSearchTest {
@@ -123,7 +124,8 @@ class PoiSeamSearchTest {
         List<ChunkPos> chunks = new ArrayList<>();
         for (int x = 0; x < face.widthBlocks(); x += CoordinateConstants.CHUNK_WIDTH_BLOCKS) {
             for (int z = 0; z < face.depthBlocks(); z += CoordinateConstants.CHUNK_WIDTH_BLOCKS) {
-                chunks.add(ChunkPos.containing(new BlockPos(face.blockX(x), 0, face.blockZ(z))));
+                chunks.add(new ChunkPos(SectionPos.blockToSectionCoord(face.blockX(x)),
+                        SectionPos.blockToSectionCoord(face.blockZ(z))));
             }
         }
 

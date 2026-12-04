@@ -28,7 +28,7 @@ import com.ascendiacore.gui.widget.list.model.RowStyle;
 import com.ascendiacore.gui.widget.panel.model.FillKind;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.ascendiacore.gui.widget.scrollarea.ScrollArea;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.layout.LayoutPreset;
@@ -78,7 +78,7 @@ public final class WorldShapeSettingsScreen extends Screen {
     }
 
     private record Slot(DimensionPage page, boolean isLocked, Function<WorldLayout, DimensionLayout> shown,
-            Function<WorldLayout, @Nullable FlatShape> spans, Fold fold, BiConsumer<DimensionPage, WorldLayout> extra) {
+            Function<WorldLayout, @Nullable ShapeModel> spans, Fold fold, BiConsumer<DimensionPage, WorldLayout> extra) {
     }
 
     private WorldShapeSettingsScreen(@Nullable Screen parent, WorldLayout current,
@@ -157,7 +157,7 @@ public final class WorldShapeSettingsScreen extends Screen {
         }
     }
 
-    private @Nullable FlatShape modSpans(WorldLayout layout, ResourceKey<LevelStem> key) {
+    private @Nullable ShapeModel modSpans(WorldLayout layout, ResourceKey<LevelStem> key) {
         DimensionLayout chosen = layout.getModDimension(key);
         return chosen.mode() == DimensionMode.FROM_OVERWORLD
                 ? this.facts.modDimension(key, layout.overworld())
@@ -165,7 +165,7 @@ public final class WorldShapeSettingsScreen extends Screen {
     }
 
     private Slot slot(DimensionOffer offer, ResourceKey<LevelStem> key, Function<WorldLayout, DimensionLayout> shown,
-            Function<WorldLayout, @Nullable FlatShape> spans, Fold fold, BiConsumer<DimensionPage, WorldLayout> extra) {
+            Function<WorldLayout, @Nullable ShapeModel> spans, Fold fold, BiConsumer<DimensionPage, WorldLayout> extra) {
         Supplier<DimensionLayout> overworld = () -> this.chosen.overworld();
         DimensionLock lock = this.locks.get(key);
         DimensionPage page = new DimensionPage(offer, this.theme, this.fill, this.facts, overworld, shown.apply(this.chosen),

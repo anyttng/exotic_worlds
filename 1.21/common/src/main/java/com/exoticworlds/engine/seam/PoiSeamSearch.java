@@ -3,20 +3,24 @@ package com.exoticworlds.engine.seam;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.world.CoordinateConstants;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class PoiSeamSearch {
+    private static final int ANY_Y = 0;
+
     public static Stream<ChunkPos> chunksAround(WorldFold fold, ChunkPos center, int radiusChunks) {
         Stream<ChunkPos> wrapped = ChunkPos.rangeClosed(center, radiusChunks)
-                .map(fold::fold);
+                .map(chunkPos -> fold.foldFrom(center, chunkPos));
 
-        if (!isFoldedOntoItself(fold, radiusChunks)) {
+        if (fold.getCuboidAtlas() == null && !fold.isFoldedOntoItself(blocksOf(center, radiusChunks))) {
             return wrapped;
         }
 
@@ -34,10 +38,14 @@ public final class PoiSeamSearch {
         return Comparator.comparingDouble(pos -> SeamRange.sqr(fold, center, pos));
     }
 
-    private static boolean isFoldedOntoItself(WorldFold fold, int radiusChunks) {
-        int spanChunks = radiusChunks * 2 + 1;
-        TranslationLattice chunks = fold.getChunkLattice();
-        return chunks.getX().isFoldedOntoItself(spanChunks) || chunks.getZ().isFoldedOntoItself(spanChunks);
+    private static BoundingBox blocksOf(ChunkPos center, int radiusChunks) {
+        return new BoundingBox(
+                SectionPos.sectionToBlockCoord(center.x - radiusChunks),
+                ANY_Y,
+                SectionPos.sectionToBlockCoord(center.z - radiusChunks),
+                SectionPos.sectionToBlockCoord(center.x + radiusChunks, CoordinateConstants.CHUNK_WIDTH_BLOCKS - 1),
+                ANY_Y,
+                SectionPos.sectionToBlockCoord(center.z + radiusChunks, CoordinateConstants.CHUNK_WIDTH_BLOCKS - 1));
     }
 
     private PoiSeamSearch() {

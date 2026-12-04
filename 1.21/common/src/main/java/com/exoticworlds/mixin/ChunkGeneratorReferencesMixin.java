@@ -59,7 +59,8 @@ public class ChunkGeneratorReferencesMixin {
             return original.call(sourceChunk);
         }
 
-        if (!fold.nearestCopy(centerChunk.getPos(), fold.fold(requested)).equals(requested)) {
+        ChunkPos center = centerChunk.getPos();
+        if (!fold.nearestCopy(center, fold.foldFrom(center, requested)).equals(requested)) {
             return Map.of();
         }
 
@@ -83,7 +84,8 @@ public class ChunkGeneratorReferencesMixin {
             return original.call(box, minX, minZ, maxX, maxZ);
         }
 
-        ChunkPos foldedCenter = fold.deckTransformation(requested, physical).apply(centerChunk.getPos());
+        ChunkPos center = centerChunk.getPos();
+        ChunkPos foldedCenter = fold.deckTransformationFrom(center, requested).apply(center);
         return original.call(box, foldedCenter.getMinBlockX(), foldedCenter.getMinBlockZ(),
                 foldedCenter.getMaxBlockX(), foldedCenter.getMaxBlockZ());
     }

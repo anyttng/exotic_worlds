@@ -19,6 +19,7 @@ import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
@@ -64,7 +65,7 @@ class DeclaredShapeTest {
 
     @Test
     void aShapeWorksItsSpansOutFromTheOptionsOnTheOverworldAndFromTheOverworldElsewhere() {
-        FlatShape overworld = DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, WIDE, null));
+        FlatShape overworld = (FlatShape) DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, WIDE, null));
 
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, 128), overworld);
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, 16),
@@ -75,7 +76,7 @@ class DeclaredShapeTest {
 
     @Test
     void aShapeThatLoopsNoAxisLeavesTheDimensionAsTheGameMakesIt() {
-        FlatShape none = DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, PLAIN.with(WIDTH, 0), null));
+        FlatShape none = (FlatShape) DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, PLAIN.with(WIDTH, 0), null));
         DimensionLayout layout = DimensionLayout.shaped(BAND.getId(), none, PLAIN);
 
         assertNull(none);
@@ -185,7 +186,7 @@ class DeclaredShapeTest {
         }
 
         @Override
-        public final Optional<ShapeOptions> optionsFor(FlatShape spans) {
+        public final Optional<ShapeOptions> optionsFor(ShapeModel spans) {
             return Optional.empty();
         }
     }
@@ -197,7 +198,7 @@ class DeclaredShapeTest {
 
         @Override
         public FlatShape spans(DimensionContext context) {
-            FlatShape overworld = context.overworld();
+            FlatShape overworld = context.overworld() instanceof FlatShape flat ? flat : null;
             int widthChunks = overworld == null
                     ? context.options().get(WIDTH)
                     : (int) (ShapeSpansAdapter.loopSpans(overworld).getWidthChunks(Direction.Axis.X) * context.overworldScale()

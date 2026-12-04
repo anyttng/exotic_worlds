@@ -9,7 +9,7 @@ import com.ascendiacore.gui.base.component.model.TooltipStyle;
 import com.ascendiacore.gui.base.hint.Hint;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.WorldShape;
@@ -89,7 +89,7 @@ final class SettingsLines {
                 WorldLoopSizes.MAX_WIDTH_CHUNKS);
     }
 
-    static Component summary(DimensionLayout layout, @Nullable FlatShape spans, boolean isDerivationKnown) {
+    static Component summary(DimensionLayout layout, @Nullable ShapeModel spans, boolean isDerivationKnown) {
         ResourceLocation chosen = layout.shape();
         DimensionShape shape = chosen == null ? null : DeclaredShapes.of(chosen);
         if (chosen != null && (shape == null || shape.getParameters().isEmpty())) {
@@ -104,7 +104,7 @@ final class SettingsLines {
         return isDerivationKnown ? fromOverworld.copy().append(LoopSizeLines.SEPARATOR).append(shapeSummary(spans)) : fromOverworld;
     }
 
-    static Component shapeSummary(@Nullable FlatShape spans) {
+    static Component shapeSummary(@Nullable ShapeModel spans) {
         if (spans != null) {
             for (DimensionShape shape : DeclaredShapes.getAll()) {
                 Optional<ShapeOptions> recognized = shape.optionsFor(spans);

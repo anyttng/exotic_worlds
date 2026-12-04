@@ -13,6 +13,7 @@ import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
@@ -136,6 +137,10 @@ public final class DeckGroupFold implements WorldFold {
             throw new IllegalStateException(this.shape.getIdentification() + " does not decompose per axis");
         }
 
+        return axisDomain(lattice, axis);
+    }
+
+    private static WrapDomain axisDomain(DeckGroupLattice lattice, Direction.Axis axis) {
         return switch (axis) {
             case X -> lattice.x;
             case Z -> lattice.z;
@@ -151,6 +156,16 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public TranslationLattice getChunkLattice() {
         return translationLattice(this.chunkLattice);
+    }
+
+    @Override
+    public boolean isForeignBlock(Direction.Axis axis, double blockCoord) {
+        return axisDomain(this.blocks, axis).isForeign(blockCoord);
+    }
+
+    @Override
+    public boolean isForeignChunk(Direction.Axis axis, int chunkCoord) {
+        return axisDomain(this.chunks, axis).isForeign(chunkCoord);
     }
 
     private TranslationLattice translationLattice(@Nullable TranslationLattice lattice) {
@@ -414,6 +429,16 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public boolean isFoldedOntoItself(BoundingBox region) {
         return this.blocks.regions.isFoldedOntoItself(region);
+    }
+
+    @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(this.blocks.x.stepsToCoverTheWorld(step), this.blocks.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
     }
 
     @Override

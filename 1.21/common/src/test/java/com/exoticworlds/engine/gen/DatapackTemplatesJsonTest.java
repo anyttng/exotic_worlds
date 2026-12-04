@@ -100,7 +100,7 @@ class DatapackTemplatesJsonTest {
         assertNotNull(stated, context + ": no " + StampedGeneratorCodec.SHAPE_KEY + " object");
         assertEquals(identification == FlatShape.Identification.TORUS ? TORUS_ID : CYLINDER_ID,
                 stated.get(CarriedShape.ID_KEY).getAsString(), context + ": shape id");
-        FlatShape shape = CarriedShape.SHAPE_CODEC
+        FlatShape shape = (FlatShape) CarriedShape.SHAPE_CODEC
                 .parse(JsonOps.INSTANCE, stated.get(CarriedShape.WRAPPING_KEY))
                 .getOrThrow(message -> new AssertionError(context + ": wrapping is refused: " + message));
         assertEquals(identification, shape.getIdentification(), context + ": identification");
