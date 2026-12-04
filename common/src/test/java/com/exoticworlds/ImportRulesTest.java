@@ -1,6 +1,5 @@
 package com.exoticworlds;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -15,8 +14,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ImportRulesTest {
-    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final List<String> MODULE_SOURCE_ROOTS = List.of("neoforge/src/main/java", "fabric/src/main/java");
+    private static final List<String> LOADER_MODULES = List.of("neoforge", "fabric");
     private static final String PACKAGE_PATH = "com/exoticworlds";
     private static final String PACKAGE_PREFIX = "com.exoticworlds.";
     private static final String IMPORT_KEYWORD = "import ";
@@ -204,12 +202,10 @@ class ImportRulesTest {
     }
 
     private static List<Path> sourceFiles() throws IOException {
-        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
-        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
-
         List<Path> roots = new ArrayList<>();
         LineSourceDirs.getJavaDirs().forEach(javaDir -> roots.add(javaDir.resolve(PACKAGE_PATH)));
-        MODULE_SOURCE_ROOTS.forEach(sourceRoot -> roots.add(Path.of(lineRoot, sourceRoot, PACKAGE_PATH)));
+        LOADER_MODULES.forEach(module -> LineSourceDirs.getModuleJavaDirs(module)
+                .forEach(javaDir -> roots.add(javaDir.resolve(PACKAGE_PATH))));
 
         List<Path> sources = new ArrayList<>();
         for (Path root : roots) {

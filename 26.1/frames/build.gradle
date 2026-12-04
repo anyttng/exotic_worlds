@@ -22,6 +22,12 @@ dependencies {
     compileOnly "org.jspecify:jspecify:${jspecify_version}"
 }
 
+evaluationDependsOn(':common')
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.main.java.srcDir new File(root, 'frames/main/java')
+    sourceSets.main.resources.srcDir new File(root, 'frames/main/resources')
+}
+
 base {
     archivesName = 'exotic_worlds-xaero-frames'
 }

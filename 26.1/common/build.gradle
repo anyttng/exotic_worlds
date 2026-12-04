@@ -384,6 +384,10 @@ test {
     systemProperty 'toroidal.minecraftVersion', minecraft_version
     systemProperty 'toroidal.javaDirs', sourceSets.main.java.srcDirs.join(File.pathSeparator)
     systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
+    ['neoforge', 'fabric', 'frames'].each { module ->
+        def dirs = [rootProject.file("$module/src/main/java")] + lineSourceRoots.collect { new File(it, "$module/main/java") }
+        systemProperty "toroidal.${module}JavaDirs", dirs.findAll { it.directory }.join(File.pathSeparator)
+    }
     def betterEndNeoForgeJar = configurations.betterEndNeoForge
     inputs.files(betterEndNeoForgeJar)
     doFirst { systemProperty 'toroidal.betterEndNeoForgeJar', betterEndNeoForgeJar.singleFile.absolutePath }

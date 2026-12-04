@@ -556,6 +556,10 @@ test {
             sourceSets.main.java.srcDirs.findAll { !it.toPath().startsWith(buildPath) }.join(File.pathSeparator)
     // The compat configs are read off disk, and a generated one lives outside src/main/resources.
     systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
+    ['neoforge', 'fabric', 'frames'].each { module ->
+        def dirs = [rootProject.file("$module/src/main/java")] + lineSourceRoots.collect { new File(it, "$module/main/java") }
+        systemProperty "toroidal.${module}JavaDirs", dirs.findAll { it.directory }.join(File.pathSeparator)
+    }
     jacoco {
         enabled = project.hasProperty('coverage')
         includes = ['com.exoticworlds.*']
