@@ -29,7 +29,7 @@ public final class CreateSchematicSelection {
 
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            player.sendOverlayMessage(Component.translatable(messageKey));
+            OverlayMessages.show(player, Component.translatable(messageKey));
         }
 
         return true;

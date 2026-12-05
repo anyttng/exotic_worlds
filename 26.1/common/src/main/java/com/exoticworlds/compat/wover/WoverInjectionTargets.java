@@ -8,6 +8,8 @@ public final class WoverInjectionTargets {
 
     public static final String GET_NUMBER = NUMBER + NUMBER_DESCRIPTOR;
 
+    public static final String NOISE_EVAL_3D = "Lorg/betterx/wover/math/api/noise/OpenSimplexNoise;eval(DDD)D";
+
     public static final String SURFACE_RULES_GET_NUMBER =
             "getNumber(Lde/ambertation/wover/surface/api/conditions/SurfaceRulesContext;)I";
 
