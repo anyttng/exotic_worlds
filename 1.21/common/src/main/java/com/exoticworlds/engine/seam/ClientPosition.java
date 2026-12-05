@@ -175,7 +175,7 @@ public final class ClientPosition {
         }
 
         WorldFold fold = WorldLoopAttachments.getFold(player.level());
-        Vec3 position = player.position();
+        Vec3 position = new Vec3(player.getX(), player.getY(), player.getZ());
         Vec3 world = isForeign(fold, position) ? ForeignFrames.seatInWorld(player.level(), position) : position;
         Vec3 folded = fold.fold(world);
         of(player).rebase(folded.x, folded.z, player.level().dimension(), player.level(), fold);

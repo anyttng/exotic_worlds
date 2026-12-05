@@ -165,7 +165,7 @@ public final class ClientPosition {
         }
 
         WorldFold fold = WorldLoopAttachments.getFold(player.level());
-        Vec3 folded = fold.fold(player.position());
+        Vec3 folded = fold.fold(new Vec3(player.getX(), player.getY(), player.getZ()));
         of(player).rebase(folded.x, folded.z, player.level().dimension(), fold);
     }
 
