@@ -11,6 +11,8 @@ import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SlotAxis;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.synth.GradientNoise;
 
 public final class PeriodicNoiseSampler {
@@ -140,13 +142,124 @@ public final class PeriodicNoiseSampler {
         float xFrac = (float) (xs - cellX);
         double yRelative = ys - cellY;
         float zFrac = (float) (zs - cellZ);
-        double fudgeYScale = lattice.fudgeYScale();
-        float yFracFudged = fudgeYScale == PerlinMath.NO_FUDGE
-                ? (float) yRelative
-                : (float) (yRelative - PerlinMath.fudgeY(originalY, yRelative, fudgeYScale));
+        float yFracFudged = fudgedFrac(yRelative, originalY, lattice.fudgeYScale());
         float noise = sampleAndLerp(lattice.permutations(), cellX, cellY, cellZ, xFrac, yFracFudged, zFrac,
                 (float) yRelative, lattice.x().period(), lattice.y().period(), lattice.z().period());
         return (float) (lattice.correction() * noise) + (float) lattice.anchor();
+    }
+
+    static void addColumnsToVolume(PeriodicLattice lattice, double frequency, float amplitude, double yScale,
+            DensityBuffer buffer, DensityVolume volume) {
+        LatticeColumn column = new LatticeColumn(lattice, volume);
+        int index = 0;
+        for (int z = 0; z < volume.sizeZ(); z++) {
+            column.startRow(volume.blockZ(z));
+            for (int x = 0; x < volume.sizeX(); x++) {
+                column.startColumn(x);
+                for (int y = 0; y < volume.sizeY(); y++) {
+                    double octaveY = volume.blockY(y) * yScale * frequency;
+                    buffer.addTo(index++, amplitude * column.sample(GradientNoise.wrap(octaveY), octaveY));
+                }
+            }
+        }
+    }
+
+    private static final class LatticeColumn {
+        private final PeriodicLattice lattice;
+        private final byte[] permutations;
+        private final float[] xFracs;
+        private final int[] x0s;
+        private final int[] x1s;
+        private float xFrac;
+        private int x0;
+        private int x1;
+        private float zFrac;
+        private long z0;
+        private long z1;
+        private boolean hasCorners;
+        private long cellY;
+        private int h000;
+        private int h100;
+        private int h010;
+        private int h110;
+        private int h001;
+        private int h101;
+        private int h011;
+        private int h111;
+
+        LatticeColumn(PeriodicLattice lattice, DensityVolume volume) {
+            this.lattice = lattice;
+            this.permutations = lattice.permutations();
+            int sizeX = volume.sizeX();
+            this.xFracs = new float[sizeX];
+            this.x0s = new int[sizeX];
+            this.x1s = new int[sizeX];
+            long xPeriod = lattice.x().period();
+            for (int x = 0; x < sizeX; x++) {
+                double xs = lattice.x().coord(volume.blockX(x)) + lattice.xOffset();
+                long cellX = Mth.lfloor(xs);
+                long xWrapped = wrapCell(cellX, xPeriod);
+                this.xFracs[x] = (float) (xs - cellX);
+                this.x0s[x] = PerlinMath.getPermutation(this.permutations, xWrapped);
+                this.x1s[x] = PerlinMath.getPermutation(this.permutations, nextCell(xWrapped, xPeriod));
+            }
+        }
+
+        void startRow(int blockZ) {
+            double zs = this.lattice.z().coord(blockZ) + this.lattice.zOffset();
+            long cellZ = Mth.lfloor(zs);
+            long zPeriod = this.lattice.z().period();
+            this.zFrac = (float) (zs - cellZ);
+            this.z0 = wrapCell(cellZ, zPeriod);
+            this.z1 = nextCell(this.z0, zPeriod);
+        }
+
+        void startColumn(int volumeX) {
+            this.xFrac = this.xFracs[volumeX];
+            this.x0 = this.x0s[volumeX];
+            this.x1 = this.x1s[volumeX];
+            this.hasCorners = false;
+        }
+
+        float sample(double slotY, double originalY) {
+            double ys = this.lattice.y().coord(slotY) + this.lattice.yOffset();
+            long cellY = Mth.lfloor(ys);
+            double yRelative = ys - cellY;
+            if (!this.hasCorners || cellY != this.cellY) {
+                hashCorners(cellY);
+            }
+
+            float yFracFudged = fudgedFrac(yRelative, originalY, this.lattice.fudgeYScale());
+            float noise = blend(this.h000, this.h100, this.h010, this.h110, this.h001, this.h101, this.h011,
+                    this.h111, this.xFrac, yFracFudged, this.zFrac, (float) yRelative);
+            return (float) (this.lattice.correction() * noise) + (float) this.lattice.anchor();
+        }
+
+        private void hashCorners(long cellY) {
+            long yPeriod = this.lattice.y().period();
+            long y0 = wrapCell(cellY, yPeriod);
+            long y1 = nextCell(y0, yPeriod);
+            int xy00 = PerlinMath.getPermutation(this.permutations, this.x0 + y0);
+            int xy01 = PerlinMath.getPermutation(this.permutations, this.x0 + y1);
+            int xy10 = PerlinMath.getPermutation(this.permutations, this.x1 + y0);
+            int xy11 = PerlinMath.getPermutation(this.permutations, this.x1 + y1);
+            this.h000 = PerlinMath.getPermutation(this.permutations, xy00 + this.z0);
+            this.h100 = PerlinMath.getPermutation(this.permutations, xy10 + this.z0);
+            this.h010 = PerlinMath.getPermutation(this.permutations, xy01 + this.z0);
+            this.h110 = PerlinMath.getPermutation(this.permutations, xy11 + this.z0);
+            this.h001 = PerlinMath.getPermutation(this.permutations, xy00 + this.z1);
+            this.h101 = PerlinMath.getPermutation(this.permutations, xy10 + this.z1);
+            this.h011 = PerlinMath.getPermutation(this.permutations, xy01 + this.z1);
+            this.h111 = PerlinMath.getPermutation(this.permutations, xy11 + this.z1);
+            this.cellY = cellY;
+            this.hasCorners = true;
+        }
+    }
+
+    private static float fudgedFrac(double yRelative, double originalY, double fudgeYScale) {
+        return fudgeYScale == PerlinMath.NO_FUDGE
+                ? (float) yRelative
+                : (float) (yRelative - PerlinMath.fudgeY(originalY, yRelative, fudgeYScale));
     }
 
     private static float sampleSheared(PeriodicLattice lattice, PeriodicLattice.Shear shear, double x, double y,
@@ -164,10 +277,7 @@ public final class PeriodicNoiseSampler {
         float xFrac = (float) (xs - cellX);
         double yRelative = ys - cellY;
         float zFrac = (float) (zs - cellZ);
-        double fudgeYScale = lattice.fudgeYScale();
-        float yFracFudged = fudgeYScale == PerlinMath.NO_FUDGE
-                ? (float) yRelative
-                : (float) (yRelative - PerlinMath.fudgeY(originalY, yRelative, fudgeYScale));
+        float yFracFudged = fudgedFrac(yRelative, originalY, lattice.fudgeYScale());
         byte[] permutations = lattice.permutations();
         int xSlot = shear.xSlot();
         int zSlot = shear.zSlot();
@@ -328,14 +438,27 @@ public final class PeriodicNoiseSampler {
         int xy11 = PerlinMath.getPermutation(permutations, x1 + y1);
         long z0 = wrapCell(cellZ, zPeriod);
         long z1 = nextCell(z0, zPeriod);
-        float d000 = gradDot(PerlinMath.getPermutation(permutations, xy00 + z0), xFrac, yFracFudged, zFrac);
-        float d100 = gradDot(PerlinMath.getPermutation(permutations, xy10 + z0), xFrac - 1.0F, yFracFudged, zFrac);
-        float d010 = gradDot(PerlinMath.getPermutation(permutations, xy01 + z0), xFrac, yFracFudged - 1.0F, zFrac);
-        float d110 = gradDot(PerlinMath.getPermutation(permutations, xy11 + z0), xFrac - 1.0F, yFracFudged - 1.0F, zFrac);
-        float d001 = gradDot(PerlinMath.getPermutation(permutations, xy00 + z1), xFrac, yFracFudged, zFrac - 1.0F);
-        float d101 = gradDot(PerlinMath.getPermutation(permutations, xy10 + z1), xFrac - 1.0F, yFracFudged, zFrac - 1.0F);
-        float d011 = gradDot(PerlinMath.getPermutation(permutations, xy01 + z1), xFrac, yFracFudged - 1.0F, zFrac - 1.0F);
-        float d111 = gradDot(PerlinMath.getPermutation(permutations, xy11 + z1), xFrac - 1.0F, yFracFudged - 1.0F, zFrac - 1.0F);
+        return blend(PerlinMath.getPermutation(permutations, xy00 + z0),
+                PerlinMath.getPermutation(permutations, xy10 + z0),
+                PerlinMath.getPermutation(permutations, xy01 + z0),
+                PerlinMath.getPermutation(permutations, xy11 + z0),
+                PerlinMath.getPermutation(permutations, xy00 + z1),
+                PerlinMath.getPermutation(permutations, xy10 + z1),
+                PerlinMath.getPermutation(permutations, xy01 + z1),
+                PerlinMath.getPermutation(permutations, xy11 + z1),
+                xFrac, yFracFudged, zFrac, yFracOriginal);
+    }
+
+    private static float blend(int h000, int h100, int h010, int h110, int h001, int h101, int h011, int h111,
+            float xFrac, float yFracFudged, float zFrac, float yFracOriginal) {
+        float d000 = gradDot(h000, xFrac, yFracFudged, zFrac);
+        float d100 = gradDot(h100, xFrac - 1.0F, yFracFudged, zFrac);
+        float d010 = gradDot(h010, xFrac, yFracFudged - 1.0F, zFrac);
+        float d110 = gradDot(h110, xFrac - 1.0F, yFracFudged - 1.0F, zFrac);
+        float d001 = gradDot(h001, xFrac, yFracFudged, zFrac - 1.0F);
+        float d101 = gradDot(h101, xFrac - 1.0F, yFracFudged, zFrac - 1.0F);
+        float d011 = gradDot(h011, xFrac, yFracFudged - 1.0F, zFrac - 1.0F);
+        float d111 = gradDot(h111, xFrac - 1.0F, yFracFudged - 1.0F, zFrac - 1.0F);
         float xAlpha = Mth.smoothstep(xFrac);
         float yAlpha = Mth.smoothstep(yFracOriginal);
         float zAlpha = Mth.smoothstep(zFrac);

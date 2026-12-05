@@ -172,7 +172,12 @@ public final class FoldedSamplers {
             implements DensitySampler {
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume) {
-            DensitySampler.sampleVolumeNaive(context, outputBuffer, volume, this);
+            outputBuffer.fill(0.0F);
+            this.octaves.addToVolume(outputBuffer, volume, this.yScale);
+            float offset = (float) this.offset.get();
+            for (int index = 0; index < volume.size(); index++) {
+                outputBuffer.addTo(index, offset);
+            }
         }
 
         @Override
