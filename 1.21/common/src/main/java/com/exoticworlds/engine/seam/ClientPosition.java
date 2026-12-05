@@ -107,7 +107,7 @@ public final class ClientPosition {
     }
 
     public void followCamera(ServerPlayer player) {
-        Entity camera = player.getCamera();
+        Entity camera = PlayerCameras.getCamera(player);
         followCamera(camera == player ? null : camera.position(), camera.level().dimension());
     }
 
