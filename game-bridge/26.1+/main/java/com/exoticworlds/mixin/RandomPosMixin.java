@@ -17,7 +17,7 @@ public class RandomPosMixin {
     @ModifyExpressionValue(
             method = "generateRandomPosTowardDirection",
             at = @At(value = "INVOKE",
-                    target = InjectionTargets.PATHFINDER_MOB_GET_HOME_POSITION))
+                    target = InjectionTargets.PATHFINDER_MOB_HOME_CENTER))
     private static BlockPos exotic_worlds$homeBiasThroughSeam(BlockPos center, @Local(argsOnly = true) PathfinderMob mob) {
         return SeamSteering.nearestCopy(mob, center);
     }
