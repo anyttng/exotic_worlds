@@ -351,10 +351,21 @@ def compatIndex = tasks.register('compatIndex') {
 }
 sourceSets.main.output.dir(compatIndexDir.get().asFile, builtBy: compatIndex)
 
+gradle.projectsEvaluated {
+    def testedProjects = rootProject.subprojects.findAll {
+        it.extensions.findByName('sourceSets')?.findByName('test')?.java?.srcDirs?.any { it.directory }
+    }
+    tasks.named('test', Test) {
+        dependsOn testedProjects.collect { it.tasks.named('testClasses') }
+        systemProperty 'toroidal.testClassRoots',
+                testedProjects.collect { it.sourceSets.test.java.destinationDirectory.get().asFile }.join(File.pathSeparator)
+    }
+}
+
 test {
     useJUnitPlatform()
     // UnreachedMembersTest reads every module's compiled classes, so they are current before it runs.
-    dependsOn ':frames:classes', ':neoforge:testClasses', ':fabric:testClasses'
+    dependsOn ':frames:classes'
     filter {
         // A --tests pattern that names nothing in this module is a zero-test run, not a failed one.
         failOnNoMatchingTests = false

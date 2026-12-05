@@ -27,4 +27,5 @@ gradle.beforeProject { project -> sharedVersion.each { key, value -> project.ext
 include 'common'
 include 'frames'
 include 'neoforge'
+include 'neoforge-c2me'
 include 'fabric'

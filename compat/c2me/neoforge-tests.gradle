@@ -1,0 +1,37 @@
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+configurations {
+    c2meModules
+}
+
+dependencies {
+    c2meModules "maven.modrinth:c2me-neoforge:${c2me_version}"
+    testRuntimeOnly "maven.modrinth:c2me-neoforge:${c2me_version}"
+}
+
+// FML extracts the outer artifact's jar-in-jar modules on the test runtime itself; the unpacked jars serve compile only.
+def c2meModuleJars = tasks.register('unpackC2meModules', Sync) {
+    from(zipTree(configurations.c2meModules.singleFile)) {
+        include 'META-INF/jars/c2me-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('c2me-modules')
+}
+
+dependencies {
+    testCompileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+}
+
+// The test runtime has no JarJar to drop one of the two MixinSquared copies, and the launcher refuses the duplicate.
+configurations.testRuntimeClasspath {
+    exclude group: 'com.github.bawnorton.mixinsquared'
+}

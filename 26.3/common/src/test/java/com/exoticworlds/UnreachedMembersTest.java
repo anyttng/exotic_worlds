@@ -3,6 +3,7 @@ package com.exoticworlds;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -38,8 +39,7 @@ class UnreachedMembersTest {
     private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
     private static final List<String> MAIN_CLASS_ROOTS = List.of("common/build/classes/java/main",
             "frames/build/classes/java/main", "neoforge/build/classes/java/main", "fabric/build/classes/java/main");
-    private static final List<String> TEST_CLASS_ROOTS = List.of("common/build/classes/java/test",
-            "neoforge/build/classes/java/test", "fabric/build/classes/java/test");
+    private static final String TEST_CLASS_ROOTS_PROPERTY = "toroidal.testClassRoots";
     private static final List<String> SOURCE_MODULES = List.of("frames", "neoforge", "fabric");
     private static final String OWN_PREFIX = "com/exoticworlds/";
     private static final String API_PREFIX = OWN_PREFIX + "api/";
@@ -81,7 +81,7 @@ class UnreachedMembersTest {
     void noMainMemberIsCalledByTestsAlone() throws IOException {
         Path root = lineRoot();
         Map<String, ClassNode> mainClasses = readClasses(root, MAIN_CLASS_ROOTS);
-        Map<String, ClassNode> testClasses = readClasses(root, TEST_CLASS_ROOTS);
+        Map<String, ClassNode> testClasses = readClasses(root, testClassRoots());
         Map<String, ClassNode> allClasses = new HashMap<>(testClasses);
         allClasses.putAll(mainClasses);
         Hierarchy hierarchy = new Hierarchy(allClasses, mainClasses);
@@ -236,6 +236,12 @@ class UnreachedMembersTest {
         try (Stream<Path> files = Files.walk(directory)) {
             return files.filter(file -> file.getFileName().toString().endsWith(suffix)).toList();
         }
+    }
+
+    private static List<String> testClassRoots() {
+        String roots = System.getProperty(TEST_CLASS_ROOTS_PROPERTY);
+        assertNotNull(roots, "the " + TEST_CLASS_ROOTS_PROPERTY + " system property names no test class roots");
+        return List.of(roots.split(File.pathSeparator));
     }
 
     private static Path lineRoot() {

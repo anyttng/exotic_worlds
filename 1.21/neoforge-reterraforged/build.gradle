@@ -1,0 +1,24 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+ext.foreignModTestPackages = ['com.exoticworlds.compat.reterraforged', 'com.exoticworlds.compat.terraforged']
+
+apply from: rootProject.file('../neoforge-mod-tests.gradle')
+
+repositories {
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+}
+
+dependencies {
+    // FreeTerraForged stays off this runtime: FML loads every mod on it, and the two mods' own redirects of
+    // NoiseBasedChunkGenerator.fillFromNoise refuse each other before the first test.
+    testImplementation "curse.maven:reterraforged-unofficial-1607000:${reterraforged_version}"
+}

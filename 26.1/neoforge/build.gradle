@@ -50,14 +50,6 @@ repositories {
             includeGroup 'com.github.bawnorton.mixinsquared'
         }
     }
-    // C2ME, for the AST classes the density-function fold test builds by hand.
-    maven {
-        name = 'Modrinth'
-        url = 'https://api.modrinth.com/maven'
-        content {
-            includeGroup 'maven.modrinth'
-        }
-    }
 }
 
 // Mojang ships Java 25 to end users, so mods should target Java 25.
@@ -107,11 +99,6 @@ neoForge {
         }
     }
 
-    // Creates the test source set with the Minecraft classes on its classpath and runs tests through the FML JUnit
-    // launcher, so registries are bootstrapped and the mod's mixins are applied. Only tests that need a loader live
-    // here: packets read through accessor mixins, density-function samples whose expected values come from the noise
-    // mixins, and the C2ME fold test — C2ME's own access transformer opens the NoiseChunk internals its AST walks.
-    // Everything else runs as plain JUnit in common.
     unitTest {
         enable()
         testedMod = mods.exotic_worlds
@@ -181,33 +168,8 @@ test {
     dependsOn(':common:test')
 }
 
-// FML extracts the outer artifact's jar-in-jar modules on the test runtime itself; the unpacked jars serve compile only.
-configurations {
-    c2meModules
-}
-
 dependencies {
-    c2meModules "maven.modrinth:c2me-neoforge:${c2me_version}"
-    testRuntimeOnly "maven.modrinth:c2me-neoforge:${c2me_version}"
     testRuntimeOnly project(':frames')
-}
-
-var c2meModuleJars = tasks.register('unpackC2meModules', Sync) {
-    from(zipTree(configurations.c2meModules.singleFile)) {
-        include 'META-INF/jars/c2me-*.jar'
-        eachFile { it.relativePath = new RelativePath(true, it.name) }
-    }
-    includeEmptyDirs = false
-    into layout.buildDirectory.dir('c2me-modules')
-}
-
-dependencies {
-    testCompileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
-}
-
-// The test runtime has no JarJar to drop one of the two MixinSquared copies, and the launcher refuses the duplicate.
-configurations.testRuntimeClasspath {
-    exclude group: 'com.github.bawnorton.mixinsquared'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
