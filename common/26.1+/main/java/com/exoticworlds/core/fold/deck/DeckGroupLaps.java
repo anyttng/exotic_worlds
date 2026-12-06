@@ -35,6 +35,10 @@ final class DeckGroupLaps {
     }
 
     long ofCells(int cellX, int cellZ) {
+        if (!this.x.isOver(cellX) && !this.z.isOver(cellZ)) {
+            return NONE;
+        }
+
         int currentX = cellX;
         int currentZ = cellZ;
         int first = 0;

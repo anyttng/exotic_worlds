@@ -39,6 +39,10 @@ final class DeckGroupLaps {
     }
 
     long ofCells(int cellX, int cellZ) {
+        if (!this.x.isOver(cellX) && !this.z.isOver(cellZ)) {
+            return NONE;
+        }
+
         if (isForeign(cellX, cellZ)) {
             return NONE;
         }
