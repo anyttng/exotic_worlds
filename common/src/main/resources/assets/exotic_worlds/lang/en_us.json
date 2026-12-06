@@ -118,5 +118,8 @@
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "Works with %s alone: %s draws none.",
 
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "Click to set the spawn point",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Right-click the pin to reset"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Right-click the pin to reset",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "Click to set the spawn point",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "Right-click the pin to reset"
 }

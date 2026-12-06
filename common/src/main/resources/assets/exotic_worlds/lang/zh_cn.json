@@ -118,5 +118,8 @@
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "仅在%s模式下生效：%s模式不画线。",
 
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "点击以设置出生点",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "右键点击标记以重置"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "右键点击标记以重置",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "点击以设置出生点",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "右键点击标记以重置"
 }

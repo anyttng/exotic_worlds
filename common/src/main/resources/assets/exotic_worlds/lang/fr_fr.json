@@ -118,5 +118,8 @@
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "Ne fonctionne qu'avec %s : %s n'en trace aucune.",
 
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "Cliquez pour placer le point d'apparition",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Clic droit sur le repère pour réinitialiser"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Clic droit sur le repère pour réinitialiser",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "Cliquez pour placer le point d'apparition",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "Clic droit sur le repère pour réinitialiser"
 }

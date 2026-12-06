@@ -118,5 +118,8 @@
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "Solo funciona con %s: %s no dibuja ninguna.",
 
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "Hacé clic para fijar el punto de aparición",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Hacé clic derecho en el marcador para restablecer"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Hacé clic derecho en el marcador para restablecer",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "Hacé clic para fijar el punto de aparición",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "Hacé clic derecho en el marcador para restablecer"
 }

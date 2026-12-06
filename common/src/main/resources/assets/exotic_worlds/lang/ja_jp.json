@@ -118,5 +118,8 @@
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "%sでのみ有効です。%sでは線を引きません。",
 
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "クリックでスポーン地点を設定",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "ピンを右クリックでリセット"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "ピンを右クリックでリセット",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "クリックでスポーン地点を設定",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "ピンを右クリックでリセット"
 }
