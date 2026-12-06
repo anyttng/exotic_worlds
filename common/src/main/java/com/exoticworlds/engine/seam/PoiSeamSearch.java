@@ -3,21 +3,22 @@ package com.exoticworlds.engine.seam;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.core.world.CoordinateConstants;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class PoiSeamSearch {
     public static Stream<ChunkPos> chunksAround(WorldFold fold, ChunkPos center, int radiusChunks) {
         Stream<ChunkPos> wrapped = ChunkPos.rangeClosed(center, radiusChunks)
                 .map(fold::fold);
 
-        if (!isFoldedOntoItself(fold, radiusChunks)) {
+        if (!fold.isFoldedOntoItself(coveredBlocks(center, radiusChunks))) {
             return wrapped;
         }
 
@@ -35,10 +36,10 @@ public final class PoiSeamSearch {
         return Comparator.comparingDouble(pos -> SeamRange.sqr(fold, center, pos));
     }
 
-    private static boolean isFoldedOntoItself(WorldFold fold, int radiusChunks) {
-        int spanChunks = radiusChunks * 2 + 1;
-        TranslationLattice chunks = fold.getChunkLattice();
-        return chunks.getX().isFoldedOntoItself(spanChunks) || chunks.getZ().isFoldedOntoItself(spanChunks);
+    private static BoundingBox coveredBlocks(ChunkPos center, int radiusChunks) {
+        int radiusBlocks = radiusChunks * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
+        return new BoundingBox(center.getMinBlockX() - radiusBlocks, 0, center.getMinBlockZ() - radiusBlocks,
+                center.getMaxBlockX() + radiusBlocks, 0, center.getMaxBlockZ() + radiusBlocks);
     }
 
     private PoiSeamSearch() {

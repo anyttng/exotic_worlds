@@ -14,6 +14,7 @@ import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.engine.level.BoundLevelFold;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -36,14 +37,9 @@ public class ServerChunkCacheMixin {
         this.exotic_worlds$bound.bind(this.level);
     }
 
-    @ModifyVariable(method = "getChunkFutureMainThread", at = @At("HEAD"), argsOnly = true, index = 1)
-    private int exotic_worlds$wrapRequestedChunkX(int chunkX, @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldX(chunkX, chunkZ);
-    }
-
     @ModifyVariable(method = "getChunkFutureMainThread", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int exotic_worlds$wrapRequestedChunkZ(int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldZ(chunkZ);
+    private int exotic_worlds$wrapRequestedChunk(int chunkZ, @Local(argsOnly = true, ordinal = 0) LocalIntRef chunkX) {
+        return exotic_worlds$foldChunkArgs(chunkX, chunkZ);
     }
 
     @ModifyVariable(
@@ -54,34 +50,19 @@ public class ServerChunkCacheMixin {
         return this.exotic_worlds$bound.getFold().fold(pos);
     }
 
-    @ModifyVariable(method = "getChunkNow", at = @At("HEAD"), argsOnly = true, index = 1)
-    private int exotic_worlds$wrapChunkX(int chunkX, @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldX(chunkX, chunkZ);
-    }
-
     @ModifyVariable(method = "getChunkNow", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int exotic_worlds$wrapChunkZ(int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldZ(chunkZ);
-    }
-
-    @ModifyVariable(method = "hasChunk", at = @At("HEAD"), argsOnly = true, index = 1)
-    private int exotic_worlds$wrapPresenceChunkX(int chunkX, @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldX(chunkX, chunkZ);
+    private int exotic_worlds$wrapChunk(int chunkZ, @Local(argsOnly = true, ordinal = 0) LocalIntRef chunkX) {
+        return exotic_worlds$foldChunkArgs(chunkX, chunkZ);
     }
 
     @ModifyVariable(method = "hasChunk", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int exotic_worlds$wrapPresenceChunkZ(int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldZ(chunkZ);
-    }
-
-    @ModifyVariable(method = "getChunkForLighting", at = @At("HEAD"), argsOnly = true, index = 1)
-    private int exotic_worlds$wrapLightingChunkX(int chunkX, @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldX(chunkX, chunkZ);
+    private int exotic_worlds$wrapPresenceChunk(int chunkZ, @Local(argsOnly = true, ordinal = 0) LocalIntRef chunkX) {
+        return exotic_worlds$foldChunkArgs(chunkX, chunkZ);
     }
 
     @ModifyVariable(method = "getChunkForLighting", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int exotic_worlds$wrapLightingChunkZ(int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldZ(chunkZ);
+    private int exotic_worlds$wrapLightingChunk(int chunkZ, @Local(argsOnly = true, ordinal = 0) LocalIntRef chunkX) {
+        return exotic_worlds$foldChunkArgs(chunkX, chunkZ);
     }
 
     @ModifyVariable(method = "onLightUpdate", at = @At("HEAD"), argsOnly = true)
@@ -100,5 +81,12 @@ public class ServerChunkCacheMixin {
     private NaturalSpawner.SpawnState exotic_worlds$bindSpawnPotentialToLevel(NaturalSpawner.SpawnState spawnState) {
         ((FoldHolder) spawnState.spawnPotential).exotic_worlds$setFold(this.exotic_worlds$bound.getFold());
         return spawnState;
+    }
+
+    @Unique
+    private int exotic_worlds$foldChunkArgs(LocalIntRef chunkX, int chunkZ) {
+        long folded = this.exotic_worlds$bound.foldChunkKey(chunkX.get(), chunkZ);
+        chunkX.set(ChunkPos.getX(folded));
+        return ChunkPos.getZ(folded);
     }
 }

@@ -129,11 +129,9 @@ public final class WorldLoopFold implements WorldFold {
         private long wrapChunkKey(long chunkKey) {
             int chunkX = ChunkPos.getX(chunkKey);
             int chunkZ = ChunkPos.getZ(chunkKey);
-            if (!x.isOver(chunkX) && !z.isOver(chunkZ)) {
-                return chunkKey;
-            }
-
-            return ChunkPos.asLong(x.wrap(chunkX), z.wrap(chunkZ));
+            int wrappedX = x.wrap(chunkX);
+            int wrappedZ = z.wrap(chunkZ);
+            return wrappedX == chunkX && wrappedZ == chunkZ ? chunkKey : ChunkPos.asLong(wrappedX, wrappedZ);
         }
 
         private ChunkPos unwrap(ChunkPos anchor, ChunkPos wrapped) {
