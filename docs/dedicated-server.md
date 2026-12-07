@@ -1,6 +1,8 @@
 # Running Exotic Worlds on a Dedicated Server
 
-The five sizes the world-creation screen offers, from Tiny to Huge, ship as world presets for the toroidal world and for the cylinder, and one `server.properties` line picks one. The result is a fully shaped world (overworld, Nether and End) that behaves exactly like one created in singleplayer. Joining players need the mod installed.
+The five sizes the world-creation screen offers, from Tiny to Huge, ship as world presets for the toroidal world and for the cylinder, and one `server.properties` line picks one. The result is a fully shaped world (overworld, Nether and End) that behaves exactly like one created in singleplayer.
+
+Players can join a server without the mod. Past the world's edge, their recovery compass points the wrong way, and so does a lodestone compass drawn inside a bundle. For them, swamp grass color, rain and snow, and where flowers and bamboo sit inside their block look different each time they go around the world.
 
 ## Setup
 
