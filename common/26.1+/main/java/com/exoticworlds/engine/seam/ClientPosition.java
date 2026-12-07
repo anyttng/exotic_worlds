@@ -51,6 +51,8 @@ public final class ClientPosition {
 
     private volatile List<HeldArea> heldAreas = List.of();
 
+    private volatile @Nullable Vec3 heldStackAnchor;
+
     private final LogRateGate warnGate = new LogRateGate();
 
     private final LogRateGates translationWarnGates = new LogRateGates();
@@ -176,6 +178,15 @@ public final class ClientPosition {
         this.heldBorderCenter = null;
         this.heldCacheCenter = null;
         this.heldAreas = List.of();
+        this.heldStackAnchor = null;
+    }
+
+    public @Nullable Vec3 getHeldStackAnchor() {
+        return this.heldStackAnchor;
+    }
+
+    public void setHeldStackAnchor(Vec3 heldStackAnchor) {
+        this.heldStackAnchor = heldStackAnchor;
     }
 
     public @Nullable BlockPos getHeldSpawn() {

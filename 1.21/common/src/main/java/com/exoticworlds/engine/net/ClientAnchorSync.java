@@ -2,21 +2,30 @@ package com.exoticworlds.engine.net;
 
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.ClientPosition.BorderCenter;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.phys.Vec3;
 
 public final class ClientAnchorSync {
     public static void refresh(ServerPlayer player) {
@@ -36,6 +45,52 @@ public final class ClientAnchorSync {
         refreshSpawn(player, level, fold, clientPosition);
         refreshBorderCenter(player, level, fold, clientPosition);
         refreshCacheCenter(player, fold, clientPosition);
+        refreshStacks(player, level, fold, clientPosition);
+    }
+
+    private static void refreshStacks(ServerPlayer player, ServerLevel level, WorldFold fold,
+            ClientPosition clientPosition) {
+        Vec3 held = clientPosition.getHeldStackAnchor();
+        Vec3 mirror = new Vec3(clientPosition.getX(), 0.0, clientPosition.getZ());
+        if (Objects.equals(mirror, held)) {
+            return;
+        }
+
+        clientPosition.setHeldStackAnchor(mirror);
+        StackSeatChange change = new StackSeatChange(fold, level.dimension(), held, mirror);
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (change.isResent(inventory.getItem(slot))) {
+                player.connection.send(new ClientboundContainerSetSlotPacket(
+                        ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, inventory.getItem(slot).copy()));
+            }
+        }
+
+        AbstractContainerMenu menu = player.containerMenu;
+        for (int index = 0; index < menu.slots.size(); index++) {
+            Slot slot = menu.slots.get(index);
+            if (slot.container != inventory && change.isResent(slot.getItem())) {
+                player.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(),
+                        index, slot.getItem().copy()));
+            }
+        }
+
+        if (change.isResent(menu.getCarried())) {
+            player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.CARRIED_ITEM,
+                    menu.incrementStateId(), ClientboundContainerSetSlotPacket.CARRIED_ITEM, menu.getCarried().copy()));
+        }
+    }
+
+    private record StackSeatChange(WorldFold fold, ResourceKey<Level> dimension, @Nullable Vec3 held, Vec3 mirror) {
+        boolean isResent(ItemStack stack) {
+            if (stack.isEmpty()) {
+                return false;
+            }
+
+            return this.held == null
+                    ? ComponentPositions.hasRow(stack)
+                    : ComponentPositions.isSeatMoved(stack, this.fold, this.dimension, this.held, this.mirror);
+        }
     }
 
     private static void refreshSpawn(ServerPlayer player, ServerLevel level, WorldFold fold,

@@ -72,6 +72,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.storage.LevelData;
@@ -349,6 +350,7 @@ final class ClientboundPacketRewriters {
         return value -> switch (value) {
             case ParticleOptions particle -> toClientParticle(context, particle, seat.get().position());
             case Direction face -> seat.get().orientation().applyToFace(face);
+            case ItemStack stack -> ComponentPositions.seatedToward(stack, context, () -> seat.get().position());
             default -> value;
         };
     }

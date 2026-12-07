@@ -1,10 +1,18 @@
 package com.exoticworlds.engine.net;
 
+import java.util.function.UnaryOperator;
+
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.fold.SeamHit;
+import com.exoticworlds.engine.seam.ClientPosition;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -18,6 +26,7 @@ import net.minecraft.network.protocol.game.ServerboundTestInstanceBlockActionPac
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 final class ServerboundPacketRewriters {
     static ServerboundUseItemOnPacket useItemOn(ServerboundUseItemOnPacket packet, TranslationContext context) {
@@ -88,6 +97,25 @@ final class ServerboundPacketRewriters {
         return canonical == packet.itemStack()
                 ? packet
                 : new ServerboundSetCreativeModeSlotPacket(packet.slotNum(), canonical);
+    }
+
+    static ServerboundContainerClickPacket containerClick(ServerboundContainerClickPacket packet,
+            TranslationContext context) {
+        ClientPosition clientPosition = context.clientPosition();
+        if (!clientPosition.isForDimension(context.dimension())) {
+            return packet;
+        }
+
+        Vec3 mirror = new Vec3(clientPosition.getX(), 0.0, clientPosition.getZ());
+        UnaryOperator<ItemStack> seat = stack -> ComponentPositions.seatedToward(stack, context, () -> mirror);
+        Int2ObjectMap<HashedStack> changedSlots = new Int2ObjectOpenHashMap<>(packet.changedSlots().size());
+        for (Int2ObjectMap.Entry<HashedStack> changed : Int2ObjectMaps.fastIterable(packet.changedSlots())) {
+            changedSlots.put(changed.getIntKey(), SeatedHashedStack.of(changed.getValue(), seat));
+        }
+
+        return new ServerboundContainerClickPacket(packet.containerId(), packet.stateId(), packet.slotNum(),
+                packet.buttonNum(), packet.containerInput(), changedSlots,
+                SeatedHashedStack.of(packet.carriedItem(), seat));
     }
 
     private ServerboundPacketRewriters() {

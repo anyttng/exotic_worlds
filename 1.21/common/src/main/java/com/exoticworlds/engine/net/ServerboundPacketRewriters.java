@@ -3,8 +3,12 @@ package com.exoticworlds.engine.net;
 import com.exoticworlds.engine.fold.SeamHit;
 import com.exoticworlds.core.fold.WorldFold;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
@@ -74,6 +78,23 @@ final class ServerboundPacketRewriters {
         return canonical == packet.itemStack()
                 ? packet
                 : new ServerboundSetCreativeModeSlotPacket(packet.slotNum(), canonical);
+    }
+
+    static ServerboundContainerClickPacket containerClick(ServerboundContainerClickPacket packet,
+            TranslationContext context) {
+        Int2ObjectMap<ItemStack> changedSlots = new Int2ObjectOpenHashMap<>(packet.getChangedSlots().size());
+        boolean isMoved = false;
+        for (Int2ObjectMap.Entry<ItemStack> changed : Int2ObjectMaps.fastIterable(packet.getChangedSlots())) {
+            ItemStack canonical = ComponentPositions.canonical(changed.getValue(), context);
+            isMoved |= canonical != changed.getValue();
+            changedSlots.put(changed.getIntKey(), canonical);
+        }
+
+        ItemStack carried = ComponentPositions.canonical(packet.getCarriedItem(), context);
+        return !isMoved && carried == packet.getCarriedItem()
+                ? packet
+                : new ServerboundContainerClickPacket(packet.getContainerId(), packet.getStateId(), packet.getSlotNum(),
+                        packet.getButtonNum(), packet.getClickType(), carried, changedSlots);
     }
 
     private ServerboundPacketRewriters() {
