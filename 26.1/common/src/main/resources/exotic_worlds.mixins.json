@@ -221,6 +221,7 @@
     "ProjectileMixin",
     "ProjectileUtilMixin",
     "ProtoChunkMixin",
+    "ProtoChunkReadMixin",
     "RabbitMixin",
     "RaidMixin",
     "RaiderMoveThroughVillageGoalMixin",
