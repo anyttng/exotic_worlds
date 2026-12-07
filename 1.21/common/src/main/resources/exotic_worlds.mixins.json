@@ -71,6 +71,7 @@
     "CommandCoordinatesMixin",
     "CommandSourceStackMixin",
     "CommandsMixin",
+    "ComponentSerializationMixin",
     "ConduitBlockEntityMixin",
     "ConnectionMixin",
     "CrossbowItemAimMixin",
