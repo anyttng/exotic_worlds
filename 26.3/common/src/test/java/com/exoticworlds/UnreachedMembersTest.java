@@ -66,6 +66,7 @@ class UnreachedMembersTest {
             "shape.WorldLoopPresets.getWidthBlocks",
             "engine.net.PacketTranslator.toClient",
             "engine.net.PacketTranslator.toServer",
+            "engine.net.PacketCopyCarriers.register",
             "accessors.FoldedClimateSampler.exotic_worlds$getFold",
             "compat.gate.ModPresence.scanOwnedClasses",
             "compat.gate.ModPresence.scanClasses",

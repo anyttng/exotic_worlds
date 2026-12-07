@@ -310,7 +310,7 @@ public final class PacketTranslator {
             }
 
             Packet<? super ClientGamePacketListener> translatedSub =
-                    (Packet<? super ClientGamePacketListener>) rewriter.apply(sub, context);
+                    (Packet<? super ClientGamePacketListener>) rewriteKeepingAttachedState(rewriter, sub, context);
             isChanged |= translatedSub != sub;
             if (translatedSub instanceof ClientboundBundlePacket copies) {
                 copies.subPackets().forEach(translated::add);
@@ -319,7 +319,13 @@ public final class PacketTranslator {
             }
         }
 
-        return isChanged ? new ClientboundBundlePacket(translated) : bundle;
+        if (!isChanged) {
+            return bundle;
+        }
+
+        ClientboundBundlePacket rebuilt = new ClientboundBundlePacket(translated);
+        PacketCopyCarriers.carryAttachedState(bundle, rebuilt);
+        return rebuilt;
     }
 
     public static <T extends net.minecraft.network.PacketListener> Packet<T> toServer(Packet<T> packet, ServerPlayer player) {
@@ -339,12 +345,19 @@ public final class PacketTranslator {
             Packet<T> packet, ServerPlayer player, WorldFold fold) {
         BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter = route.getRewriter(packet, fold);
         return rewriter == null ? packet
-                : castPacket(rewriter.apply(packet, route.contextOf().apply(player, fold)));
+                : castPacket(rewriteKeepingAttachedState(rewriter, packet, route.contextOf().apply(player, fold)));
     }
 
     private static Packet<?> rewrite(PacketRoute route, Packet<?> packet, TranslationContext context) {
         BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter = route.getRewriter(packet, context.fold());
-        return rewriter == null ? packet : rewriter.apply(packet, context);
+        return rewriter == null ? packet : rewriteKeepingAttachedState(rewriter, packet, context);
+    }
+
+    private static Packet<?> rewriteKeepingAttachedState(BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter,
+            Packet<?> packet, TranslationContext context) {
+        Packet<?> translated = rewriter.apply(packet, context);
+        PacketCopyCarriers.carryAttachedState(packet, translated);
+        return translated;
     }
 
     @SuppressWarnings("unchecked")
