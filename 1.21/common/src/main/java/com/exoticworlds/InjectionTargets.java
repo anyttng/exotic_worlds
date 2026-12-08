@@ -197,6 +197,8 @@ public final class InjectionTargets {
 
     public static final String MTH_SQUARE_LONG = "Lnet/minecraft/util/Mth;square(J)J";
 
+    public static final String NOISE_GET_VALUE = "getValue(DDD)D";
+
     public static final String PARROT = "net.minecraft.world.entity.animal.Parrot";
 
     public static final String PATHFINDER_MOB_HOME_CENTER =

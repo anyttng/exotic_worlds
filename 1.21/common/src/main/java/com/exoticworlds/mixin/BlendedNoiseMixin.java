@@ -6,13 +6,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.accessors.IndexableNoise;
+import com.exoticworlds.accessors.WrappedBlendedNoise;
 import com.exoticworlds.accessors.WrappedImprovedNoise;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.noise.ContextKeyedCache;
-import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -20,7 +18,7 @@ import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 
 @Mixin(BlendedNoise.class)
-public class BlendedNoiseMixin {
+public class BlendedNoiseMixin implements WrappedBlendedNoise {
     @Unique
     private static final int MAIN_OCTAVES = 8;
 
@@ -71,13 +69,8 @@ public class BlendedNoiseMixin {
     @Final
     private double smearScaleMultiplier;
 
-    @WrapMethod(method = "compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D")
-    private double exotic_worlds$periodicCompute(DensityFunction.FunctionContext context, Operation<Double> original) {
-        Context generation = GenerationFoldContext.wrappedContext();
-        if (generation == null) {
-            return original.call(context);
-        }
-
+    @Override
+    public double exotic_worlds$sampleWrapped(Context generation, DensityFunction.FunctionContext context) {
         double blockX = context.blockX();
         double blockZ = context.blockZ();
         double limitY = context.blockY() * this.yMultiplier;

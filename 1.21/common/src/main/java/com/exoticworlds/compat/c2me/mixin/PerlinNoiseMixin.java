@@ -2,6 +2,7 @@ package com.exoticworlds.compat.c2me.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.WrappedPerlinNoise;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 // Wraps the vanilla method, not C2ME's overwrite handler, whose name differs between the NeoForge and Fabric jars.
 @Mixin(PerlinNoise.class)
 public class PerlinNoiseMixin {
-    @WrapMethod(method = "getValue(DDD)D")
+    @WrapMethod(method = InjectionTargets.NOISE_GET_VALUE)
     private double exotic_worlds$periodicValue(double x, double y, double z, Operation<Double> original) {
         Context generation = GenerationFoldContext.wrappedContext();
         if (generation == null) {

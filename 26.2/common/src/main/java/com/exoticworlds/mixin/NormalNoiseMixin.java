@@ -15,12 +15,9 @@ import com.exoticworlds.core.feature.NoiseOffset;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ContextKeyedCache;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
-import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseOrigin;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import it.unimi.dsi.fastutil.doubles.Double2DoubleMap;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleMaps;
@@ -91,16 +88,6 @@ public class NormalNoiseMixin implements NoiseOriginHolder, NoiseScaleRungs, Ind
     @Override
     public void exotic_worlds$setScaleRungs(Double2DoubleMap rungs) {
         this.exotic_worlds$scaleRungs = rungs;
-    }
-
-    @WrapMethod(method = "getValue(DDD)D")
-    private double exotic_worlds$periodicValue(double x, double y, double z, Operation<Double> original) {
-        Context generation = GenerationFoldContext.wrappedContext();
-        if (generation == null) {
-            return original.call(x, y, z);
-        }
-
-        return exotic_worlds$sampleWrapped(generation, x, y, z);
     }
 
     @Override

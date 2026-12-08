@@ -7,6 +7,7 @@
   "mixinPriority": 1200,
   "mixins": [
     "AquiferSeamMixin",
+    "BlendedNoiseComputeMixin",
     "BytecodeGenRegistryMixin",
     "DotGenRegistryMixin",
     "FastNoiseBytecodeGenRegistryMixin",
@@ -14,6 +15,7 @@
     "McToAstMixin",
     "NewChunkHolderVanillaInterfaceMixin",
     "NewChunkStatusMixin",
+    "NormalNoiseValueMixin",
     "PerlinNoiseMixin",
     "PlayerNoTickLoaderMixin",
     "SchedulingUtilLockMixin",

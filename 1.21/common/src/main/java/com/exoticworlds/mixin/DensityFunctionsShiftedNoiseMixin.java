@@ -3,6 +3,7 @@ package com.exoticworlds.mixin;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -13,12 +14,10 @@ import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseFeatures;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise")
+@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise", priority = 900)
 public class DensityFunctionsShiftedNoiseMixin {
     @Unique
     private @Nullable Divisor exotic_worlds$warpDivisor;
@@ -47,11 +46,14 @@ public class DensityFunctionsShiftedNoiseMixin {
     @Final
     private DensityFunction.NoiseHolder noise;
 
-    @WrapMethod(method = "compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D")
-    private double exotic_worlds$periodicCompute(DensityFunction.FunctionContext context, Operation<Double> original) {
+    @Overwrite
+    public double compute(DensityFunction.FunctionContext context) {
         Context generation = GenerationFoldContext.wrappedContext();
         if (generation == null) {
-            return original.call(context);
+            double x = context.blockX() * this.xzScale + this.shiftX.compute(context);
+            double y = context.blockY() * this.yScale + this.shiftY.compute(context);
+            double z = context.blockZ() * this.xzScale + this.shiftZ.compute(context);
+            return this.noise.getValue(x, y, z);
         }
 
         WorldFold fold = generation.getFold();

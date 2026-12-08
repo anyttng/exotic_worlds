@@ -25,7 +25,8 @@ public class C2meMixinPlugin extends ModPresenceGatePlugin {
 
     public C2meMixinPlugin() {
         super(Stream.of(List.of(C2meChunkSystem.GATE, C2meLightingLock.GATE, C2meNoTickVd.GATE),
-                C2meGenerationGates.GATES, List.of(AQUIFER_GATE)).flatMap(List::stream).toArray(ModPresence[]::new));
+                C2meGenerationGates.GATES, List.of(AQUIFER_GATE, C2meNativeNoise.GATE)).flatMap(List::stream)
+                .toArray(ModPresence[]::new));
     }
 
     @Override
@@ -39,6 +40,10 @@ public class C2meMixinPlugin extends ModPresenceGatePlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (AQUIFER_GATE.isCovering(mixinClassName)) {
             return C2meAquifer.isAquiferOptimized();
+        }
+
+        if (C2meNativeNoise.GATE.isCovering(mixinClassName)) {
+            return C2meNativeNoise.isOverwritingNoise() && C2meNativeNoise.GATE.isAdmitting(mixinClassName);
         }
 
         return super.shouldApplyMixin(targetClassName, mixinClassName);

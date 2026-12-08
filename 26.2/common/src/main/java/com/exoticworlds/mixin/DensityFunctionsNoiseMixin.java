@@ -2,18 +2,17 @@ package com.exoticworlds.mixin;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 
 import com.exoticworlds.engine.noise.ContextScaledNoise;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$Noise")
+@Mixin(targets = "net.minecraft.world.level.levelgen.DensityFunctions$Noise", priority = 900)
 public class DensityFunctionsNoiseMixin {
     @Shadow
     @Final
@@ -27,11 +26,12 @@ public class DensityFunctionsNoiseMixin {
     @Final
     private double yScale;
 
-    @WrapMethod(method = "compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D")
-    private double exotic_worlds$periodicCompute(DensityFunction.FunctionContext context, Operation<Double> original) {
+    @Overwrite
+    public double compute(DensityFunction.FunctionContext context) {
         Context generation = GenerationFoldContext.wrappedContext();
         if (generation == null) {
-            return original.call(context);
+            return this.noise.getValue(context.blockX() * this.xzScale, context.blockY() * this.yScale,
+                    context.blockZ() * this.xzScale);
         }
 
         double xzScale = NoiseScaleLadder.installedScale(this.noise, this.xzScale);
