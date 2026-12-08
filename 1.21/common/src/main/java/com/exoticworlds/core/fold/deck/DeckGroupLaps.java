@@ -38,12 +38,12 @@ final class DeckGroupLaps {
         return this.x.isForeign(coordX) || this.z.isForeign(coordZ);
     }
 
-    long ofCells(int cellX, int cellZ) {
-        if (!this.x.isOver(cellX) && !this.z.isOver(cellZ)) {
-            return NONE;
-        }
+    boolean isUnmoved(int cellX, int cellZ) {
+        return (!this.x.isOver(cellX) && !this.z.isOver(cellZ)) || isForeign(cellX, cellZ);
+    }
 
-        if (isForeign(cellX, cellZ)) {
+    long ofCells(int cellX, int cellZ) {
+        if (isUnmoved(cellX, cellZ)) {
             return NONE;
         }
 
@@ -52,19 +52,14 @@ final class DeckGroupLaps {
         int first = 0;
         int second = 0;
         for (int index = 0; index < this.steps.length; index++) {
-            DeckGroupLattice.Step step = this.steps[index];
-            WrapDomain domain = step.isOnX() ? this.x : this.z;
-            int coord = step.isOnX() ? currentX : currentZ;
-            long laps = Math.floorDiv((long) coord - domain.lowerBound, domain.domainLength);
-            if (laps == 0) {
+            int exponent = stepExponent(index, currentX, currentZ);
+            if (exponent == 0) {
                 continue;
             }
 
-            int exponent = Math.toIntExact(-laps);
-            int movedX = step.generator().powerApplyCellX(exponent, currentX);
-            int movedZ = step.generator().powerApplyCellZ(exponent, currentZ);
-            currentX = movedX;
-            currentZ = movedZ;
+            SeamTransform generator = this.steps[index].generator();
+            currentX = generator.powerApplyCellX(exponent, currentX);
+            currentZ = generator.powerApplyCellZ(exponent, currentZ);
             if (index == 0) {
                 first = exponent;
             } else {
@@ -73,6 +68,44 @@ final class DeckGroupLaps {
         }
 
         return pack(first, second);
+    }
+
+    long foldCells(int cellX, int cellZ) {
+        int currentX = cellX;
+        int currentZ = cellZ;
+        for (int index = 0; index < this.steps.length; index++) {
+            int exponent = stepExponent(index, currentX, currentZ);
+            if (exponent != 0) {
+                SeamTransform generator = this.steps[index].generator();
+                currentX = generator.powerApplyCellX(exponent, currentX);
+                currentZ = generator.powerApplyCellZ(exponent, currentZ);
+            }
+        }
+
+        return packCells(currentX, currentZ);
+    }
+
+    static int cellX(long cells) {
+        return (int) cells;
+    }
+
+    static int cellZ(long cells) {
+        return (int) (cells >> Integer.SIZE);
+    }
+
+    private static long packCells(int cellX, int cellZ) {
+        return ((long) cellZ << Integer.SIZE) | Integer.toUnsignedLong(cellX);
+    }
+
+    private int stepExponent(int index, int currentX, int currentZ) {
+        DeckGroupLattice.Step step = this.steps[index];
+        WrapDomain domain = step.isOnX() ? this.x : this.z;
+        int coord = step.isOnX() ? currentX : currentZ;
+        if (coord >= domain.lowerBound && coord < domain.upperBound) {
+            return 0;
+        }
+
+        return Math.toIntExact(-Math.floorDiv((long) coord - domain.lowerBound, domain.domainLength));
     }
 
     long ofCoords(double coordX, double coordZ) {
