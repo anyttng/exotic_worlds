@@ -21,7 +21,7 @@ public final class ProbeBridge {
 
         RouterBuild build = RouterBuild.of(generator, level.dimension(), noise.generatorSettings().value());
         return GenerationFoldContext.withRouterBuild(build.fold(), build.dimension(), build.features(),
-                () -> RandomStates.create(level.registryAccess(), build.settings(), seed));
+                () -> RandomStates.create(level, build.settings(), seed));
     }
 
     public static void withFold(ServerLevel level, Runnable body) {

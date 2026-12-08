@@ -14,7 +14,6 @@ import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.mixin.BiomeSourceAccessor;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -156,8 +155,8 @@ final class SeamCauseSearch {
     }
 
     private static @Nullable Identifier holderKeyOf(DensityFunction node, @Nullable Identifier enclosing) {
-        if (node instanceof DensityFunctions.HolderHolder(Holder<DensityFunction> holder)) {
-            return holder.unwrapKey().map(ResourceKey::identifier).orElse(enclosing);
+        if (node instanceof DensityFunctions.HolderHolder holder) {
+            return holder.function().unwrapKey().map(ResourceKey::identifier).orElse(enclosing);
         }
 
         return enclosing;

@@ -152,10 +152,9 @@ public final class PeriodicNoiseSampler {
             DensityBuffer buffer, DensityVolume volume) {
         LatticeColumn column = new LatticeColumn(lattice, volume);
         int index = 0;
-        for (int z = 0; z < volume.sizeZ(); z++) {
-            column.startRow(volume.blockZ(z));
-            for (int x = 0; x < volume.sizeX(); x++) {
-                column.startColumn(x);
+        for (int x = 0; x < volume.sizeX(); x++) {
+            for (int z = 0; z < volume.sizeZ(); z++) {
+                column.startColumn(x, z);
                 for (int y = 0; y < volume.sizeY(); y++) {
                     double octaveY = volume.blockY(y) * yScale * frequency;
                     buffer.addTo(index++, amplitude * column.sample(GradientNoise.wrap(octaveY), octaveY));
@@ -170,6 +169,9 @@ public final class PeriodicNoiseSampler {
         private final float[] xFracs;
         private final int[] x0s;
         private final int[] x1s;
+        private final float[] zFracs;
+        private final long[] z0s;
+        private final long[] z1s;
         private float xFrac;
         private int x0;
         private int x1;
@@ -203,21 +205,28 @@ public final class PeriodicNoiseSampler {
                 this.x0s[x] = PerlinMath.getPermutation(this.permutations, xWrapped);
                 this.x1s[x] = PerlinMath.getPermutation(this.permutations, nextCell(xWrapped, xPeriod));
             }
+
+            int sizeZ = volume.sizeZ();
+            this.zFracs = new float[sizeZ];
+            this.z0s = new long[sizeZ];
+            this.z1s = new long[sizeZ];
+            long zPeriod = lattice.z().period();
+            for (int z = 0; z < sizeZ; z++) {
+                double zs = lattice.z().coord(volume.blockZ(z)) + lattice.zOffset();
+                long cellZ = Mth.lfloor(zs);
+                this.zFracs[z] = (float) (zs - cellZ);
+                this.z0s[z] = wrapCell(cellZ, zPeriod);
+                this.z1s[z] = nextCell(this.z0s[z], zPeriod);
+            }
         }
 
-        void startRow(int blockZ) {
-            double zs = this.lattice.z().coord(blockZ) + this.lattice.zOffset();
-            long cellZ = Mth.lfloor(zs);
-            long zPeriod = this.lattice.z().period();
-            this.zFrac = (float) (zs - cellZ);
-            this.z0 = wrapCell(cellZ, zPeriod);
-            this.z1 = nextCell(this.z0, zPeriod);
-        }
-
-        void startColumn(int volumeX) {
+        void startColumn(int volumeX, int volumeZ) {
             this.xFrac = this.xFracs[volumeX];
             this.x0 = this.x0s[volumeX];
             this.x1 = this.x1s[volumeX];
+            this.zFrac = this.zFracs[volumeZ];
+            this.z0 = this.z0s[volumeZ];
+            this.z1 = this.z1s[volumeZ];
             this.hasCorners = false;
         }
 

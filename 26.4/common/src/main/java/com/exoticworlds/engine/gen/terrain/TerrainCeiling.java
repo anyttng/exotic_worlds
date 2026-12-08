@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.gen.DensityFunctionNodes;
 import com.exoticworlds.core.fold.WorldFold;
 
-import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -40,7 +39,6 @@ public final class TerrainCeiling {
                 ? settings
                 : new NoiseGeneratorSettings(
                         settings.noiseSettings(),
-                        settings.defaultBlock(),
                         settings.defaultFluid(),
                         ceilinged,
                         settings.materialRule(),
@@ -88,7 +86,7 @@ public final class TerrainCeiling {
                 headroom);
     }
 
-    static NoiseRouter withCeiling(NoiseRouter source) {
+    public static NoiseRouter withCeiling(NoiseRouter source) {
         DensityFunction ceiling = ceilingOf(source);
         if (ceiling == null) {
             return source;
@@ -96,7 +94,7 @@ public final class TerrainCeiling {
 
         DensityFunction aboveCeiling = DensityFunctions.sub(worldY(), ceiling);
         DensityFunction ramp = DensityFunctions
-                .mul(DensityFunctions.interpolated(aboveCeiling, CELL_WIDTH_BLOCKS, CELL_HEIGHT_BLOCKS),
+                .mul(DensityFunctions.linearUpscale(aboveCeiling, CELL_WIDTH_BLOCKS, CELL_HEIGHT_BLOCKS),
                         DensityFunctions.constant(1.0F / RAMP_BLOCKS))
                 .clamp(0.0F, 1.0F);
         return withFinalDensity(source, DensityFunctions.add(source.finalDensity(),
@@ -136,11 +134,11 @@ public final class TerrainCeiling {
     }
 
     private static @Nullable Double baseOf(DensityFunction function) {
-        if (!(function instanceof DensityFunctions.HolderHolder(Holder<DensityFunction> holder))) {
+        if (!(function instanceof DensityFunctions.HolderHolder holder)) {
             return null;
         }
 
-        ResourceKey<DensityFunction> key = holder.unwrapKey().orElse(null);
+        ResourceKey<DensityFunction> key = holder.function().unwrapKey().orElse(null);
         return key != null && key.identifier().getNamespace().equals(VANILLA_NAMESPACE)
                 ? LADDER_BASE_BLOCKS.get(key.identifier().getPath())
                 : null;

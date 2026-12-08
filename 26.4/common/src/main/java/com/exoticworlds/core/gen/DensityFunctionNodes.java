@@ -12,7 +12,6 @@ import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
 
@@ -35,7 +34,7 @@ public final class DensityFunctionNodes {
                 return node;
             }
 
-            if (node instanceof DensityFunctions.HolderHolder(Holder<DensityFunction> holder) && !holder.isBound()) {
+            if (node instanceof DensityFunctions.HolderHolder holder && !holder.function().isBound()) {
                 continue;
             }
 
@@ -52,7 +51,7 @@ public final class DensityFunctionNodes {
     }
 
     public static List<DensityFunction> getChildren(DensityFunction node) {
-        if (node instanceof DensityFunctions.HolderHolder(Holder<DensityFunction> holder) && !holder.isBound()) {
+        if (node instanceof DensityFunctions.HolderHolder holder && !holder.function().isBound()) {
             return List.of();
         }
 

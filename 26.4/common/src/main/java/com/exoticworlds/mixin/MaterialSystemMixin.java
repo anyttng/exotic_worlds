@@ -1,9 +1,7 @@
 package com.exoticworlds.mixin;
 
 import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,9 +15,7 @@ import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -31,24 +27,8 @@ public class MaterialSystemMixin implements FoldSource {
     @Unique
     private @Nullable FoldSource exotic_worlds$randomState;
 
-    @Shadow
-    @Final
-    private Noise badlandsPillarNoise;
-
-    @Shadow
-    @Final
-    private Noise badlandsPillarRoofNoise;
-
-    @Shadow
-    @Final
-    private Noise icebergPillarNoise;
-
-    @Shadow
-    @Final
-    private Noise icebergPillarRoofNoise;
-
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void exotic_worlds$keepRandomState(RandomState randomState, BlockState defaultBlock, int seaLevel,
+    private void exotic_worlds$keepRandomState(RandomState randomState, int seaLevel,
             DensityFunction preliminarySurfaceFunction, PositionalRandomFactory noiseRandom, CallbackInfo callback) {
         this.exotic_worlds$randomState = (FoldSource) (Object) randomState;
     }
@@ -69,49 +49,5 @@ public class MaterialSystemMixin implements FoldSource {
         }
 
         return ContextScaledNoise.sample(fold, noise, NoiseConstants.UNSCALED, x, y, z);
-    }
-
-    @WrapOperation(method = "erodedBadlandsExtension", at = @At(value = "INVOKE", target = InjectionTargets.NOISE_GET))
-    private float exotic_worlds$rawBadlandsNoise(Noise noise, double x, double y, double z, Operation<Float> original,
-            @Local(argsOnly = true, ordinal = 0) int blockX, @Local(argsOnly = true, ordinal = 1) int blockZ) {
-        return this.exotic_worlds$rawCoordinateNoise(noise, x, y, z, blockX, blockZ, original);
-    }
-
-    @WrapOperation(method = "frozenOceanExtension", at = @At(value = "INVOKE", target = InjectionTargets.NOISE_GET))
-    private float exotic_worlds$rawIcebergNoise(Noise noise, double x, double y, double z, Operation<Float> original,
-            @Local(argsOnly = true, ordinal = 1) int blockX, @Local(argsOnly = true, ordinal = 2) int blockZ) {
-        return this.exotic_worlds$rawCoordinateNoise(noise, x, y, z, blockX, blockZ, original);
-    }
-
-    @Unique
-    private float exotic_worlds$rawCoordinateNoise(Noise noise, double x, double y, double z, int blockX, int blockZ,
-            Operation<Float> original) {
-        WorldFold fold = GenerationFoldContext.carriedOrBound(this.exotic_worlds$getWrappedFold());
-        if (fold == null) {
-            return original.call(noise, x, y, z);
-        }
-
-        return ContextScaledNoise.sample(fold, noise, this.exotic_worlds$scaleOf(noise), blockX, y, blockZ);
-    }
-
-    @Unique
-    private double exotic_worlds$scaleOf(Noise noise) {
-        if (noise == this.badlandsPillarNoise) {
-            return NoiseConstants.BADLANDS_PILLAR_SCALE;
-        }
-
-        if (noise == this.badlandsPillarRoofNoise) {
-            return NoiseConstants.BADLANDS_PILLAR_ROOF_SCALE;
-        }
-
-        if (noise == this.icebergPillarNoise) {
-            return NoiseConstants.ICEBERG_PILLAR_SCALE;
-        }
-
-        if (noise == this.icebergPillarRoofNoise) {
-            return NoiseConstants.ICEBERG_PILLAR_ROOF_SCALE;
-        }
-
-        return NoiseConstants.UNSCALED;
     }
 }

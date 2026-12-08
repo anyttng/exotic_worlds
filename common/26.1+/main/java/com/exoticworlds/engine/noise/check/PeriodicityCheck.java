@@ -26,7 +26,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Climate;
@@ -183,9 +182,9 @@ public final class PeriodicityCheck {
     private static boolean tryCollectColumn(PeriodicityProbe probe, SeamCauseSearch.Lap lap,
             SeamCauseSearch.Point surface, Map<SeamField, List<SeamCauseSearch.Point>> broken) {
         SeamCauseSearch.Point lapAway = lap.away(surface);
-        NoiseColumn here = probe.generator()
+        var here = probe.generator()
                 .getBaseColumn(surface.x(), surface.z(), probe.level(), probe.randomState());
-        NoiseColumn there = probe.generator()
+        var there = probe.generator()
                 .getBaseColumn(lapAway.x(), lapAway.z(), probe.level(), probe.randomState());
         LevelHeightAccessor height = probe.level();
         for (int y = height.getMinY(); y <= height.getMaxY(); y++) {

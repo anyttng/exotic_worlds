@@ -23,20 +23,22 @@ import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.gen.BaseHeights;
 import com.exoticworlds.engine.gen.CanonicalRandomFactory;
+import com.exoticworlds.engine.gen.terrain.TerrainCeiling;
 import com.exoticworlds.engine.noise.AquiferCells;
 import com.exoticworlds.engine.noise.FoldedCompileContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseRouterFields;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.biome.Climate;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -44,7 +46,8 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public class RandomStateMixin implements FoldSource, FoldedRandomState {
     @Unique
     private static final String exotic_worlds$CONSTRUCTOR = "<init>(Lnet/minecraft/core/HolderGetter;JZ"
-            + "Lnet/minecraft/world/level/block/state/BlockState;ILnet/minecraft/world/level/levelgen/NoiseRouter;)V";
+            + "Lnet/minecraft/world/level/levelgen/NoiseRouter;"
+            + "Lnet/minecraft/world/level/levelgen/VerticalAnchor$Context;)V";
 
     @Unique
     private volatile @Nullable NoiseOffsets exotic_worlds$noiseOffsets;
@@ -61,16 +64,27 @@ public class RandomStateMixin implements FoldSource, FoldedRandomState {
     @Unique
     private @Nullable BaseHeights exotic_worlds$baseHeights;
 
+    @ModifyExpressionValue(
+            method = "createForGenerator",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;noiseRouter()"
+                            + "Lnet/minecraft/world/level/levelgen/NoiseRouter;"))
+    private static NoiseRouter exotic_worlds$routeUnderTheCeiling(NoiseRouter router) {
+        return GenerationFoldContext.getContext().getRouterBuildFold() != null
+                ? TerrainCeiling.withCeiling(router)
+                : router;
+    }
+
     @ModifyArg(
             method = exotic_worlds$CONSTRUCTOR,
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/levelgen/material/MaterialSystem;<init>("
-                            + "Lnet/minecraft/world/level/levelgen/RandomState;"
-                            + "Lnet/minecraft/world/level/block/state/BlockState;I"
+                            + "Lnet/minecraft/world/level/levelgen/RandomState;I"
                             + "Lnet/minecraft/world/level/levelgen/densityfunction/DensityFunction;"
                             + "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;)V"),
-            index = 4)
+            index = 3)
     private PositionalRandomFactory exotic_worlds$materialRandomFromCanonical(PositionalRandomFactory noiseRandom) {
         WorldFold fold = GenerationFoldContext.getContext().getRouterBuildFold();
         return fold == null ? noiseRandom : new CanonicalRandomFactory(noiseRandom, fold);
@@ -99,7 +113,7 @@ public class RandomStateMixin implements FoldSource, FoldedRandomState {
 
     @Inject(method = exotic_worlds$CONSTRUCTOR, at = @At("RETURN"))
     private void exotic_worlds$runRandomStateFeatures(HolderGetter<NormalNoise> noises, long seed, boolean useLegacyRandom,
-            BlockState defaultBlock, int seaLevel, NoiseRouter router, CallbackInfo callback) {
+            NoiseRouter router, VerticalAnchor.Context verticalAnchors, CallbackInfo callback) {
         WorldFold fold = GenerationFoldContext.getContext().getRouterBuildFold();
         this.exotic_worlds$fold = fold;
         if (fold != null) {
@@ -107,7 +121,7 @@ public class RandomStateMixin implements FoldSource, FoldedRandomState {
             RandomState randomState = (RandomState) (Object) this;
             List<GenerationFeature> features = GenerationFoldContext.getContext().getRouterBuildFeatures();
             RandomStateMoment moment = new RandomStateMoment(randomState, fold,
-                    GenerationFoldContext.getContext().getRouterBuildDimension(), seaLevel,
+                    GenerationFoldContext.getContext().getRouterBuildDimension(), verticalAnchors.seaLevel(),
                     exotic_worlds$getNoiseOffsets());
             for (RandomStateFeature feature : ShapeFeatures.atMoment(features, RandomStateFeature.class)) {
                 feature.atRandomState(moment);

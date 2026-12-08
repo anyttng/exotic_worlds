@@ -25,7 +25,6 @@ import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
-import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.gen.SeamDriveRequest;
 import com.exoticworlds.engine.noise.FoldedCompileContexts;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
@@ -52,13 +51,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.TicketStorage;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
-import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -229,47 +226,22 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
             method = "<init>",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/levelgen/RandomState;create("
+                    target = "Lnet/minecraft/world/level/levelgen/RandomState;createForGenerator("
                             + "Lnet/minecraft/core/HolderGetter;J"
-                            + "Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;)"
+                            + "Lnet/minecraft/world/level/chunk/ChunkGenerator;"
+                            + "Lnet/minecraft/world/level/LevelHeightAccessor;)"
                             + "Lnet/minecraft/world/level/levelgen/RandomState;"))
     private RandomState exotic_worlds$bindRouterBuild(
             HolderGetter<NormalNoise> noises,
             long seed,
-            NoiseGeneratorSettings settings,
+            ChunkGenerator generator,
+            LevelHeightAccessor heightAccessor,
             Operation<RandomState> original,
-            @Local(argsOnly = true) ServerLevel level,
-            @Local(argsOnly = true) ChunkGenerator generator) {
-        RouterBuild build = RouterBuild.of(generator, level.dimension(), settings);
-        RandomState state = GenerationFoldContext.withRouterBuild(build.fold(), build.dimension(), build.features(),
-                () -> original.call(noises, seed, build.settings()));
-        FoldedCompileContexts.register(state);
-        return state;
-    }
-
-    @WrapOperation(
-            method = "<init>",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/levelgen/RandomState;create("
-                            + "Lnet/minecraft/core/HolderGetter;JZ"
-                            + "Lnet/minecraft/world/level/block/state/BlockState;I"
-                            + "Lnet/minecraft/world/level/levelgen/NoiseRouter;)"
-                            + "Lnet/minecraft/world/level/levelgen/RandomState;"))
-    private RandomState exotic_worlds$bindPlainRouterBuild(
-            HolderGetter<NormalNoise> noises,
-            long seed,
-            boolean useLegacyRandom,
-            BlockState defaultBlock,
-            int seaLevel,
-            NoiseRouter router,
-            Operation<RandomState> original,
-            @Local(argsOnly = true) ServerLevel level,
-            @Local(argsOnly = true) ChunkGenerator generator) {
+            @Local(argsOnly = true) ServerLevel level) {
         RandomState state = GenerationFoldContext.withRouterBuild(GeneratorShapes.getWrappedFold(generator),
                 Registries.levelToLevelStem(level.dimension()),
                 GeneratorShapes.activeFeatures(generator, level.dimension()),
-                () -> original.call(noises, seed, useLegacyRandom, defaultBlock, seaLevel, router));
+                () -> original.call(noises, seed, generator, heightAccessor));
         FoldedCompileContexts.register(state);
         return state;
     }
