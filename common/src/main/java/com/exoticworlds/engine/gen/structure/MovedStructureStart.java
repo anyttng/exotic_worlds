@@ -16,10 +16,9 @@ import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 
 public final class MovedStructureStart {
     public static @Nullable StructureStart copy(StructureStart start, WorldGenLevel level, DeckTransformation move) {
-        StructurePieceSerializationContext context = StructurePieceSerializationContext.fromLevel(level.getLevel());
-        StructureStart copy = StructureStart.loadStaticStart(
-                context, start.createTag(context, start.getChunkPos()), level.getSeed());
-        if (copy == null || !copy.isValid()) {
+        StructureStart copy = StructureStarts.reload(
+                start, StructurePieceSerializationContext.fromLevel(level.getLevel()), level.getSeed());
+        if (copy == null || copy.getPieces().isEmpty()) {
             return null;
         }
 

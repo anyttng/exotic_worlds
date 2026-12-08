@@ -124,7 +124,8 @@ public record SeamBorder(TranslationLattice lattice, double minX, double maxX, d
             return coord;
         }
 
-        return Mth.clamp(coord, center - half, center + half - WorldBorders.CLAMP_INSET_BLOCKS);
+        double min = center - half;
+        return coord < min ? min : Math.min(coord, center + half - WorldBorders.CLAMP_INSET_BLOCKS);
     }
 
     private double getCenterX() {

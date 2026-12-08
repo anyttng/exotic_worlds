@@ -1,0 +1,9 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+    id 'idea'
+    id 'jacoco'
+}
+
+apply from: rootProject.file('../line-common.gradle')

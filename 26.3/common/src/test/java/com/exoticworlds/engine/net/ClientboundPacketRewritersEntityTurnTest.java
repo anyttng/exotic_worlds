@@ -109,6 +109,7 @@ class ClientboundPacketRewritersEntityTurnTest {
                 fold,
                 clientPosition,
                 size -> new RegistryFriendlyByteBuf(Unpooled.buffer(size), RegistryAccess.EMPTY),
+                RegistryAccess.EMPTY,
                 Level.OVERWORLD,
                 VIEW_DISTANCE_CHUNKS,
                 VIEW_DISTANCE_CHUNKS,

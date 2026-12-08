@@ -14,6 +14,7 @@ import com.exoticworlds.engine.net.TranslationContext;
 import com.exoticworlds.engine.seam.ClientPosition;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.Level;
 
 class OpenAtlasScreenTranslationTest {
@@ -36,6 +37,7 @@ class OpenAtlasScreenTranslationTest {
                 size -> {
                     throw new UnsupportedOperationException();
                 },
+                RegistryAccess.EMPTY,
                 Level.OVERWORLD,
                 VIEW_DISTANCE_CHUNKS,
                 VIEW_DISTANCE_CHUNKS,

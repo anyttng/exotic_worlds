@@ -8,6 +8,7 @@ import com.exoticworlds.ExoticWorlds;
 
 import io.netty.buffer.ByteBuf;
 
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -21,8 +22,8 @@ public record PositionRowsPayload(Map<Identifier, List<TagPositions.TagPosition>
             new Type<>(Identifier.fromNamespaceAndPath(ExoticWorlds.MODID, PAYLOAD_ID));
 
     public static final StreamCodec<ByteBuf, PositionRowsPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.fromCodec(PositionRows.SUBJECTS_CODEC), PositionRowsPayload::blockEntities,
-            ByteBufCodecs.fromCodec(PositionRows.IDS_CODEC), PositionRowsPayload::components,
+            ByteBufCodecs.fromCodec(PositionRows.SUBJECTS_CODEC, NbtAccounter::defaultQuota), PositionRowsPayload::blockEntities,
+            ByteBufCodecs.fromCodec(PositionRows.IDS_CODEC, NbtAccounter::defaultQuota), PositionRowsPayload::components,
             PositionRowsPayload::new);
 
     @Override

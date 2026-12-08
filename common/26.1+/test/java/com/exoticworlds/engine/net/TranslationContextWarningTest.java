@@ -21,6 +21,7 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.seam.ClientPosition;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -161,6 +162,7 @@ class TranslationContextWarningTest {
                 size -> {
                     throw new UnsupportedOperationException();
                 },
+                RegistryAccess.EMPTY,
                 Level.OVERWORLD,
                 VIEW_DISTANCE_CHUNKS,
                 VIEW_DISTANCE_CHUNKS,

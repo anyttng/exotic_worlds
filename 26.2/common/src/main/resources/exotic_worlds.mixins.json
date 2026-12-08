@@ -118,6 +118,7 @@
     "FireworkRocketEntityMixin",
     "FishingHookMixin",
     "FluidStateInsideMixin",
+    "FollowMobGoalLookMixin",
     "FollowMobGoalMixin",
     "ForceLoadCommandMixin",
     "FoxPathClearMixin",

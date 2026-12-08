@@ -1,0 +1,7 @@
+plugins {
+    id 'base'
+    id 'idea'
+    id 'net.ltgt.errorprone' apply false
+}
+
+apply from: '../line-root.gradle'

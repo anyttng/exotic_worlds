@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "exotic_worlds",
+  "version": "${version}",
+  "name": "Exotic Worlds",
+  "description": "Circumnavigate the world — walk, sail or fly past the border and come out on the far side. No walls, no teleports, one seamless world.",
+  "authors": [
+    "Anyttng"
+  ],
+  "license": "PolyForm-Shield-1.0.0",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.exoticworlds.ExoticWorldsFabric"
+    ],
+    "client": [
+      "com.exoticworlds.client.ExoticWorldsFabricClient"
+    ],
+    "modmenu": [
+      "com.exoticworlds.client.ExoticWorldsModMenu"
+    ]
+  },
+  "mixins": [
+    "exotic_worlds.mixins.json",
+    "exotic_worlds.shape.mixins.json",
+    "exotic_worlds.migration.mixins.json",
+    "exotic_worlds.fabric.mixins.json"
+  ],
+  "accessWidener": "exotic_worlds.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "26.4",
+    "ascendia_core": ">=${ascendia_core_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

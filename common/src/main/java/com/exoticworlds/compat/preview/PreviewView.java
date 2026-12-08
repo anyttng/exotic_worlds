@@ -63,7 +63,7 @@ public record PreviewView(WorldFold fold, MapCopies copies, float centerX, float
     }
 
     private int blockAt(float center, int widgetStart, int widgetPixels, double mouse) {
-        int pixel = Mth.clamp((int) ((mouse - widgetStart) * PREVIEW_PIXELS / widgetPixels), 0, PREVIEW_PIXELS - 1);
+        int pixel = Math.clamp((int) ((mouse - widgetStart) * PREVIEW_PIXELS / widgetPixels), 0, PREVIEW_PIXELS - 1);
         return Mth.floor(center + (pixel - HALF_PREVIEW_PIXELS) * this.zoom);
     }
 

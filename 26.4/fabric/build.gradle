@@ -1,0 +1,6 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+    id 'idea'
+}
+
+apply from: rootProject.file('../line-fabric.gradle')

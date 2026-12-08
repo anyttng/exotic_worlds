@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+apply from: rootProject.file('../line-frames.gradle')

@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.net;
 
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ExplosionParticleInfo;
@@ -43,9 +44,11 @@ final class ClientboundPacketFields {
     }
 
     static ClientboundExplodePacket withPositionedParts(ClientboundExplodePacket packet, Vec3 center,
-            Optional<Vec3> knockback, ParticleOptions particle, WeightedList<ExplosionParticleInfo> blockParticles) {
+            UnaryOperator<Optional<Vec3>> toClientKnockback, UnaryOperator<ParticleOptions> toClientParticle,
+            WeightedList<ExplosionParticleInfo> blockParticles) {
         return new ClientboundExplodePacket(
-                center, packet.radius(), packet.blockCount(), knockback, particle, packet.explosionSound(),
+                center, packet.radius(), packet.blockCount(), toClientKnockback.apply(packet.playerKnockback()),
+                toClientParticle.apply(packet.explosionParticle()), packet.explosionSound(),
                 blockParticles, packet.playSound());
     }
 
