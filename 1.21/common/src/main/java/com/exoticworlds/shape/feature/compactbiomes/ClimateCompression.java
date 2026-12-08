@@ -1,13 +1,12 @@
 package com.exoticworlds.shape.feature.compactbiomes;
 
-import java.util.function.DoubleSupplier;
-import java.util.function.Supplier;
+import java.util.function.DoubleSupplier;
 
 import com.exoticworlds.accessors.ClimateCompressionCache;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 
-import it.unimi.dsi.fastutil.doubles.DoubleList;
+import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -21,10 +20,11 @@ public final class ClimateCompression {
     }
 
     public static DoubleList resolve(ClimateCompressionCache cache, WorldFold fold, double baseScale,
-            double verticalShare, Supplier<DoubleList> factors) {
+            double verticalShare) {
         Resolved resolved = cache.exotic_worlds$getClimateCompression();
         if (resolved == null || !resolved.isCovering(fold, baseScale, verticalShare)) {
-            resolved = new Resolved(fold, baseScale, verticalShare, factors.get());
+            resolved = new Resolved(fold, baseScale, verticalShare,
+                    cache.exotic_worlds$octaveFactorsAt(fold, baseScale, verticalShare));
             cache.exotic_worlds$setClimateCompression(resolved);
         }
 

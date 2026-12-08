@@ -92,11 +92,13 @@ class ClimateCompressionTest {
                 Math.pow(2.0, field.firstOctave()), XZ_SCALE, verticalShare);
     }
 
-    private static double resolved(Storing cache, Field field, WorldFold fold, double xzScale,
-            double verticalShare) {
-        return ClimateCompression.resolve(cache, fold, xzScale, verticalShare,
-                () -> DoubleList.of(ClimateCompression.factor(fold, field.climate(), field.amplitudes(),
-                        Math.pow(2.0, field.firstOctave()), xzScale, verticalShare))).getDouble(0);
+    private static Storing storing(Field field) {
+        return new Storing((fold, xzScale, verticalShare) -> DoubleList.of(ClimateCompression.factor(fold,
+                field.climate(), field.amplitudes(), Math.pow(2.0, field.firstOctave()), xzScale, verticalShare)));
+    }
+
+    private static double resolved(Storing cache, WorldFold fold, double xzScale, double verticalShare) {
+        return ClimateCompression.resolve(cache, fold, xzScale, verticalShare).getDouble(0);
     }
 
     private static WorldFold square(int widthChunks) {
@@ -183,12 +185,12 @@ class ClimateCompressionTest {
                 for (double share : new double[] {HORIZONTAL, 0.5,
                         GenerationFoldContext.UNDECLARED_VERTICAL_SHARE}) {
                     WorldFold fold = square(widthChunks);
-                    Storing cache = new Storing();
+                    Storing cache = storing(field);
                     String where = field.name() + " on " + widthChunks * 16 + " blocks, share " + share;
 
                     double fresh = actual(field, fold, share);
-                    assertEquals(fresh, resolved(cache, field, fold, XZ_SCALE, share), 0.0, where + ", first call");
-                    assertEquals(fresh, resolved(cache, field, fold, XZ_SCALE, share), 0.0, where + ", memo hit");
+                    assertEquals(fresh, resolved(cache, fold, XZ_SCALE, share), 0.0, where + ", first call");
+                    assertEquals(fresh, resolved(cache, fold, XZ_SCALE, share), 0.0, where + ", memo hit");
                     assertEquals(1, cache.stores, where + ", stores");
                 }
             }
@@ -197,22 +199,22 @@ class ClimateCompressionTest {
 
     @Test
     void aChangedFoldScaleOrShareIsResolvedAfresh() {
-        Storing cache = new Storing();
+        Storing cache = storing(TEMPERATURE);
         WorldFold small = square(32);
         WorldFold large = square(128);
-        resolved(cache, TEMPERATURE, small, XZ_SCALE, HORIZONTAL);
+        resolved(cache, small, XZ_SCALE, HORIZONTAL);
 
-        assertEquals(actual(TEMPERATURE, large, HORIZONTAL), resolved(cache, TEMPERATURE, large, XZ_SCALE, HORIZONTAL),
+        assertEquals(actual(TEMPERATURE, large, HORIZONTAL), resolved(cache, large, XZ_SCALE, HORIZONTAL),
                 0.0, "changed fold");
         assertEquals(2, cache.stores, "stores after the fold changed");
 
-        assertEquals(1.0, resolved(cache, TEMPERATURE, large, XZ_SCALE, 0.5), 0.0, "changed share");
+        assertEquals(1.0, resolved(cache, large, XZ_SCALE, 0.5), 0.0, "changed share");
         assertEquals(3, cache.stores, "stores after the share changed");
 
         double halfScale = XZ_SCALE / 2.0;
         assertEquals(ClimateCompression.factor(large, TEMPERATURE.climate(), TEMPERATURE.amplitudes(),
                 Math.pow(2.0, TEMPERATURE.firstOctave()), halfScale, 0.5),
-                resolved(cache, TEMPERATURE, large, halfScale, 0.5), 0.0, "changed scale");
+                resolved(cache, large, halfScale, 0.5), 0.0, "changed scale");
         assertEquals(4, cache.stores, "stores after the scale changed");
     }
 

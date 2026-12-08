@@ -94,12 +94,11 @@ public class PerlinNoiseMixin implements ClimateCompressionCache, IndexableNoise
         double declaredScale = generation.getHorizontalScale();
         WorldFold fold = generation.getFold();
         double verticalShare = generation.getVerticalShare();
-        return ClimateCompression.resolve(this, fold, declaredScale, verticalShare,
-                () -> exotic_worlds$octaveFactorsAt(fold, declaredScale, verticalShare));
+        return ClimateCompression.resolve(this, fold, declaredScale, verticalShare);
     }
 
-    @Unique
-    private DoubleList exotic_worlds$octaveFactorsAt(WorldFold fold, double declaredScale, double verticalShare) {
+    @Override
+    public DoubleList exotic_worlds$octaveFactorsAt(WorldFold fold, double declaredScale, double verticalShare) {
         double[] octaveFactors = new double[this.noiseLevels.length];
         Arrays.fill(octaveFactors, NoiseFeature.UNCHANGED);
         NoiseOrigin origin = this.exotic_worlds$noiseOrigin;
