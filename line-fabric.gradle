@@ -1,0 +1,134 @@
+ext {
+    mod_id = 'exotic_worlds'
+}
+
+version = exotic_worlds_version
+group = mod_group_id
+
+def withBuildSuffix = { baseVersion ->
+    def buildSuffix = findProperty("${mod_id}_build")
+    buildSuffix ? "${baseVersion}-${buildSuffix}" : baseVersion
+}
+def modIngameVersion = withBuildSuffix(exotic_worlds_version)
+def jarVersion = withBuildSuffix("${exotic_worlds_version}+mc${minecraft_version}")
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+evaluationDependsOn(':common')
+def commonMain = project(':common').sourceSets.main
+def manifestValues = [version: modIngameVersion, ascendia_core_version: ascendia_core_version] +
+        project(':common').compatManifestValues.fabric
+
+loom {
+    accessWidenerPath = file('src/main/resources/exotic_worlds.accesswidener')
+}
+
+repositories {
+    maven {
+        name = 'Bawnorton'
+        url = 'https://maven.bawnorton.com/releases'
+        content {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/releases'
+        content {
+            includeGroup 'com.terraformersmc'
+        }
+    }
+}
+
+dependencies {
+    implementation commonMain.output
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    compileOnly "io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"
+
+    include(implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${mixinsquared_version}"))
+    include(implementation(rootProject.ext.ascendiaCoreModule))
+
+    compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "${mod_id}-fabric-${jarVersion}.jar"
+    from(commonMain.output) { exclude 'META-INF/accesstransformer.cfg' }
+}
+
+tasks.named('assemble') {
+    dependsOn ':common:jar'
+}
+
+sourceSets.test.java.srcDir '../common/src/loaderTest/java'
+sourceSets.test.java.srcDir '../common/src/testFixtures/java'
+sourceSets.test.java.srcDir '../common/src/scan/java'
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.test.java.srcDir new File(root, 'loaderTest/java')
+    sourceSets.test.java.srcDir new File(root, 'testFixtures/java')
+    sourceSets.test.java.srcDir new File(root, 'scan/java')
+}
+
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.main.java.srcDir new File(root, 'fabric/main/java')
+    sourceSets.main.resources.srcDir new File(root, 'fabric/main/resources')
+    sourceSets.test.java.srcDir new File(root, 'fabric/test/java')
+    sourceSets.test.resources.srcDir new File(root, 'fabric/test/resources')
+}
+
+dependencies {
+    testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    filter {
+        failOnNoMatchingTests = false
+        if (project.hasProperty('scans')) {
+            includeTestsMatching 'com.exoticworlds.scan.*'
+        } else {
+            excludeTestsMatching 'com.exoticworlds.scan.*'
+        }
+    }
+    if (project.hasProperty('scans')) {
+        systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+        systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+        systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+        systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism',
+                project.findProperty('scanThreads') ?: '2'
+        maxHeapSize = '4g'
+    }
+    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    systemProperty 'toroidal.reports', layout.buildDirectory.dir('reports').get().asFile.absolutePath
+    workingDir = layout.buildDirectory.dir('test-run').get().asFile
+    doFirst { workingDir.mkdirs() }
+    dependsOn(':common:test')
+}
+
+processResources {
+    inputs.properties manifestValues
+    filesMatching('fabric.mod.json') {
+        expand manifestValues
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

@@ -1,0 +1,166 @@
+evaluationDependsOn(':common')
+
+ext {
+    mod_id = 'exotic_worlds'
+    mod_name = 'Exotic Worlds'
+    mod_version = exotic_worlds_version
+}
+
+version = mod_version
+group = mod_group_id
+
+def withBuildSuffix = { baseVersion ->
+    def buildSuffix = findProperty("${mod_id}_build")
+    buildSuffix ? "${baseVersion}-${buildSuffix}" : baseVersion
+}
+def modIngameVersion = withBuildSuffix(mod_version)
+def jarVersion = withBuildSuffix("${mod_version}+mc${minecraft_version}")
+def compatManifestValues = project(':common').compatManifestValues.neoforge
+
+base {
+    archivesName = mod_id
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "${mod_id}-neoforge-${jarVersion}.jar"
+    from(project(':common').sourceSets.main.output)
+}
+
+tasks.named('assemble') {
+    dependsOn ':common:apiJar'
+    dependsOn ':modJar'
+}
+
+repositories {
+    maven {
+        name = 'Bawnorton'
+        url = 'https://maven.bawnorton.com/releases'
+        content {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    accessTransformers.from(project(':common').file('src/main/resources/META-INF/accesstransformer.cfg'))
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(project(':common').sourceSets.main)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.exotic_worlds
+    }
+}
+
+dependencies {
+    implementation project(':common')
+
+    jarJar(implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}"))
+    jarJar(project(':frames'))
+    jarJar(implementation(rootProject.ext.ascendiaCoreModule))
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly project(':frames')
+}
+
+sourceSets.test.java.srcDir '../common/src/loaderTest/java'
+sourceSets.test.java.srcDir '../common/src/testFixtures/java'
+sourceSets.test.java.srcDir '../common/src/scan/java'
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.test.java.srcDir new File(root, 'loaderTest/java')
+    sourceSets.test.java.srcDir new File(root, 'testFixtures/java')
+    sourceSets.test.java.srcDir new File(root, 'scan/java')
+}
+
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.main.java.srcDir new File(root, 'neoforge/main/java')
+    sourceSets.main.resources.srcDir new File(root, 'neoforge/main/resources')
+    sourceSets.test.java.srcDir new File(root, 'neoforge/test/java')
+    sourceSets.test.resources.srcDir new File(root, 'neoforge/test/resources')
+}
+
+test {
+    useJUnitPlatform()
+    filter {
+        failOnNoMatchingTests = false
+        if (project.hasProperty('scans')) {
+            includeTestsMatching 'com.exoticworlds.scan.*'
+        } else {
+            excludeTestsMatching 'com.exoticworlds.scan.*'
+        }
+    }
+    if (project.hasProperty('scans')) {
+        systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+        systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+        systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+        systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism',
+                project.findProperty('scanThreads') ?: '2'
+        maxHeapSize = '4g'
+    }
+    systemProperty 'toroidal.reports', layout.buildDirectory.dir('reports').get().asFile.absolutePath
+    dependsOn(':common:test')
+}
+
+def generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    def replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : modIngameVersion,
+            ascendia_core_version  : ascendia_core_version,
+    ] + compatManifestValues
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

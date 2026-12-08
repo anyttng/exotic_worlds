@@ -1,0 +1,35 @@
+configurations {
+    woverModules
+    woverOriginalModules
+}
+
+dependencies {
+    woverModules "maven.modrinth:worldweaver-neoforge:${worldweaver_version}"
+    woverOriginalModules "maven.modrinth:worldweaver:${worldweaver_original_version}"
+}
+
+def woverModuleJars = tasks.register('unpackWoverModules', Sync) {
+    from(zipTree(configurations.woverModules.singleFile)) {
+        include 'META-INF/jars/*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('wover-modules')
+}
+
+def woverOriginalModuleJars = tasks.register('unpackWoverOriginalModules', Sync) {
+    from(zipTree(configurations.woverOriginalModules.singleFile)) {
+        include 'META-INF/jars/*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('wover-original-modules')
+}
+
+dependencies {
+    compileOnly files(woverModuleJars).asFileTree.matching { include '*.jar' }
+    compileOnly files(woverOriginalModuleJars).asFileTree.matching { include '*.jar' }
+    testCompileOnly files(woverModuleJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(woverModuleJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(woverOriginalModuleJars).asFileTree.matching { include '*.jar' }
+}

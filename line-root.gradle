@@ -1,0 +1,91 @@
+subprojects {
+    pluginManager.withPlugin('java') {
+        pluginManager.apply('net.ltgt.errorprone')
+
+        dependencies {
+            errorprone "com.google.errorprone:error_prone_core:${errorprone_version}"
+            errorprone "com.uber.nullaway:nullaway:${nullaway_version}"
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.compilerArgs += ['-Xlint:all,-deprecation,-processing,-classfile,-serial,-try', '-Werror']
+            options.errorprone.excludedPaths = '.*/mixin/.*'
+            options.errorprone.disable('ReferenceEquality', 'InlineFormatString')
+            if (name == 'compileJava') {
+                options.errorprone.error('NullAway')
+                options.errorprone.option('NullAway:AnnotatedPackages', 'com.exoticworlds')
+            } else {
+                options.errorprone.disable('NullAway')
+            }
+        }
+    }
+
+    repositories {
+        ivy {
+            name = 'AscendiaCore'
+            url = rootProject.file("../../ascendia-core/${rootDir.name}/build/libs")
+            patternLayout {
+                artifact "[artifact]-[revision]+mc${minecraft_version}.[ext]"
+            }
+            metadataSources {
+                artifact()
+            }
+            content {
+                includeGroup 'com.ascendia'
+            }
+        }
+    }
+}
+
+ext.ascendiaCoreModule = "com.ascendia:ascendia_core:${ascendia_core_version}"
+
+evaluationDependsOnChildren()
+
+def modId = 'exotic_worlds'
+def buildSuffix = findProperty("${modId}_build")
+def withBuildSuffix = { baseVersion -> buildSuffix ? "${baseVersion}-${buildSuffix}" : baseVersion }
+
+def neoforgeJar = project(':neoforge').tasks.named('jar', Jar)
+def fabricJar = project(':fabric').tasks.named('jar', Jar)
+
+tasks.register('modJar', Zip) {
+    archiveFileName = "${modId}-${withBuildSuffix("${exotic_worlds_version}+mc${minecraft_version}")}.jar"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    def manifestPath = 'META-INF/MANIFEST.MF'
+    def jarJarCore = 'META-INF/jarjar/ascendia_core-'
+    def fabricNestedCore = 'META-INF/jars/ascendia_core-'
+    def neoforgeFile = neoforgeJar.flatMap { it.archiveFile }
+    def fabricFile = fabricJar.flatMap { it.archiveFile }
+    def entriesOf = { jar ->
+        new java.util.zip.ZipFile(jar.asFile).withCloseable { zip -> zip.entries().collect { it.name }.toSet() }
+    }
+    def neoforgeEntries = neoforgeFile.map(entriesOf)
+    def fabricEntries = fabricFile.map(entriesOf)
+
+    doFirst {
+        def unmatched = neoforgeEntries.get()
+                .findAll { it.startsWith(jarJarCore) }
+                .collect { fabricNestedCore + it.substring(jarJarCore.length()) }
+                .findAll { !fabricEntries.get().contains(it) }
+        if (unmatched) {
+            throw new GradleException("The NeoForge build nests an Ascendia Core the Fabric build lacks: ${unmatched}")
+        }
+    }
+
+    from(zipTree(neoforgeFile)) {
+        exclude manifestPath
+        exclude "${jarJarCore}*.jar"
+        filesMatching('META-INF/jarjar/metadata.json') {
+            filter { line -> line.replace(jarJarCore, fabricNestedCore) }
+        }
+    }
+    from(zipTree(fabricFile)) {
+        exclude { element ->
+            element.relativePath.pathString != manifestPath
+                    && neoforgeEntries.get().contains(element.relativePath.pathString)
+        }
+    }
+    from('THIRD_PARTY_NOTICES')
+}

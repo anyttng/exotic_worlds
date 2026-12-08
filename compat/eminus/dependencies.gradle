@@ -1,0 +1,8 @@
+dependencies {
+    compileOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+    testCompileOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+    testRuntimeOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+}
+
+compatManifestValues.neoforge.eminus_min_version = eminus_min_version
+compatManifestValues.fabric.eminus_min_version = eminus_min_version

@@ -1,0 +1,8 @@
+def adlods = findProperty('adlods_version') != null
+        ? "maven.modrinth:large-ore-deposits:${adlods_version}"
+        : "curse.maven:large-ore-deposits-${adlods_cf_project}:${adlods_cf_file}"
+
+dependencies {
+    compileOnly adlods
+    testRuntimeOnly adlods
+}

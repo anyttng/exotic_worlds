@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    testCompileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    testRuntimeOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+}

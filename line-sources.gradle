@@ -40,15 +40,16 @@ sharedFolders.each { name ->
     sourceRoots << new File(folder, 'src')
     sourceRoots << findGeneration(folder)
 }
-(new File(repoRoot, compatFolder).listFiles() ?: [] as File[])
+def compatFolders = (new File(repoRoot, compatFolder).listFiles() ?: [] as File[])
         .findAll { it.directory && isServingLine(it) }
         .sort { it.name }
-        .each { compat ->
-            sourceRoots << new File(compat, "$compatShared/src")
-            sourceRoots << findGeneration(compat)
-        }
+compatFolders.each { compat ->
+    sourceRoots << new File(compat, "$compatShared/src")
+    sourceRoots << findGeneration(compat)
+}
 sourceRoots = sourceRoots.findAll { it != null && it.directory }
 ext.lineSourceRoots = sourceRoots
+ext.lineCompatFolders = compatFolders
 
 sourceSets {
     main {
