@@ -51,6 +51,8 @@ class DeckGroupFoldMatrixTest {
     private static final int OFFSET_MIRROR_CHUNK = 3;
     private static final int OFFSET_MIRROR_LINE = OFFSET_MIRROR_CHUNK * UNIT;
 
+    private static final int INLAND_CHUNK = 2;
+
     private static final int ORBIT_REACH_LAPS = 8;
     private static final int SAMPLES = 300;
     private static final long SEED = 0x70201DL;
@@ -241,6 +243,18 @@ class DeckGroupFoldMatrixTest {
         return chunkOf(image[0], image[1]);
     }
 
+    private static boolean isInChunkOrbit(Group group, ChunkPos chunk, ChunkPos folded) {
+        for (int first = -ORBIT_REACH_LAPS; first <= ORBIT_REACH_LAPS; first++) {
+            for (int second = -ORBIT_REACH_LAPS; second <= ORBIT_REACH_LAPS; second++) {
+                if (copyOf(group, chunk, first, second).equals(folded)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static void assertInsideWorld(Case testCase, int x, int z, String what) {
         if (testCase.group().xLoops()) {
             assertTrue(x >= LOWER && x < UPPER,
@@ -378,6 +392,27 @@ class DeckGroupFoldMatrixTest {
                     SectionPos section = SectionPos.of(chunk.x(), 4, chunk.z());
                     assertEquals(fold.fold(section).asLong(), fold.foldSectionNode(section.asLong()),
                             testCase.name() + ": the section node fold disagrees");
+                }
+            }
+        }
+
+        @Test
+        void theChunkFoldHoldsOnEitherSideOfEveryOneLapBoundary() {
+            int widthChunks = MAX_CHUNK - MIN_CHUNK;
+            int[] chunks = {MIN_CHUNK - widthChunks - 1, MIN_CHUNK - widthChunks, MIN_CHUNK - 1, INLAND_CHUNK,
+                    MAX_CHUNK, MAX_CHUNK + widthChunks - 1, MAX_CHUNK + widthChunks};
+            for (Case testCase : cases()) {
+                DeckGroupFold fold = testCase.fold();
+                for (int x : chunks) {
+                    for (int z : chunks) {
+                        ChunkPos chunk = new ChunkPos(x, z);
+                        ChunkPos folded = fold.fold(chunk);
+                        String what = testCase.name() + ": the fold of chunk " + chunk;
+                        assertInsideWorld(testCase, folded.x() * UNIT, folded.z() * UNIT, what);
+                        assertTrue(isInChunkOrbit(testCase.group(), chunk, folded), what + " left the orbit");
+                        assertEquals(ChunkPos.pack(folded.x(), folded.z()), fold.foldChunkKey(ChunkPos.pack(x, z)),
+                                what + " disagrees with its key fold");
+                    }
                 }
             }
         }
