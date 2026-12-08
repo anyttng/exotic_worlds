@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    testCompileOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    testRuntimeOnly "maven.modrinth:seed-viewer:${seed_viewer_version}"
+}

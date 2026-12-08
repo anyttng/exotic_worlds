@@ -3,7 +3,5 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-ext.foreignModTestPackages = ['com.exoticworlds.compat.c2me']
-
-apply from: rootProject.file('../neoforge-mod-tests.gradle')
 apply from: rootProject.file('../compat/c2me/neoforge-tests.gradle')
+apply from: rootProject.file('../neoforge-mod-tests.gradle')

@@ -18,14 +18,6 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-rootProject.name = 'exotic-worlds'
+apply from: '../line-settings.gradle'
 
-def sharedVersion = new Properties()
-file('../version.properties').withInputStream { sharedVersion.load(it) }
-gradle.beforeProject { project -> sharedVersion.each { key, value -> project.ext.set(key, value) } }
-
-include 'common'
-include 'frames'
-include 'neoforge'
 include 'neoforge-c2me'
-include 'fabric'
