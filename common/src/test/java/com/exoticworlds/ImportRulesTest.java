@@ -27,8 +27,12 @@ class ImportRulesTest {
     private static final Set<String> VERSIONED_ROOTS = Set.of(API_GROUP, BRIDGE_GROUP);
     private static final Set<String> VERSIONS = Set.of("v1", "v2");
 
+    private static final String COMPAT_GROUP = "compat";
+    private static final String COMPAT_GATE_PACKAGE = "compat.gate";
+    private static final String OWN_MIXIN_PLUGIN = "ExoticWorldsMixinPlugin";
+
     private static final Set<String> ENGINE_READERS =
-            Set.of("engine", "mixin", "accessors", "compat", "platform", BRIDGE_GROUP);
+            Set.of("engine", "mixin", "accessors", COMPAT_GROUP, "platform", BRIDGE_GROUP);
     private static final String MIGRATION_GROUP = "migration";
     private static final String CLIENT_SEGMENT = "client";
     private static final String GAME_CLIENT_IMPORT = "import net.minecraft.client.";
@@ -81,6 +85,10 @@ class ImportRulesTest {
         }
         if (readerVersion == null && importedVersion != null) {
             return "the mod never reads an api: only its bridge does";
+        }
+        if (reader.equals(OWN_MIXIN_PLUGIN) && importedGroup.equals(COMPAT_GROUP)
+                && !packageOf(imported).equals(COMPAT_GATE_PACKAGE)) {
+            return "the mod's own mixin plugin reads compat/gate alone: a compat declares what it withholds";
         }
         if (importedGroup.equals("engine")
                 && !ENGINE_READERS.contains(readerGroup)
