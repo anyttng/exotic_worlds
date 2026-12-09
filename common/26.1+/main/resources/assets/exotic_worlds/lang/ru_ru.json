@@ -116,7 +116,9 @@
   "gui.exotic_worlds.settings.seam_lines": "Линии края мира на полноэкранной карте",
   "gui.exotic_worlds.settings.seam_lines.hint.intro": "Отображает линию края мира между копиями замкнутого мира на полноэкранной карте.",
   "gui.exotic_worlds.settings.seam_lines.hint.requirement": "Работает только с %s: %s не отображает эти линии.",
-
   "gui.exotic_worlds.ultraterraforged.preview.spawn_hint": "Нажмите, чтобы задать точку появления",
-  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Нажмите правой кнопкой мыши на метку, чтобы сбросить точку появления"
+  "gui.exotic_worlds.ultraterraforged.preview.reset_hint": "Нажмите правой кнопкой мыши на метку, чтобы сбросить точку появления",
+
+  "gui.exotic_worlds.terraforged.preview.spawn_hint": "Нажмите, чтобы задать точку появления",
+  "gui.exotic_worlds.terraforged.preview.reset_hint": "Нажмите правой кнопкой мыши на метку, чтобы сбросить точку появления"
 }
