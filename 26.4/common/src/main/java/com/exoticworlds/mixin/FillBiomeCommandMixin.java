@@ -17,7 +17,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.BiomeResolver;
@@ -54,7 +53,7 @@ public class FillBiomeCommandMixin {
             method = exotic_worlds$FILL,
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;fillBiomesFromNoise(Lnet/minecraft/world/level/biome/BiomeResolver;)V"))
+                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;fillBiomes(Lnet/minecraft/world/level/biome/BiomeResolver;)V"))
     private static void exotic_worlds$fillInTheRegionsFrame(ChunkAccess chunk, BiomeResolver resolver,
             Operation<Void> original,
             @Local(argsOnly = true) ServerLevel level, @Local BoundingBox region) {
@@ -74,15 +73,12 @@ public class FillBiomeCommandMixin {
 
         int regionMinX = region.minX();
         int regionMinZ = region.minZ();
-        BiomeResolver inFrame = (quartX, quartY, quartZ) -> {
-            int blockX = QuartPos.toBlock(quartX);
-            int blockZ = QuartPos.toBlock(quartZ);
+        BiomeResolver inFrame = (blockX, blockY, blockZ) -> {
             int zLaps = foldZ ? Math.floorDiv(blockZ - regionMinZ, lattice.getZ().domainLength) : 0;
             int shiftedX = blockX - zLaps * lattice.getSkew();
             int frameX = foldX || shiftedX != blockX ? lattice.getX().wrapFrom(regionMinX, shiftedX) : blockX;
             int frameZ = blockZ - zLaps * lattice.getZ().domainLength;
-            return resolver.getNoiseBiome(
-                    quartX + QuartPos.fromBlock(frameX - blockX), quartY, quartZ + QuartPos.fromBlock(frameZ - blockZ));
+            return resolver.getBiome(frameX, blockY, frameZ);
         };
 
         original.call(chunk, inFrame);

@@ -8,14 +8,14 @@ import com.exoticworlds.core.fold.WorldFold;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 record PeriodicityProbe(ServerLevel level, ChunkGenerator generator, RandomState randomState,
-        Climate.Sampler sampler, BiomeResolver biomes, WorldFold fold, List<SeamCauseSearch.Lap> laps) {
+        Climate.Sampler sampler, NoiseBiomeResolver biomes, WorldFold fold, List<SeamCauseSearch.Lap> laps) {
     static PeriodicityProbe of(ServerLevel level, ChunkGenerator generator, RandomState randomState, WorldFold fold,
             List<SeamCauseSearch.Lap> laps) {
         Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);

@@ -16,7 +16,7 @@ import net.minecraft.server.level.WorldGenRegion;
 class LapTwinRegionOverridesTest {
     private static final Set<String> ANSWERED_BY_VANILLA = Set.of(
             "isOldChunkAround", "getCenter", "setCurrentlyGenerating", "getChunk(int,int)", "findBlocksIn",
-            "getBiomeManager", "registryAccess", "dimensionType", "environmentAttributes");
+            "registryAccess", "dimensionType", "environmentAttributes");
 
     @Test
     void everyVanillaRegionMethodOutsideTheReadOnlyListIsOurOwn() {

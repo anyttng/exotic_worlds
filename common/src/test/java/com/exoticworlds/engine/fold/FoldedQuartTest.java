@@ -94,6 +94,29 @@ class FoldedQuartTest {
     }
 
     @Test
+    void aFiddleTurnedBackMeasuresWhatTheTurnedDistanceMeasures() {
+        double fiddleX = 0.31;
+        double fiddleZ = -0.17;
+        for (Corner raw : vanillaCorners(FACE_WIDTH_BLOCKS + 3, 9)) {
+            for (FoldOrientation orientation : FoldOrientation.values()) {
+                double turnedX = FoldedQuart.distanceX(orientation, raw.distanceX(), raw.distanceZ()) + fiddleX;
+                double turnedZ = FoldedQuart.distanceZ(orientation, raw.distanceX(), raw.distanceZ()) + fiddleZ;
+                double storedX = raw.distanceX() + FoldedQuart.fiddleX(orientation, fiddleX, fiddleZ);
+                double storedZ = raw.distanceZ() + FoldedQuart.fiddleZ(orientation, fiddleX, fiddleZ);
+
+                assertEquals(turnedX * turnedX + turnedZ * turnedZ, storedX * storedX + storedZ * storedZ, 1.0e-12,
+                        orientation + " at " + raw);
+            }
+        }
+    }
+
+    @Test
+    void aFiddleUnderAFoldThatPreservesLocalIndicesStaysAsHashed() {
+        assertEquals(0.31, FoldedQuart.fiddleX(FoldOrientation.IDENTITY, 0.31, -0.17));
+        assertEquals(-0.17, FoldedQuart.fiddleZ(FoldOrientation.IDENTITY, 0.31, -0.17));
+    }
+
+    @Test
     void aFoldThatPreservesLocalIndicesKeepsTheDistanceWithoutReadingTheFold() {
         FoldOrientation orientation = FoldedQuart.orientation(UPRIGHT, 3, QUART_Y, 5);
 

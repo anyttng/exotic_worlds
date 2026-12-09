@@ -5,16 +5,12 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.accessors.BiomeZoomOwner;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.FoldedQuart;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -23,7 +19,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 @Mixin(BiomeManager.class)
 public class BiomeManagerMixin implements BiomeZoomOwner {
@@ -42,7 +38,7 @@ public class BiomeManagerMixin implements BiomeZoomOwner {
 
     @Shadow
     @Final
-    private BiomeResolver noiseBiomeSource;
+    private NoiseBiomeResolver noiseBiomeSource;
 
     @Shadow
     @Final
@@ -65,19 +61,6 @@ public class BiomeManagerMixin implements BiomeZoomOwner {
     @Override
     public void exotic_worlds$setOwner(@Nullable LevelReader owner) {
         this.exotic_worlds$owner = owner;
-    }
-
-    @Inject(method = "<init>", at = @At("TAIL"))
-    private void exotic_worlds$recordOwner(BiomeResolver noiseBiomeSource, long seed, CallbackInfo ci) {
-        if (noiseBiomeSource instanceof LevelReader owner) {
-            this.exotic_worlds$owner = owner;
-        }
-    }
-
-    @ModifyReturnValue(method = "withDifferentSource", at = @At("RETURN"))
-    private BiomeManager exotic_worlds$carryOwner(BiomeManager copy) {
-        ((BiomeZoomOwner) copy).exotic_worlds$setOwner(this.exotic_worlds$owner);
-        return copy;
     }
 
     @WrapMethod(method = "getBiome(III)Lnet/minecraft/core/Holder;")

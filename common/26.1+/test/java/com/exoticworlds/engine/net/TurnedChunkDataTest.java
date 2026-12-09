@@ -49,7 +49,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 class TurnedChunkDataTest {
     private static final int BLOCK_WIDTH = 16;
-    private static final int BIOME_WIDTH = 4;
     private static final int HEIGHTMAP_CELLS = BLOCK_WIDTH * BLOCK_WIDTH;
     private static final int LIGHT_LEVELS = 16;
     private static final int BLOCK_LIGHT_SHIFT = 5;
@@ -71,6 +70,8 @@ class TurnedChunkDataTest {
             new RegistryAccess.ImmutableRegistryAccess(List.of(BIOMES, BuiltInRegistries.BLOCK_ENTITY_TYPE));
 
     private static final PalettedContainerFactory CONTAINERS = PalettedContainerFactory.create(REGISTRIES);
+
+    private static final int BIOME_WIDTH = (int) Math.round(Math.cbrt(CONTAINERS.biomeStrategy().entryCount()));
 
     private static final BlockEntityType<?> CHEST =
             BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("chest"));
@@ -227,7 +228,7 @@ class TurnedChunkDataTest {
             LevelChunkSection section = reencoded(orientation).getFirst();
             forEachCell(BIOME_WIDTH, (x, y, z) -> assertSame(
                     biomeAt(x, y, z),
-                    section.getNoiseBiome(
+                    section.getBiomes().get(
                             orientation.applyToLocalX(x, z, BIOME_WIDTH), y, orientation.applyToLocalZ(x, z, BIOME_WIDTH)),
                     orientation + " misplaced the biome of (" + x + ", " + y + ", " + z + ")"));
         }

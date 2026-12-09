@@ -6,15 +6,12 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -62,7 +59,7 @@ final class LapTwinGrid {
         return chunks[indexOf(0, 0)];
     }
 
-    private @Nullable ChunkAccess getChunkAt(int chunkX, int chunkZ) {
+    @Nullable ChunkAccess getChunkAt(int chunkX, int chunkZ) {
         int offsetX = chunkX - this.centerX;
         int offsetZ = chunkZ - this.centerZ;
         if (Math.abs(offsetX) > REACH_CHUNKS || Math.abs(offsetZ) > REACH_CHUNKS) {
@@ -124,13 +121,6 @@ final class LapTwinGrid {
         }
 
         return chunk.getHeight(type, SectionPos.sectionRelative(x), SectionPos.sectionRelative(z)) + 1;
-    }
-
-    Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ) {
-        ChunkAccess chunk = this.getChunkAt(QuartPos.toSection(quartX), QuartPos.toSection(quartZ));
-        return chunk != null
-                ? chunk.getNoiseBiome(quartX, quartY, quartZ)
-                : this.level.getUncachedNoiseBiome(quartX, quartY, quartZ);
     }
 
     @Nullable BlockEntity getBlockEntity(BlockPos pos) {

@@ -3,6 +3,7 @@ package com.exoticworlds.engine.noise.check;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
@@ -26,6 +27,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.CachedChunkBiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeChunk;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -46,7 +50,6 @@ final class LapTwinChunks {
 
     private static final String DESCRIPTION_PREFIX = "Description: ";
     private static final String NOT_REPORTED = "none";
-    private static final int QUARTS_PER_CHUNK = QuartPos.fromBlock(SectionPos.SECTION_SIZE);
     private static final Set<Heightmap.Types> PRIMED_HEIGHTMAPS = EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
             Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE);
     private static final ChunkStatus FEATURES_INPUT_STATUS = ChunkStatus.FEATURES.getParent();
@@ -219,10 +222,21 @@ final class LapTwinChunks {
     private static ProtoChunk biomesOnly(Inputs inputs, ChunkPos pos) {
         ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, inputs.level(),
                 inputs.level().palettedContainerFactory(), null);
-        ((ChunkGeneratorAccessor) inputs.generator()).exotic_worlds$doCreateBiomes(Blender.empty(),
-                inputs.randomState(), chunk);
+        ((ChunkGeneratorAccessor) inputs.generator()).exotic_worlds$doCreateNoiseBiomes(Blender.empty(),
+                inputs.randomState(), chunk, inputs.level().palettedContainerFactory());
+        chunk.fillBiomes(new CachedChunkBiomeResolver(chunk, noiseBiomesAround(inputs, chunk),
+                BiomeManager.obfuscateSeed(inputs.randomState().seed())));
         chunk.setPersistedStatus(ChunkStatus.BIOMES);
         return chunk;
+    }
+
+    private static NoiseBiomeResolver noiseBiomesAround(Inputs inputs, ProtoChunk chunk) {
+        NoiseBiomeChunk own = Objects.requireNonNull(chunk.getNoiseBiomeChunk());
+        ChunkPos pos = chunk.getPos();
+        return (quartX, quartY, quartZ) ->
+                QuartPos.toSection(quartX) == pos.x() && QuartPos.toSection(quartZ) == pos.z()
+                        ? own.getNoiseBiome(quartX, quartY, quartZ)
+                        : inputs.biomeManager().getNoiseBiome(quartX, quartY, quartZ);
     }
 
     private static SeamCause surfaceCause(Inputs inputs, ChunkPos herePos, MaterialRule rule,
@@ -260,17 +274,14 @@ final class LapTwinChunks {
     }
 
     private static boolean areBiomesEqual(ChunkAccess here, ChunkAccess there) {
-        int hereX = QuartPos.fromBlock(here.getPos().getMinBlockX());
-        int hereZ = QuartPos.fromBlock(here.getPos().getMinBlockZ());
-        int thereX = QuartPos.fromBlock(there.getPos().getMinBlockX());
-        int thereZ = QuartPos.fromBlock(there.getPos().getMinBlockZ());
-        int minY = QuartPos.fromBlock(here.getMinY());
-        int maxY = QuartPos.fromBlock(here.getMaxY());
-        for (int x = 0; x < QUARTS_PER_CHUNK; x++) {
-            for (int z = 0; z < QUARTS_PER_CHUNK; z++) {
-                for (int y = minY; y <= maxY; y++) {
-                    if (!here.getNoiseBiome(hereX + x, y, hereZ + z)
-                            .equals(there.getNoiseBiome(thereX + x, y, thereZ + z))) {
+        int hereX = here.getPos().getMinBlockX();
+        int hereZ = here.getPos().getMinBlockZ();
+        int thereX = there.getPos().getMinBlockX();
+        int thereZ = there.getPos().getMinBlockZ();
+        for (int x = 0; x < SectionPos.SECTION_SIZE; x++) {
+            for (int z = 0; z < SectionPos.SECTION_SIZE; z++) {
+                for (int y = here.getMinY(); y <= here.getMaxY(); y++) {
+                    if (!here.getBiome(hereX + x, y, hereZ + z).equals(there.getBiome(thereX + x, y, thereZ + z))) {
                         return false;
                     }
                 }

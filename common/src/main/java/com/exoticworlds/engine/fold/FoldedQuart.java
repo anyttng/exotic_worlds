@@ -38,6 +38,24 @@ public final class FoldedQuart {
         return isFlipped ? -distance - BLOCK_IN_QUARTS : distance;
     }
 
+    // mc/26.4: stores a folded corner's fiddle in the frame the chunk bakes its biomes in.
+    public static double fiddleX(FoldOrientation orientation, double fiddleX, double fiddleZ) {
+        return orientation.isSwappingAxes()
+                ? turnedBack(orientation.isZFlipped(), fiddleZ)
+                : turnedBack(orientation.isXFlipped(), fiddleX);
+    }
+
+    // mc/26.4: stores a folded corner's fiddle in the frame the chunk bakes its biomes in.
+    public static double fiddleZ(FoldOrientation orientation, double fiddleX, double fiddleZ) {
+        return orientation.isSwappingAxes()
+                ? turnedBack(orientation.isXFlipped(), fiddleX)
+                : turnedBack(orientation.isZFlipped(), fiddleZ);
+    }
+
+    private static double turnedBack(boolean isFlipped, double fiddle) {
+        return isFlipped ? BLOCK_IN_QUARTS - fiddle : fiddle;
+    }
+
     public static int x(long quartNode) {
         return BlockPos.getX(quartNode);
     }

@@ -31,7 +31,8 @@ public class ChunkStatusTasksMixin {
             method = {
                     "generateStructureStarts",
                     "generateStructureReferences",
-                    "generateBiomes",
+                    InjectionTargets.CHUNK_STATUS_TASKS_NOISE_BIOMES_STEP,
+                    InjectionTargets.CHUNK_STATUS_TASKS_BIOMES_STEP,
                     InjectionTargets.CHUNK_STATUS_TASKS_NOISE_STEP,
                     InjectionTargets.CHUNK_STATUS_TASKS_SURFACE_STEP,
                     InjectionTargets.CHUNK_STATUS_TASKS_CARVERS_STEP,

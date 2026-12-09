@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -114,13 +115,14 @@ final class LapTwinRegion extends WorldGenRegion {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ) {
-        return this.grid.getNoiseBiome(quartX, quartY, quartZ);
+    public Holder<Biome> getBiome(int x, int y, int z) {
+        ChunkAccess chunk = this.grid.getChunkAt(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
+        return chunk != null ? chunk.getBiome(x, y, z) : this.level.getUncachedBiome(x, y, z);
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(int quartX, int quartY, int quartZ) {
-        return this.level.getUncachedNoiseBiome(quartX, quartY, quartZ);
+    public Holder<Biome> getUncachedBiome(int x, int y, int z) {
+        return this.level.getUncachedBiome(x, y, z);
     }
 
     @Override
