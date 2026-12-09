@@ -33,7 +33,7 @@ WorldWeaver, the library behind BetterEnd and BetterNether, replaces `level-type
 
 ## Custom sizes
 
-Ready packs sit next to this page in [`datapacks/`](datapacks), one folder for each game version (`1.21.1`, `26.1.2`, `26.2`, `26.3`). In each of them `torus/` loops both axes, and `cylinder/` loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy `torus/` or `cylinder/` from the folder of your game version into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
+Ready packs sit next to this page in [`datapacks/`](datapacks), one folder for each game version. In each of them `torus/` loops both axes, and `cylinder/` loops X alone. Both carry a 192-chunk (3072-block) overworld, a 24-chunk (384-block) Nether at 1:8 and a 256-chunk (4096-block) End, and the toroidal one also states `climate_compression` in its `custom` form. Copy `torus/` or `cylinder/` from the folder of your game version into `world/datapacks/` **before the first server start**, point `server.properties` at `my_pack\:torus` or `my_pack\:cylinder`, and edit the numbers to the size you want. Change the overworld and the Nether has to follow it, as [Size rules](#size-rules) describes.
 
 For a size outside the preset spread, define your own world preset in a datapack:
 
