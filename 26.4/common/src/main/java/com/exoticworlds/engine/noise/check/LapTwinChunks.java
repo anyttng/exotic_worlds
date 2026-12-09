@@ -24,6 +24,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -31,18 +32,21 @@ import net.minecraft.world.level.biome.CachedChunkBiomeResolver;
 import net.minecraft.world.level.biome.NoiseBiomeChunk;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.ChunkTerrainBuilder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 
 final class LapTwinChunks {
@@ -64,34 +68,47 @@ final class LapTwinChunks {
 
     private static final class Twin implements AutoCloseable {
         private final Inputs inputs;
-        private final ProtoChunk chunk;
         private final NoiseChunk noise;
+        private ProtoChunk chunk;
+        private @Nullable CarvingMask mask;
 
         private Twin(Inputs inputs, ChunkPos pos) {
             this.inputs = inputs;
             this.chunk = biomesOnly(inputs, pos);
-            NoiseGeneratorSettings settings = inputs.generator().generatorSettings().value();
-            NoiseSettings noiseSettings = settings.noiseSettings()
+            NoiseSettings noiseSettings = inputs.generator().generatorSettings().value().noiseSettings()
                     .clampToHeightAccessor(this.chunk.getHeightAccessorForGeneration());
-            this.noise = new NoiseChunk(inputs.randomState(), null, settings,
-                    steps(inputs).exotic_worlds$getGlobalFluidPicker().get(), Blender.empty(),
-                    NoiseBasedChunkGeneratorAccessor.exotic_worlds$chunkVolume(this.chunk, noiseSettings));
-            steps(inputs).exotic_worlds$doFill(this.noise, this.chunk);
+            this.noise = steps(inputs).exotic_worlds$createNoiseChunk(inputs.randomState(),
+                    NoiseBasedChunkGeneratorAccessor.exotic_worlds$chunkVolume(this.chunk, noiseSettings),
+                    ContextMap.EMPTY);
         }
 
         private void surface(MaterialRule rule) {
-            steps(this.inputs).exotic_worlds$buildSurface(this.chunk, this.noise, this.inputs.randomState(),
-                    this.inputs.biomeManager(), null, rule);
+            buildTerrain(rule, null);
         }
 
-        private CarverRecording carvers(MaterialRule rule) {
+        private CarverRecording carvers() {
             CarverRecording recording = new CarverRecording();
-            CarverRecording.recording(recording, () -> {
-                steps(this.inputs).exotic_worlds$generateCarvers(this.chunk, Blender.empty(), this.noise,
-                        this.inputs.randomState(), this.inputs.biomeManager(), null, rule);
-                return recording;
-            });
+            RandomState randomState = this.inputs.randomState();
+            this.mask = CarverRecording.recording(recording,
+                    () -> steps(this.inputs).exotic_worlds$generateCarvingMask(this.chunk, Blender.empty(),
+                            randomState, null, this.inputs.biomeManager(),
+                            this.chunk.getHeightAccessorForGeneration(), randomState.verticalAnchors()));
             return recording;
+        }
+
+        private void carve(MaterialRule rule) {
+            if (this.mask == null) {
+                return;
+            }
+
+            this.chunk = biomesOnly(this.inputs, this.chunk.getPos());
+            buildTerrain(rule, this.mask);
+        }
+
+        private void buildTerrain(MaterialRule rule, @Nullable CarvingMask carvingMask) {
+            new ChunkTerrainBuilder(this.inputs.randomState(), this.noise.cachingSamplers(),
+                    this.noise.volumeWithBlocks(), rule, this.chunk, null)
+                    .fillChunk(this.chunk, this.noise, carvingMask);
         }
 
         private FeatureRecording features(ProtoChunk[] grid) {
@@ -100,6 +117,8 @@ final class LapTwinChunks {
             }
 
             Heightmap.primeHeightmaps(this.chunk, PRIMED_HEIGHTMAPS);
+            Heightmap.copyHeightmap(this.chunk, Heightmap.Types.WORLD_SURFACE, Heightmap.Types.WORLD_SURFACE_WG);
+            Heightmap.copyHeightmap(this.chunk, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.OCEAN_FLOOR_WG);
             FeatureRecording recording = new FeatureRecording(this.chunk);
             ServerLevel level = this.inputs.level();
             LapTwinRegion region = new LapTwinRegion(level, this.inputs.randomState(),
@@ -152,18 +171,20 @@ final class LapTwinChunks {
         List<SeamVerdict.Break> breaks = new ArrayList<>();
         SeamCauseSearch.Point surfaceAt = null;
         try (Twin here = new Twin(inputs, herePos); Twin there = new Twin(inputs, therePos)) {
-            if (!areBiomesEqual(here.chunk, there.chunk) || differenceOf(here.chunk, there.chunk) != null) {
+            if (!areBiomesEqual(here.chunk, there.chunk) || !isFillEqual(here.noise, there.noise)) {
                 return Reading.UNREAD;
             }
 
             here.surface(rule);
             there.surface(rule);
             surfaceAt = differenceOf(here.chunk, there.chunk);
-            SeamCause carvers = CarverCauseSearch.causeOf(here.carvers(rule).getCarved(), there.carvers(rule).getCarved(),
+            SeamCause carvers = CarverCauseSearch.causeOf(here.carvers().getCarved(), there.carvers().getCarved(),
                     inputs.level().registryAccess().lookupOrThrow(Registries.CARVER));
             if (carvers != null) {
                 breaks.add(new SeamVerdict.Break(SeamField.CARVERS.getId(), carvers));
             } else if (surfaceAt == null) {
+                here.carve(rule);
+                there.carve(rule);
                 SeamCause features = featuresCause(inputs, here, there);
                 if (features != null) {
                     breaks.add(new SeamVerdict.Break(SeamField.FEATURES.getId(), features));
@@ -249,6 +270,33 @@ final class LapTwinChunks {
         }
 
         return MaterialCauseSearch.causeOf(rule, hereRecorder.getAnswers(), thereRecorder.getAnswers());
+    }
+
+    private static boolean isFillEqual(NoiseChunk here, NoiseChunk there) {
+        DensityVolume volume = here.volume();
+        for (int x = 0; x < volume.sizeX(); x++) {
+            for (int z = 0; z < volume.sizeZ(); z++) {
+                if (!areColumnsEqual(here.prepareColumn(x, z), there.prepareColumn(x, z))) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean areColumnsEqual(NoiseColumn here, NoiseColumn there) {
+        if (here.topIndexY() != there.topIndexY()) {
+            return false;
+        }
+
+        for (int y = here.topIndexY(); y >= 0; y--) {
+            if (here.getBlockForIndex(y) != there.getBlockForIndex(y)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static SeamCauseSearch.@Nullable Point differenceOf(ProtoChunk here, ProtoChunk there) {
