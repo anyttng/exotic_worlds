@@ -279,6 +279,7 @@
     "StructureManagerLookupMixin",
     "StructureManagerMixin",
     "StructurePieceAccessor",
+    "StructureSetAccessor",
     "StructureStartMixin",
     "StructureTemplateMixin",
     "SulfurCubeMixin",

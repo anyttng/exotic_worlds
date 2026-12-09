@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -32,7 +32,7 @@ public class StructureGenerateBindingMixin {
     private StructureStart exotic_worlds$generateOnThisWorldsNoise(
             Holder<Structure> selected,
             ResourceKey<Level> dimension,
-            RegistryAccess registryAccess,
+            HolderGetter.Provider registryAccess,
             ChunkGenerator chunkGenerator,
             BiomeSource biomeSource,
             Climate.Sampler climateSampler,
@@ -40,15 +40,13 @@ public class StructureGenerateBindingMixin {
             StructureTemplateManager structureTemplateManager,
             long seed,
             ChunkPos sourceChunkPos,
-            int references,
             LevelHeightAccessor heightAccessor,
             Predicate<Holder<Biome>> validBiome,
             Operation<StructureStart> original) {
         WorldFold fold = GeneratorShapes.getFold(chunkGenerator);
         try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
             return original.call(selected, dimension, registryAccess, chunkGenerator, biomeSource, climateSampler,
-                    randomState, structureTemplateManager, seed, sourceChunkPos, references, heightAccessor,
-                    validBiome);
+                    randomState, structureTemplateManager, seed, sourceChunkPos, heightAccessor, validBiome);
         }
     }
 }
