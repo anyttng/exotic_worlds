@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,10 +37,22 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+import com.google.common.base.Splitter;
+
 class UnreachedMembersTest {
     private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final List<String> MAIN_CLASS_ROOTS = List.of("common/build/classes/java/main",
-            "frames/build/classes/java/main", "neoforge/build/classes/java/main", "fabric/build/classes/java/main");
+    private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
+    private static final String MINECRAFT_VERSION_PROPERTY = "toroidal.minecraftVersion";
+    private static final String COMPAT_FOLDER = "compat";
+    private static final String COMPAT_LINES = "lines.properties";
+    private static final String FROM_KEY = "from";
+    private static final String UNTIL_KEY = "until";
+    private static final String NEW_CALL = "new ";
+    private static final String EXTENDS = "extends ";
+    private static final String SUPER_CALL = "super(";
+    private static final String CALL_OPEN = "(";
+    private static final String COMMON_CLASS_ROOT = "common/build/classes/java/main";
+    private static final String MODULE_CLASS_ROOT = "%s/build/classes/java/main";
     private static final String TEST_CLASS_ROOTS_PROPERTY = "toroidal.testClassRoots";
     private static final List<String> SOURCE_MODULES = List.of("frames", "neoforge", "fabric");
     private static final String OWN_PREFIX = "com/exoticworlds/";
@@ -81,22 +95,37 @@ class UnreachedMembersTest {
     @Test
     void noMainMemberIsCalledByTestsAlone() throws IOException {
         Path root = lineRoot();
-        Map<String, ClassNode> mainClasses = readClasses(root, MAIN_CLASS_ROOTS);
+        List<String> modules = compiledModules(root);
+        Map<String, ClassNode> mainClasses = readClasses(root, mainClassRoots(modules));
         Map<String, ClassNode> testClasses = readClasses(root, testClassRoots());
         Map<String, ClassNode> allClasses = new HashMap<>(testClasses);
         allClasses.putAll(mainClasses);
         Hierarchy hierarchy = new Hierarchy(allClasses, mainClasses);
-        Markers markers = markedForLines();
+        Markers markers = markedForLines(modules);
+        OffLineCompat offLineCompat = OffLineCompat.read();
 
         Set<MethodRef> reached = invoked(mainClasses.values(), hierarchy);
         List<String> unreached = new ArrayList<>();
         for (MethodRef called : invoked(testClasses.values(), hierarchy)) {
-            if (!reached.contains(called) && !isExempt(called, mainClasses.get(called.owner()), hierarchy, markers)) {
+            if (!reached.contains(called) && !offLineCompat.isCalling(called)
+                    && !isExempt(called, mainClasses.get(called.owner()), hierarchy, markers)) {
                 unreached.add(describe(called));
             }
         }
 
         assertTrue(unreached.isEmpty(), "main members only tests call: " + unreached.stream().sorted().toList());
+    }
+
+    private static List<String> compiledModules(Path root) {
+        return SOURCE_MODULES.stream()
+                .filter(module -> Files.isDirectory(root.resolve(MODULE_CLASS_ROOT.formatted(module))))
+                .toList();
+    }
+
+    private static List<String> mainClassRoots(List<String> modules) {
+        List<String> roots = new ArrayList<>(List.of(COMMON_CLASS_ROOT));
+        modules.forEach(module -> roots.add(MODULE_CLASS_ROOT.formatted(module)));
+        return roots;
     }
 
     private static boolean isExempt(MethodRef member, ClassNode owner, Hierarchy hierarchy, Markers markers) {
@@ -164,10 +193,10 @@ class UnreachedMembersTest {
         return List.of();
     }
 
-    private static Markers markedForLines() throws IOException {
+    private static Markers markedForLines(List<String> modules) throws IOException {
         Set<String> types = new HashSet<>();
         Set<String> members = new HashSet<>();
-        for (Path sources : sourceDirs()) {
+        for (Path sources : sourceDirs(modules)) {
             for (Path source : filesEndingIn(sources, JAVA_SUFFIX)) {
                 String relative = sources.relativize(source).toString().replace('\\', '/');
                 String fileType = relative.substring(0, relative.length() - JAVA_SUFFIX.length());
@@ -177,9 +206,9 @@ class UnreachedMembersTest {
         return new Markers(types, members);
     }
 
-    private static List<Path> sourceDirs() {
+    private static List<Path> sourceDirs(List<String> modules) {
         List<Path> dirs = new ArrayList<>(LineSourceDirs.getJavaDirs());
-        SOURCE_MODULES.forEach(module -> dirs.addAll(LineSourceDirs.getModuleJavaDirs(module)));
+        modules.forEach(module -> dirs.addAll(LineSourceDirs.getModuleJavaDirs(module)));
         return dirs;
     }
 
@@ -251,6 +280,25 @@ class UnreachedMembersTest {
         return Path.of(lineRoot);
     }
 
+    private static String requiredProperty(String name) {
+        String value = System.getProperty(name);
+        assertNotNull(value, "the " + name + " system property is not set");
+        return value;
+    }
+
+    private static int compareVersions(String left, String right) {
+        List<String> leftParts = Splitter.on('.').splitToList(left);
+        List<String> rightParts = Splitter.on('.').splitToList(right);
+        for (int i = 0; i < Math.max(leftParts.size(), rightParts.size()); i++) {
+            int order = Integer.compare(i < leftParts.size() ? Integer.parseInt(leftParts.get(i)) : 0,
+                    i < rightParts.size() ? Integer.parseInt(rightParts.get(i)) : 0);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return 0;
+    }
+
     private static String topLevelOf(String owner) {
         int nested = owner.indexOf(NESTED_SEPARATOR, owner.lastIndexOf('/') + 1);
         return nested < 0 ? owner : owner.substring(0, nested);
@@ -279,6 +327,53 @@ class UnreachedMembersTest {
 
         String signature() {
             return this.name + this.desc;
+        }
+    }
+
+    private record OffLineCompat(List<String> sources) {
+        static OffLineCompat read() throws IOException {
+            String version = requiredProperty(MINECRAFT_VERSION_PROPERTY);
+            List<String> sources = new ArrayList<>();
+            try (Stream<Path> folders = Files.list(Path.of(requiredProperty(REPO_ROOT_PROPERTY), COMPAT_FOLDER))) {
+                for (Path folder : folders.toList()) {
+                    if (!isServing(folder.resolve(COMPAT_LINES), version)) {
+                        sources.addAll(sourcesOf(folder));
+                    }
+                }
+            }
+            return new OffLineCompat(sources);
+        }
+
+        private static boolean isServing(Path lines, String version) throws IOException {
+            if (!Files.isRegularFile(lines)) {
+                return true;
+            }
+            Properties properties = new Properties();
+            try (Reader reader = Files.newBufferedReader(lines)) {
+                properties.load(reader);
+            }
+            String until = properties.getProperty(UNTIL_KEY);
+            return compareVersions(properties.getProperty(FROM_KEY), version) <= 0
+                    && (until == null || compareVersions(version, until) <= 0);
+        }
+
+        private static List<String> sourcesOf(Path folder) throws IOException {
+            List<String> sources = new ArrayList<>();
+            for (Path source : filesEndingIn(folder, JAVA_SUFFIX)) {
+                sources.add(Files.readString(source, StandardCharsets.UTF_8));
+            }
+            return sources;
+        }
+
+        boolean isCalling(MethodRef member) {
+            String topLevel = topLevelOf(member.owner());
+            String type = topLevel.substring(topLevel.lastIndexOf('/') + 1);
+            if (member.name().equals(CONSTRUCTOR)) {
+                return this.sources.stream().anyMatch(source -> source.contains(NEW_CALL + type + CALL_OPEN)
+                        || (source.contains(EXTENDS + type) && source.contains(SUPER_CALL)));
+            }
+            String call = member.name() + CALL_OPEN;
+            return this.sources.stream().anyMatch(source -> source.contains(type) && source.contains(call));
         }
     }
 

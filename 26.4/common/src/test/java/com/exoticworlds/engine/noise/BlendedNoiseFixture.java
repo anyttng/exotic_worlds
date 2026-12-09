@@ -16,9 +16,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -78,6 +80,8 @@ final class BlendedNoiseFixture {
 
     private static DensityFunction.CompileContext contextOf(Replica replica) {
         return new DensityFunction.CompileContext() {
+            private final Upscaler.Cache upscalerCache = new Upscaler.Cache();
+
             @Override
             public Noise createNoiseSampler(Holder<NormalNoise> parameters) {
                 throw new UnsupportedOperationException(UNUSED_BY_BLENDED_NOISE);
@@ -91,6 +95,16 @@ final class BlendedNoiseFixture {
             @Override
             @Deprecated
             public RandomSource createEndIslandRandom() {
+                throw new UnsupportedOperationException(UNUSED_BY_BLENDED_NOISE);
+            }
+
+            @Override
+            public Upscaler.Cache upscalerCache() {
+                return this.upscalerCache;
+            }
+
+            @Override
+            public VerticalAnchor.Context verticalAnchors() {
                 throw new UnsupportedOperationException(UNUSED_BY_BLENDED_NOISE);
             }
         };

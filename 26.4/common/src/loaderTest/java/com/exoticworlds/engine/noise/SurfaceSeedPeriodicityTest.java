@@ -86,7 +86,7 @@ class SurfaceSeedPeriodicityTest {
     }
 
     private static MaterialSystem surfaceFor(WorldFold fold) {
-        return ClimateScanFixture.randomState(settings, fold, SEED).surfaceSystem();
+        return ClimateScanFixture.randomState(settings, fold, SEED).materialSystem();
     }
 
     private static int depthBlocks(MaterialSystem surface, WorldFold fold, int blockX, int blockZ) {

@@ -29,11 +29,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -56,7 +55,6 @@ class NetherColumnProbeTest {
     private static NoiseGeneratorSettings netherSettings;
     private static NoiseBasedChunkGenerator generator;
     private static LevelHeightAccessor heightAccessor;
-    private static BlockState defaultBlock;
 
     private record Gate(String size, String path, double control, double folded) {
     }
@@ -77,7 +75,6 @@ class NetherColumnProbeTest {
                 settingsHolder);
         NoiseSettings noiseSettings = netherSettings.noiseSettings();
         heightAccessor = LevelHeightAccessor.create(noiseSettings.minY(), noiseSettings.height());
-        defaultBlock = netherSettings.defaultBlock();
     }
 
     private record WorldSize(String name, int xChunks, int zChunks) {
@@ -141,11 +138,11 @@ class NetherColumnProbeTest {
             double densityFoldedTop1Sum = 0.0;
             for (int s = 0; s < SEEDS; s++) {
                 long seed = SEED_BASE + s * SEED_STEP;
-                RandomState controlState = RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed,
+                RandomState controlState = RandomState.createForTesting(holders.lookupOrThrow(Registries.NOISE), seed,
                         netherSettings);
                 RandomState foldedState = GenerationFoldContext.withRouterBuild(fold, LevelStem.NETHER,
                         List.copyOf(StartupRegistrations.noiseFeaturesFor(fold.getOptions())),
-                        () -> RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed, netherSettings));
+                        () -> RandomState.createForTesting(holders.lookupOrThrow(Registries.NOISE), seed, netherSettings));
                 int windowX = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
                 int windowZ = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
 
@@ -293,7 +290,7 @@ class NetherColumnProbeTest {
         int minY = heightAccessor.getMinY();
         boolean[] solid = new boolean[heightAccessor.getHeight()];
         for (int i = 0; i < solid.length; i++) {
-            solid[i] = column.getBlock(minY + i) == defaultBlock;
+            solid[i] = column.isSolid(minY + i);
         }
 
         return solid;

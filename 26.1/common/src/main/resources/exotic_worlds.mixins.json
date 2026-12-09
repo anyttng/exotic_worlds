@@ -217,7 +217,7 @@
     "PlayerMixin",
     "PoiDistanceTrackerMixin",
     "PoiManagerMixin",
-    "PointedDripstoneBlockMixin",
+    "DripParticleOffsetMixin",
     "PortalForcerMixin",
     "PotentialCalculatorMixin",
     "PrepareRamNearestTargetMixin",

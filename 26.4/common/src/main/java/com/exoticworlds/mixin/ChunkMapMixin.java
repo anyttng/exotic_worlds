@@ -165,15 +165,16 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
 
     @WrapOperation(
             method = "applyStep",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/StaticCache2D;get(II)Ljava/lang/Object;"))
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/util/StaticCache2D;get(Lnet/minecraft/world/level/ChunkPos;)Ljava/lang/Object;"))
     private Object exotic_worlds$stepRunsOnItsOwnHolder(
             StaticCache2D<GenerationChunkHolder> cache,
-            int chunkX,
-            int chunkZ,
+            ChunkPos chunkPos,
             Operation<Object> original,
             @Local(argsOnly = true) GenerationChunkHolder chunkHolder) {
         if (WorldLoopAttachments.getWrappedFold(this.level) == null) {
-            return original.call(cache, chunkX, chunkZ);
+            return original.call(cache, chunkPos);
         }
 
         return chunkHolder;

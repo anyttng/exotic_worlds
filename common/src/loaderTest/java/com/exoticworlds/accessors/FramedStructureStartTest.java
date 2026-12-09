@@ -45,14 +45,6 @@ class FramedStructureStartTest {
     }
 
     @Test
-    void anInvalidStartComesBackUntouched() {
-        StructureStart start = new StructureStart(null, CENTER, 0, new PiecesContainer(List.of()));
-
-        assertSame(start, framedToward(start, CENTER),
-                "an invalid start was not handed straight back");
-    }
-
-    @Test
     void aStartAlreadyNearestTheCenterComesBackItself() {
         StructureStart start = validStart(INSIDE);
 

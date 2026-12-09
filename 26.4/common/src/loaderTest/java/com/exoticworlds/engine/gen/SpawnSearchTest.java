@@ -150,6 +150,6 @@ class SpawnSearchTest {
     private static RandomState randomState(NoiseBasedChunkGenerator generator) {
         return GenerationFoldContext.withRouterBuild(GeneratorShapes.getFold(generator), LevelStem.OVERWORLD,
                 List.of(),
-                () -> RandomState.create(holders.lookupOrThrow(Registries.NOISE), SEED, overworldSettings.value()));
+                () -> RandomState.createForTesting(holders.lookupOrThrow(Registries.NOISE), SEED, overworldSettings.value()));
     }
 }

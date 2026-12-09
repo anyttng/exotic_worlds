@@ -63,7 +63,7 @@ class PacketTranslatorEntityTest {
     @Test
     void entityPositionSyncTranslatesTheAbsolutePosition() {
         ClientboundEntityPositionSyncPacket packet = new ClientboundEntityPositionSyncPacket(
-                7, PositionPath.of(new Vec3(SERVER_X, 70.0, SERVER_Z)), 30.0F, 10.0F, true);
+                7, PositionPath.of(new Vec3(SERVER_X, 70.0, SERVER_Z)), 30.0F, 10.0F, 30.0F, true);
 
         ClientboundEntityPositionSyncPacket translated =
                 (ClientboundEntityPositionSyncPacket) PacketTranslator.toClient(packet, context());
@@ -71,6 +71,7 @@ class PacketTranslatorEntityTest {
         assertEquals(PositionPath.of(new Vec3(CLIENT_X, 70.0, CLIENT_Z)), translated.position());
         assertEquals(30.0F, translated.yRot());
         assertEquals(10.0F, translated.xRot());
+        assertEquals(30.0F, translated.yHeadRot());
         assertTrue(translated.onGround());
     }
 
@@ -79,7 +80,7 @@ class PacketTranslatorEntityTest {
         ClientboundEntityPositionSyncPacket packet = new ClientboundEntityPositionSyncPacket(7, PositionPath.stepped(List.of(
                 new PositionStep(new Vec3(511.75, 70.0, SERVER_Z), 1),
                 new PositionStep(new Vec3(-511.5, 70.0, SERVER_Z), 2),
-                new PositionStep(new Vec3(-510.25, 70.0, SERVER_Z), 1))), 0.0F, 0.0F, false);
+                new PositionStep(new Vec3(-510.25, 70.0, SERVER_Z), 1)), true), 0.0F, 0.0F, 0.0F, false);
 
         ClientboundEntityPositionSyncPacket translated =
                 (ClientboundEntityPositionSyncPacket) PacketTranslator.toClient(packet, context());
@@ -87,7 +88,7 @@ class PacketTranslatorEntityTest {
         assertEquals(PositionPath.stepped(List.of(
                 new PositionStep(new Vec3(511.75, 70.0, CLIENT_Z), 1),
                 new PositionStep(new Vec3(512.5, 70.0, CLIENT_Z), 2),
-                new PositionStep(new Vec3(513.75, 70.0, CLIENT_Z), 1))), translated.position());
+                new PositionStep(new Vec3(513.75, 70.0, CLIENT_Z), 1)), true), translated.position());
     }
 
     @Test

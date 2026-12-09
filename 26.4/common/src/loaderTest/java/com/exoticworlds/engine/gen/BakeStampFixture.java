@@ -1,10 +1,10 @@
 package com.exoticworlds.engine.gen;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -36,21 +36,20 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldDimensions;
@@ -195,7 +194,7 @@ final class BakeStampFixture {
 
         @Override
         public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState,
-                StructureManager structureManager, BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion,
+                StructureManager structureManager, @Nullable WorldGenRegion carverBiomeRegion,
                 Set<Holder<Biome>> possibleBiomes) {
             throw new UnsupportedOperationException(UNUSED_IN_THIS_HARNESS);
         }
@@ -211,7 +210,7 @@ final class BakeStampFixture {
         }
 
         @Override
-        public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor,
+        public int getFirstFreeHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor,
                 RandomState randomState) {
             return MIN_Y;
         }
@@ -222,7 +221,7 @@ final class BakeStampFixture {
         }
 
         @Override
-        public void addDebugScreenInfo(List<String> result, RandomState randomState, BlockPos feetPos,
+        public void addDebugScreenInfo(BiConsumer<String, String> addFact, RandomState randomState, BlockPos feetPos,
                 SamplerContext samplerContext) {
         }
     }
@@ -239,7 +238,7 @@ final class BakeStampFixture {
         }
 
         @Override
-        public BiomeResolver createResolver(Climate.Sampler sampler) {
+        public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
             throw new UnsupportedOperationException(UNUSED_IN_THIS_HARNESS);
         }
     }

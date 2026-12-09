@@ -20,10 +20,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctionCompiler;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -32,6 +34,7 @@ public final class DensityFunctionFixture {
 
     private static final int WORLD_HEIGHT_BLOCKS = 384;
     private static final int LOWEST_Y = -64;
+    private static final int SEA_LEVEL = 63;
 
     private static final int FIRST_OCTAVE = -6;
 
@@ -56,6 +59,11 @@ public final class DensityFunctionFixture {
     public static final List<WorldFold> WORLDS = List.of(SQUARE, RECTANGULAR);
 
     private static final DensityFunction.CompileContext SEEDED = new DensityFunction.CompileContext() {
+        private final Upscaler.Cache upscalerCache = new Upscaler.Cache();
+
+        private final VerticalAnchor.Context verticalAnchors =
+                new VerticalAnchor.Context(LOWEST_Y, WORLD_HEIGHT_BLOCKS, SEA_LEVEL);
+
         @Override
         public Noise createNoiseSampler(Holder<NormalNoise> parameters) {
             return parameters.value().create(new LegacyRandomSource(SEED));
@@ -71,6 +79,16 @@ public final class DensityFunctionFixture {
         @SuppressWarnings("InlineMeSuggester")
         public RandomSource createEndIslandRandom() {
             return new LegacyRandomSource(SEED);
+        }
+
+        @Override
+        public Upscaler.Cache upscalerCache() {
+            return this.upscalerCache;
+        }
+
+        @Override
+        public VerticalAnchor.Context verticalAnchors() {
+            return this.verticalAnchors;
         }
     };
 
@@ -128,6 +146,16 @@ public final class DensityFunctionFixture {
         @SuppressWarnings({"InlineMeSuggester", "deprecation"})
         public RandomSource createEndIslandRandom() {
             return SEEDED.createEndIslandRandom();
+        }
+
+        @Override
+        public Upscaler.Cache upscalerCache() {
+            return SEEDED.upscalerCache();
+        }
+
+        @Override
+        public VerticalAnchor.Context verticalAnchors() {
+            return SEEDED.verticalAnchors();
         }
 
         @Override

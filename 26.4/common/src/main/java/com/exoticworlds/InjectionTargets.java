@@ -14,6 +14,11 @@ public final class InjectionTargets {
     public static final String BIOME_SOURCE_GET_NOISE_BIOME =
             "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;";
 
+    public static final String BLOCK_ENTITY_LOAD_STATIC =
+            "Lnet/minecraft/world/level/block/entity/BlockEntity;loadStatic(Lnet/minecraft/core/BlockPos;"
+                    + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;"
+                    + "Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/world/level/block/entity/BlockEntity;";
+
     public static final String BLOCK_POS_AS_LONG = "Lnet/minecraft/core/BlockPos;asLong()J";
 
     public static final String BLOCK_POS_CLOSER_THAN =
@@ -84,7 +89,14 @@ public final class InjectionTargets {
     public static final String DISTANCE_PREDICATE_MATCHES =
             "Lnet/minecraft/advancements/predicates/DistancePredicate;matches(DDDDDD)Z";
 
-    public static final String ENDERMAN = "net.minecraft.world.entity.monster.Enderman";
+    public static final String DRIP_PARTICLE_BLOCK = "net.minecraft.world.level.block.SpeleothemBlock";
+
+    public static final String DRIP_PARTICLE_SPAWN =
+            "spawnDripParticle(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;"
+                    + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;"
+                    + "Lnet/minecraft/world/level/material/Fluid;)V";
+
+    public static final String ENDERMAN ="net.minecraft.world.entity.monster.Enderman";
 
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
@@ -122,7 +134,10 @@ public final class InjectionTargets {
             "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)"
                     + "Lnet/minecraft/world/level/block/state/BlockState;";
 
-    public static final String LIVING_ENTITY_GET_X = "Lnet/minecraft/world/entity/LivingEntity;getX()D";
+    public static final String LIVING_ENTITY_CHECK_FALL_DAMAGE =
+            "checkFallDamage(ZLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V";
+
+    public static final String LIVING_ENTITY_GET_X ="Lnet/minecraft/world/entity/LivingEntity;getX()D";
 
     public static final String LIVING_ENTITY_GET_Z = "Lnet/minecraft/world/entity/LivingEntity;getZ()D";
 
@@ -131,6 +146,8 @@ public final class InjectionTargets {
     public static final String LOCATE_HIDING_PLACE_CREATE_LAMBDA = "lambda$create$5";
 
     public static final String LOCATE_HIDING_PLACE_CREATE_SECOND_LAMBDA = "lambda$create$10";
+
+    public static final String LOOK_CONTROL = "net.minecraft.world.entity.ai.control.StandardLookControl";
 
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
@@ -194,6 +211,11 @@ public final class InjectionTargets {
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
 
+    public static final String SERIALIZABLE_CHUNK_DATA_UNPACK_STRUCTURE_REFERENCES =
+            "Lnet/minecraft/world/level/chunk/storage/SerializableChunkData;unpackStructureReferences("
+                    + "Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/level/ChunkPos;"
+                    + "Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Map;";
+
     public static final String SERVER_CHUNK_CACHE_TICK_CHUNKS = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;)V";
 
     public static final String SERVER_GAME_PACKET_LISTENER_CLAMP_HORIZONTAL =
@@ -243,7 +265,7 @@ public final class InjectionTargets {
 
     public static final String TAG_VALUE_INPUT_CREATE =
             "Lnet/minecraft/world/level/storage/TagValueInput;create(Lnet/minecraft/util/ProblemReporter;"
-                    + "Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)"
+                    + "Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/nbt/CompoundTag;)"
                     + "Lnet/minecraft/world/level/storage/ValueInput;";
 
     public static final String THROWN_TRIDENT = "net.minecraft.world.entity.projectile.arrow.ThrownTrident";

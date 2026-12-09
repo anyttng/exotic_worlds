@@ -213,11 +213,12 @@ class ClientboundPacketRewritersEntityTurnTest {
     @Test
     void anEntitySyncedAtAQuarterTurnSeatCarriesItsYawTurned() {
         ClientboundEntityPositionSyncPacket seated = ClientboundPacketRewriters.entityPositionSync(
-                new ClientboundEntityPositionSyncPacket(ENTITY_ID, PositionPath.of(SERVER_POSITION), YAW, PITCH, true),
+                new ClientboundEntityPositionSyncPacket(ENTITY_ID, PositionPath.of(SERVER_POSITION), YAW, PITCH, YAW, true),
                 turned(Pig.class));
 
         assertEquals(SEAT_POSITION, seated.position().endPosition());
         assertEquals(YAW + QUARTER_TURN, seated.yRot());
+        assertEquals(YAW + QUARTER_TURN, seated.yHeadRot());
         assertEquals(PITCH, seated.xRot());
     }
 
@@ -251,14 +252,14 @@ class ClientboundPacketRewritersEntityTurnTest {
     void aSteppedRelativeMoveSentToAQuarterTurnSeatIsTurnedStepByStep() {
         VecDelta stepped = new VecDelta.Stepped(List.of(
                 new VecDelta.Stepped.DeltaStep((short) 100, (short) 7, (short) 300, 1),
-                new VecDelta.Stepped.DeltaStep((short) -5, (short) 0, (short) 9, 2)));
+                new VecDelta.Stepped.DeltaStep((short) -5, (short) 0, (short) 9, 2)), true);
 
         ClientboundMoveEntityPacket seated = (ClientboundMoveEntityPacket) EntityPacketTurns.moveEntity(
                 new ClientboundMoveEntityPacket.Pos(ENTITY_ID, stepped, false), turned(Pig.class));
 
         assertEquals(new VecDelta.Stepped(List.of(
                 new VecDelta.Stepped.DeltaStep((short) -300, (short) 7, (short) 100, 1),
-                new VecDelta.Stepped.DeltaStep((short) -9, (short) 0, (short) -5, 2))), seated.getPositionDelta());
+                new VecDelta.Stepped.DeltaStep((short) -9, (short) 0, (short) -5, 2)), true), seated.getPositionDelta());
     }
 
     @Test

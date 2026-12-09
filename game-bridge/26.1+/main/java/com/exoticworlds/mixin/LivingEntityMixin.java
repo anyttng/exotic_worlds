@@ -24,10 +24,6 @@ import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    @Unique
-    private static final String CHECK_FALL_DAMAGE =
-            "checkFallDamage(DZLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V";
-
     @ModifyVariable(method = "startSleeping", at = @At("HEAD"), argsOnly = true)
     private BlockPos exotic_worlds$wrapBedPosition(BlockPos bedPosition) {
         return WorldLoopAttachments.getFold(((LivingEntity) (Object) this).level()).fold(bedPosition);
@@ -55,18 +51,22 @@ public class LivingEntityMixin {
         return SeamSteering.nearestCopy((LivingEntity) (Object) this, to);
     }
 
-    @ModifyExpressionValue(method = CHECK_FALL_DAMAGE, at = @At(value = "INVOKE", target = InjectionTargets.LIVING_ENTITY_GET_X))
+    @ModifyExpressionValue(
+            method = InjectionTargets.LIVING_ENTITY_CHECK_FALL_DAMAGE,
+            at = @At(value = "INVOKE", target = InjectionTargets.LIVING_ENTITY_GET_X))
     private double exotic_worlds$landingXNearBlock(double x, @Local(argsOnly = true) BlockPos pos) {
         return exotic_worlds$nearestLandingCoordinate(Direction.Axis.X, x, pos);
     }
 
-    @ModifyExpressionValue(method = CHECK_FALL_DAMAGE, at = @At(value = "INVOKE", target = InjectionTargets.LIVING_ENTITY_GET_Z))
+    @ModifyExpressionValue(
+            method = InjectionTargets.LIVING_ENTITY_CHECK_FALL_DAMAGE,
+            at = @At(value = "INVOKE", target = InjectionTargets.LIVING_ENTITY_GET_Z))
     private double exotic_worlds$landingZNearBlock(double z, @Local(argsOnly = true) BlockPos pos) {
         return exotic_worlds$nearestLandingCoordinate(Direction.Axis.Z, z, pos);
     }
 
     @ModifyExpressionValue(
-            method = CHECK_FALL_DAMAGE,
+            method = InjectionTargets.LIVING_ENTITY_CHECK_FALL_DAMAGE,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;blockPosition()Lnet/minecraft/core/BlockPos;"))
     private BlockPos exotic_worlds$landingBlockNearBlock(BlockPos entityPos, @Local(argsOnly = true) BlockPos pos) {
         WorldFold fold = ((FoldSource) this).exotic_worlds$getWrappedFold();

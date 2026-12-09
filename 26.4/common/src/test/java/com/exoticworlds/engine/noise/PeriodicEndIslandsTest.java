@@ -28,11 +28,13 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DistanceMetric;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.densityfunction.generator.EndIslandFunction;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
@@ -75,6 +77,16 @@ class PeriodicEndIslandsTest {
         @Deprecated
         public RandomSource createEndIslandRandom() {
             return new LegacyRandomSource(SEED);
+        }
+
+        @Override
+        public Upscaler.Cache upscalerCache() {
+            throw new UnsupportedOperationException(ONLY_THE_END_ISLAND_RANDOM);
+        }
+
+        @Override
+        public VerticalAnchor.Context verticalAnchors() {
+            throw new UnsupportedOperationException(ONLY_THE_END_ISLAND_RANDOM);
         }
     };
 

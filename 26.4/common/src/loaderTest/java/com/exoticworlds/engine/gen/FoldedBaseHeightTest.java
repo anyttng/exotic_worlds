@@ -76,8 +76,8 @@ class FoldedBaseHeightTest {
         RandomState unfolded = unfoldedState(SEED_A);
         int differing = 0;
         for (int[] column : COLUMNS) {
-            int here = shared.getBaseHeight(column[0], column[1], TYPE, heightAccessor, unfolded);
-            int lapAway = shared.getBaseHeight(column[0] + LAP_BLOCKS, column[1], TYPE, heightAccessor, unfolded);
+            int here = shared.getFirstFreeHeight(column[0], column[1], TYPE, heightAccessor, unfolded);
+            int lapAway = shared.getFirstFreeHeight(column[0] + LAP_BLOCKS, column[1], TYPE, heightAccessor, unfolded);
 
             assertEquals(freshHeight(column[0], column[1], unfoldedState(SEED_A)), here,
                     "column " + column[0] + ", " + column[1]);
@@ -99,8 +99,8 @@ class FoldedBaseHeightTest {
         int differing = 0;
         for (int i = 0; i < COLUMNS.size(); i++) {
             int[] column = COLUMNS.get(i);
-            int firstHeight = shared.getBaseHeight(column[0], column[1], TYPE, heightAccessor, first);
-            int secondHeight = shared.getBaseHeight(column[0], column[1], TYPE, heightAccessor, second);
+            int firstHeight = shared.getFirstFreeHeight(column[0], column[1], TYPE, heightAccessor, first);
+            int secondHeight = shared.getFirstFreeHeight(column[0], column[1], TYPE, heightAccessor, second);
 
             assertEquals(firstExpected[i], firstHeight, "seed " + readFirst + " at " + column[0] + ", " + column[1]);
             assertEquals(secondExpected[i], secondHeight, "seed " + readSecond + " at " + column[0] + ", " + column[1]);
@@ -115,14 +115,14 @@ class FoldedBaseHeightTest {
         RandomState state = foldedState(fresh, seed);
         int[] heights = new int[COLUMNS.size()];
         for (int i = 0; i < COLUMNS.size(); i++) {
-            heights[i] = fresh.getBaseHeight(COLUMNS.get(i)[0], COLUMNS.get(i)[1], TYPE, heightAccessor, state);
+            heights[i] = fresh.getFirstFreeHeight(COLUMNS.get(i)[0], COLUMNS.get(i)[1], TYPE, heightAccessor, state);
         }
 
         return heights;
     }
 
     private static int freshHeight(int x, int z, RandomState state) {
-        return generator().getBaseHeight(x, z, TYPE, heightAccessor, state);
+        return generator().getFirstFreeHeight(x, z, TYPE, heightAccessor, state);
     }
 
     private static NoiseBasedChunkGenerator generator() {
@@ -136,10 +136,10 @@ class FoldedBaseHeightTest {
     private static RandomState foldedState(NoiseBasedChunkGenerator generator, long seed) {
         return GenerationFoldContext.withRouterBuild(GeneratorShapes.getFold(generator), LevelStem.OVERWORLD,
                 List.of(),
-                () -> RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed, overworldSettings.value()));
+                () -> RandomState.createForTesting(holders.lookupOrThrow(Registries.NOISE), seed, overworldSettings.value()));
     }
 
     private static RandomState unfoldedState(long seed) {
-        return RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed, overworldSettings.value());
+        return RandomState.createForTesting(holders.lookupOrThrow(Registries.NOISE), seed, overworldSettings.value());
     }
 }

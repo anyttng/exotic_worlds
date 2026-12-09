@@ -211,7 +211,7 @@
     "PlayerMixin",
     "PoiDistanceTrackerMixin",
     "PoiManagerMixin",
-    "PointedDripstoneBlockMixin",
+    "DripParticleOffsetMixin",
     "PortalForcerMixin",
     "PotentSulfurBlockEntityMixin",
     "PotentialCalculatorMixin",
@@ -317,6 +317,7 @@
     "WorldBorderCommandMixin",
     "WorldBorderMixin",
     "WorldDimensionsMixin",
+    "WorldGenRegionAnyHeightMixin",
     "WorldGenRegionMixin",
     "WorldGenRegionWriteZoneMixin"
   ],

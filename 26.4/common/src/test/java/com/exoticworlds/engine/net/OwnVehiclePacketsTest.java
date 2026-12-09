@@ -53,7 +53,7 @@ class OwnVehiclePacketsTest {
     @Test
     void theOwnVehiclesSyncReachesTheClientSeatedInItsLappedCopy() {
         ClientboundEntityPositionSyncPacket sync = ClientboundPacketRewriters.entityPositionSync(
-                new ClientboundEntityPositionSyncPacket(VEHICLE_ID, PositionPath.of(VEHICLE), 0.0F, 0.0F, true),
+                new ClientboundEntityPositionSyncPacket(VEHICLE_ID, PositionPath.of(VEHICLE), 0.0F, 0.0F, 0.0F, true),
                 contextRidingTheVehicle());
 
         assertEquals(VEHICLE_ID, sync.id());

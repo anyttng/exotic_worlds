@@ -10,18 +10,24 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.client.gui.components.debug.DebugEntryChunkGeneration;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(DebugEntryChunkGeneration.class)
 public class DebugEntryChunkGenerationMixin {
-    @WrapMethod(method = "update")
-    private void exotic_worlds$sampleThisWorldsField(@Nullable LevelChunk serverChunk, BlockPos feetPos,
-            ServerLevel serverLevel, Operation<Void> original) {
+    @WrapMethod(method = "display")
+    private void exotic_worlds$sampleThisWorldsField(DebugScreenDisplayer displayer, @Nullable Level serverOrClientLevel,
+            @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk, Operation<Void> original) {
+        if (!(serverOrClientLevel instanceof ServerLevel serverLevel)) {
+            original.call(displayer, serverOrClientLevel, clientChunk, serverChunk);
+            return;
+        }
+
         WorldFold fold = WorldLoopAttachments.getFold(serverLevel);
         try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
-            original.call(serverChunk, feetPos, serverLevel);
+            original.call(displayer, serverOrClientLevel, clientChunk, serverChunk);
         }
     }
 }

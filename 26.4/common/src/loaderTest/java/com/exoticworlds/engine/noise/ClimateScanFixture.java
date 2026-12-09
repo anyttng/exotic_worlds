@@ -138,7 +138,7 @@ public final class ClimateScanFixture {
     public static RandomState randomState(NoiseGeneratorSettings settings, WorldFold fold, long seed,
             ResourceKey<LevelStem> dimension, List<GenerationFeature> features) {
         return GenerationFoldContext.withRouterBuild(fold.isWrapped() ? fold : null, dimension, features,
-                () -> RandomState.create(noises, seed, settings));
+                () -> RandomState.createForTesting(noises, seed, settings));
     }
 
     private ClimateScanFixture() {

@@ -115,6 +115,21 @@ final class LapTwinRegion extends WorldGenRegion {
     }
 
     @Override
+    public boolean anyHeightMatches(Heightmap.Types type, int minX, int minZ, int maxX, int maxZ, int requiredMinY,
+            int requiredMaxY) {
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                int height = this.grid.getHeight(type, x, z);
+                if (height >= requiredMinY && height <= requiredMaxY) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    @Override
     public Holder<Biome> getBiome(int x, int y, int z) {
         ChunkAccess chunk = this.grid.getChunkAt(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
         return chunk != null ? chunk.getBiome(x, y, z) : this.level.getUncachedBiome(x, y, z);

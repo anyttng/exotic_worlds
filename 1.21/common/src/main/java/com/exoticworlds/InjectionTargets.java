@@ -179,6 +179,8 @@ public final class InjectionTargets {
 
     public static final String LOCATE_HIDING_PLACE_CREATE_SECOND_LAMBDA = "*";
 
+    public static final String LOOK_CONTROL = "net.minecraft.world.entity.ai.control.LookControl";
+
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
 

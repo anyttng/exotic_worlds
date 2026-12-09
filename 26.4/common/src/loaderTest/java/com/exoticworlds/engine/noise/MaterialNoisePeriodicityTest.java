@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,10 +22,10 @@ import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySamplerSet;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
@@ -72,8 +71,7 @@ class MaterialNoisePeriodicityTest {
         updateY = accessible(MaterialRuleContext.class.getDeclaredMethod(UPDATE_Y,
                 int.class, int.class, int.class, int.class));
         ruleContext = MaterialRuleContext.class.getDeclaredConstructor(MaterialSystem.class, RandomState.class,
-                DensityVolume.class, DensitySamplerSet.class, Function.class, WorldGenerationContext.class,
-                Set.class);
+                DensityVolume.class, DensitySamplerSet.class, BiomeResolver.class, Set.class);
         ruleContext.setAccessible(true);
     }
 
@@ -100,7 +98,7 @@ class MaterialNoisePeriodicityTest {
     private static void assertPeriodic(String name, Read read) {
         for (WorldFold fold : WORLDS) {
             RandomState state = ClimateScanFixture.randomState(settings, fold, SEED);
-            MaterialSystem surface = state.surfaceSystem();
+            MaterialSystem surface = state.materialSystem();
             int widthX = fold.getBlockDomain(Direction.Axis.X).domainLength;
             int widthZ = fold.getBlockDomain(Direction.Axis.Z).domainLength;
             Random random = new Random(SEED);
@@ -128,7 +126,7 @@ class MaterialNoisePeriodicityTest {
             boolean is3d, int blockX, int blockZ) {
         try {
             MaterialRuleContext context = ruleContext.newInstance(surface, state,
-                    new DensityVolume(1, 1, 1, blockX, BAND_Y, blockZ), null, null, null, null);
+                    new DensityVolume(1, 1, 1, blockX, BAND_Y, blockZ), null, null, null);
             updateXZ.invoke(context, blockX, blockZ, NO_GRADIENT, NO_GRADIENT);
             updateY.invoke(context, NO_STONE_DEPTH_BLOCKS, NO_STONE_DEPTH_BLOCKS, NO_WATER, BAND_Y);
             DoubleSupplier sampler = context.getNoiseSampler(noise, is3d);

@@ -214,7 +214,7 @@
     "PlayerMixin",
     "PoiDistanceTrackerMixin",
     "PoiManagerMixin",
-    "PointedDripstoneBlockMixin",
+    "DripParticleOffsetMixin",
     "PortalForcerMixin",
     "PotentSulfurBlockEntityMixin",
     "PotentialCalculatorMixin",

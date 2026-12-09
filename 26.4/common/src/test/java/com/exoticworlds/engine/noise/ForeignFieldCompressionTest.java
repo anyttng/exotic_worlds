@@ -32,8 +32,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.generator.NoiseFunction;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -66,7 +68,11 @@ class ForeignFieldCompressionTest {
 
     private static final double FACTOR_TOLERANCE = 1.0E-9;
 
+    private static final String NO_VERTICAL_ANCHORS = "a climate field compiles without vertical anchors";
+
     private static final DensityFunction.CompileContext SEEDED = new DensityFunction.CompileContext() {
+        private final Upscaler.Cache upscalerCache = new Upscaler.Cache();
+
         @Override
         public Noise createNoiseSampler(Holder<NormalNoise> parameters) {
             return parameters.value().create(new LegacyRandomSource(SEED));
@@ -81,6 +87,16 @@ class ForeignFieldCompressionTest {
         @Deprecated
         public RandomSource createEndIslandRandom() {
             return new LegacyRandomSource(SEED);
+        }
+
+        @Override
+        public Upscaler.Cache upscalerCache() {
+            return this.upscalerCache;
+        }
+
+        @Override
+        public VerticalAnchor.Context verticalAnchors() {
+            throw new UnsupportedOperationException(NO_VERTICAL_ANCHORS);
         }
     };
 

@@ -95,7 +95,7 @@ class TerrainCeilingTest {
                 found++;
             }
 
-            if (node instanceof DensityFunctions.HolderHolder(Holder<DensityFunction> holder) && !holder.isBound()) {
+            if (node instanceof DensityFunctions.HolderHolder reference && !reference.function().isBound()) {
                 continue;
             }
 
