@@ -24,7 +24,7 @@ public class C2meMixinPlugin extends ModPresenceGatePlugin {
             .build();
 
     public C2meMixinPlugin() {
-        super(Stream.of(List.of(C2meChunkSystem.GATE, C2meLightingLock.GATE, C2meNoTickVd.GATE),
+        super(Stream.of(List.of(C2meChunkSystem.GATE, C2meNoTickVd.GATE),
                 C2meGenerationGates.GATES, List.of(AQUIFER_GATE, C2meNativeNoise.GATE)).flatMap(List::stream)
                 .toArray(ModPresence[]::new));
     }

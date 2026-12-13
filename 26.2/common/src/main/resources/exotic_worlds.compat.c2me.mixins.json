@@ -18,7 +18,6 @@
     "NormalNoiseValueMixin",
     "PerlinNoiseMixin",
     "PlayerNoTickLoaderMixin",
-    "SchedulingUtilLockMixin",
     "SchedulingManagerMixin",
     "ServerAccessibleChunkSendingMixin",
     "ServerBlockTickingMixin",
