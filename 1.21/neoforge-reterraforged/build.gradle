@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-ext.foreignModTestPackages = ['com.exoticworlds.compat.reterraforged', 'com.exoticworlds.compat.terraforged']
+ext.foreignModTestPackages = ['com.exoticworlds.compat.reterraforged', 'com.exoticworlds.compat.worldgen.terraforged']
 
 apply from: rootProject.file('../neoforge-mod-tests.gradle')
 

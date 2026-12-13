@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-import com.exoticworlds.compat.terraforged.SiteLattice;
+import com.exoticworlds.compat.worldgen.terraforged.SiteLattice;
 
 import net.minecraft.core.Direction;
 import com.pandaismyname1.ultraterraforged.world.worldgen.landform.BlueHoles;

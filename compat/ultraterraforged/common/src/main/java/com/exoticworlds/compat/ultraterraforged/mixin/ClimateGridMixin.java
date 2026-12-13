@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.exoticworlds.compat.terraforged.SiteLattice;
+import com.exoticworlds.compat.worldgen.terraforged.SiteLattice;
 
 import net.minecraft.core.Direction;
 import com.pandaismyname1.ultraterraforged.world.worldgen.heightmap.Heightmap;

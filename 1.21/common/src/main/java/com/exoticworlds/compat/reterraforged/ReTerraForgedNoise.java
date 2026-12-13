@@ -1,6 +1,6 @@
 package com.exoticworlds.compat.reterraforged;
 
-import com.exoticworlds.compat.terraforged.TerraForgedNoise;
+import com.exoticworlds.compat.worldgen.terraforged.TerraForgedNoise;
 
 import raccoonman.reterraforged.world.worldgen.noise.function.Interpolation;
 import raccoonman.reterraforged.world.worldgen.noise.module.Perlin2;

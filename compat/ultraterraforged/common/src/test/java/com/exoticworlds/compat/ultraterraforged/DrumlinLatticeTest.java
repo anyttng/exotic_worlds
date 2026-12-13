@@ -9,8 +9,8 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.compat.terraforged.LapWave;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.LapWave;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.WorldLoopSizes;
 

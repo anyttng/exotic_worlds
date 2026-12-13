@@ -5,8 +5,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.exoticworlds.compat.terraforged.RtfEntry;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RtfEntry;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.compat.ultraterraforged.UltraTerraForgedInjectionTargets;
 import com.exoticworlds.compat.ultraterraforged.UltraTerraForgedLineInjectionTargets;
 import com.exoticworlds.core.fold.WorldFold;

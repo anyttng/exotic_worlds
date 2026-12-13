@@ -2,7 +2,7 @@ package com.exoticworlds.compat.ultraterraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.terraforged.SiteLattice;
+import com.exoticworlds.compat.worldgen.terraforged.SiteLattice;
 
 public final class SiteSeats {
     public static SiteLattice.@Nullable Seat seat(float spacing, int cellX, int cellZ, float x, float z, int pointX,

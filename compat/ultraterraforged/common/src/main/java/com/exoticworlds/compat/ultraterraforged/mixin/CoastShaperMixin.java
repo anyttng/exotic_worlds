@@ -14,8 +14,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.exoticworlds.compat.terraforged.RtfLap;
-import com.exoticworlds.compat.terraforged.SiteLattice;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.SiteLattice;
 import com.exoticworlds.compat.ultraterraforged.SiteSeats;
 import com.exoticworlds.compat.ultraterraforged.UltraTerraForgedInjectionTargets;
 

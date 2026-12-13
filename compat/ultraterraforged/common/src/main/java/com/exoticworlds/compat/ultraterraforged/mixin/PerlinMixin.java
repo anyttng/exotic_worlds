@@ -13,8 +13,8 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import com.exoticworlds.compat.terraforged.LapOctaves;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.LapOctaves;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.compat.ultraterraforged.UltraTerraForgedInjectionTargets;
 
 import com.pandaismyname1.ultraterraforged.world.worldgen.noise.function.Interpolation;

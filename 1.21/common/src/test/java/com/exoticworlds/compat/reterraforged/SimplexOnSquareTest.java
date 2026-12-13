@@ -6,7 +6,7 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.compat.terraforged.SimplexOnSquare;
+import com.exoticworlds.compat.worldgen.terraforged.SimplexOnSquare;
 
 import raccoonman.reterraforged.world.worldgen.noise.module.Simplex;
 import raccoonman.reterraforged.world.worldgen.noise.module.Simplex2;
