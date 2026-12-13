@@ -61,4 +61,7 @@ config="exotic_worlds.shape.mixins.json"
 config="exotic_worlds.migration.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.sodium.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.neoforge.mixins.json"
