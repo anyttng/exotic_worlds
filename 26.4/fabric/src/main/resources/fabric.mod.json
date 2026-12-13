@@ -26,7 +26,8 @@
     "exotic_worlds.shape.mixins.json",
     "exotic_worlds.migration.mixins.json",
     "exotic_worlds.fabric.mixins.json",
-    "exotic_worlds.compat.sodium.mixins.json"
+    "exotic_worlds.compat.sodium.mixins.json",
+    "exotic_worlds.compat.lithium.mixins.json"
   ],
   "accessWidener": "exotic_worlds.accesswidener",
   "depends": {

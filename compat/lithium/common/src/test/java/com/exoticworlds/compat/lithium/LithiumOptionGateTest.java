@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.lithium;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,6 +8,16 @@ import org.junit.jupiter.api.Test;
 
 class LithiumOptionGateTest {
     private static final String RULE = "world.game_events.dispatch.GameEventDispatcherMixin";
+    private static final String CONFIG_FIELD = "CONFIG";
+    private static final String EFFECTIVE_OPTION_METHOD = "getEffectiveOptionForMixin";
+
+    @Test
+    void theLithiumOnTheSuiteClassPathNamesAPluginTheGateReads() throws Exception {
+        ClassLoader loader = LithiumOptionGateTest.class.getClassLoader();
+        Class<?> plugin = Class.forName(LithiumOptionGate.readPluginClassName(loader), false, loader);
+        Class<?> config = plugin.getDeclaredField(CONFIG_FIELD).getType();
+        assertDoesNotThrow(() -> config.getMethod(EFFECTIVE_OPTION_METHOD, String.class));
+    }
 
     @Test
     void absentSwitchReadsAnEnabledOption() throws Exception {
