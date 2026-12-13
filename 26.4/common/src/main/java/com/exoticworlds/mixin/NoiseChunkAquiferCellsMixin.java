@@ -1,17 +1,13 @@
 package com.exoticworlds.mixin;
 
-import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.accessors.AquiferCellsHolder;
 import com.exoticworlds.accessors.FoldedRandomState;
 import com.exoticworlds.engine.noise.AquiferCells;
 import com.exoticworlds.engine.noise.FoldedCompileContext;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.world.level.levelgen.Aquifer;
@@ -20,21 +16,22 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 @Mixin(NoiseChunk.class)
 public class NoiseChunkAquiferCellsMixin {
-    @Shadow
-    @Final
-    private RandomState randomState;
-
-    @Shadow
-    @Final
-    private Aquifer aquifer;
-
-    @Inject(method = "<init>", at = @At("RETURN"))
-    private void exotic_worlds$aquiferCellsOnTheTilingGrid(CallbackInfo callback,
-            @Local(argsOnly = true) Aquifer.@Nullable Config aquiferConfig) {
-        FoldedRandomState state = (FoldedRandomState) (Object) this.randomState;
+    @ModifyExpressionValue(
+            method = "<init>",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/levelgen/Aquifer$Config;create("
+                            + "Lnet/minecraft/world/level/levelgen/densityfunction/DensitySamplerSet;"
+                            + "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;"
+                            + "Lnet/minecraft/world/level/levelgen/densityfunction/DensityVolume;"
+                            + "Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;)"
+                            + "Lnet/minecraft/world/level/levelgen/Aquifer;"))
+    private Aquifer exotic_worlds$aquiferCellsOnTheTilingGrid(Aquifer aquifer,
+            @Local(argsOnly = true) RandomState randomState, @Local(argsOnly = true) Aquifer.Config aquiferConfig) {
+        FoldedRandomState state = (FoldedRandomState) (Object) randomState;
         FoldedCompileContext context = state.exotic_worlds$getCompileContext();
-        if (context == null || !(this.aquifer instanceof AquiferCellsHolder holder) || aquiferConfig == null) {
-            return;
+        if (context == null || !(aquifer instanceof AquiferCellsHolder holder)) {
+            return aquifer;
         }
 
         AquiferCells cells = state.exotic_worlds$getAquiferCells();
@@ -44,5 +41,6 @@ public class NoiseChunkAquiferCellsMixin {
         }
 
         holder.exotic_worlds$setAquiferCells(cells);
+        return aquifer;
     }
 }

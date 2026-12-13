@@ -26,6 +26,7 @@
     "exotic_worlds.shape.mixins.json",
     "exotic_worlds.migration.mixins.json",
     "exotic_worlds.fabric.mixins.json",
+    "exotic_worlds.compat.c2me.mixins.json",
     "exotic_worlds.compat.sodium.mixins.json",
     "exotic_worlds.compat.lithium.mixins.json"
   ],
@@ -38,5 +39,8 @@
   },
   "suggests": {
     "modmenu": "*"
+  },
+  "breaks": {
+    "c2me": "<${c2me_min_version}"
   }
 }
