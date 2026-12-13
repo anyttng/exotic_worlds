@@ -14,6 +14,14 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 public final class C2meFoldedNoiseNode extends GenericShiftedNoiseNode {
     public static final double UNWARPED = 0.0;
 
+    private static final int INPUT_X_CHILD = 0;
+    private static final int INPUT_Y_CHILD = 1;
+    private static final int INPUT_Z_CHILD = 2;
+    private static final int SLOT_X_CHILD = 3;
+    private static final int SLOT_Y_CHILD = 4;
+    private static final int SLOT_Z_CHILD = 5;
+    private static final int CHILD_COUNT = 6;
+
     // On a warped node the X and Z slots carry the shift; the sampler adds it to the folded block coordinate.
     public final AstNode slotX;
     public final AstNode slotY;
@@ -52,29 +60,25 @@ public final class C2meFoldedNoiseNode extends GenericShiftedNoiseNode {
 
     @Override
     public AstNode[] getChildren() {
-        return new AstNode[]{this.inputX, this.inputY, this.inputZ, this.slotX, this.slotY, this.slotZ};
+        AstNode[] children = new AstNode[CHILD_COUNT];
+        children[INPUT_X_CHILD] = this.inputX;
+        children[INPUT_Y_CHILD] = this.inputY;
+        children[INPUT_Z_CHILD] = this.inputZ;
+        children[SLOT_X_CHILD] = this.slotX;
+        children[SLOT_Y_CHILD] = this.slotY;
+        children[SLOT_Z_CHILD] = this.slotZ;
+        return children;
     }
 
     @Override
     public AstNode transform(AstTransformer transformer) {
-        AstNode transformedInputX = this.inputX.transform(transformer);
-        AstNode transformedInputY = this.inputY.transform(transformer);
-        AstNode transformedInputZ = this.inputZ.transform(transformer);
-        AstNode transformedSlotX = this.slotX.transform(transformer);
-        AstNode transformedSlotY = this.slotY.transform(transformer);
-        AstNode transformedSlotZ = this.slotZ.transform(transformer);
-        boolean isUnchanged = transformedInputX == this.inputX
-                && transformedInputY == this.inputY
-                && transformedInputZ == this.inputZ
-                && transformedSlotX == this.slotX
-                && transformedSlotY == this.slotY
-                && transformedSlotZ == this.slotZ;
+        return C2meAstNodes.transformChildren(this, transformer, this::withChildren);
+    }
 
-        return transformer.transform(isUnchanged
-                ? this
-                : new C2meFoldedNoiseNode(transformedInputX, transformedInputY, transformedInputZ, this.noise,
-                        transformedSlotX, transformedSlotY, transformedSlotZ, this.slotAxes, this.horizontalScale,
-                        this.vanillaScale, this.verticalShare, this.warpDivisor, this.worldFold));
+    private C2meFoldedNoiseNode withChildren(AstNode[] children) {
+        return new C2meFoldedNoiseNode(children[INPUT_X_CHILD], children[INPUT_Y_CHILD], children[INPUT_Z_CHILD],
+                this.noise, children[SLOT_X_CHILD], children[SLOT_Y_CHILD], children[SLOT_Z_CHILD], this.slotAxes,
+                this.horizontalScale, this.vanillaScale, this.verticalShare, this.warpDivisor, this.worldFold);
     }
 
     @Override

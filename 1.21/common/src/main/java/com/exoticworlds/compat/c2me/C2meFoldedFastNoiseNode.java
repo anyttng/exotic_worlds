@@ -10,6 +10,10 @@ import com.ishland.c2me.opts.dfc.common.ast.AstTransformer;
 import com.ishland.c2me.opts.dfc.common.ast.integration.lithostitched.misc.GenericFastNoiseNode;
 
 public final class C2meFoldedFastNoiseNode extends GenericFastNoiseNode {
+    private static final int INPUT_X_CHILD = 0;
+    private static final int INPUT_Y_CHILD = 1;
+    private static final int INPUT_Z_CHILD = 2;
+
     public final WorldFold worldFold;
 
     public C2meFoldedFastNoiseNode(AstNode inputX, AstNode inputY, AstNode inputZ, FNLBindings.FNLState state,
@@ -34,17 +38,12 @@ public final class C2meFoldedFastNoiseNode extends GenericFastNoiseNode {
 
     @Override
     public AstNode transform(AstTransformer transformer) {
-        AstNode transformedInputX = this.inputX.transform(transformer);
-        AstNode transformedInputY = this.inputY.transform(transformer);
-        AstNode transformedInputZ = this.inputZ.transform(transformer);
-        boolean isUnchanged = transformedInputX == this.inputX
-                && transformedInputY == this.inputY
-                && transformedInputZ == this.inputZ;
+        return C2meAstNodes.transformChildren(this, transformer, this::withChildren);
+    }
 
-        return transformer.transform(isUnchanged
-                ? this
-                : new C2meFoldedFastNoiseNode(transformedInputX, transformedInputY, transformedInputZ, this.state,
-                        this.config, this.worldFold));
+    private C2meFoldedFastNoiseNode withChildren(AstNode[] children) {
+        return new C2meFoldedFastNoiseNode(children[INPUT_X_CHILD], children[INPUT_Y_CHILD], children[INPUT_Z_CHILD],
+                this.state, this.config, this.worldFold);
     }
 
     @Override
