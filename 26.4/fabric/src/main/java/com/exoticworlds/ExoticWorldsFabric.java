@@ -1,5 +1,6 @@
 package com.exoticworlds;
 
+import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
@@ -55,5 +56,6 @@ public class ExoticWorldsFabric implements ModInitializer {
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> PositionRowsSync.sendTo(player));
 
         OpenMenuTranslation.register();
+        PolymerPacketCarriers.register();
     }
 }

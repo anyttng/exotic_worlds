@@ -7,6 +7,7 @@ import com.exoticworlds.compat.aeronautics.AeronauticsMod;
 import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
+import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
 import com.exoticworlds.compat.sable.SableMod;
 import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.compat.vista.VistaPackets;
@@ -74,5 +75,6 @@ public class ExoticWorldsFabric implements ModInitializer {
 
         OpenMenuTranslation.register();
         OpenAtlasScreenTranslation.register();
+        PolymerPacketCarriers.register();
     }
 }
