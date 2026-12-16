@@ -3,6 +3,7 @@ package com.exoticworlds.compat.lithostitched.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.gen.PlacementContexts;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -23,7 +24,7 @@ public class NoiseSlopePlacementMixin {
         }
 
         NoiseSlopePlacement self = (NoiseSlopePlacement) (Object) this;
-        RandomState state = context.getLevel().getLevel().getChunkSource().randomState();
+        RandomState state = PlacementContexts.getLevel(context).getLevel().getChunkSource().randomState();
         double value = ContextScaledNoise.sample(fold, state.getOrCreateNoise(self.noise()), self.xzScale(),
                 pos.getX(), pos.getY() * self.yScale(), pos.getZ());
         return (int) Math.ceil(value * self.slope()) + self.offset();
