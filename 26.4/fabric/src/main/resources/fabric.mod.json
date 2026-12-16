@@ -30,6 +30,7 @@
     "exotic_worlds.compat.xaero.mixins.json",
     "exotic_worlds.compat.c2me.mixins.json",
     "exotic_worlds.compat.scalablelux.mixins.json",
+    "exotic_worlds.compat.terrablender.mixins.json",
     "exotic_worlds.compat.sodium.mixins.json",
     "exotic_worlds.compat.lithium.mixins.json",
     "exotic_worlds.compat.immersiveoverlays.mixins.json",

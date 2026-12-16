@@ -87,6 +87,9 @@ config="exotic_worlds.compat.c2me.mixins.json"
 config="exotic_worlds.compat.scalablelux.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.terrablender.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.sodium.mixins.json"
 
 [[mixins]]
