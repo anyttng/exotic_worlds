@@ -26,6 +26,7 @@
     "exotic_worlds.shape.mixins.json",
     "exotic_worlds.migration.mixins.json",
     "exotic_worlds.fabric.mixins.json",
+    "exotic_worlds.compat.journeymap.mixins.json",
     "exotic_worlds.compat.c2me.mixins.json",
     "exotic_worlds.compat.scalablelux.mixins.json",
     "exotic_worlds.compat.sodium.mixins.json",
@@ -42,6 +43,7 @@
     "modmenu": "*"
   },
   "breaks": {
+    "journeymap": "<${journeymap_min_version}",
     "c2me": "<${c2me_min_version}"
   }
 }

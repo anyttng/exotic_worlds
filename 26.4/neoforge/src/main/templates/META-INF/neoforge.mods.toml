@@ -52,6 +52,13 @@ Circumnavigate the world — walk, sail or fly past the border and come out on t
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="journeymap"
+    type="optional"
+    versionRange="[${journeymap_min_version},)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
     modId="c2me"
     type="optional"
     versionRange="[${c2me_min_version},)"
@@ -66,6 +73,9 @@ config="exotic_worlds.shape.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.migration.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.compat.journeymap.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.compat.c2me.mixins.json"
