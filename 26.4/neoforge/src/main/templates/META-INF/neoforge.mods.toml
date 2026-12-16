@@ -102,6 +102,15 @@ config="exotic_worlds.compat.wover.mixins.json"
 config="exotic_worlds.compat.wover.ambertation.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.betterend.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.compat.betterend.betterx.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.compat.betterend.ambertation.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.sodium.mixins.json"
 
 [[mixins]]
