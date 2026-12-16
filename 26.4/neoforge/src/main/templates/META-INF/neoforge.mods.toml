@@ -78,6 +78,9 @@ config="exotic_worlds.migration.mixins.json"
 config="exotic_worlds.compat.journeymap.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.xaero.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.c2me.mixins.json"
 
 [[mixins]]
