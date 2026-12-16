@@ -25,10 +25,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.Noises;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 class ReplacementNoiseFoldTest {
@@ -130,18 +129,17 @@ class ReplacementNoiseFoldTest {
     }
 
     private static final class VanillaWorldgen {
-        private static final HolderLookup.Provider LOOKUP = VanillaRegistries.createLookup();
+        private static final HolderLookup.Provider LOOKUP = VanillaRegistries.createWorldLookup();
 
         static DensityFunction temperatureOf(ResourceKey<NoiseGeneratorSettings> settings) {
             return LOOKUP.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings).value().noiseRouter()
                     .temperature();
         }
 
-        static double temperatureFactor(WorldFold worldFold,
-                ResourceKey<NormalNoise.NoiseParameters> temperature) {
+        static double temperatureFactor(WorldFold worldFold, ResourceKey<NormalNoise> temperature) {
             return ClimateCompression.factor(worldFold, IS_CLIMATE_FIELD,
-                    LOOKUP.lookupOrThrow(Registries.NOISE).getOrThrow(temperature),
-                    CLIMATE_XZ_SCALE, HORIZONTAL_SHARE);
+                    LOOKUP.lookupOrThrow(Registries.NOISE).getOrThrow(temperature), CLIMATE_XZ_SCALE,
+                    HORIZONTAL_SHARE);
         }
     }
 
@@ -158,7 +156,7 @@ class ReplacementNoiseFoldTest {
     }
 
     private static double normalize(double sum) {
-        return Mth.clamp(sum / SUM_DIVISOR * NORMALIZE_GAIN + NORMALIZE_OFFSET, 0.0, 1.0);
+        return Math.clamp(sum / SUM_DIVISOR * NORMALIZE_GAIN + NORMALIZE_OFFSET, 0.0, 1.0);
     }
 
     private static ReplacementNoiseFold netherFold() {
@@ -176,7 +174,7 @@ class ReplacementNoiseFoldTest {
     }
 
     private static double normalizeNether(double sum) {
-        return Mth.clamp(sum / NETHER_SUM_DIVISOR * NORMALIZE_GAIN + NORMALIZE_OFFSET, 0.0, 1.0);
+        return Math.clamp(sum / NETHER_SUM_DIVISOR * NORMALIZE_GAIN + NORMALIZE_OFFSET, 0.0, 1.0);
     }
 
     private static double biolithNetherSum(OpenSimplexNoise2 noise, int quartX, int quartY, int quartZ) {

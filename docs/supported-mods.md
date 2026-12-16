@@ -85,7 +85,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [TerraBlender](https://modrinth.com/mod/terrablender) | All | NeoForge | Supported | |
 | [Biolith](https://modrinth.com/mod/biolith) | All | NeoForge, Fabric | Supported | |
 | MTChunkGeneration | 1.21.1 | NeoForge | Supported | |
-| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.3, 26.2, 26.1.2 | Fabric | Supported | |
+| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.4, 26.3, 26.2, 26.1.2 | Fabric | Supported | |
 | [WorldWeaver: New Dawn](https://modrinth.com/mod/worldweaver-neoforge) | All | NeoForge, Fabric | Supported | |
 | [BetterNether](https://modrinth.com/mod/betternether) | 26.3, 26.2, 26.1.2 | Fabric | Supported | |
 | [BetterNether: New Dawn](https://modrinth.com/mod/betternether-neoforge) | All | NeoForge, Fabric | Supported | |
