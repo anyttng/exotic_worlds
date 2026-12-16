@@ -69,7 +69,7 @@ public final class LapMapStack<T> {
                 this.xPeriod, this.zPeriod)
                 * this.layering.layerDistortion();
         int layer = Mth.floor((y + distortion) / this.layering.worldHeight() * this.layering.maxIndex() + ROUND);
-        return Mth.clamp(layer, 0, this.layering.maxIndex());
+        return Math.clamp(layer, 0, this.layering.maxIndex());
     }
 
     LapChunk<T> getChunk(int layer, int kx, int kz) {

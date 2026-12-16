@@ -33,3 +33,10 @@ dependencies {
     testRuntimeOnly files(woverModuleJars).asFileTree.matching { include '*.jar' }
     testRuntimeOnly files(woverOriginalModuleJars).asFileTree.matching { include '*.jar' }
 }
+
+if (findProperty('wunderlib_version') != null) {
+    dependencies {
+        compileOnly "maven.modrinth:wunderlib:${wunderlib_version}"
+        testRuntimeOnly "maven.modrinth:wunderlib:${wunderlib_version}"
+    }
+}
