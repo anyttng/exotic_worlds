@@ -1,7 +1,9 @@
 package com.exoticworlds.compat.distanthorizons;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.exoticworlds.compat.map.WorldCopies;
 import com.exoticworlds.core.world.ChunkPositions;
@@ -42,6 +44,22 @@ public final class DhKeys {
 
     public static DhChunkPos foldChunk(DhLattice lattice, DhChunkPos pos) {
         return foldChunk(lattice, pos, pos.getX(), pos.getZ(), DhChunkPos::new);
+    }
+
+    public static <V> Map<DhChunkPos, V> foldChunkKeys(DhLattice lattice, Map<DhChunkPos, V> byChunk) {
+        if (lattice == null) {
+            return byChunk;
+        }
+
+        Map<DhChunkPos, V> folded = new HashMap<>(byChunk.size());
+        boolean isMoved = false;
+        for (Map.Entry<DhChunkPos, V> entry : byChunk.entrySet()) {
+            DhChunkPos pos = foldChunk(lattice, entry.getKey());
+            isMoved |= pos != entry.getKey();
+            folded.put(pos, entry.getValue());
+        }
+
+        return isMoved ? folded : byChunk;
     }
 
     public static ChunkPos foldChunk(DhLattice lattice, ChunkPos pos) {

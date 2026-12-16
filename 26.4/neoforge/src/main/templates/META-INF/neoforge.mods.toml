@@ -84,6 +84,9 @@ config="exotic_worlds.compat.xaero.mixins.json"
 config="exotic_worlds.compat.c2me.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.distanthorizons.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.scalablelux.mixins.json"
 
 [[mixins]]
