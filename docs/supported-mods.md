@@ -39,15 +39,15 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | All | NeoForge, Fabric | Supported | |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | All | NeoForge, Fabric | Supported | |
 | FTB Chunks x Xaero's Map Compat | 1.21.1 | NeoForge, Fabric | Supported | |
-| FTB Chunks | 26.1.2, 1.21.1 | NeoForge, Fabric | Supported | |
+| FTB Chunks | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | JourneyMap Integration | 1.21.1 | NeoForge, Fabric | Supported | |
-| [Simple Atlas](https://modrinth.com/mod/simple-atlas) | 26.2, 26.1.2 | Fabric | Supported | Where the world's width is not a whole number of maps, maps across the world's edge overlap and no copies are drawn |
-| [Seed Viewer](https://modrinth.com/mod/seed-viewer) | 26.2, 26.1.2, 1.21.1 | NeoForge, Fabric | Supported | |
-| [Moonlight Lib](https://modrinth.com/mod/moonlight) | 26.1.2, 1.21.1 | NeoForge, Fabric | Supported | |
+| [Simple Atlas](https://modrinth.com/mod/simple-atlas) | 26.1-26.2 | Fabric | Supported | Where the world's width is not a whole number of maps, maps across the world's edge overlap and no copies are drawn |
+| [Seed Viewer](https://modrinth.com/mod/seed-viewer) | 1.21.1-26.2 | NeoForge, Fabric | Supported | |
+| [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [MapFrontiers](https://modrinth.com/mod/mapfrontiers) | All | NeoForge, Fabric | Supported | |
 | [Immersive Overlays](https://modrinth.com/mod/immersive-overlays) | All | NeoForge, Fabric | Supported | |
-| [Ultimate Map Atlases](https://modrinth.com/mod/ultimate_map_atlases) | 26.3, 26.2, 26.1.2 | Fabric | Supported | |
-| [Map Atlases](https://modrinth.com/mod/map-atlases) | 26.1.2, 1.21.1 | NeoForge, Fabric | Supported | |
+| [Ultimate Map Atlases](https://modrinth.com/mod/ultimate_map_atlases) | 26.1+ | Fabric | Supported | |
+| [Map Atlases](https://modrinth.com/mod/map-atlases) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 
 ## Machines and vehicles
 
@@ -60,13 +60,13 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | Mekanism Generators | 1.21.1 | NeoForge | Supported | |
 | [AstikorCarts Redux](https://modrinth.com/mod/astikorcarts-redux) | 1.21.1 | NeoForge | Supported | |
 | [Create Electro Energetics](https://modrinth.com/mod/create-electro-energetics) | 1.21.1 | NeoForge | Supported | |
-| Create Fly | 26.3, 26.2 | Fabric | Supported | |
+| Create Fly | 26.2+ | Fabric | Supported | |
 
 ## Content and server side
 
 | Mod | Minecraft | Loaders | Status | Notes |
 | --- | --- | --- | --- | --- |
-| [Polymer](https://modrinth.com/mod/polymer)-based mods, such as [Lootr](https://modrinth.com/mod/lootr) | 26.2, 26.1.2, 1.21.1 | NeoForge, Fabric | No patch needed | |
+| [Polymer](https://modrinth.com/mod/polymer)-based mods, such as [Lootr](https://modrinth.com/mod/lootr) | 1.21.1-26.2 | NeoForge, Fabric | No patch needed | |
 | [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1 | NeoForge, Fabric | Supported | |
 | [Cobblemon](https://modrinth.com/mod/cobblemon) | 1.21.1 | NeoForge, Fabric | Supported | |
 | [Ars Nouveau](https://modrinth.com/mod/ars-nouveau) | 1.21.1 | NeoForge | Supported | |
@@ -80,25 +80,25 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | Mod | Minecraft | Loaders | Status | Notes |
 | --- | --- | --- | --- | --- |
 | [Old Continents](https://www.curseforge.com/minecraft/mc-mods/old-continents) | 26.2 | NeoForge | No patch needed | |
-| Continents | 26.2, 26.1.2, 1.21.1 | NeoForge | No patch needed | |
-| Fast Noise | 26.3, 26.2, 1.21.1 | NeoForge, Fabric | No patch needed | |
+| Continents | 1.21.1-26.2 | NeoForge | No patch needed | |
+| Fast Noise | 1.21.1, 26.2+ | NeoForge, Fabric | No patch needed | |
 | [TerraBlender](https://modrinth.com/mod/terrablender) | All | NeoForge | Supported | |
-| [Biolith](https://modrinth.com/mod/biolith) | All | NeoForge, Fabric | Supported | |
 | MTChunkGeneration | 1.21.1 | NeoForge | Supported | |
-| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.4, 26.3, 26.2, 26.1.2 | Fabric | Supported | |
+| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.1+ | Fabric | Supported | |
 | [WorldWeaver: New Dawn](https://modrinth.com/mod/worldweaver-neoforge) | All | NeoForge, Fabric | Supported | |
-| [BetterNether](https://modrinth.com/mod/betternether) | 26.3, 26.2, 26.1.2 | Fabric | Supported | |
+| [BetterNether](https://modrinth.com/mod/betternether) | 26.1+ | Fabric | Supported | |
 | [BetterNether: New Dawn](https://modrinth.com/mod/betternether-neoforge) | All | NeoForge, Fabric | Supported | |
-| [BetterEnd](https://modrinth.com/mod/betterend) | 26.3, 26.2, 26.1.2 | Fabric | Supported | |
+| [BetterEnd](https://modrinth.com/mod/betterend) | 26.1+ | Fabric | Supported | |
 | [BetterEnd: New Dawn](https://modrinth.com/mod/betterend-neoforge) | All | NeoForge, Fabric | Supported | |
-| Northbound | 26.2, 26.1.2, 1.21.1 | NeoForge, Fabric | Supported | A toroidal world is cold at its north and south edges and warm in the middle |
-| [Natural Temperature](https://modrinth.com/mod/natural-temperature) | 26.3, 26.2 | Fabric | Supported | With the mod's `looping_world` on, a toroidal world is cold at its north and south edges and warm in the middle |
+| Northbound | 1.21.1-26.2 | NeoForge, Fabric | Supported | A toroidal world is cold at its north and south edges and warm in the middle |
+| [Natural Temperature](https://modrinth.com/mod/natural-temperature) | 26.2+ | Fabric | Supported | With the mod's `looping_world` on, a toroidal world is cold at its north and south edges and warm in the middle |
 | [ReTerraForged](https://www.curseforge.com/minecraft/mc-mods/reterraforged-unofficial) | 1.21.1 | NeoForge, Fabric | Supported | Small worlds get smaller rivers |
 | [FreeTerraForged](https://modrinth.com/mod/freeterraforged) | 1.21.1 | NeoForge, Fabric | Supported | Small worlds get smaller rivers |
 | [UltraTerraForged](https://www.curseforge.com/minecraft/mc-mods/ultraterraforged) | All | NeoForge, Fabric | Supported | Small worlds get smaller rivers |
 | [Tectonic](https://modrinth.com/mod/tectonic) | All | NeoForge, Fabric | Supported | |
 | [Lithostitched](https://modrinth.com/mod/lithostitched) | All | NeoForge, Fabric | Supported | |
 | [Large Ore Deposits](https://modrinth.com/mod/large-ore-deposits) | All | NeoForge, Fabric | Supported | |
+| [Biolith](https://modrinth.com/mod/biolith) | All | NeoForge, Fabric | Partially supported | On a cylinder a replacement biome covers almost all of the biome it replaces |
 | Streams Reflowing | All | NeoForge, Fabric | Partially supported | |
 | [ReTerraForged: From the Ashes](https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes) | All | NeoForge, Fabric | No edge support | |
 | NeoTerraForged | 1.21.1 | NeoForge | No edge support | |
