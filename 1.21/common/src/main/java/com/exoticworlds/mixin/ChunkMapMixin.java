@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -193,6 +194,11 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         }
 
         this.exotic_worlds$driveRequests.add(new SeamDriveRequest(holder, status));
+    }
+
+    @ModifyVariable(method = "getVisibleChunkIfPresent", at = @At("HEAD"), argsOnly = true)
+    private long exotic_worlds$foldVisibleChunkKey(long key) {
+        return WorldLoopAttachments.getFold(this.level).foldChunkKey(key);
     }
 
     @Inject(method = "runGenerationTasks", at = @At("HEAD"))

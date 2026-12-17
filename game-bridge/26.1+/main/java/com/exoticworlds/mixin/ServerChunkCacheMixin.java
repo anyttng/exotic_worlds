@@ -14,8 +14,6 @@ import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.engine.level.BoundLevelFold;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -44,27 +42,10 @@ public class ServerChunkCacheMixin {
     }
 
     @ModifyExpressionValue(
-            method = {"getChunkNow", "getChunkForLighting"},
+            method = "getChunkNow",
             at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$foldChunkKey(long chunkKey) {
         return this.exotic_worlds$bound.getFold().foldChunkKey(chunkKey);
-    }
-
-    @ModifyExpressionValue(
-            method = {"hasChunk", "getChunkFutureMainThread"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/ChunkPos;pack()J"))
-    private long exotic_worlds$foldPosKey(long chunkKey) {
-        return this.exotic_worlds$bound.getFold().foldChunkKey(chunkKey);
-    }
-
-    @ModifyVariable(method = "onLightUpdate", at = @At("HEAD"), argsOnly = true)
-    private SectionPos exotic_worlds$foldLightUpdateSection(SectionPos pos) {
-        return this.exotic_worlds$bound.getFold().fold(pos);
-    }
-
-    @ModifyVariable(method = "blockChanged", at = @At("HEAD"), argsOnly = true)
-    private BlockPos exotic_worlds$wrapChangedBlock(BlockPos pos) {
-        return this.exotic_worlds$bound.getFold().fold(pos);
     }
 
     @ModifyExpressionValue(

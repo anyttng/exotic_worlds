@@ -200,8 +200,8 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         this.exotic_worlds$driveRequests.add(new SeamDriveRequest(holder, status));
     }
 
-    @ModifyVariable(method = "getLatestStatus", at = @At("HEAD"), argsOnly = true)
-    private long exotic_worlds$foldLatestStatusKey(long key) {
+    @ModifyVariable(method = "getVisibleChunkIfPresent", at = @At("HEAD"), argsOnly = true)
+    private long exotic_worlds$foldVisibleChunkKey(long key) {
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(key);
     }
 
