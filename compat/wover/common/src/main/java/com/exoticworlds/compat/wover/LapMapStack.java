@@ -3,48 +3,21 @@ package com.exoticworlds.compat.wover;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
-
-import net.minecraft.util.Mth;
 
 public final class LapMapStack<T> {
-    public record Layering(int minValue, int maxValue, int maxIndex, int worldHeight, double layerDistortion) {
-    }
-
-    private static final double LAYER_NOISE_RATE = 0.03;
-
-    private static final double ROUND = 0.5;
-
     private final WorldFold fold;
-
-    private final TranslationLattice lattice;
 
     private final List<LapMap<T>> layers;
 
     private final Predicate<T> vertical;
 
-    private final Layering layering;
-
-    private final OpenSimplexStandIn noise;
-
-    private final double xPeriod;
-
-    private final double zPeriod;
-
     private final LapChunkCache<List<LapChunk<T>>> chunks;
 
-    public LapMapStack(WorldFold fold, List<LapMap<T>> layers, Predicate<T> vertical, Layering layering, long seed) {
+    public LapMapStack(WorldFold fold, List<LapMap<T>> layers, Predicate<T> vertical) {
         this.fold = fold;
         this.layers = List.copyOf(layers);
         this.vertical = vertical;
-        this.layering = layering;
-        this.noise = new OpenSimplexStandIn(seed);
-        this.lattice = fold.getBlockLattice();
-        this.xPeriod = noisePeriod(this.lattice.getX());
-        this.zPeriod = noisePeriod(this.lattice.getZ());
         this.chunks = new LapChunkCache<>(() -> this.layers.getFirst().isBounded(), this::build);
         for (int index = 0; index < this.layers.size(); index++) {
             int layer = index;
@@ -54,22 +27,6 @@ public final class LapMapStack<T> {
 
     public boolean isCovering(WorldFold fold) {
         return this.fold == fold;
-    }
-
-    public int layer(double x, double y, double z) {
-        if (y < this.layering.minValue()) {
-            return 0;
-        }
-
-        if (y > this.layering.maxValue()) {
-            return this.layering.maxIndex();
-        }
-
-        double distortion = this.noise.eval(this.lattice.rectangleX(x, z) * LAYER_NOISE_RATE, z * LAYER_NOISE_RATE,
-                this.xPeriod, this.zPeriod)
-                * this.layering.layerDistortion();
-        int layer = Mth.floor((y + distortion) / this.layering.worldHeight() * this.layering.maxIndex() + ROUND);
-        return Math.clamp(layer, 0, this.layering.maxIndex());
     }
 
     LapChunk<T> getChunk(int layer, int kx, int kz) {
@@ -108,9 +65,5 @@ public final class LapMapStack<T> {
                 }
             }
         }
-    }
-
-    private static double noisePeriod(WrapDomain blocks) {
-        return blocks.isLooped() ? blocks.domainLength * LAYER_NOISE_RATE : OpenSimplexStandIn.UNBOUNDED;
     }
 }

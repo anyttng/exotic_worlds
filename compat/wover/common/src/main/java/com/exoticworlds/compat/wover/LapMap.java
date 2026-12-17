@@ -41,8 +41,8 @@ public abstract class LapMap<T> {
         return this.fold == fold;
     }
 
-    public double getFactor() {
-        return this.factor;
+    public double toCompactRing(double center, double ring) {
+        return center + (ring - center) / this.factor;
     }
 
     public abstract T biomeAt(double blockX, double blockZ);

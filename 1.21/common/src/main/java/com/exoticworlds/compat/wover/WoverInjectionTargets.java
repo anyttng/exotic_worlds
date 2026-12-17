@@ -10,6 +10,8 @@ public final class WoverInjectionTargets {
 
     public static final String NOISE_EVAL_3D = "Lorg/betterx/wover/math/api/noise/OpenSimplexNoise;eval(DDD)D";
 
+    public static final String NOISE_EVAL_2D = "Lorg/betterx/wover/math/api/noise/OpenSimplexNoise;eval(DD)D";
+
     private WoverInjectionTargets() {
     }
 }
