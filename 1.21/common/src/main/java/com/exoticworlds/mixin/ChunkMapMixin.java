@@ -295,12 +295,18 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return WorldLoopAttachments.getFold(this.level).fold(original.call(player));
     }
 
-    @WrapOperation(
-            method = "updateChunkTracking",
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_TRACKING_VIEW_OF))
-    private ChunkTrackingView exotic_worlds$trackWrapped(ChunkPos center, int viewDistanceChunks, Operation<ChunkTrackingView> original) {
-        ChunkTrackingView view = original.call(center, viewDistanceChunks);
-        ((FoldHolder) (Object) view).exotic_worlds$setFold(WorldLoopAttachments.getFold(this.level));
+    @ModifyVariable(method = "applyChunkTrackingView", at = @At("HEAD"), argsOnly = true)
+    private ChunkTrackingView exotic_worlds$wrapAppliedView(ChunkTrackingView next) {
+        if (!(next instanceof ChunkTrackingView.Positioned positioned)) {
+            return next;
+        }
+
+        WorldFold fold = WorldLoopAttachments.getFold(this.level);
+        ChunkPos center = fold.fold(positioned.center());
+        ChunkTrackingView view = center.equals(positioned.center())
+                ? next
+                : ChunkTrackingView.of(center, positioned.viewDistance());
+        ((FoldHolder) (Object) view).exotic_worlds$setFold(fold);
         return view;
     }
 
