@@ -241,7 +241,10 @@ public final class InjectionTargets {
 
     public static final String STAY_CLOSE_TO_TARGET_CREATE_LAMBDA = "lambda$create$2";
 
-    public static final String STREAM_MIN = "Ljava/util/stream/Stream;min(Ljava/util/Comparator;)Ljava/util/Optional;";
+    public static final String STREAM_FILTER =
+            "Ljava/util/stream/Stream;filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;";
+
+    public static final String STREAM_MIN ="Ljava/util/stream/Stream;min(Ljava/util/Comparator;)Ljava/util/Optional;";
 
     public static final String STREAM_SORTED =
             "Ljava/util/stream/Stream;sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;";
