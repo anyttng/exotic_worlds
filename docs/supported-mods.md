@@ -85,11 +85,11 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | Fast Noise | 1.21.1, 26.2+ | NeoForge, Fabric | No patch needed | |
 | [TerraBlender](https://modrinth.com/mod/terrablender) | All | NeoForge | Supported | |
 | MTChunkGeneration | 1.21.1 | NeoForge | Supported | |
-| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.1+ | Fabric | Supported | |
+| [WorldWeaver](https://modrinth.com/mod/worldweaver) | 26.1+ | NeoForge, Fabric | Supported | |
 | [WorldWeaver: New Dawn](https://modrinth.com/mod/worldweaver-neoforge) | All | NeoForge, Fabric | Supported | |
-| [BetterNether](https://modrinth.com/mod/betternether) | 26.1+ | Fabric | Supported | |
+| [BetterNether](https://modrinth.com/mod/betternether) | 26.1+ | NeoForge, Fabric | Supported | |
 | [BetterNether: New Dawn](https://modrinth.com/mod/betternether-neoforge) | All | NeoForge, Fabric | Supported | |
-| [BetterEnd](https://modrinth.com/mod/betterend) | 26.1+ | Fabric | Supported | |
+| [BetterEnd](https://modrinth.com/mod/betterend) | 26.1+ | NeoForge, Fabric | Supported | |
 | [BetterEnd: New Dawn](https://modrinth.com/mod/betterend-neoforge) | All | NeoForge, Fabric | Supported | |
 | Northbound | 1.21.1-26.2 | NeoForge, Fabric | Supported | A toroidal world is cold at its north and south edges and warm in the middle |
 | [Natural Temperature](https://modrinth.com/mod/natural-temperature) | 26.2+ | Fabric | Supported | With the mod's `looping_world` on, a toroidal world is cold at its north and south edges and warm in the middle |
