@@ -74,6 +74,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | Vista | 1.21.1 | NeoForge, Fabric | Supported | |
 | [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks) | 1.21.1 | NeoForge | Supported | |
 | [Apprentice's Codex](https://modrinth.com/mod/apprentices-codex) | 1.21.1 | NeoForge | Supported | |
+| [Spiders 2.0 polymerized](https://modrinth.com/mod/spiders-2.0-polymer) | 26.2+ | Fabric | Supported | |
 | Immersive Portals | 1.21.1 | NeoForge, Fabric | Partially supported | What lies past the world's edge does not show next to you |
 
 ## World generation
