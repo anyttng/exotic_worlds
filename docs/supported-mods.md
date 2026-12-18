@@ -99,7 +99,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [Tectonic](https://modrinth.com/mod/tectonic) | All | NeoForge, Fabric | Supported | |
 | [Lithostitched](https://modrinth.com/mod/lithostitched) | All | NeoForge, Fabric | Supported | |
 | [Large Ore Deposits](https://modrinth.com/mod/large-ore-deposits) | All | NeoForge, Fabric | Supported | |
-| [Biolith](https://modrinth.com/mod/biolith) | All | NeoForge, Fabric | Partially supported | On a cylinder a replacement biome covers almost all of the biome it replaces |
+| [Biolith](https://modrinth.com/mod/biolith) | All | NeoForge, Fabric | Supported | |
 | Streams Reflowing | All | NeoForge, Fabric | Partially supported | |
 | [ReTerraForged: From the Ashes](https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes) | All | NeoForge, Fabric | No edge support | |
 | NeoTerraForged | 1.21.1 | NeoForge | No edge support | |
