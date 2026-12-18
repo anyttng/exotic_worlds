@@ -14,6 +14,7 @@ import com.exoticworlds.engine.noise.cuboid.CuboidWarp;
 import com.exoticworlds.engine.noise.periodic.PeriodicOctaveSampler;
 import com.exoticworlds.engine.noise.periodic.SimplexLattice;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
@@ -254,7 +255,10 @@ public final class FoldedSamplers {
     }
 
     public static DensitySampler distanceToPoint(FoldedCompileContext context, Vec3i point, DistanceMetric metric) {
-        return new DistanceSampler(context.fold(), point, metric);
+        WorldFold fold = context.fold();
+        return fold.getCuboidAtlas() != null
+                ? new CuboidDistanceSampler(fold, new BlockPos(point.getX(), point.getY(), point.getZ()), metric)
+                : new DistanceSampler(fold, point, metric);
     }
 
     static NoiseStack getStack(Noise noise) {
@@ -453,6 +457,20 @@ public final class FoldedSamplers {
             int laps = lattice.nearestZLaps(deltaX, deltaZ);
             return this.metric.compute(lattice.nearestDeltaX(deltaX, laps), this.point.getY() - blockY,
                     lattice.nearestDeltaZ(deltaZ, laps));
+        }
+    }
+
+    private record CuboidDistanceSampler(WorldFold fold, BlockPos point, DistanceMetric metric)
+            implements DensitySampler {
+        @Override
+        public void sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume) {
+            DensitySampler.sampleVolumeNaive(context, outputBuffer, volume, this);
+        }
+
+        @Override
+        public float sampleValue(SamplerContext context, int blockX, int blockY, int blockZ) {
+            BlockPos copy = this.fold.nearestCopy(new BlockPos(blockX, blockY, blockZ), this.point);
+            return this.metric.compute(copy.getX() - blockX, copy.getY() - blockY, copy.getZ() - blockZ);
         }
     }
 

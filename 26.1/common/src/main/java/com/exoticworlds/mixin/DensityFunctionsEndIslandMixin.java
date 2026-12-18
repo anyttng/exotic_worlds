@@ -37,8 +37,8 @@ public class DensityFunctionsEndIslandMixin {
         WorldFold fold = generation.getFold();
         CuboidAtlas atlas = fold.getCuboidAtlas();
         if (atlas != null) {
-            return PeriodicEndIslands.density(this.exotic_worlds$cuboidIslands.getIslands(fold, atlas)
-                    .outerHeightValue(this.islandNoise, context.blockX(), context.blockZ()));
+            return PeriodicEndIslands.density(PeriodicEndIslands.cuboidHeightValue(this.islandNoise, fold,
+                    this.exotic_worlds$cuboidIslands.getIslands(fold, atlas), context.blockX(), context.blockZ()));
         }
 
         return PeriodicEndIslands.density(PeriodicEndIslands.heightValue(this.islandNoise, fold,

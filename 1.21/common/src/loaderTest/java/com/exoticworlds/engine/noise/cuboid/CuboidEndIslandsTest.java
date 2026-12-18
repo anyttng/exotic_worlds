@@ -19,9 +19,11 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.PeriodicEndIslands;
 
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -45,6 +47,17 @@ class CuboidEndIslandsTest {
             CLEAR_OF_THE_MAIN_ISLAND_CHUNK);
     private static final CuboidAtlas WIDE_ATLAS = CuboidAtlas.of(40, 40, 40, CLEAR_OF_THE_MAIN_ISLAND_CHUNK,
             CLEAR_OF_THE_MAIN_ISLAND_CHUNK);
+
+    private static final List<CuboidShape> MAIN_ISLAND_SHAPES = List.of(
+            new CuboidShape(3, 3, 3), new CuboidShape(4, 6, 2), new CuboidShape(12, 10, 6));
+    private static final int MAIN_ISLAND_STRIDE_BLOCKS = 3;
+    private static final int CORNER_CELL_BLOCKS = 1;
+    private static final double CELL_CENTER = 0.5;
+    private static final float MAIN_ISLAND_HEIGHT_PER_SECTION = 8.0F;
+    private static final int SECTIONS_ONE_STEP_CROSSES = 3;
+    private static final double LARGEST_MAIN_ISLAND_STEP =
+            PeriodicEndIslands.density(SECTIONS_ONE_STEP_CROSSES * MAIN_ISLAND_HEIGHT_PER_SECTION)
+                    - PeriodicEndIslands.density(0.0F) + 1.0E-4;
 
     private record Islands(DensityFunction function, WorldFold fold) {
         static Islands on(CuboidAtlas atlas) {
@@ -173,6 +186,56 @@ class CuboidEndIslandsTest {
         }
 
         assertStoodOnIslands(hits, "inside a face");
+    }
+
+    @Test
+    void onItsFaceTheMainIslandReadsLikeNoFold() {
+        for (CuboidShape shape : MAIN_ISLAND_SHAPES) {
+            CuboidAtlas atlas = shape.atlas();
+            Islands islands = Islands.on(atlas);
+            CuboidFace face = atlas.faces().stream().filter(candidate -> candidate.contains(0, 0)).findFirst()
+                    .orElseThrow();
+            int hits = 0;
+            for (int localX = 0; localX < face.widthBlocks(); localX += MAIN_ISLAND_STRIDE_BLOCKS) {
+                for (int localZ = 0; localZ < face.depthBlocks(); localZ += MAIN_ISLAND_STRIDE_BLOCKS) {
+                    int blockX = face.blockX(localX);
+                    int blockZ = face.blockZ(localZ);
+                    double plain = islands.function()
+                            .compute(new DensityFunction.SinglePointContext(blockX, 0, blockZ));
+                    assertEquals(plain, islands.density(blockX, blockZ),
+                            () -> "at (" + blockX + ", " + blockZ + ") of " + shape);
+                    hits += plain > NO_ISLAND_DENSITY ? 1 : 0;
+                }
+            }
+
+            assertStoodOnIslands(hits, "on the main island's face of " + shape);
+        }
+    }
+
+    @Test
+    void theMainIslandStepsAcrossEveryEdgeAsItStepsInsideAFace() {
+        for (CuboidShape shape : MAIN_ISLAND_SHAPES) {
+            CuboidAtlas atlas = shape.atlas();
+            Islands islands = Islands.on(atlas);
+            int hits = 0;
+            for (CuboidEdge edge : atlas.edges()) {
+                CuboidFace first = CuboidFixtures.face(atlas, edge.first());
+                Direction side = edge.firstSide();
+                for (int along = CORNER_CELL_BLOCKS; along < edgeBlocks(first, side) - CORNER_CELL_BLOCKS;
+                        along += MAIN_ISLAND_STRIDE_BLOCKS) {
+                    double inside = islands.density(pointBy(first, side, along + CELL_CENTER, -CELL_CENTER));
+                    double across = islands.density(
+                            carried(edge.transform(), pointBy(first, side, along + CELL_CENTER, CELL_CENTER)));
+                    int where = along;
+                    assertTrue(Math.abs(inside - across) <= LARGEST_MAIN_ISLAND_STEP,
+                            () -> "step " + Math.abs(inside - across) + " across " + edge.first() + " " + side
+                                    + " at " + where + " blocks along, " + shape);
+                    hits += inside > NO_ISLAND_DENSITY ? 1 : 0;
+                }
+            }
+
+            assertStoodOnIslands(hits, "by an edge of " + shape);
+        }
     }
 
     private static void assertStoodOnIslands(int hits, String where) {

@@ -3,7 +3,9 @@ package com.exoticworlds.engine.noise;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.noise.cuboid.CuboidEndIslands;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
@@ -30,11 +32,8 @@ public final class PeriodicEndIslands {
 
     public static float heightValue(SimplexNoise islandNoise, WorldFold fold, int blockX, int blockZ) {
         TranslationLattice blockLattice = fold.getBlockLattice();
-        int sectionX = blockLattice.foldX(blockX, blockZ) / SUB_SECTION_WIDTH_BLOCKS;
-        int sectionZ = blockLattice.foldZ(blockZ) / SUB_SECTION_WIDTH_BLOCKS;
-        float height = Mth.clamp(
-                ISLAND_PEAK_HEIGHT - Mth.sqrt(sectionX * sectionX + sectionZ * sectionZ) * MAIN_ISLAND_SIZE,
-                MIN_HEIGHT_VALUE, MAX_HEIGHT_VALUE);
+        float height = mainIslandHeightValue(blockLattice.foldX(blockX, blockZ) / SUB_SECTION_WIDTH_BLOCKS,
+                blockLattice.foldZ(blockZ) / SUB_SECTION_WIDTH_BLOCKS);
 
         int chunkX = Math.floorDiv(blockX, CoordinateConstants.CHUNK_WIDTH_BLOCKS);
         int chunkZ = Math.floorDiv(blockZ, CoordinateConstants.CHUNK_WIDTH_BLOCKS);
@@ -55,6 +54,19 @@ public final class PeriodicEndIslands {
         }
 
         return height;
+    }
+
+    public static float cuboidHeightValue(SimplexNoise islandNoise, WorldFold fold, CuboidEndIslands islands,
+            int blockX, int blockZ) {
+        BlockPos origin = fold.nearestCopy(new BlockPos(blockX, 0, blockZ), BlockPos.ZERO);
+        float mainIsland = mainIslandHeightValue((blockX - origin.getX()) / SUB_SECTION_WIDTH_BLOCKS,
+                (blockZ - origin.getZ()) / SUB_SECTION_WIDTH_BLOCKS);
+        return Math.max(mainIsland, islands.outerHeightValue(islandNoise, blockX, blockZ));
+    }
+
+    private static float mainIslandHeightValue(int sectionX, int sectionZ) {
+        return Mth.clamp(ISLAND_PEAK_HEIGHT - Mth.sqrt(sectionX * sectionX + sectionZ * sectionZ) * MAIN_ISLAND_SIZE,
+                MIN_HEIGHT_VALUE, MAX_HEIGHT_VALUE);
     }
 
     public static boolean isHostingIsland(SimplexNoise islandNoise, long cellX, long cellZ) {
