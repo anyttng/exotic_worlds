@@ -1,6 +1,5 @@
 package com.exoticworlds.core.fold;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
@@ -233,38 +232,11 @@ public interface WorldFold {
 
     int stepsToCoverTheWorld(int step);
 
-    default List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {
-        ChunkPos nearest = nearestCopy(ref, target);
-        TranslationLattice lattice = getChunkLattice();
-        int[] xLaps = candidateLaps(lattice.getX(), nearest.x() - ref.x(), reachChunks);
-        int[] zLaps = candidateLaps(lattice.getZ(), nearest.z() - ref.z(), reachChunks);
-        List<ChunkPos> copies = new ArrayList<>(xLaps.length * zLaps.length);
-        for (int xLap : xLaps) {
-            for (int zLap : zLaps) {
-                copies.add(new ChunkPos(
-                        nearest.x() + xLap * lattice.getX().domainLength + zLap * lattice.getSkew(),
-                        nearest.z() + zLap * lattice.getZ().domainLength));
-            }
-        }
+    List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks);
 
-        return copies;
-    }
+    boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks);
 
-    private static int[] candidateLaps(WrapDomain domain, int delta, int reachChunks) {
-        if (Math.abs(delta) <= reachChunks || !domain.isLooped()) {
-            return new int[] {0};
-        }
-
-        return new int[] {0, delta > 0 ? -1 : 1};
-    }
-
-    default boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks) {
-        return getBlockLattice().getAxis(axis).canFitInHalf(spanBlocks);
-    }
-
-    default boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
-        return getChunkLattice().getAxis(axis).canFitInHalf(spanChunks);
-    }
+    boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks);
 
     private AxisBounds.Looped looped(Direction.Axis axis) {
         if (isLooped(axis) && getBounds().getAxis(axis) instanceof AxisBounds.Looped looped) {

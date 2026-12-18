@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.ForeignSpan;
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.LatticeCopies;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
@@ -446,6 +447,21 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public int stepsToCoverTheWorld(int step) {
         return Math.max(this.blocks.x.stepsToCoverTheWorld(step), this.blocks.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {
+        return LatticeCopies.inReach(getChunkLattice(), ref, nearestCopy(ref, target), reachChunks);
+    }
+
+    @Override
+    public boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks) {
+        return getBlockLattice().getAxis(axis).canFitInHalf(spanBlocks);
+    }
+
+    @Override
+    public boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
+        return getChunkLattice().getAxis(axis).canFitInHalf(spanChunks);
     }
 
     @Override
