@@ -24,6 +24,7 @@
     "CommenceFireRifleEntityMixin",
     "CompanionTrunkEntityMixin",
     "CompoundPhialProjectileEntityMixin",
+    "CreateToolboxLinearBuildBridgeImplMixin",
     "ConcentricSearchTaskMixin",
     "DeepSensorObservationsPacketAccessor",
     "DemicreatorWingsManagerMixin",

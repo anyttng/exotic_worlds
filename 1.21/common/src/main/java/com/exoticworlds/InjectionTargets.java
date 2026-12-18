@@ -50,6 +50,9 @@ public final class InjectionTargets {
 
     public static final String BLOCK_POS_EQUALS = "Lnet/minecraft/core/BlockPos;equals(Ljava/lang/Object;)Z";
 
+    public static final String BLOCK_POS_IMMUTABLE =
+            "Lnet/minecraft/core/BlockPos;immutable()Lnet/minecraft/core/BlockPos;";
+
     public static final String BLOCK_POS_INIT = "Lnet/minecraft/core/BlockPos;<init>(III)V";
 
     public static final String BLOCK_POS_OFFSET =
