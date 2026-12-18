@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.bawnorton.mixinsquared.TargetHandler;
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -32,6 +34,7 @@ public final class MixinFixtures {
     private static final String VALUE_OF = "Ljava/lang/Integer;valueOf(I)Ljava/lang/Integer;";
     private static final String ABS = "Ljava/lang/Math;abs(I)I";
     private static final String HANDLER = "@MixinSquared:Handler";
+    private static final String EXPRESSION = "MIXINEXTRAS:EXPRESSION";
     private static final String SHADOWING_MIXIN = "com.exoticworlds.compat.fixture.FixtureShadowingMixin";
     public static final String INTERMEDIARY_TARGET = "com.exoticworlds.compat.fixture.IntermediaryTarget";
 
@@ -136,6 +139,35 @@ public final class MixinFixtures {
     @Mixin(FixtureTarget.class)
     public static class ModifyExpressionValueMissing {
         @ModifyExpressionValue(method = "work", at = @At(value = "FIELD", target = ABSENT_FIELD))
+        private void modify() {
+        }
+    }
+
+    @Mixin(FixtureTarget.class)
+    public static class DefinitionPresent {
+        @Definition(id = "helper", method = HELPER)
+        @Definition(id = "counter", field = COUNTER)
+        @Definition(id = "abs", method = ABS)
+        @Expression("helper(counter)")
+        @ModifyExpressionValue(method = "work", at = @At(EXPRESSION))
+        private void modify() {
+        }
+    }
+
+    @Mixin(FixtureTarget.class)
+    public static class DefinitionMethodMissing {
+        @Definition(id = "absent", method = ABSENT_CALL)
+        @Expression("absent(?)")
+        @ModifyExpressionValue(method = "work", at = @At(EXPRESSION))
+        private void modify() {
+        }
+    }
+
+    @Mixin(FixtureTarget.class)
+    public static class DefinitionFieldMissing {
+        @Definition(id = "absent", field = ABSENT_FIELD)
+        @Expression("absent")
+        @ModifyExpressionValue(method = "work", at = @At(EXPRESSION))
         private void modify() {
         }
     }
