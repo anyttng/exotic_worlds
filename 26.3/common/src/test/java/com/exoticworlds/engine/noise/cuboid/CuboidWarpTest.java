@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -59,11 +60,11 @@ class CuboidWarpTest {
         return CuboidLattice.of(noise.perms, noise.offsetY, PerlinMath.NO_FUDGE, atlas, scale);
     }
 
-    private static double[] warpAtFlat(CuboidAtlas atlas, double scale, CuboidFace face, double[] flat, double y) {
+    private static double[] warpAtFlat(CuboidAtlas atlas, CuboidLattice lattice, CuboidFace face,
+            double[] flat, double y) {
         int atlasFace = atlas.faces().indexOf(face);
         double localX = flat[0] - face.minBlockX();
         double localZ = flat[1] - face.minBlockZ();
-        CuboidLattice lattice = lattice(atlas, scale);
         return new double[] {
                 CuboidNoiseSampler.sample(Part.WARP_X, lattice, atlasFace, localX, y, localZ, y),
                 CuboidNoiseSampler.sample(Part.WARP_Z, lattice, atlasFace, localX, y, localZ, y)};
@@ -74,23 +75,24 @@ class CuboidWarpTest {
         Random random = new Random(SEED);
         for (CuboidAtlas atlas : atlases()) {
             for (double scale : SCALES) {
+                CuboidLattice lattice = lattice(atlas, scale);
                 for (CuboidEdge edge : atlas.edges()) {
-                    assertTurnsOn(atlas, scale, edge, random);
+                    assertTurnsOn(atlas, lattice, edge, random);
                 }
             }
         }
     }
 
-    private static void assertTurnsOn(CuboidAtlas atlas, double scale, CuboidEdge edge, Random random) {
+    private static void assertTurnsOn(CuboidAtlas atlas, CuboidLattice lattice, CuboidEdge edge, Random random) {
         CuboidFace first = CuboidFixtures.face(atlas, edge.first());
         CuboidFace second = CuboidFixtures.face(atlas, edge.second());
+        String where = edge.first() + " to " + edge.second();
         for (int i = 0; i < SAMPLES; i++) {
             double[] onEdge = pointBy(first, edge.firstSide(),
                     random.nextDouble() * edgeBlocks(first, edge.firstSide()), 0.0);
             double y = random.nextDouble() * HEIGHT_SPAN;
-            double[] expected = turned(edge.transform(), warpAtFlat(atlas, scale, first, onEdge, y));
-            double[] actual = warpAtFlat(atlas, scale, second, carried(edge.transform(), onEdge), y);
-            String where = edge.first() + " to " + edge.second();
+            double[] expected = turned(edge.transform(), warpAtFlat(atlas, lattice, first, onEdge, y));
+            double[] actual = warpAtFlat(atlas, lattice, second, carried(edge.transform(), onEdge), y);
             assertEquals(expected[0], actual[0], SAME_VALUE, where);
             assertEquals(expected[1], actual[1], SAME_VALUE, where);
         }
@@ -150,12 +152,12 @@ class CuboidWarpTest {
     private static void assertAgreesOn(Warped warped, CuboidEdge edge, Random random) {
         CuboidFace first = CuboidFixtures.face(warped.atlas(), edge.first());
         CuboidFace second = CuboidFixtures.face(warped.atlas(), edge.second());
+        String where = edge.first() + " to " + edge.second();
         for (int i = 0; i < SAMPLES; i++) {
             double[] onEdge = pointBy(first, edge.firstSide(),
                     random.nextDouble() * edgeBlocks(first, edge.firstSide()), 0.0);
             assertEquals(warped.valueAtFlat(first, onEdge),
-                    warped.valueAtFlat(second, carried(edge.transform(), onEdge)), SAME_WARPED_VALUE,
-                    edge.first() + " to " + edge.second());
+                    warped.valueAtFlat(second, carried(edge.transform(), onEdge)), SAME_WARPED_VALUE, where);
         }
     }
 
@@ -170,14 +172,14 @@ class CuboidWarpTest {
 
     @Test
     void warpedNoiseIsContinuousAroundEveryVertex() {
-        for (CuboidAtlas atlas : atlases()) {
+        Arrays.stream(atlases()).parallel().forEach(atlas -> {
             for (double scale : WARPED_SCALES) {
                 Warped warped = Warped.of(atlas, scale);
                 for (double warpShare : ARC_WARP_SHARES) {
                     assertContinuousAroundEveryVertex(warped, warped.radius(warpShare));
                 }
             }
-        }
+        });
     }
 
     private static void assertContinuousAroundEveryVertex(Warped warped, double radius) {
@@ -221,8 +223,9 @@ class CuboidWarpTest {
             }
 
             if (step > 0) {
-                assertTrue(Math.abs(value - previous) < LARGEST_ARC_STEP,
-                        "step " + Math.abs(value - previous) + " on " + face.side() + " at vertex " + vertex);
+                double delta = Math.abs(value - previous);
+                assertTrue(delta < LARGEST_ARC_STEP,
+                        () -> "step " + delta + " on " + face.side() + " at vertex " + vertex);
             }
 
             previous = value;

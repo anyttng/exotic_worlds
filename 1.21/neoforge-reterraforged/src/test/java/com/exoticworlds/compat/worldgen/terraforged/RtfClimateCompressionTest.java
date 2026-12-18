@@ -1,9 +1,13 @@
 package com.exoticworlds.compat.worldgen.terraforged;
 
+import static com.exoticworlds.compat.worldgen.terraforged.RtfClimateRates.HALF;
+import static com.exoticworlds.compat.worldgen.terraforged.RtfClimateRates.LAG_SAMPLES;
+import static com.exoticworlds.compat.worldgen.terraforged.RtfClimateRates.SAMPLE_SEED;
+import static com.exoticworlds.compat.worldgen.terraforged.RtfClimateRates.SPREAD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -23,9 +27,7 @@ import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
@@ -33,35 +35,12 @@ import raccoonman.reterraforged.world.worldgen.cell.climate.ClimateModule;
 import raccoonman.reterraforged.world.worldgen.cell.continent.Continent;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.Rivermap;
-import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 class RtfClimateCompressionTest {
     private static final int SEEDS = 8;
 
-    private static final int LATTICE_SEED = 1000;
-
     private static final int MODULE_SEED = 7;
-
-    private static final long SAMPLE_SEED = 0x51A7L;
-
-    private static final int LAG_SAMPLES = 20_000;
-
-    private static final double SPREAD = 4096.0;
-
-    private static final double LATTICE_LAG_STEP = 0.01;
-
-    private static final double LATTICE_MAX_LAG = 3.0;
-
-    private static final double CELL_LAG_STEP = 0.05;
-
-    private static final double CELL_MAX_LAG = 40.0;
-
-    private static final double PLANE_STRIDE = 0.618;
-
-    private static final double PLANE_SPAN = 64.0;
-
-    private static final double HALF = 0.5;
 
     private static final double RATE_TOLERANCE = 0.03;
 
@@ -106,10 +85,6 @@ class RtfClimateCompressionTest {
     private static final int CROSS_LINES = 64;
 
     private static final RtfClimateScales DEFAULT_SCALES = scales(defaultModule(MODULE_SEED));
-
-    private interface Sampled {
-        double at(double x, double z);
-    }
 
     private record Scales(float biomeFrequency, int temperatureScale, int moistureScale) implements RtfClimateScales {
         @Override
@@ -161,24 +136,21 @@ class RtfClimateCompressionTest {
 
     @Test
     void theRatesAreMeasuredOnReTerraForgedsOwnClimate() throws ReflectiveOperationException {
+        List<RtfClimateRates.Sample> samples = new ArrayList<>();
+        for (int seed = 0; seed < SEEDS; seed++) {
+            ClimateModule module = defaultModule(MODULE_SEED + seed);
+            samples.add(RtfClimateRates.Sample.of(seed, module, scales(module)));
+        }
+
         double lattice = 0.0;
         double temperature = 0.0;
         double moistureX = 0.0;
         double moistureZ = 0.0;
-        for (int seed = 0; seed < SEEDS; seed++) {
-            ImprovedNoise noise = new ImprovedNoise(RandomSource.create(LATTICE_SEED + seed));
-            lattice += halfLag((x, z) -> noise.noise(x, (Math.floor(z) * PLANE_STRIDE) % PLANE_SPAN, z), true,
-                    LATTICE_LAG_STEP, LATTICE_MAX_LAG);
-            ClimateModule module = defaultModule(MODULE_SEED + seed);
-            RtfClimateScales scales = scales(module);
-            Noise temperatureNoise = noise(module, "temperature");
-            Noise moistureNoise = noise(module, "moisture");
-            temperature += halfLag((x, z) -> temperatureNoise.compute((float) x, (float) z, 0), false,
-                    CELL_LAG_STEP, CELL_MAX_LAG) / scales.exotic_worlds$getTemperatureScale();
-            moistureX += halfLag((x, z) -> moistureNoise.compute((float) x, (float) z, 0), true,
-                    CELL_LAG_STEP, CELL_MAX_LAG) / scales.exotic_worlds$getMoistureScale();
-            moistureZ += halfLag((x, z) -> moistureNoise.compute((float) x, (float) z, 0), false,
-                    CELL_LAG_STEP, CELL_MAX_LAG) / scales.exotic_worlds$getMoistureScale();
+        for (RtfClimateRates rates : samples.parallelStream().map(RtfClimateRates.Sample::measure).toList()) {
+            lattice += rates.lattice();
+            temperature += rates.temperature();
+            moistureX += rates.moistureX();
+            moistureZ += rates.moistureZ();
         }
 
         String measured = "lattice " + lattice / SEEDS + ", temperature z " + temperature / SEEDS + ", moisture x "
@@ -511,56 +483,8 @@ class RtfClimateCompressionTest {
         return (RtfClimateScales) (Object) module;
     }
 
-    private static Noise noise(ClimateModule module, String name) throws ReflectiveOperationException {
-        Field field = ClimateModule.class.getDeclaredField(name);
-        field.setAccessible(true);
-        return (Noise) field.get(module);
-    }
-
     private static void assertRate(double pinned, double measured, String readings) {
         assertEquals(pinned, measured, pinned * RATE_TOLERANCE, readings);
-    }
-
-    private static double halfLag(Sampled field, boolean isAlongX, double step, double maxLag) {
-        Random random = new Random(SAMPLE_SEED);
-        double[] xs = new double[LAG_SAMPLES];
-        double[] zs = new double[LAG_SAMPLES];
-        double[] base = new double[LAG_SAMPLES];
-        double sum = 0.0;
-        for (int i = 0; i < LAG_SAMPLES; i++) {
-            xs[i] = random.nextDouble() * SPREAD;
-            zs[i] = random.nextDouble() * SPREAD;
-            base[i] = field.at(xs[i], zs[i]);
-            sum += base[i];
-        }
-
-        double mean = sum / LAG_SAMPLES;
-        double variance = 0.0;
-        for (double value : base) {
-            variance += (value - mean) * (value - mean);
-        }
-
-        double previousLag = 0.0;
-        double previousCorrelation = 1.0;
-        for (double lag = step; lag <= maxLag; lag += step) {
-            double covariance = 0.0;
-            for (int i = 0; i < LAG_SAMPLES; i++) {
-                double x = isAlongX ? xs[i] + lag : xs[i];
-                double z = isAlongX ? zs[i] : zs[i] + lag;
-                covariance += (base[i] - mean) * (field.at(x, z) - mean);
-            }
-
-            double correlation = covariance / variance;
-            if (correlation <= HALF) {
-                return previousLag + (lag - previousLag) * (previousCorrelation - HALF)
-                        / (previousCorrelation - correlation);
-            }
-
-            previousLag = lag;
-            previousCorrelation = correlation;
-        }
-
-        throw new AssertionError("the correlation never fell to one half within " + maxLag + " cells");
     }
 
     private static double factorInRouterBuild(WorldFold fold, RtfClimateScales scales) {

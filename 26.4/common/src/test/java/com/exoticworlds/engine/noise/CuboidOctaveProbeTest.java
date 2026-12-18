@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -162,21 +163,27 @@ class CuboidOctaveProbeTest {
 
     private static void appendGeometry(StringBuilder report, Geometry geometry) {
         appendFaces(report, geometry);
-        for (double cells : CELLS_PER_EDGE) {
-            double scale = cells / SHORT_EDGE_BLOCKS;
-            Map<Group, Reading> vanilla = readings(geometry.seeds());
-            Map<Group, Reading> cuboid = readings(geometry.seeds());
-            Random windows = new Random(WINDOW_SEED);
-            for (int seed = 0; seed < geometry.seeds(); seed++) {
-                measureWorld(geometry.atlas(), scale, seed, windows, vanilla, cuboid);
-            }
+        Arrays.stream(CELLS_PER_EDGE).parallel()
+                .mapToObj(cells -> measureScale(geometry, cells))
+                .forEachOrdered(report::append);
+        report.append('\n');
+    }
 
-            for (Group group : geometry.groups()) {
-                report.append(row(cells, group, vanilla.get(group), cuboid.get(group)));
-            }
+    private static StringBuilder measureScale(Geometry geometry, double cells) {
+        double scale = cells / SHORT_EDGE_BLOCKS;
+        Map<Group, Reading> vanilla = readings(geometry.seeds());
+        Map<Group, Reading> cuboid = readings(geometry.seeds());
+        Random windows = new Random(WINDOW_SEED);
+        for (int seed = 0; seed < geometry.seeds(); seed++) {
+            measureWorld(geometry.atlas(), scale, seed, windows, vanilla, cuboid);
         }
 
-        report.append('\n');
+        StringBuilder rows = new StringBuilder();
+        for (Group group : geometry.groups()) {
+            rows.append(row(cells, group, vanilla.get(group), cuboid.get(group)));
+        }
+
+        return rows;
     }
 
     private static void measureWorld(CuboidAtlas atlas, double scale, int seed, Random windows,
@@ -229,12 +236,13 @@ class CuboidOctaveProbeTest {
         int columns = face.widthBlocks() / STEP_BLOCKS;
         int rows = face.depthBlocks() / STEP_BLOCKS;
         double[] rowAbove = new double[columns];
+        String failure = "a sample is not finite on " + face.side();
         for (int row = 0; row < rows; row++) {
             double previous = 0.0;
             for (int column = 0; column < columns; column++) {
                 double value = field.at(atlasFace, face, FIRST_POINT_BLOCKS + column * STEP_BLOCKS,
                         FIRST_POINT_BLOCKS + row * STEP_BLOCKS);
-                assertTrue(Double.isFinite(value), "a sample is not finite on " + face.side());
+                assertTrue(Double.isFinite(value), failure);
                 world.add(value);
                 group.add(value);
                 if (column > 0) {

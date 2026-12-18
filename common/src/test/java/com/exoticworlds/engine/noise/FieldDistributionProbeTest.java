@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -90,24 +91,26 @@ class FieldDistributionProbeTest {
         appendOctaveTable(report, EROSION);
         report.append('\n');
 
-        OctaveCalibration octaves = new OctaveCalibration();
-        octaves.appendDegenerateCalibration(report, LapFloor.FOUR_CELLS, false);
-        octaves.appendDegenerateCalibration(report, LapFloor.TWO_CELLS, true);
-        octaves.appendMeanSpreadCalibration(report, LapFloor.FOUR_CELLS);
-        octaves.appendMeanSpreadCalibration(report, LapFloor.TWO_CELLS);
-        octaves.appendRectangularCalibration(report);
-        octaves.appendCylinderCalibration(report);
-        octaves.appendVerticalCalibration(report, LapFloor.FOUR_CELLS, false);
-        octaves.appendVerticalCalibration(report, LapFloor.TWO_CELLS, true);
-        BlendedFoldCalibration.append(report);
-        appendExtremeStatistics(report);
-
-        for (long worldSeed : WORLD_SEEDS) {
-            report.append("world seed ").append(worldSeed).append('\n');
-            LayeredNoise offset = new LayeredNoise(worldSeed, 0, OFFSET);
-            measureField(report, worldSeed, 1, CONTINENTALNESS, offset);
-            measureField(report, worldSeed, 2, EROSION, offset);
-        }
+        OctaveCalibration degenerate = new OctaveCalibration();
+        OctaveCalibration cylinder = new OctaveCalibration();
+        OctaveCalibration vertical = new OctaveCalibration();
+        List<Consumer<StringBuilder>> sections = List.of(
+                out -> new OctaveCalibration().appendDegenerateCalibration(out, LapFloor.FOUR_CELLS, false),
+                out -> degenerate.appendDegenerateCalibration(out, LapFloor.TWO_CELLS, true),
+                out -> new OctaveCalibration().appendMeanSpreadCalibration(out, LapFloor.FOUR_CELLS),
+                out -> new OctaveCalibration().appendMeanSpreadCalibration(out, LapFloor.TWO_CELLS),
+                out -> new OctaveCalibration().appendRectangularCalibration(out),
+                cylinder::appendCylinderCalibration,
+                out -> new OctaveCalibration().appendVerticalCalibration(out, LapFloor.FOUR_CELLS, false),
+                out -> vertical.appendVerticalCalibration(out, LapFloor.TWO_CELLS, true),
+                BlendedFoldCalibration::append,
+                this::appendExtremeStatistics,
+                this::appendWorldFields);
+        sections.parallelStream().map(section -> {
+            StringBuilder out = new StringBuilder();
+            section.accept(out);
+            return out;
+        }).forEachOrdered(report::append);
 
         double pooledCorrectedRatio = Math.sqrt(this.pooledCorrectedVariance / this.pooledVanillaVariance);
         report.append(String.format("pooled variance ratio vs vanilla over %d fields: uncorrected %.3f, corrected %.3f%n",
@@ -129,7 +132,7 @@ class FieldDistributionProbeTest {
         // peaks-and-valleys spike-zone share must stay in vanilla's neighborhood (the artifact-facing metric — the
         // amplifying v1 measured 13.8% against vanilla's 7.6% and failed in-game). The pooled band is a composition
         // check for gross mis-application.
-        for (double[] gateRow : octaves.octaveGateRows()) {
+        for (double[] gateRow : degenerate.octaveGateRows()) {
             double fraction = gateRow[0];
             double uncorrectedRatio = gateRow[1];
             double correctedRatio = gateRow[2];
@@ -144,14 +147,14 @@ class FieldDistributionProbeTest {
         assertTrue(Math.abs(this.ridgePeakShareCorrected - this.ridgePeakShareVanilla) <= 3.0,
                 "ridge pv>0.7 share drifted off vanilla: " + this.ridgePeakShareCorrected
                         + "% vs " + this.ridgePeakShareVanilla + "%");
-        for (double[] cylinderRow : octaves.cylinderGateRows()) {
+        for (double[] cylinderRow : cylinder.cylinderGateRows()) {
             double stripRatio = cylinderRow[2] / cylinderRow[1];
             assertTrue(Math.abs(stripRatio - 1.0) <= 0.06,
                     "cylinder strip rms drifted off vanilla at f=" + cylinderRow[0] + ": " + stripRatio);
             assertTrue(cylinderRow[3] == 0.0,
                     "a starved octave still varies around the ring at f=" + cylinderRow[0] + ": " + cylinderRow[3]);
         }
-        for (double livenessRatio : octaves.livenessGateRatios()) {
+        for (double livenessRatio : vertical.livenessGateRatios()) {
             assertTrue(Math.abs(livenessRatio - 1.0) <= 0.08,
                     "liveness-corrected octave rms drifted off the vanilla window: " + livenessRatio);
         }
@@ -300,6 +303,15 @@ class FieldDistributionProbeTest {
                 sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1]);
     }
 
+    private void appendWorldFields(StringBuilder report) {
+        for (long worldSeed : WORLD_SEEDS) {
+            report.append("world seed ").append(worldSeed).append('\n');
+            LayeredNoise offset = new LayeredNoise(worldSeed, 0, OFFSET);
+            measureField(report, worldSeed, 1, CONTINENTALNESS, offset);
+            measureField(report, worldSeed, 2, EROSION, offset);
+        }
+    }
+
     private void measureField(StringBuilder report, long worldSeed, int salt, NoiseParams params,
             LayeredNoise offset) {
         FieldGrids grids = fieldGrids(new LayeredNoise(worldSeed, salt, params), offset);
@@ -307,16 +319,17 @@ class FieldDistributionProbeTest {
         report.append(' ').append(params.name()).append(" (valueFactor ")
                 .append(String.format("%.4f", params.valueFactor())).append("):\n");
         Stats envelope = Stats.of(grids.vanWarp());
+        Stats current = Stats.of(grids.modCur());
         Stats fixStats = Stats.of(grids.modFix());
         report.append(envelope.line("van_warp")).append('\n');
         report.append(Stats.of(grids.vanFlat()).line("van_flat")).append('\n');
-        report.append(Stats.of(grids.modCur()).line("mod_cur")).append('\n');
+        report.append(current.line("mod_cur")).append('\n');
         report.append(Stats.of(grids.modWarp()).line("mod_warp")).append('\n');
         report.append(fixStats.line("mod_fix")).append('\n');
 
         double stdRatio = fixStats.std() / envelope.std();
         this.pooledVanillaVariance += envelope.std() * envelope.std();
-        this.pooledUncorrectedVariance += Stats.of(grids.modCur()).std() * Stats.of(grids.modCur()).std();
+        this.pooledUncorrectedVariance += current.std() * current.std();
         this.pooledCorrectedVariance += fixStats.std() * fixStats.std();
         report.append(String.format("  outside van_warp [min,max]: mod_cur %.2f%%, mod_warp %.2f%%, mod_fix %.2f%%; "
                         + "mod_fix/van_warp std ratio %.3f%n%n",

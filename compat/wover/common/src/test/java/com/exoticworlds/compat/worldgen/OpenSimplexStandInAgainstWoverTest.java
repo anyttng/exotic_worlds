@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntFunction;
+import java.util.stream.IntStream;
 
 import org.betterx.wover.math.api.noise.OpenSimplexNoise;
 import org.junit.jupiter.api.Test;
@@ -70,10 +71,11 @@ class OpenSimplexStandInAgainstWoverTest {
         }
 
         private static Field sum(IntFunction<Field> octaves) {
+            Field[] fields = IntStream.rangeClosed(1, WARP_OCTAVES).mapToObj(octaves).toArray(Field[]::new);
             return (x, z) -> {
                 double result = 0.0;
-                for (int octave = 1; octave <= WARP_OCTAVES; octave++) {
-                    result += octaves.apply(octave).at(x, z);
+                for (Field field : fields) {
+                    result += field.at(x, z);
                 }
 
                 return result;
@@ -190,38 +192,48 @@ class OpenSimplexStandInAgainstWoverTest {
     @Test
     void theThreeDimensionalStandInSpreadsAndCrossesZeroLikeOpenSimplexAlongEveryAxis() {
         StringBuilder readings = new StringBuilder("stand-in / OpenSimplex in three dimensions");
-        double[][] ratios = new double[AXES][];
-        for (int axis = 0; axis < AXES; axis++) {
-            Random random = new Random(SEED + axis);
-            Moments openSimplex = new Moments();
-            Moments standIn = new Moments();
-            for (int field = 0; field < FIELDS_3D; field++) {
-                OpenSimplexNoise reference = new OpenSimplexNoise(random.nextLong());
-                OpenSimplexStandIn candidate = new OpenSimplexStandIn(random.nextLong());
-                double[] origin = {random.nextDouble() * ORIGIN_SPREAD, random.nextDouble() * ORIGIN_SPREAD,
-                        random.nextDouble() * ORIGIN_SPREAD};
-                for (int line = 0; line < LINES; line++) {
-                    double[] start = origin.clone();
-                    start[(axis + 1) % AXES] += line * LINE_SPACING;
-                    int along = axis;
-                    openSimplex.line(t -> reference.eval(at(start, along, t, 0), at(start, along, t, 1),
-                            at(start, along, t, 2)), 0.0);
-                    standIn.line(t -> candidate.eval(at(start, along, t, 0), at(start, along, t, 1),
-                            at(start, along, t, 2), OpenSimplexStandIn.UNBOUNDED, OpenSimplexStandIn.UNBOUNDED), 0.0);
-                }
-            }
-
-            ratios[axis] = new double[] {standIn.deviation() / openSimplex.deviation(),
-                    standIn.crossingsPerUnit() / openSimplex.crossingsPerUnit()};
+        AxisReadings[] axes = IntStream.range(0, AXES).parallel()
+                .mapToObj(OpenSimplexStandInAgainstWoverTest::measureAxis)
+                .toArray(AxisReadings[]::new);
+        for (int axis = 0; axis < axes.length; axis++) {
+            Moments standIn = axes[axis].standIn();
+            Moments openSimplex = axes[axis].openSimplex();
             readings.append(String.format(Locale.ROOT, "; axis %d: spread %.4f / %.4f, crossings per unit %.4f / %.4f",
                     axis, standIn.deviation(), openSimplex.deviation(), standIn.crossingsPerUnit(),
                     openSimplex.crossingsPerUnit()));
         }
 
-        for (double[] ratio : ratios) {
-            assertEquals(1.0, ratio[0], TOLERANCE, readings.toString());
-            assertEquals(1.0, ratio[1], TOLERANCE, readings.toString());
+        String message = readings.toString();
+        for (AxisReadings axis : axes) {
+            assertEquals(1.0, axis.standIn().deviation() / axis.openSimplex().deviation(), TOLERANCE, message);
+            assertEquals(1.0, axis.standIn().crossingsPerUnit() / axis.openSimplex().crossingsPerUnit(),
+                    TOLERANCE, message);
         }
+    }
+
+    private record AxisReadings(Moments openSimplex, Moments standIn) {
+    }
+
+    private static AxisReadings measureAxis(int axis) {
+        Random random = new Random(SEED + axis);
+        Moments openSimplex = new Moments();
+        Moments standIn = new Moments();
+        for (int field = 0; field < FIELDS_3D; field++) {
+            OpenSimplexNoise reference = new OpenSimplexNoise(random.nextLong());
+            OpenSimplexStandIn candidate = new OpenSimplexStandIn(random.nextLong());
+            double[] origin = {random.nextDouble() * ORIGIN_SPREAD, random.nextDouble() * ORIGIN_SPREAD,
+                    random.nextDouble() * ORIGIN_SPREAD};
+            for (int line = 0; line < LINES; line++) {
+                double[] start = origin.clone();
+                start[(axis + 1) % AXES] += line * LINE_SPACING;
+                openSimplex.line(t -> reference.eval(at(start, axis, t, 0), at(start, axis, t, 1),
+                        at(start, axis, t, 2)), 0.0);
+                standIn.line(t -> candidate.eval(at(start, axis, t, 0), at(start, axis, t, 1),
+                        at(start, axis, t, 2), OpenSimplexStandIn.UNBOUNDED, OpenSimplexStandIn.UNBOUNDED), 0.0);
+            }
+        }
+
+        return new AxisReadings(openSimplex, standIn);
     }
 
     private static double at(double[] start, int along, double t, int axis) {

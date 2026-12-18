@@ -5,17 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.CompatFoldFixture;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CuboidShape;
+
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -81,21 +83,29 @@ class CuboidFoldFromTest {
         return neighbors;
     }
 
-    private static Map<Long, Integer> graphDistances(WorldFold fold, long source) {
-        Map<Long, Integer> distances = new HashMap<>();
-        ArrayDeque<Long> queue = new ArrayDeque<>();
+    private static Long2IntOpenHashMap graphDistances(WorldFold fold, long source,
+            Long2ObjectOpenHashMap<List<Long>> neighbors) {
+        Long2IntOpenHashMap distances = new Long2IntOpenHashMap();
+        distances.defaultReturnValue(Integer.MAX_VALUE);
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         distances.put(source, 0);
-        queue.add(source);
+        queue.enqueue(source);
         while (!queue.isEmpty()) {
-            long chunk = queue.poll();
+            long chunk = queue.dequeueLong();
             int distance = distances.get(chunk);
             if (distance == GENERATION_RADIUS_CHUNKS) {
                 continue;
             }
 
-            for (long neighbor : neighborsOf(fold, chunk)) {
-                if (distances.putIfAbsent(neighbor, distance + 1) == null) {
-                    queue.add(neighbor);
+            List<Long> adjacent = neighbors.get(chunk);
+            if (adjacent == null) {
+                adjacent = neighborsOf(fold, chunk);
+                neighbors.put(chunk, adjacent);
+            }
+
+            for (long neighbor : adjacent) {
+                if (distances.putIfAbsent(neighbor, distance + 1) == Integer.MAX_VALUE) {
+                    queue.enqueue(neighbor);
                 }
             }
         }
@@ -121,20 +131,25 @@ class CuboidFoldFromTest {
     @Test
     void everySlotOfAGenerationSquareLandsOnAFaceTheGraphReachesInTime() {
         for (WorldFold fold : PLAYABLE) {
+            Long2ObjectOpenHashMap<List<Long>> neighbors = new Long2ObjectOpenHashMap<>();
             for (long center : netChunksBesideAnEdge(fold)) {
-                Map<Long, Integer> distances = graphDistances(fold, center);
-                int centerX = ChunkPos.getX(center);
-                int centerZ = ChunkPos.getZ(center);
-                for (int x = centerX - GENERATION_RADIUS_CHUNKS; x <= centerX + GENERATION_RADIUS_CHUNKS; x++) {
-                    for (int z = centerZ - GENERATION_RADIUS_CHUNKS; z <= centerZ + GENERATION_RADIUS_CHUNKS; z++) {
-                        long slot = fold.foldChunkKeyFrom(center, key(x, z));
-                        int ringChunks = Math.max(Math.abs(x - centerX), Math.abs(z - centerZ));
-                        String where = "slot " + x + "," + z + " of " + new ChunkPos(center);
+                assertGenerationSquare(fold, center, graphDistances(fold, center, neighbors));
+            }
+        }
+    }
 
-                        assertTrue(isOnNet(fold, slot), where);
-                        assertTrue(distances.getOrDefault(slot, Integer.MAX_VALUE) <= ringChunks, where);
-                    }
-                }
+    private static void assertGenerationSquare(WorldFold fold, long center, Long2IntOpenHashMap distances) {
+        int centerX = ChunkPos.getX(center);
+        int centerZ = ChunkPos.getZ(center);
+        for (int x = centerX - GENERATION_RADIUS_CHUNKS; x <= centerX + GENERATION_RADIUS_CHUNKS; x++) {
+            for (int z = centerZ - GENERATION_RADIUS_CHUNKS; z <= centerZ + GENERATION_RADIUS_CHUNKS; z++) {
+                long requested = key(x, z);
+                long slot = fold.foldChunkKeyFrom(center, requested);
+                int ringChunks = Math.max(Math.abs(x - centerX), Math.abs(z - centerZ));
+                Supplier<String> where = () -> "slot " + ChunkPos.getX(requested) + "," + ChunkPos.getZ(requested)
+                        + " of " + new ChunkPos(center);
+                assertTrue(isOnNet(fold, slot), where);
+                assertTrue(distances.get(slot) <= ringChunks, where);
             }
         }
     }
@@ -201,7 +216,7 @@ class CuboidFoldFromTest {
                         ChunkPos raw = new ChunkPos(x, z);
 
                         assertEquals(fold.foldFrom(center, raw), fold.deckTransformationFrom(center, raw).apply(raw),
-                                raw + " of " + center);
+                                () -> raw + " of " + center);
                     }
                 }
             }
