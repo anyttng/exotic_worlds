@@ -255,11 +255,11 @@ final class LapTwinChunks {
     }
 
     private static ProtoChunk[] gridAround(Inputs inputs, ProtoChunk center) {
-        ProtoChunk[] grid = new ProtoChunk[LapTwinRegion.SIDE_CHUNKS * LapTwinRegion.SIDE_CHUNKS];
+        ProtoChunk[] grid = new ProtoChunk[LapTwinGrid.SIDE_CHUNKS * LapTwinGrid.SIDE_CHUNKS];
         ChunkPos centerPos = center.getPos();
-        for (int offsetZ = -LapTwinRegion.REACH_CHUNKS; offsetZ <= LapTwinRegion.REACH_CHUNKS; offsetZ++) {
-            for (int offsetX = -LapTwinRegion.REACH_CHUNKS; offsetX <= LapTwinRegion.REACH_CHUNKS; offsetX++) {
-                grid[(offsetZ + LapTwinRegion.REACH_CHUNKS) * LapTwinRegion.SIDE_CHUNKS + offsetX + LapTwinRegion.REACH_CHUNKS] =
+        for (int offsetZ = -LapTwinGrid.REACH_CHUNKS; offsetZ <= LapTwinGrid.REACH_CHUNKS; offsetZ++) {
+            for (int offsetX = -LapTwinGrid.REACH_CHUNKS; offsetX <= LapTwinGrid.REACH_CHUNKS; offsetX++) {
+                grid[LapTwinGrid.indexOf(offsetX, offsetZ)] =
                         offsetX == 0 && offsetZ == 0
                                 ? center
                                 : biomesOnly(inputs, new ChunkPos(centerPos.x() + offsetX, centerPos.z() + offsetZ));

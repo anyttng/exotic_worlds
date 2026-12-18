@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:simple-atlas:${simple_atlas_version}"
+    testCompileOnly "maven.modrinth:simple-atlas:${simple_atlas_version}"
+    testRuntimeOnly "maven.modrinth:simple-atlas:${simple_atlas_version}"
+}

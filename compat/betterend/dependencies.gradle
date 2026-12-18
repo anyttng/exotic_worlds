@@ -1,0 +1,38 @@
+configurations {
+    betterEndOriginal {
+        transitive = false
+    }
+}
+
+dependencies {
+    betterEndOriginal "maven.modrinth:betterend:${betterend_original_version}"
+    betterEndOriginal "maven.modrinth:bclib:${bclib_original_version}"
+    compileOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    compileOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+    testCompileOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    testRuntimeOnly "maven.modrinth:betterend-neoforge:${betterend_version}"
+    testCompileOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+    testRuntimeOnly "maven.modrinth:bclib-neoforge:${bclib_version}"
+}
+
+tasks.named('test', Test) {
+    FileCollection betterEndOriginalJars = configurations.betterEndOriginal
+    inputs.files(betterEndOriginalJars)
+    jvmArgumentProviders.add({ ['-Dtoroidal.betterEndOriginal=' + betterEndOriginalJars.asPath] } as CommandLineArgumentProvider)
+}
+
+if (findProperty('betterend_neoforge_version') != null) {
+    configurations {
+        betterEndNeoForge
+    }
+
+    dependencies {
+        betterEndNeoForge "maven.modrinth:betterend-neoforge:${betterend_neoforge_version}"
+    }
+
+    tasks.named('test', Test) {
+        def betterEndNeoForgeJar = configurations.betterEndNeoForge
+        inputs.files(betterEndNeoForgeJar)
+        doFirst { systemProperty 'toroidal.betterEndNeoForgeJar', betterEndNeoForgeJar.singleFile.absolutePath }
+    }
+}

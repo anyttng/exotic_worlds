@@ -1,6 +1,5 @@
 package com.exoticworlds;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -15,8 +14,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ImportRulesTest {
-    private static final String LINE_ROOT_PROPERTY = "toroidal.lineRoot";
-    private static final List<String> MODULE_SOURCE_ROOTS = List.of("neoforge/src/main/java", "fabric/src/main/java");
+    private static final List<String> LOADER_MODULES = List.of("neoforge", "fabric");
     private static final String PACKAGE_PATH = "com/exoticworlds";
     private static final String PACKAGE_PREFIX = "com.exoticworlds.";
     private static final String IMPORT_KEYWORD = "import ";
@@ -29,8 +27,12 @@ class ImportRulesTest {
     private static final Set<String> VERSIONED_ROOTS = Set.of(API_GROUP, BRIDGE_GROUP);
     private static final Set<String> VERSIONS = Set.of("v1", "v2");
 
+    private static final String COMPAT_GROUP = "compat";
+    private static final String COMPAT_GATE_PACKAGE = "compat.gate";
+    private static final String OWN_MIXIN_PLUGIN = "ExoticWorldsMixinPlugin";
+
     private static final Set<String> ENGINE_READERS =
-            Set.of("engine", "mixin", "accessors", "compat", "platform", BRIDGE_GROUP);
+            Set.of("engine", "mixin", "accessors", COMPAT_GROUP, "platform", BRIDGE_GROUP);
     private static final String MIGRATION_GROUP = "migration";
     private static final String CLIENT_SEGMENT = "client";
     private static final String GAME_CLIENT_IMPORT = "import net.minecraft.client.";
@@ -83,6 +85,10 @@ class ImportRulesTest {
         }
         if (readerVersion == null && importedVersion != null) {
             return "the mod never reads an api: only its bridge does";
+        }
+        if (reader.equals(OWN_MIXIN_PLUGIN) && importedGroup.equals(COMPAT_GROUP)
+                && !packageOf(imported).equals(COMPAT_GATE_PACKAGE)) {
+            return "the mod's own mixin plugin reads compat/gate alone: a compat declares what it withholds";
         }
         if (importedGroup.equals("engine")
                 && !ENGINE_READERS.contains(readerGroup)
@@ -204,12 +210,10 @@ class ImportRulesTest {
     }
 
     private static List<Path> sourceFiles() throws IOException {
-        String lineRoot = System.getProperty(LINE_ROOT_PROPERTY);
-        assertNotNull(lineRoot, "the " + LINE_ROOT_PROPERTY + " system property names no line root");
-
         List<Path> roots = new ArrayList<>();
         LineSourceDirs.getJavaDirs().forEach(javaDir -> roots.add(javaDir.resolve(PACKAGE_PATH)));
-        MODULE_SOURCE_ROOTS.forEach(sourceRoot -> roots.add(Path.of(lineRoot, sourceRoot, PACKAGE_PATH)));
+        LOADER_MODULES.forEach(module -> LineSourceDirs.getModuleJavaDirs(module)
+                .forEach(javaDir -> roots.add(javaDir.resolve(PACKAGE_PATH))));
 
         List<Path> sources = new ArrayList<>();
         for (Path root : roots) {

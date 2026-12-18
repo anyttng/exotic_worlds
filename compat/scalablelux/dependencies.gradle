@@ -1,0 +1,3 @@
+dependencies {
+    testRuntimeOnly "maven.modrinth:scalablelux:${scalablelux_version}"
+}

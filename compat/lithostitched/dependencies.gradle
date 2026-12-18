@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+    testCompileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+    testRuntimeOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+}

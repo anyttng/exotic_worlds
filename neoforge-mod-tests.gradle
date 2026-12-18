@@ -1,0 +1,62 @@
+evaluationDependsOn(':neoforge')
+
+repositories {
+    maven {
+        name = 'Bawnorton'
+        url = 'https://maven.bawnorton.com/releases'
+        content {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+}
+
+java.toolchain.languageVersion = project(':neoforge').java.toolchain.languageVersion
+
+neoForge {
+    version = neo_version
+    accessTransformers.from(project(':common').file('src/main/resources/META-INF/accesstransformer.cfg'))
+
+    mods {
+        exotic_worlds {
+            sourceSet(project(':neoforge').sourceSets.main)
+            sourceSet(project(':common').sourceSets.main)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.exotic_worlds
+    }
+}
+
+dependencies {
+    testImplementation project(':neoforge')
+    testImplementation project(':common')
+    testCompileOnly "org.jspecify:jspecify:${jspecify_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly project(':frames')
+}
+
+sourceSets.test.java.srcDir '../common/src/loaderTest/java'
+sourceSets.test.java.srcDir '../common/src/testFixtures/java'
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.test.java.srcDir new File(root, 'loaderTest/java')
+    sourceSets.test.java.srcDir new File(root, 'testFixtures/java')
+    sourceSets.test.java.srcDir new File(root, "${project.name}/test/java")
+}
+
+test {
+    useJUnitPlatform()
+    filter {
+        failOnNoMatchingTests = false
+        // Loader tests compile here for their fixtures alone: under a foreign mod they would say nothing of our engine.
+        foreignModTestPackages.each { includeTestsMatching "${it}.*" }
+    }
+    dependsOn(':common:test')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

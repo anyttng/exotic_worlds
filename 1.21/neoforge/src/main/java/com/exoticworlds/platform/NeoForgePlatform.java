@@ -75,6 +75,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return false;
+    }
+
+    @Override
     public boolean sendDimensionChoices(ServerPlayer player, DimensionChoicesPayload choices) {
         if (!player.connection.hasChannel(DimensionChoicesPayload.TYPE)) {
             return false;

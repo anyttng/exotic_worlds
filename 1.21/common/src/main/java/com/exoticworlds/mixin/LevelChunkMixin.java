@@ -3,8 +3,10 @@ package com.exoticworlds.mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -18,19 +20,27 @@ import com.exoticworlds.engine.fold.ChunkSeat;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.material.FluidState;
 
 @Mixin(LevelChunk.class)
 public class LevelChunkMixin {
+    @Unique
+    private static final String FLUID_STATE_AT = "getFluidState(III)Lnet/minecraft/world/level/material/FluidState;";
+
+    @Unique
+    private static final String SECTION_FLUID_STATE = "Lnet/minecraft/world/level/chunk/LevelChunkSection;"
+            + "getFluidState(III)Lnet/minecraft/world/level/material/FluidState;";
+
     @Shadow
     @Final
     private Level level;
@@ -69,15 +79,24 @@ public class LevelChunkMixin {
                 : ChunkFrame.toReader(original.call(seated.value()), seated.orientation());
     }
 
-    @WrapMethod(method = "getFluidState(III)Lnet/minecraft/world/level/material/FluidState;")
-    private FluidState exotic_worlds$readFluidInOwnFrame(int x, int y, int z, Operation<FluidState> original) {
-        ChunkPos own = ((LevelChunk) (Object) this).getPos();
-        if (ChunkSeat.isSittingIn(own, x, z)) {
-            return original.call(x, y, z);
-        }
+    @ModifyArg(method = FLUID_STATE_AT, at = @At(value = "INVOKE", target = SECTION_FLUID_STATE), index = 0)
+    private int exotic_worlds$seatFluidX(int sectionX,
+            @Local(ordinal = 0, argsOnly = true) int x, @Local(ordinal = 2, argsOnly = true) int z) {
+        return SectionPos.sectionRelative(BlockPos.getX(this.exotic_worlds$seatFluidColumn(x, z)));
+    }
 
-        long seated = ChunkFrame.seatColumn(WorldLoopAttachments.getFold(this.level), own, x, z);
-        return original.call(BlockPos.getX(seated), y, BlockPos.getZ(seated));
+    @ModifyArg(method = FLUID_STATE_AT, at = @At(value = "INVOKE", target = SECTION_FLUID_STATE), index = 2)
+    private int exotic_worlds$seatFluidZ(int sectionZ,
+            @Local(ordinal = 0, argsOnly = true) int x, @Local(ordinal = 2, argsOnly = true) int z) {
+        return SectionPos.sectionRelative(BlockPos.getZ(this.exotic_worlds$seatFluidColumn(x, z)));
+    }
+
+    @Unique
+    private long exotic_worlds$seatFluidColumn(int x, int z) {
+        ChunkPos own = ((LevelChunk) (Object) this).getPos();
+        return ChunkSeat.isSittingIn(own, x, z)
+                ? BlockPos.asLong(x, 0, z)
+                : ChunkFrame.seatColumn(WorldLoopAttachments.getFold(this.level), own, x, z);
     }
 
     @Inject(method = "setBlockEntity", at = @At("HEAD"))

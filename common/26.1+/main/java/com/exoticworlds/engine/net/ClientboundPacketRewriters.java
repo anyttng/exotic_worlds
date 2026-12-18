@@ -73,6 +73,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.storage.LevelData;
@@ -122,7 +123,7 @@ final class ClientboundPacketRewriters {
 
         RegistryFriendlyByteBuf target = buffer(context);
         return ChunkPacketForms.chunkPacket(clientPos,
-                TurnedChunkData.turned(ChunkPacketForms.getChunkData(packet), orientation, target::registryAccess),
+                TurnedChunkData.turned(ChunkPacketForms.getChunkData(packet), orientation, context::registries),
                 TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), target);
     }
 
@@ -365,6 +366,7 @@ final class ClientboundPacketRewriters {
         return value -> switch (value) {
             case ParticleOptions particle -> toClientParticle(context, particle, seat.get().position());
             case Direction face -> seat.get().orientation().applyToFace(face);
+            case ItemStack stack -> ComponentPositions.seatedToward(stack, context, () -> seat.get().position());
             default -> value;
         };
     }
@@ -406,8 +408,8 @@ final class ClientboundPacketRewriters {
     static ClientboundExplodePacket explode(ClientboundExplodePacket packet, TranslationContext context) {
         Vec3 clientCenter = context.toClientMeasured(packet.center(), EXPLOSION_KIND);
         return ClientboundPacketFields.withPositionedParts(packet, clientCenter,
-                toClientKnockback(context, packet.playerKnockback()),
-                toClientParticle(context, packet.explosionParticle(), clientCenter),
+                knockback -> toClientKnockback(context, knockback),
+                particle -> toClientParticle(context, particle, clientCenter),
                 toClientBlockParticles(context, packet.blockParticles(), clientCenter));
     }
 
@@ -576,7 +578,7 @@ final class ClientboundPacketRewriters {
             ClientboundChunksBiomesPacket.ChunkBiomeData data, TranslationContext context) {
         DeckTransformation move = context.toClientMove(data.pos());
         return new ClientboundChunksBiomesPacket.ChunkBiomeData(move.apply(data.pos()), TurnedChunkData.turnedBiomes(
-                data.buffer(), move.getOrientation(), () -> buffer(context).registryAccess()));
+                data.buffer(), move.getOrientation(), context::registries));
     }
 
     private static <T, P> T rewritePosition(BiConsumer<T, RegistryFriendlyByteBuf> writer,

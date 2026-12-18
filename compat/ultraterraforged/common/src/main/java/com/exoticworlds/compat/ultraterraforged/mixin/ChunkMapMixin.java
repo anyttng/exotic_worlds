@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.compat.ultraterraforged.LapCarrier;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.GeneratorShapes;

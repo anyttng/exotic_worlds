@@ -34,6 +34,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundChunksBiomesPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
@@ -42,6 +44,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
@@ -54,9 +57,11 @@ import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
@@ -129,6 +134,10 @@ public final class PacketTranslator {
                                     SetBorderCenterPacketAccessor::exotic_worlds$create))),
             Map.entry(ClientboundPlayerLookAtPacket.class, rewriter(ClientboundPacketRewriters::playerLookAt)),
             Map.entry(ClientboundDamageEventPacket.class, rewriter(ClientboundPacketRewriters::damageEvent)),
+            Map.entry(ClientboundContainerSetContentPacket.class, rewriter(StackPacketRewriters::containerSetContent)),
+            Map.entry(ClientboundContainerSetSlotPacket.class, rewriter(StackPacketRewriters::containerSetSlot)),
+            Map.entry(ClientboundSetEquipmentPacket.class, rewriter(StackPacketRewriters::setEquipment)),
+            Map.entry(ClientboundMerchantOffersPacket.class, rewriter(StackPacketRewriters::merchantOffers)),
             Map.entry(ClientboundCustomPayloadPacket.class, rewriter(PacketTranslator::clientboundPayload)));
 
     private static final Map<Class<?>, BiFunction<Packet<?>, TranslationContext, Packet<?>>> TO_TURNED_CLIENT = Map.of(
@@ -237,6 +246,7 @@ public final class PacketTranslator {
             Map.entry(ServerboundSetJigsawBlockPacket.class, rewriter(ServerboundPacketRewriters::setJigsawBlock)),
             Map.entry(ServerboundSetStructureBlockPacket.class, rewriter(ServerboundPacketRewriters::setStructureBlock)),
             Map.entry(ServerboundSetCreativeModeSlotPacket.class, rewriter(ServerboundPacketRewriters::setCreativeModeSlot)),
+            Map.entry(ServerboundContainerClickPacket.class, rewriter(ServerboundPacketRewriters::containerClick)),
             Map.entry(ServerboundCustomPayloadPacket.class, rewriter(
                     (ServerboundCustomPayloadPacket packet, TranslationContext context) ->
                             SERVERBOUND_PAYLOADS.rewrite(packet, packet.payload(), context))));
@@ -300,7 +310,7 @@ public final class PacketTranslator {
             }
 
             Packet<? super ClientGamePacketListener> translatedSub =
-                    (Packet<? super ClientGamePacketListener>) rewriter.apply(sub, context);
+                    (Packet<? super ClientGamePacketListener>) rewriteKeepingAttachedState(rewriter, sub, context);
             isChanged |= translatedSub != sub;
             if (translatedSub instanceof ClientboundBundlePacket copies) {
                 copies.subPackets().forEach(translated::add);
@@ -309,7 +319,13 @@ public final class PacketTranslator {
             }
         }
 
-        return isChanged ? new ClientboundBundlePacket(translated) : bundle;
+        if (!isChanged) {
+            return bundle;
+        }
+
+        ClientboundBundlePacket rebuilt = new ClientboundBundlePacket(translated);
+        PacketCopyCarriers.carryAttachedState(bundle, rebuilt);
+        return rebuilt;
     }
 
     public static <T extends net.minecraft.network.PacketListener> Packet<T> toServer(Packet<T> packet, ServerPlayer player) {
@@ -329,12 +345,19 @@ public final class PacketTranslator {
             Packet<T> packet, ServerPlayer player, WorldFold fold) {
         BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter = route.getRewriter(packet, fold);
         return rewriter == null ? packet
-                : castPacket(rewriter.apply(packet, route.contextOf().apply(player, fold)));
+                : castPacket(rewriteKeepingAttachedState(rewriter, packet, route.contextOf().apply(player, fold)));
     }
 
     private static Packet<?> rewrite(PacketRoute route, Packet<?> packet, TranslationContext context) {
         BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter = route.getRewriter(packet, context.fold());
-        return rewriter == null ? packet : rewriter.apply(packet, context);
+        return rewriter == null ? packet : rewriteKeepingAttachedState(rewriter, packet, context);
+    }
+
+    private static Packet<?> rewriteKeepingAttachedState(BiFunction<Packet<?>, TranslationContext, Packet<?>> rewriter,
+            Packet<?> packet, TranslationContext context) {
+        Packet<?> translated = rewriter.apply(packet, context);
+        PacketCopyCarriers.carryAttachedState(packet, translated);
+        return translated;
     }
 
     @SuppressWarnings("unchecked")

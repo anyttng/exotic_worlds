@@ -1,0 +1,4 @@
+dependencies {
+    compileOnly "maven.modrinth:moonlight:${moonlight_version}"
+    testRuntimeOnly "maven.modrinth:moonlight:${moonlight_version}"
+}

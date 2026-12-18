@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,7 +29,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -309,12 +310,12 @@ public abstract class WorldGenRegionMixin implements LevelHolder, RegionPlacemen
             method = "getBlockEntity",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/entity/BlockEntity;loadStatic(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
+                    target = InjectionTargets.BLOCK_ENTITY_LOAD_STATIC))
     private @Nullable BlockEntity exotic_worlds$loadBlockEntityInChunkFrame(
             BlockPos pos,
             BlockState state,
             CompoundTag tag,
-            HolderLookup.Provider registries,
+            @Coerce HolderGetter.Provider registries,
             Operation<BlockEntity> original,
             @Local ChunkAccess chunk) {
         return original.call(this.exotic_worlds$keyIn(chunk, pos), state, tag, registries);

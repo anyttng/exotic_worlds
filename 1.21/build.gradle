@@ -193,5 +193,4 @@ tasks.register('modJar', Jar) {
 
     from(shellMetadata)
     from(storedLoaderJars)
-    from('THIRD_PARTY_NOTICES')
 }

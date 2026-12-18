@@ -5,7 +5,6 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.core.fold.WorldFold;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,10 +36,11 @@ public record CuboidBorder(WorldFold fold, double minX, double maxX, double minZ
     @Override
     public Vec3 clamped(double x, double y, double z) {
         AABB box = seatedFor(x, z);
-        return new Vec3(
-                Mth.clamp(x, box.minX, box.maxX - CLAMP_INSET),
-                y,
-                Mth.clamp(z, box.minZ, box.maxZ - CLAMP_INSET));
+        return new Vec3(clampInset(x, box.minX, box.maxX), y, clampInset(z, box.minZ, box.maxZ));
+    }
+
+    private static double clampInset(double coord, double min, double max) {
+        return coord < min ? min : Math.min(coord, max - WorldBorders.CLAMP_INSET_BLOCKS);
     }
 
     public VoxelShape wallAround(double x, double z) {

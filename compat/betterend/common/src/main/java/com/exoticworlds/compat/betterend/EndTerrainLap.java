@@ -1,12 +1,9 @@
 package com.exoticworlds.compat.betterend;
 
-import org.betterx.betterend.noise.OpenSimplexNoise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LapFrame;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.compat.worldgen.StandInHolder;
-import com.exoticworlds.compat.betterend.mixin.TerrainGeneratorAccessor;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
@@ -24,48 +21,23 @@ public final class EndTerrainLap {
 
     private final LapFrame frame;
 
-    private final OpenSimplexStandIn first;
-
-    private final OpenSimplexStandIn second;
-
-    private final LapIslandPlacement.Center center;
-
-    EndTerrainLap(WorldFold fold, StandInHolder first, StandInHolder second, LapIslandPlacement.Center center) {
+    EndTerrainLap(WorldFold fold) {
         this.fold = fold;
         this.lattice = fold.getBlockLattice();
         this.frame = new LapFrame(this.lattice);
-        this.first = first.exotic_worlds$getStandIn();
-        this.second = second.exotic_worlds$getStandIn();
-        this.center = center;
     }
 
-    public static void capture(ServerLevel level, LapIslandPlacement.Center center) {
+    public static void capture(ServerLevel level) {
         WorldFold fold = GeneratorShapes.getWrappedFold(level.getChunkSource().getGenerator());
-        OpenSimplexNoise first = TerrainGeneratorAccessor.exotic_worlds$getNoise1();
-        OpenSimplexNoise second = TerrainGeneratorAccessor.exotic_worlds$getNoise2();
-        current = fold == null || first == null || second == null
-                ? null
-                : new EndTerrainLap(fold, (StandInHolder) (Object) first, (StandInHolder) (Object) second, center);
+        current = fold == null ? null : new EndTerrainLap(fold);
     }
 
     public static @Nullable EndTerrainLap getCurrent() {
         return current;
     }
 
-    public LapIslandPlacement.Center getCenter() {
-        return this.center;
-    }
-
     public WorldFold getFold() {
         return this.fold;
-    }
-
-    public OpenSimplexStandIn getFirst() {
-        return this.first;
-    }
-
-    public OpenSimplexStandIn getSecond() {
-        return this.second;
     }
 
     public int foldX(int blockX, int blockZ) {
@@ -80,13 +52,17 @@ public final class EndTerrainLap {
         return this.frame.frameX(x, z);
     }
 
+    public boolean isSheared() {
+        return this.frame.getShear() != 0.0;
+    }
+
     public double period(Direction.Axis axis, double unitBlocks) {
         WrapDomain domain = this.lattice.getAxis(axis);
         return domain.isLooped() ? domain.domainLength / unitBlocks : OpenSimplexStandIn.UNBOUNDED;
     }
 
-    public LapIslandPlacement.Grid grid(double distance) {
-        return new LapIslandPlacement.Grid(IslandLapAxis.of(this.lattice.getX(), distance),
+    public IslandLapGrid grid(double distance) {
+        return new IslandLapGrid(IslandLapAxis.of(this.lattice.getX(), distance),
                 IslandLapAxis.of(this.lattice.getZ(), distance), this.frame);
     }
 }

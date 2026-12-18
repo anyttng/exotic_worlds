@@ -8,7 +8,6 @@ import com.exoticworlds.core.world.WorldLoopSizes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.util.Mth;
 
 // mc/1.21: FreeTerraForged and ReTerraForged previews pick the spawn through it.
 public final class SpawnPick {
@@ -26,7 +25,7 @@ public final class SpawnPick {
 
     private static int chunkInBounds(WorldFold fold, Direction.Axis axis, int block) {
         int widthChunks = fold.isLooped(axis) ? fold.getWidthChunks(axis) : WorldLoopSizes.ENDLESS_AXIS_WIDTH;
-        return Mth.clamp(SectionPos.blockToSectionCoord(block), WorldLoopSizes.minSpawnChunk(widthChunks),
+        return Math.clamp(SectionPos.blockToSectionCoord(block), WorldLoopSizes.minSpawnChunk(widthChunks),
                 WorldLoopSizes.maxSpawnChunk(widthChunks));
     }
 

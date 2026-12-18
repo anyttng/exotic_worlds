@@ -19,6 +19,7 @@ import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.VertexLoopWalk;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
@@ -56,6 +57,7 @@ class TranslationContextCornerSeatTest {
                 size -> {
                     throw new UnsupportedOperationException();
                 },
+                RegistryAccess.EMPTY,
                 Level.OVERWORLD, TORUS_VIEW_DISTANCE_CHUNKS, TORUS_VIEW_DISTANCE_CHUNKS, entityId -> null,
                 entityId -> null, () -> {
                 }, false);

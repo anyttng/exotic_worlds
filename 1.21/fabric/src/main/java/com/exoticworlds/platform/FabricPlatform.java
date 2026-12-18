@@ -72,6 +72,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return false;
+    }
+
+    @Override
     public boolean sendDimensionChoices(ServerPlayer player, DimensionChoicesPayload choices) {
         if (!ServerPlayNetworking.canSend(player, DimensionChoicesPayload.TYPE)) {
             return false;

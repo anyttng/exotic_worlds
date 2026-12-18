@@ -28,10 +28,13 @@ public final class RegionBiomeFill {
                 && piece.minZ() <= chunk.getMaxBlockZ() && piece.maxZ() >= chunk.getMinBlockZ();
     }
 
+    // mc/26.3: the fillbiome resolvers of 1.21 to 26.3 read quarts.
     public static int pieceIndexAt(List<BoundingBox> pieces, int quartX, int quartY, int quartZ) {
-        int blockX = QuartPos.toBlock(quartX);
-        int blockY = QuartPos.toBlock(quartY);
-        int blockZ = QuartPos.toBlock(quartZ);
+        return pieceIndexAtBlock(pieces, QuartPos.toBlock(quartX), QuartPos.toBlock(quartY), QuartPos.toBlock(quartZ));
+    }
+
+    // mc/26.4: its fillbiome resolver reads blocks, not quarts.
+    public static int pieceIndexAtBlock(List<BoundingBox> pieces, int blockX, int blockY, int blockZ) {
         for (int index = 0; index < pieces.size(); index++) {
             if (pieces.get(index).isInside(blockX, blockY, blockZ)) {
                 return index;

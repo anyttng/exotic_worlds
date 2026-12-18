@@ -1,8 +1,10 @@
 package com.exoticworlds.engine.net;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +20,7 @@ import com.exoticworlds.core.world.WorldLoopBounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +37,8 @@ class ComponentPositionsTest {
     private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDTH_IN_CHUNKS)));
 
     private static final Vec3 ANCHOR = new Vec3(-250.0, 64.0, 0.0);
+    private static final Vec3 PAST_ANTIPODE = new Vec3(0.0, 64.0, 0.0);
+    private static final Vec3 SHORT_OF_ANTIPODE = new Vec3(-200.0, 64.0, 0.0);
     private static final BlockPos STORED = new BlockPos(240, 64, 10);
     private static final BlockPos SEATED = STORED.offset(-WIDTH_BLOCKS, 0, 0);
     private static final BlockPos DETACHED = new BlockPos(200, 64, 0);
@@ -140,6 +145,50 @@ class ComponentPositionsTest {
         ItemStack compass = compassTracking(GlobalPos.of(Level.NETHER, STORED));
 
         assertSame(compass, ComponentPositions.seatedIn(declared(), compass, ComponentPositionsTest::towardAnchor));
+    }
+
+    @Test
+    void aCostPredicateExpectingANamedPositionIsSeated() {
+        DataComponentPredicate predicate = DataComponentPredicate.builder().expect(DataComponents.LODESTONE_TRACKER,
+                new LodestoneTracker(Optional.of(GlobalPos.of(Level.OVERWORLD, STORED)), true)).build();
+
+        DataComponentPredicate seated =
+                ComponentPositions.seatedIn(declared(), predicate, ComponentPositionsTest::towardAnchor);
+
+        assertTrue(seated.test(compassTracking(GlobalPos.of(Level.OVERWORLD, SEATED)).getComponents()));
+        assertFalse(seated.test(compassTracking(GlobalPos.of(Level.OVERWORLD, STORED)).getComponents()));
+    }
+
+    @Test
+    void aCostPredicateWithNoNamedPositionIsThePredicateItself() {
+        DataComponentPredicate predicate = DataComponentPredicate.builder().expect(NODE_TYPE, STORED).build();
+
+        assertSame(predicate, ComponentPositions.seatedIn(declared(), predicate, ComponentPositionsTest::towardAnchor));
+    }
+
+    @Test
+    void onlyAStackWithANamedPositionHasARow() {
+        ItemStack unnamed = new ItemStack(Holder.direct(Items.STICK));
+        unnamed.set(NODE_TYPE, STORED);
+
+        assertTrue(ComponentPositions.hasRow(declared(), compassTracking(GlobalPos.of(Level.OVERWORLD, STORED))));
+        assertFalse(ComponentPositions.hasRow(declared(), unnamed));
+    }
+
+    @Test
+    void anAnchorCrossingTheTargetsAntipodeMovesTheSeat() {
+        ItemStack compass = compassTracking(GlobalPos.of(Level.OVERWORLD, STORED));
+
+        assertTrue(ComponentPositions.isSeatMoved(declared(), compass, ComponentPositionsTest::towardAnchor,
+                value -> FoldedValue.toward(TORUS, Level.OVERWORLD, PAST_ANTIPODE, value)));
+    }
+
+    @Test
+    void anAnchorStayingOnOneSideOfTheAntipodeKeepsTheSeat() {
+        ItemStack compass = compassTracking(GlobalPos.of(Level.OVERWORLD, STORED));
+
+        assertFalse(ComponentPositions.isSeatMoved(declared(), compass, ComponentPositionsTest::towardAnchor,
+                value -> FoldedValue.toward(TORUS, Level.OVERWORLD, SHORT_OF_ANTIPODE, value)));
     }
 
     @Test

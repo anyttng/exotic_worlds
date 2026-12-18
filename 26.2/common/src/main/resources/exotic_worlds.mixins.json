@@ -29,6 +29,7 @@
     "BiomeMixin",
     "BiomeSourceAccessor",
     "BlazeAimMixin",
+    "BlendedNoiseComputeMixin",
     "BlendedNoiseMixin",
     "BlockAttachedEntityMixin",
     "BlockCollisionsMixin",
@@ -73,6 +74,7 @@
     "CommandCoordinatesMixin",
     "CommandSourceStackMixin",
     "CommandsMixin",
+    "ComponentSerializationMixin",
     "ConduitBlockEntityMixin",
     "ConnectionMixin",
     "CreakingHeartBlockEntityMixin",
@@ -118,6 +120,7 @@
     "FireworkRocketEntityMixin",
     "FishingHookMixin",
     "FluidStateInsideMixin",
+    "FollowMobGoalLookMixin",
     "FollowMobGoalMixin",
     "ForceLoadCommandMixin",
     "FoxPathClearMixin",
@@ -189,6 +192,7 @@
     "NoiseHolderMixin",
     "NoiseThresholdCountPlacementMixin",
     "NormalNoiseMixin",
+    "NormalNoiseValueMixin",
     "OfferFlowerGoalMixin",
     "ParrotMixin",
     "PathMixin",
@@ -212,7 +216,7 @@
     "PlayerMixin",
     "PoiDistanceTrackerMixin",
     "PoiManagerMixin",
-    "PointedDripstoneBlockMixin",
+    "DripParticleOffsetMixin",
     "PortalForcerMixin",
     "PotentSulfurBlockEntityMixin",
     "PotentialCalculatorMixin",
@@ -220,6 +224,7 @@
     "ProjectileMixin",
     "ProjectileUtilMixin",
     "ProtoChunkMixin",
+    "ProtoChunkReadMixin",
     "RabbitMixin",
     "RaidMixin",
     "RaiderMoveThroughVillageGoalMixin",
@@ -334,7 +339,8 @@
     "LevelHeldBlockEntityMixin",
     "LevelRendererMixin",
     "ModelBlockRendererMixin",
-    "RenderSectionRegionMixin"
+    "RenderSectionRegionMixin",
+    "ClientLevelChunkSeatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 public final class NoiseFeatures {
 
     public static double[] layerFactors(List<NoiseFeature> features, NoiseMoment moment) {
-        double[] product = new double[moment.layerFrequencies().size()];
+        double[] product = new double[moment.getLayerCount()];
         Arrays.fill(product, NoiseFeature.UNCHANGED);
         for (NoiseFeature feature : features) {
             double[] factors = feature.layerFactors(moment);

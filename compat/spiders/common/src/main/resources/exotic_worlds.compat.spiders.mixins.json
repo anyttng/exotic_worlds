@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.spiders.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.spiders.SpidersMixinPlugin",
+  "mixins": [
+    "BetterLeapAtTargetGoalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

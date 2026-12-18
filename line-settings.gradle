@@ -1,0 +1,10 @@
+rootProject.name = 'exotic-worlds'
+
+def sharedVersion = new Properties()
+new File(settingsDir, '../version.properties').withInputStream { sharedVersion.load(it) }
+gradle.beforeProject { project -> sharedVersion.each { key, value -> project.ext.set(key, value) } }
+
+include 'common'
+include 'frames'
+include 'neoforge'
+include 'fabric'

@@ -12,9 +12,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.FlowingFluid;
 
 final class CrumbFlood {
     static final int SMALLEST_KEPT_BLOCKS = 32;
@@ -197,9 +195,7 @@ final class CrumbFlood {
     }
 
     static BlockState sourceBlockOf(FluidState fluid) {
-        Fluid type = fluid.getType();
-        Fluid source = type instanceof FlowingFluid flowing ? flowing.getSource() : type;
-        return source.defaultFluidState().createLegacyBlock();
+        return FluidSources.sourceStateOf(fluid.getType()).createLegacyBlock();
     }
 
     private static byte codeOf(List<BlockState> fluids, BlockState fluid) {

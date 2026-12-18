@@ -1,0 +1,270 @@
+version = exotic_worlds_version
+group = mod_group_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    neoFormVersion = project.neoform_version
+}
+
+sourceSets.main.resources {
+    exclude("**/*.bbmodel")
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    maven {
+        name = 'Bawnorton'
+        url = 'https://maven.bawnorton.com/releases'
+        content {
+            includeGroup 'com.github.bawnorton.mixinsquared'
+        }
+    }
+    maven {
+        name = 'FabricMC'
+        url = 'https://maven.fabricmc.net/'
+        content {
+            includeGroup 'net.fabricmc'
+        }
+    }
+}
+
+configurations {
+    fabricEnvType {
+        transitive = false
+    }
+}
+
+dependencies {
+    fabricEnvType "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}
+
+def fabricEnvTypeClass = tasks.register('unpackFabricEnvType', Sync) {
+    from(zipTree(configurations.fabricEnvType.singleFile)) {
+        include 'net/fabricmc/api/EnvType.class'
+    }
+    into layout.buildDirectory.dir('fabric-envtype')
+}
+
+dependencies {
+    compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    compileOnly "com.uber.nullaway:nullaway-annotations:${nullaway_version}"
+    compileOnly files(fabricEnvTypeClass)
+    compileOnly rootProject.ext.ascendiaCoreModule
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+apply from: rootProject.file('../line-sources.gradle')
+
+sourceSets.test.java.srcDir 'src/testFixtures/java'
+lineSourceRoots.each { root -> sourceSets.test.java.srcDir new File(root, 'testFixtures/java') }
+
+dependencies {
+    testCompileOnly rootProject.ext.ascendiaCoreModule
+    testRuntimeOnly rootProject.ext.ascendiaCoreModule
+    testRuntimeOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    testRuntimeOnly "org.ow2.asm:asm:${asm_version}"
+    testRuntimeOnly "org.ow2.asm:asm-tree:${asm_version}"
+    testRuntimeOnly project(':frames')
+    testCompileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+    testCompileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    testCompileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+}
+
+ext.compatManifestValues = [neoforge: [:], fabric: [:]]
+lineCompatFolders.each { compat ->
+    def compatDependencies = new File(compat, 'dependencies.gradle')
+    if (compatDependencies.file) {
+        apply from: compatDependencies
+    }
+}
+
+def compatIndexDir = layout.buildDirectory.dir('generated/compat-index')
+def compatIndex = tasks.register('compatIndex') {
+    def classesDir = sourceSets.main.java.classesDirectory
+    def compatConfigs = sourceSets.main.resources.sourceDirectories.asFileTree.matching {
+        include 'exotic_worlds.compat.*.mixins.json'
+    }
+    def outputDir = compatIndexDir
+    inputs.dir(classesDir)
+    inputs.files(compatConfigs)
+    outputs.dir(outputDir)
+    doLast {
+        def root = classesDir.get().asFile.toPath()
+        def names = new TreeSet<String>()
+        compatConfigs.files.each { config ->
+            def plugin = new groovy.json.JsonSlurper().parse(config).plugin
+            if (plugin == null) {
+                return
+            }
+            def pluginPackage = root.resolve(plugin.substring(0, plugin.lastIndexOf('.')).replace('.', '/'))
+            if (java.nio.file.Files.isDirectory(pluginPackage)) {
+                java.nio.file.Files.walk(pluginPackage).withCloseable { files ->
+                    files.filter { it.toString().endsWith('.class') }.forEach { file ->
+                        def relative = root.relativize(file).toString().replace('\\', '/')
+                        names << relative.substring(0, relative.length() - '.class'.length())
+                    }
+                }
+            }
+        }
+        def index = outputDir.get().file('exotic_worlds.compat.classes.txt').asFile.toPath()
+        java.nio.file.Files.createDirectories(index.parent)
+        java.nio.file.Files.writeString(index, names.collect { it + '\n' }.join(''))
+    }
+}
+sourceSets.main.output.dir(compatIndexDir.get().asFile, builtBy: compatIndex)
+
+gradle.projectsEvaluated {
+    def testedProjects = rootProject.subprojects.findAll {
+        it.extensions.findByName('sourceSets')?.findByName('test')?.java?.srcDirs?.any { it.directory }
+    }
+    tasks.named('test', Test) {
+        dependsOn testedProjects.collect { it.tasks.named('testClasses') }
+        systemProperty 'toroidal.testClassRoots',
+                testedProjects.collect { it.sourceSets.test.java.destinationDirectory.get().asFile }.join(File.pathSeparator)
+    }
+}
+
+test {
+    useJUnitPlatform()
+    dependsOn ':frames:classes'
+    filter {
+        failOnNoMatchingTests = false
+        if (project.hasProperty('scans')) {
+            includeTestsMatching 'com.exoticworlds.scan.*'
+        } else {
+            excludeTestsMatching 'com.exoticworlds.scan.*'
+        }
+    }
+    if (project.hasProperty('scans')) {
+        systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+        systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+        systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+        systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', '4'
+        maxHeapSize = '4g'
+    }
+    workingDir = layout.buildDirectory.dir('test-run').get().asFile
+    doFirst { workingDir.mkdirs() }
+    systemProperty 'toroidal.reports', layout.buildDirectory.dir('reports').get().asFile.absolutePath
+    systemProperty 'toroidal.repoRoot', rootDir.parentFile.absolutePath
+    systemProperty 'toroidal.lineRoot', rootDir.absolutePath
+    systemProperty 'toroidal.minecraftVersion', minecraft_version
+    systemProperty 'toroidal.javaDirs', sourceSets.main.java.srcDirs.join(File.pathSeparator)
+    systemProperty 'toroidal.resourceDirs', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
+    ['neoforge', 'fabric', 'frames'].each { module ->
+        def dirs = [rootProject.file("$module/src/main/java")] + lineSourceRoots.collect { new File(it, "$module/main/java") }
+        systemProperty "toroidal.${module}JavaDirs", dirs.findAll { it.directory }.join(File.pathSeparator)
+    }
+    jacoco {
+        enabled = project.hasProperty('coverage')
+        includes = ['com.exoticworlds.*']
+    }
+    if (project.hasProperty('coverage')) {
+        finalizedBy 'jacocoTestReport'
+    }
+}
+
+jacoco {
+    toolVersion = jacoco_version
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.collect {
+        fileTree(it) { exclude '**/mixin/**' }
+    })
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def apiPackage = 'com/exoticworlds/api/**'
+def apiArtifactId = 'exotic-worlds-api'
+
+def apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = apiArtifactId
+    from sourceSets.main.output
+    include apiPackage
+}
+
+def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
+    archiveBaseName = apiArtifactId
+    archiveClassifier = 'sources'
+    from sourceSets.main.allJava
+    include apiPackage
+}
+
+def apiJavadoc = tasks.register('apiJavadoc', Javadoc) {
+    source = sourceSets.main.allJava.matching { include apiPackage }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDir = layout.buildDirectory.dir('docs/api-javadoc').get().asFile
+    options {
+        encoding = 'UTF-8'
+        charSet = 'UTF-8'
+        addStringOption('Xdoclint:all,-missing', '-quiet')
+    }
+}
+
+def apiJavadocJar = tasks.register('apiJavadocJar', Jar) {
+    archiveBaseName = apiArtifactId
+    archiveClassifier = 'javadoc'
+    from apiJavadoc
+}
+
+publishing {
+    publications {
+        register('api', MavenPublication) {
+            groupId = mod_group_id
+            artifactId = apiArtifactId
+            version = exotic_worlds_version
+            artifact apiJar
+            artifact apiSourcesJar
+            artifact apiJavadocJar
+            pom {
+                name = 'Exotic Worlds API'
+                description = 'The semver-stable surface of Exotic Worlds for other mods.'
+                url = 'https://github.com/anyttng/exotic_worlds'
+                licenses {
+                    license {
+                        name = mod_license
+                    }
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'toroidal'
+            url = uri(findProperty('toroidalMavenDir') ?: layout.buildDirectory.dir('maven').get().asFile)
+        }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

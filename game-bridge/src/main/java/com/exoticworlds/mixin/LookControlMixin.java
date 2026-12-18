@@ -4,6 +4,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.NavigationShifter;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamTransform;
@@ -12,10 +13,9 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.phys.Vec3;
 
-@Mixin(LookControl.class)
+@Mixin(targets = InjectionTargets.LOOK_CONTROL)
 public class LookControlMixin implements NavigationShifter {
     @Shadow
     @Final

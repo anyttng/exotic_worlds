@@ -2,9 +2,9 @@ package com.exoticworlds.compat.ultraterraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.terraforged.RtfClimateCompression;
-import com.exoticworlds.compat.terraforged.RtfClimateScales;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RtfClimateCompression;
+import com.exoticworlds.compat.worldgen.terraforged.RtfClimateScales;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 

@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:map-atlases:${map_atlases_version}"
+    testCompileOnly "maven.modrinth:map-atlases:${map_atlases_version}"
+    testRuntimeOnly "maven.modrinth:map-atlases:${map_atlases_version}"
+}

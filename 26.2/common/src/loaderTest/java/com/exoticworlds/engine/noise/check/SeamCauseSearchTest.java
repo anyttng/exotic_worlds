@@ -207,7 +207,9 @@ class SeamCauseSearchTest {
             for (int along = QUART_BLOCKS; along < passage.lengthBlocks(); along += QUART_BLOCKS) {
                 SeamCauseSearch.Point sample = passage.pointAt(along);
 
-                assertFalse(PeriodicityCheck.biomeBreaks(biomes, state.sampler(), fold, passage, sample),
+                assertFalse(PeriodicityCheck.biomeBreaks(
+                        (quartX, quartY, quartZ) -> biomes.getNoiseBiome(quartX, quartY, quartZ, state.sampler()),
+                        fold, passage, sample),
                         sample + " across " + passage.edge());
             }
         }

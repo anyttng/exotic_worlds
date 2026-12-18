@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.exoticworlds.compat.terraforged.LapWave;
+import com.exoticworlds.compat.worldgen.terraforged.LapWave;
 
 import net.minecraft.core.Direction;
 import com.pandaismyname1.ultraterraforged.world.worldgen.landform.Dunes;

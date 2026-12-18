@@ -7,7 +7,6 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 
 final class CuboidAskingFace {
@@ -105,12 +104,12 @@ final class CuboidAskingFace {
 
     double localX(Crossing crossing, double x, double z) {
         CuboidFace face = this.faces.get(crossing.face());
-        return Mth.clamp(crossing.transform().applyX(x, z) - face.minBlockX(), 0.0, face.widthBlocks());
+        return Math.clamp(crossing.transform().applyX(x, z) - face.minBlockX(), 0.0, face.widthBlocks());
     }
 
     double localZ(Crossing crossing, double x, double z) {
         CuboidFace face = this.faces.get(crossing.face());
-        return Mth.clamp(crossing.transform().applyZ(x, z) - face.minBlockZ(), 0.0, face.depthBlocks());
+        return Math.clamp(crossing.transform().applyZ(x, z) - face.minBlockZ(), 0.0, face.depthBlocks());
     }
 
     private static boolean isPast(int local, int size) {

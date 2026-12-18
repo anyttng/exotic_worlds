@@ -2,7 +2,7 @@ package com.exoticworlds.compat.reterraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.core.fold.WorldFold;
 
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;

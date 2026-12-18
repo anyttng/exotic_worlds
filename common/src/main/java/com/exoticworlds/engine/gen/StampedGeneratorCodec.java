@@ -83,8 +83,12 @@ public final class StampedGeneratorCodec {
                 Pair<ChunkGenerator, T> decoded) {
             ShapeStamp stamp = stampOf(decoded.getFirst());
             MapLike<T> map = ops.getMap(input).result().orElse(null);
-            MapCodec<CarriedShape> codec = map == null ? null : stampCodecOf(map);
-            if (stamp == null || codec == null) {
+            if (stamp == null || map == null) {
+                return DataResult.success(decoded);
+            }
+
+            MapCodec<CarriedShape> codec = stampCodecOf(map);
+            if (codec == null) {
                 return DataResult.success(decoded);
             }
 

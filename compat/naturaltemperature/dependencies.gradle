@@ -1,0 +1,4 @@
+dependencies {
+    compileOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
+    testRuntimeOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
+}

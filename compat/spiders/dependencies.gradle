@@ -1,0 +1,9 @@
+def spiders = findProperty('spiders_version') != null
+        ? "maven.modrinth:spiders-2.0-polymer:${spiders_version}"
+        : "curse.maven:spiders-2-0-polymerized-${spiders_cf_project}:${spiders_cf_file}"
+
+dependencies {
+    compileOnly spiders
+    testCompileOnly spiders
+    testRuntimeOnly spiders
+}

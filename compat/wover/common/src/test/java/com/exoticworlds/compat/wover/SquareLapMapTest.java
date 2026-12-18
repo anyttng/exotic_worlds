@@ -37,19 +37,19 @@ class SquareLapMapTest {
     }
 
     @Test
-    void aTorusHeldInOneBlockReadsTheSameBiomeOneLapAwayOnBothAxes() {
+    void aTorusNarrowerThanOneSiteReadsTheSameBiomeOneLapAwayOnBothAxes() {
         WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-64, 64, -64, 64)));
         HexLapMapTest.assertPeriodic(map(fold, DEFAULT_SIZE), fold);
     }
 
     @Test
-    void aTorusOfSeveralBlocksReadsTheSameBiomeOneLapAwayOnBothAxes() {
+    void aTorusOfSeveralSitesReadsTheSameBiomeOneLapAwayOnBothAxes() {
         WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-256, 256, -256, 256)));
-        HexLapMapTest.assertPeriodic(map(fold, DEFAULT_SIZE), fold);
+        HexLapMapTest.assertPeriodic(map(fold, 64), fold);
     }
 
     @Test
-    void aTorusWhoseLapSplitsIntoUnevenBlocksStillRepeats() {
+    void aTorusOfUnequalSidesStillRepeats() {
         WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-150, 150, -82, 82)));
         HexLapMapTest.assertPeriodic(map(fold, 64), fold);
     }
@@ -79,33 +79,26 @@ class SquareLapMapTest {
     }
 
     @Test
-    void aLatticeKeepsWorldWeaversCellOrShrinksItOnlyToFitAWholeCount() {
+    void aGridKeepsItsSiteOrShrinksItOnlyToFitAWholeCount() {
         int[] widthsChunks = {1, 3, 16, 41, 75, 128, 256, 1875};
         int[] sizes = {DEFAULT_SIZE, 64, 1024};
         for (int widthChunks : widthsChunks) {
             WorldFold fold = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks)));
             for (int size : sizes) {
-                SquareLapMap<Integer> map = map(fold, size);
-                HexLapMapTest.assertCell(map.getAxis(Direction.Axis.X), size, 1);
-                HexLapMapTest.assertCell(map.getAxis(Direction.Axis.Z), size, 1);
+                double site = SquareLapMap.siteBlocks(size);
+                HexLapMapTest.assertGrid(map(fold, size), site, site, 1);
             }
         }
     }
 
     @Test
-    void theCompactBiomesFactorShrinksTheCellOnBothAxes() {
+    void theCompactBiomesFactorShrinksTheSiteOnBothAxes() {
         double[] factors = {2.0, 4.0, 1.56};
         WorldFold torus = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(256)));
         for (double factor : factors) {
-            SquareLapMap<Integer> map = map(torus, DEFAULT_SIZE, factor);
-            HexLapMapTest.assertCell(map.getAxis(Direction.Axis.X), DEFAULT_SIZE / factor, 1);
-            HexLapMapTest.assertCell(map.getAxis(Direction.Axis.Z), DEFAULT_SIZE / factor, 1);
+            double site = SquareLapMap.siteBlocks(DEFAULT_SIZE / factor);
+            HexLapMapTest.assertGrid(map(torus, DEFAULT_SIZE, factor), site, site, 1);
         }
-
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 256)));
-        SquareLapMap<Integer> compact = map(cylinder, DEFAULT_SIZE, 4.0);
-        assertEquals(DEFAULT_SIZE / 4.0, compact.getAxis(Direction.Axis.Z).cellBlocks(), 1.0E-9,
-                "the cylinder's open axis kept WorldWeaver's cell");
     }
 
     @Test

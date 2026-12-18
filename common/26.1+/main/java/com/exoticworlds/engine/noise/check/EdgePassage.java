@@ -96,8 +96,8 @@ record EdgePassage(WorldFold fold, CuboidAtlas atlas, CuboidEdge edge, CuboidFac
         int endX = this.first.minBlockX() + this.first.widthBlocks();
         int endZ = this.first.minBlockZ() + this.first.depthBlocks();
         return ChunkPos.containing(new BlockPos(
-                Mth.clamp(at.x(), this.first.minBlockX(), endX - 1),
+                Math.clamp(at.x(), this.first.minBlockX(), endX - 1),
                 at.y(),
-                Mth.clamp(at.z(), this.first.minBlockZ(), endZ - 1)));
+                Math.clamp(at.z(), this.first.minBlockZ(), endZ - 1)));
     }
 }

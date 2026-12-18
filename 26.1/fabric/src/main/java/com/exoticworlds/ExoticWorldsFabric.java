@@ -4,6 +4,7 @@ import com.exoticworlds.compat.create.CreateTranslation;
 import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
+import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
 import com.exoticworlds.compat.ultimatemapatlases.AtlasLecternTranslation;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
@@ -67,5 +68,6 @@ public class ExoticWorldsFabric implements ModInitializer {
         AtlasLecternTranslation.register();
         OpenAtlasScreenTranslation.register();
         CreateTranslation.register();
+        PolymerPacketCarriers.register();
     }
 }

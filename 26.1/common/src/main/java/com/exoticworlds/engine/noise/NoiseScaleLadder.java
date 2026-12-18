@@ -1,7 +1,6 @@
 package com.exoticworlds.engine.noise;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -18,6 +17,9 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.cuboid.CuboidScaleCells;
 import com.exoticworlds.engine.noise.periodic.LapFloor;
 
+import it.unimi.dsi.fastutil.doubles.Double2DoubleMap;
+import it.unimi.dsi.fastutil.doubles.Double2DoubleMaps;
+import it.unimi.dsi.fastutil.doubles.Double2DoubleOpenHashMap;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -27,9 +29,9 @@ public final class NoiseScaleLadder {
 
     private static final long FLOOR_CELLS = LapFloor.TWO_CELLS.period;
 
-    private final Map<NormalNoise, Map<Double, Double>> separated;
+    private final Map<NormalNoise, Double2DoubleMap> separated;
 
-    private NoiseScaleLadder(Map<NormalNoise, Map<Double, Double>> separated) {
+    private NoiseScaleLadder(Map<NormalNoise, Double2DoubleMap> separated) {
         this.separated = separated;
     }
 
@@ -81,7 +83,7 @@ public final class NoiseScaleLadder {
     }
 
     private static NoiseScaleLadder of(Span span, List<DensityFunction> roots) {
-        IdentityHashMap<NormalNoise, Map<Double, Double>> separated = new IdentityHashMap<>();
+        IdentityHashMap<NormalNoise, Double2DoubleMap> separated = new IdentityHashMap<>();
         for (Scales scales : scalesOf(roots).values()) {
             if (scales.ascending().size() < 2) {
                 continue;
@@ -104,9 +106,8 @@ public final class NoiseScaleLadder {
         this.separated.forEach((noise, rungs) -> ((NoiseScaleRungs) noise).exotic_worlds$setScaleRungs(rungs));
     }
 
-    private static double rungOf(Map<Double, Double> rungs, double xzScale) {
-        Double rung = rungs.get(xzScale);
-        return rung == null ? xzScale : rung;
+    private static double rungOf(Double2DoubleMap rungs, double xzScale) {
+        return rungs.getOrDefault(xzScale, xzScale);
     }
 
     @SuppressWarnings("deprecation")
@@ -168,8 +169,8 @@ public final class NoiseScaleLadder {
         return false;
     }
 
-    private static Map<Double, Double> rungs(Span span, SortedSet<Double> ascending, double lowestFrequency) {
-        Map<Double, Double> rungs = new HashMap<>();
+    private static Double2DoubleMap rungs(Span span, SortedSet<Double> ascending, double lowestFrequency) {
+        Double2DoubleOpenHashMap rungs = new Double2DoubleOpenHashMap();
         long previous = 0L;
         for (double scale : ascending) {
             long cells = Math.max(span.rungCells(scale * lowestFrequency), previous + 1L);
@@ -177,7 +178,7 @@ public final class NoiseScaleLadder {
             previous = cells;
         }
 
-        return Map.copyOf(rungs);
+        return Double2DoubleMaps.unmodifiable(rungs);
     }
 
     private static double lowestFrequency(double[] frequencies) {

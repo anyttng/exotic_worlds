@@ -30,7 +30,7 @@ public class StoringChunkProgressListenerMixin {
                 WorldLoopAttachments.getFoldIfLevel(server == null ? null : server.getLevel(Level.OVERWORLD));
     }
 
-    @ModifyExpressionValue(method = "getStatus", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG))
+    @ModifyExpressionValue(method = "getStatus", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$physicalCellKey(long key) {
         return this.exotic_worlds$gridFold.foldChunkKey(key);
     }

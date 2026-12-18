@@ -62,6 +62,8 @@ public final class ClientPosition {
 
     private volatile List<HeldArea> heldAreas = List.of();
 
+    private volatile @Nullable Vec3 heldStackAnchor;
+
     private final LogRateGate warnGate = new LogRateGate();
 
     private final LogRateGates translationWarnGates = new LogRateGates();
@@ -111,7 +113,7 @@ public final class ClientPosition {
     }
 
     public void followCamera(ServerPlayer player) {
-        Entity camera = player.getCamera();
+        Entity camera = PlayerCameras.getCamera(player);
         followCamera(camera == player ? null : camera.position(), camera.level().dimension());
     }
 
@@ -179,7 +181,7 @@ public final class ClientPosition {
         }
 
         WorldFold fold = WorldLoopAttachments.getFold(player.level());
-        Vec3 folded = fold.fold(player.position());
+        Vec3 folded = fold.fold(new Vec3(player.getX(), player.getY(), player.getZ()));
         of(player).rebase(folded.x, folded.z, player.level().dimension(), fold);
     }
 
@@ -190,6 +192,15 @@ public final class ClientPosition {
         this.heldBorderCenter = null;
         this.heldCacheCenter = null;
         this.heldAreas = List.of();
+        this.heldStackAnchor = null;
+    }
+
+    public @Nullable Vec3 getHeldStackAnchor() {
+        return this.heldStackAnchor;
+    }
+
+    public void setHeldStackAnchor(Vec3 heldStackAnchor) {
+        this.heldStackAnchor = heldStackAnchor;
     }
 
     public @Nullable BlockPos getHeldSpawn() {

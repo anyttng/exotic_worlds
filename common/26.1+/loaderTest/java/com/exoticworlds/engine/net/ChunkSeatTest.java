@@ -65,7 +65,8 @@ class ChunkSeatTest {
     private static TranslationContext cuboidContext(boolean isSendingChunkSeats) {
         ClientPosition receiver = new ClientPosition();
         receiver.rebase(ON_TOP_BY_THE_WEST_VERTEX_X, ON_TOP_BY_THE_WEST_VERTEX_Z, Level.OVERWORLD, CUBOID);
-        return new TranslationContext(CUBOID, receiver, ChunkSeatTest::turningBuffer, Level.OVERWORLD, CUBOID_VIEW_DISTANCE_CHUNKS,
+        return new TranslationContext(CUBOID, receiver, ChunkSeatTest::turningBuffer, TURNING_REGISTRIES, Level.OVERWORLD,
+                CUBOID_VIEW_DISTANCE_CHUNKS,
                 CUBOID_VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, new SeatPass(),
                 isSendingChunkSeats);
     }
@@ -73,7 +74,8 @@ class ChunkSeatTest {
     private static TranslationContext torusContext() {
         ClientPosition receiver = new ClientPosition();
         receiver.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-        return new TranslationContext(FOLD, receiver, ChunkSeatTest::turningBuffer, Level.OVERWORLD, TORUS_VIEW_DISTANCE_CHUNKS,
+        return new TranslationContext(FOLD, receiver, ChunkSeatTest::turningBuffer, TURNING_REGISTRIES, Level.OVERWORLD,
+                TORUS_VIEW_DISTANCE_CHUNKS,
                 TORUS_VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, new SeatPass(), true);
     }
 

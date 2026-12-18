@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.exoticworlds.compat.worldgen.FoldCompression;
-import com.exoticworlds.compat.wover.EdgeBiomes;
 import com.exoticworlds.compat.wover.LapMap;
 import com.exoticworlds.compat.wover.LapMapHolder;
 import com.exoticworlds.compat.wover.LapMapMemo;
@@ -20,6 +19,8 @@ import com.exoticworlds.compat.wover.SquareLapMap;
 import com.exoticworlds.compat.wover.betterx.PickableBiomeTraits;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 @Mixin(SquareBiomeMap.class)
 public class SquareBiomeMapMixin implements LapMapHolder<WoverBiomePicker.PickableBiome> {
@@ -42,13 +43,20 @@ public class SquareBiomeMapMixin implements LapMapHolder<WoverBiomePicker.Pickab
         this.exotic_worlds$seed = seed;
     }
 
-    @Inject(method = "getBiome", at = @At("HEAD"), cancellable = true)
-    private void exotic_worlds$lapBiomeWithEdge(double x, double y, double z,
-            CallbackInfoReturnable<WoverBiomePicker.PickableBiome> cir) {
+    @WrapOperation(
+            method = "getBiome",
+            at = @At(value = "INVOKE",
+                    target = "Lorg/betterx/wover/generator/impl/map/square/SquareBiomeMap;getRawBiome(DD)"
+                            + "Lorg/betterx/wover/generator/api/biomesource/WoverBiomePicker$PickableBiome;"))
+    private WoverBiomePicker.PickableBiome exotic_worlds$compactEdgeRing(SquareBiomeMap map, double ringX,
+            double ringZ, Operation<WoverBiomePicker.PickableBiome> original, double x, double y, double z) {
         WorldFold fold = GenerationFoldContext.getContext().getWrappedFold();
-        if (fold != null) {
-            cir.setReturnValue(EdgeBiomes.square(exotic_worlds$lapMap(fold), PickableBiomeTraits.INSTANCE, x, z));
+        if (fold == null) {
+            return original.call(map, ringX, ringZ);
         }
+
+        LapMap<WoverBiomePicker.PickableBiome> lapMap = exotic_worlds$lapMap(fold);
+        return original.call(map, lapMap.toCompactRing(x, ringX), lapMap.toCompactRing(z, ringZ));
     }
 
     @Inject(method = "getRawBiome", at = @At("HEAD"), cancellable = true)

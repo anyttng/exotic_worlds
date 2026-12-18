@@ -27,7 +27,7 @@ public class ChunkTrackerMixin implements LevelBindable, FoldCache {
 
     @ModifyExpressionValue(
             method = {"checkNeighborsAfterUpdate", "getComputedLevel"},
-            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_AS_LONG),
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK),
             expect = 2)
     private long exotic_worlds$physicalNeighborKey(long key, @Local(argsOnly = true, ordinal = 0) long node) {
         return this.exotic_worlds$bound.getFold().foldChunkKeyFrom(node, key);

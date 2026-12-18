@@ -107,16 +107,16 @@ public final class CuboidStraightWalk {
         }
 
         return reading.at(field, atlasFace,
-                Mth.clamp(endX - face.minBlockX(), 0.0, face.widthBlocks()), y,
-                Mth.clamp(endZ - face.minBlockZ(), 0.0, face.depthBlocks()));
+                Math.clamp(endX - face.minBlockX(), 0.0, face.widthBlocks()), y,
+                Math.clamp(endZ - face.minBlockZ(), 0.0, face.depthBlocks()));
     }
 
     private static double exit(double start, double end, int min, int size) {
         if (end < min) {
-            return Mth.clamp((min - start) / (end - start), 0.0, 1.0);
+            return Math.clamp((min - start) / (end - start), 0.0, 1.0);
         }
 
         int max = min + size;
-        return end > max ? Mth.clamp((max - start) / (end - start), 0.0, 1.0) : INSIDE;
+        return end > max ? Math.clamp((max - start) / (end - start), 0.0, 1.0) : INSIDE;
     }
 }

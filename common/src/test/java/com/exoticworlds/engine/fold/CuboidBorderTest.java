@@ -98,8 +98,8 @@ class CuboidBorderTest {
             Vec3 clamped = BORDER.clamped(west.x, west.y, west.z);
             Vec3 expected = FOLD.fold(clampedTwin);
             Vec3 actual = FOLD.fold(clamped);
-            assertEquals(expected.x, actual.x, TOLERANCE + SeamBorder.CLAMP_INSET, "west point " + west);
-            assertEquals(expected.z, actual.z, TOLERANCE + SeamBorder.CLAMP_INSET, "west point " + west);
+            assertEquals(expected.x, actual.x, TOLERANCE + WorldBorders.CLAMP_INSET_BLOCKS, "west point " + west);
+            assertEquals(expected.z, actual.z, TOLERANCE + WorldBorders.CLAMP_INSET_BLOCKS, "west point " + west);
         }
     }
 
