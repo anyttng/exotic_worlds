@@ -6,9 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LevelClimateCompression;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.PerlinMath;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
 import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
 import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
@@ -20,8 +18,6 @@ import net.minecraft.world.level.levelgen.synth.GradientNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 
 public final class ReplacementNoiseFold {
-    private static final NoiseFrame UNDAMPED_FRAME = NoiseFrame.UNDECLARED;
-
     private static final double OPEN_SIMPLEX_FLAT_AMPLITUDE = 1.971;
 
     private static final double OPEN_SIMPLEX_VOLUME_AMPLITUDE = 1.489;
@@ -108,17 +104,16 @@ public final class ReplacementNoiseFold {
         }
 
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
-        LapFloor floor = LapFloor.of(fold);
         PeriodicLattice[] octaveLattices = new PeriodicLattice[this.weights.length];
         double[] verticalScales = new double[this.weights.length];
         for (int octave = 0; octave < octaveLattices.length; octave++) {
             PerlinNoise noise = new PerlinNoise(random);
             double horizontalQuarts = scaleQuarts[this.horizontalScaleSlots[octave]] * OPEN_SIMPLEX_ROW_RATE / factor;
             double scale = 1.0 / (horizontalQuarts * BLOCKS_PER_QUART);
+            ReplacementLap lap = ReplacementLap.of(fold.getBlockLattice(), scale);
             double verticalQuarts = scaleQuarts[this.verticalScaleSlots[octave]] * OPEN_SIMPLEX_COLUMN_RATE / factor;
-            verticalScales[octave] = 1.0 / (verticalQuarts * BLOCKS_PER_QUART);
-            octaveLattices[octave] = PeriodicNoiseSampler.lattice(noise.perms, noise.offsetX, noise.offsetY,
-                    noise.offsetZ, PerlinMath.NO_FUDGE, fold, UNDAMPED_FRAME, scale, floor);
+            verticalScales[octave] = lap.shrink() / (verticalQuarts * BLOCKS_PER_QUART);            octaveLattices[octave] = PeriodicNoiseSampler.closedLattice(noise.perms, noise.offsetX, noise.offsetY,
+                    noise.offsetZ, PerlinMath.NO_FUDGE, fold, lap.xPeriod(), lap.zPeriod(), scale * lap.shrink());
         }
 
         Lattices built = new Lattices(fold, factor, seed, scaleQuarts, octaveLattices, verticalScales);

@@ -370,6 +370,65 @@ class ReplacementNoiseFoldTest {
     }
 
     @Nested
+    class Cylinder {
+        private static final int NETHER_CHUNK_MIN = -8;
+
+        private static final int NETHER_CHUNK_MAX = 8;
+
+        private static final int LAP_LINES = 128;
+
+        private static final int CROSS_SPAN_LAPS = 8;
+
+        private static final double CROSSING_TOLERANCE = 0.25;
+
+        private static final WorldFold OVERWORLD_CYLINDER = cylinder(TINY_CHUNK_MIN, TINY_CHUNK_MAX);
+
+        private static final WorldFold NETHER_TORUS = torus(NETHER_CHUNK_MIN, NETHER_CHUNK_MAX);
+
+        private static final WorldFold NETHER_CYLINDER = cylinder(NETHER_CHUNK_MIN, NETHER_CHUNK_MAX);
+
+        private static WorldFold cylinder(int chunkMin, int chunkMax) {
+            return WorldFolds.of(ShapeFixtures.cylinder(ShapeFixtures.loopedBounds(chunkMin, chunkMax, chunkMin,
+                    chunkMax)));
+        }
+
+        private static long lapCrossings(WorldFold worldFold, Field field) {
+            int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
+            int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+            Random random = new Random(WORLD_SEED);
+            long crossed = 0L;
+            for (int line = 0; line < LAP_LINES; line++) {
+                int quartZ = random.nextInt(-lapQuarts * CROSS_SPAN_LAPS, lapQuarts * CROSS_SPAN_LAPS);
+                boolean above = field.at(minQuart, quartZ) > HALF;
+                for (int step = 1; step <= lapQuarts; step++) {
+                    boolean now = field.at(minQuart + step, quartZ) > HALF;
+                    crossed += now != above ? 1L : 0L;
+                    above = now;
+                }
+            }
+
+            return crossed;
+        }
+
+        private static void assertCrossingRate(long cylinder, long torus) {
+            assertTrue(Math.abs(cylinder - torus) <= CROSSING_TOLERANCE * torus,
+                    "crossings of " + HALF + " along the lap: cylinder " + cylinder + ", torus " + torus);
+        }
+
+        @Test
+        void crossesHalfAlongTheLapAsOftenAsATorus() {
+            assertCrossingRate(lapCrossings(OVERWORLD_CYLINDER, foldedField(OVERWORLD_CYLINDER)),
+                    lapCrossings(TINY, foldedField(TINY)));
+        }
+
+        @Test
+        void aNetherCrossesHalfAlongTheLapAsOftenAsATorus() {
+            assertCrossingRate(lapCrossings(NETHER_CYLINDER, netherField(NETHER_CYLINDER)),
+                    lapCrossings(NETHER_TORUS, netherField(NETHER_TORUS)));
+        }
+    }
+
+    @Nested
     class Distribution {
         @Test
         void spreadMatchesBiolithWhereBothHoldTwoPeriods() {

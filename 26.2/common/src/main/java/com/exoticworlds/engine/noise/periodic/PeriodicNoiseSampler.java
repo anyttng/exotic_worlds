@@ -46,6 +46,10 @@ public final class PeriodicNoiseSampler {
     private static final int PERMUTATION_MASK = 0xFF;
     private static final int PAIR_SHIFT = 8;
 
+    private static final double UNCORRECTED = 1.0;
+
+    private static final double NO_ANCHOR = 0.0;
+
     public static PeriodicLattice lattice(byte[] permutations, double xOffset, double yOffset, double zOffset,
             WorldFold fold, Context context, LapFloor floor) {
         TranslationLattice translations = fold.getBlockLattice();
@@ -55,6 +59,18 @@ public final class PeriodicNoiseSampler {
         return isSlotted
                 ? slottedLattice(permutations, xOffset, yOffset, zOffset, translations, axes, context, scale, floor)
                 : worldLattice(permutations, xOffset, yOffset, zOffset, translations, context, scale, floor);
+    }
+
+    public static PeriodicLattice closedLattice(byte[] permutations, double xOffset, double yOffset, double zOffset,
+            WorldFold fold, long xPeriod, long zPeriod, double openScale) {
+        TranslationLattice translations = fold.getBlockLattice();
+        PeriodicLattice.Axis xAxis = PeriodicLattice.Axis.of(true, translations.getX(), xPeriod, openScale);
+        PeriodicLattice.Axis zAxis = PeriodicLattice.Axis.of(true, translations.getZ(), zPeriod, openScale);
+        PeriodicLattice.Shear shear = translations.isSkewed()
+                ? PeriodicLattice.Shear.of(translations, X_SLOT, Z_SLOT, xPeriod, zPeriod)
+                : null;
+        return new PeriodicLattice(permutations, xOffset, yOffset, zOffset, xAxis, PeriodicLattice.Axis.PASS_THROUGH,
+                zAxis, UNCORRECTED, NO_ANCHOR, shear);
     }
 
     private static PeriodicLattice slottedLattice(byte[] permutations, double xOffset, double yOffset,

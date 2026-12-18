@@ -498,6 +498,102 @@ class PeriodicNoiseSamplerTest {
     }
 
     @Nested
+    class ClosedLattice {
+        private static final long X_PERIOD = 3L;
+
+        private static final long Z_PERIOD = 5L;
+
+        private static final double OPEN_SCALE = 1.0 / 512.0;
+
+        private static final double NO_Y_SCALE = 0.0;
+
+        private static final double NO_FUDGE = 0.0;
+
+        private static final List<WorldFold> CLOSED_FOLDS = List.of(EVEN, UNEVEN,
+                new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5), ShapeOptions.DEFAULT),
+                new DeckGroupFold(FlatShape.latticeTorus(UNEVEN_BOUNDS, -11), ShapeOptions.DEFAULT));
+
+        private static PeriodicLattice closed(NoiseInstance noise, WorldFold fold, double openScale) {
+            return PeriodicNoiseSampler.closedLattice(noise.permutations(), noise.xo(), noise.yo(), noise.zo(),
+                    fold, periodOf(fold.getBlockLattice().getX(), X_PERIOD), periodOf(fold.getBlockLattice().getZ(), Z_PERIOD),
+                    openScale);
+        }
+
+        private static long periodOf(WrapDomain domain, long period) {
+            return domain.isLooped() ? period : PeriodicNoiseSampler.UNBOUNDED_PERIOD;
+        }
+
+        private static double sample(PeriodicLattice lattice, double x, double y, double z) {
+            return PeriodicNoiseSampler.sample(lattice, x, y, z, NO_Y_SCALE, NO_FUDGE);
+        }
+
+        @Test
+        void takesThePeriodsItIsHandedUndamped() {
+            PeriodicLattice lattice = closed(NoiseInstance.of(SEED), UNEVEN, OPEN_SCALE);
+            assertEquals(X_PERIOD, lattice.x().period());
+            assertEquals(Z_PERIOD, lattice.z().period());
+            assertEquals(1.0, lattice.correction());
+            assertEquals(0.0, lattice.anchor());
+        }
+
+        @Test
+        void agreesAtEveryCopy() {
+            Random random = new Random(SEED);
+            for (WorldFold fold : CLOSED_FOLDS) {
+                TranslationLattice translations = fold.getBlockLattice();
+                double widthBlocks = translations.getX().domainLength;
+                double heightBlocks = translations.getZ().domainLength;
+                double skewBlocks = translations.getSkew();
+                double[][] copies = {{widthBlocks, 0.0}, {skewBlocks, heightBlocks}, {-skewBlocks, -heightBlocks}};
+                for (long worldSeed : WORLD_SEEDS) {
+                    PeriodicLattice lattice = closed(NoiseInstance.of(worldSeed), fold, OPEN_SCALE);
+                    for (int i = 0; i < LINE_SAMPLES; i++) {
+                        double x = blockInDomain(random, translations.getX());
+                        double y = sampleY(random);
+                        double z = blockInDomain(random, translations.getZ());
+                        double base = sample(lattice, x, y, z);
+                        for (double[] copy : copies) {
+                            double moved = sample(lattice, x + copy[0], y, z + copy[1]);
+                            assertEquals(base, moved, () -> "sample(" + x + ", " + y + ", " + z + ") vs its copy "
+                                    + copy[0] + ", " + copy[1] + " in " + fold + " with seed " + worldSeed);
+                        }
+                    }
+                }
+            }
+        }
+
+        @Test
+        void scalesTheOpenAxisByTheHandedScale() {
+            Random random = new Random(SEED);
+            WrapDomain ring = X_ONLY.getBlockDomain(Direction.Axis.X);
+            WrapDomain open = X_ONLY.getBlockDomain(Direction.Axis.Z);
+            for (long worldSeed : WORLD_SEEDS) {
+                NoiseInstance noise = NoiseInstance.of(worldSeed);
+                PeriodicLattice lattice = closed(noise, X_ONLY, OPEN_SCALE);
+                PeriodicLattice halved = closed(noise, X_ONLY, OPEN_SCALE / 2.0);
+                double min = Double.MAX_VALUE;
+                double max = -Double.MAX_VALUE;
+                for (int i = 0; i < LINE_SAMPLES; i++) {
+                    double x = blockInDomain(random, ring);
+                    double y = sampleY(random);
+                    double z = lineCoord(random, open, i);
+                    double value = sample(lattice, x, y, z);
+                    assertEquals(value, sample(halved, x, y, 2.0 * z),
+                            () -> "the open axis at z=" + z + " is not read at the handed scale with seed "
+                                    + worldSeed);
+                    min = Math.min(min, value);
+                    max = Math.max(max, value);
+                }
+
+                double spread = max - min;
+                assertTrue(spread >= MIN_SPREAD,
+                        () -> "a closed lattice is flat along the open axis, spread " + spread + " with seed "
+                                + worldSeed);
+            }
+        }
+    }
+
+    @Nested
     class Degeneracy {
         @Test
         void outputVariesAlongTheSeamLineAndAroundTheWorld() {
