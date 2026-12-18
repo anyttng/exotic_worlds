@@ -55,7 +55,7 @@ class AtlasLecternTranslationTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static CustomPacketPayload wrapped(Message message) throws ReflectiveOperationException {

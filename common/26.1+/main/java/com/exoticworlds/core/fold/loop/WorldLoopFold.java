@@ -3,12 +3,15 @@ package com.exoticworlds.core.fold.loop;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -284,6 +287,16 @@ public final class WorldLoopFold implements WorldFold {
     }
 
     @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(coords.x.stepsToCoverTheWorld(step), coords.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
+    }
+
+    @Override
     public int getMaxViewDistanceChunks() {
         return maxViewDistanceChunks;
     }
@@ -488,18 +501,6 @@ public final class WorldLoopFold implements WorldFold {
         requireCopy(chunk, copy, deltaX, deltaZ);
         return new DeckTransformation(SeamTransform.translation(
                 SectionPos.sectionToBlockCoord(deltaX), SectionPos.sectionToBlockCoord(deltaZ)));
-    }
-
-    @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        int deltaX = copy.x() - SectionPos.blockToSectionCoord(pos.getX());
-        int deltaZ = copy.z() - SectionPos.blockToSectionCoord(pos.getZ());
-        if (deltaX == 0 && deltaZ == 0) {
-            return pos;
-        }
-
-        requireCopy(ChunkPos.containing(pos), copy, deltaX, deltaZ);
-        return pos.offset(SectionPos.sectionToBlockCoord(deltaX), 0, SectionPos.sectionToBlockCoord(deltaZ));
     }
 
     private void requireCopy(ChunkPos chunk, ChunkPos copy, int deltaX, int deltaZ) {

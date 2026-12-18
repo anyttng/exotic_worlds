@@ -11,6 +11,7 @@ import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
@@ -316,11 +317,6 @@ public final class DeckGroupFold implements WorldFold {
     }
 
     @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        return deckTransformation(ChunkPos.containing(pos), copy).apply(pos);
-    }
-
-    @Override
     public double sqrDistanceBlocks(double xFrom, double yFrom, double zFrom, double xTo, double yTo, double zTo) {
         double dy = yTo - yFrom;
         return this.blocks.nearestCoordsSqrDistance(xFrom, zFrom, xTo, zTo) + dy * dy;
@@ -401,6 +397,16 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public boolean isFoldedOntoItself(BoundingBox region) {
         return this.blocks.regions.isFoldedOntoItself(region);
+    }
+
+    @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(this.blocks.x.stepsToCoverTheWorld(step), this.blocks.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
     }
 
     @Override

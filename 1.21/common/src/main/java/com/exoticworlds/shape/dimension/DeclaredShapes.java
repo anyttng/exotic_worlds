@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.registry.NamespaceOrder;
 import com.exoticworlds.core.registry.StartupRegistry;
 import com.exoticworlds.core.world.ShapeDerivations;
@@ -18,9 +19,11 @@ import net.minecraft.resources.ResourceLocation;
 public final class DeclaredShapes {
     private static final String TORUS_PATH = "torus";
     private static final String CYLINDER_PATH = "cylinder";
+    private static final String CUBOID_PATH = "cuboid";
 
     public static final ResourceLocation TORUS = ResourceLocation.fromNamespaceAndPath(ExoticWorlds.MODID, TORUS_PATH);
     public static final ResourceLocation CYLINDER = ResourceLocation.fromNamespaceAndPath(ExoticWorlds.MODID, CYLINDER_PATH);
+    public static final ResourceLocation CUBOID = ResourceLocation.fromNamespaceAndPath(ExoticWorlds.MODID, CUBOID_PATH);
 
     private static final StartupRegistry<ResourceLocation, DimensionShape> SHAPES =
             new StartupRegistry<>("Dimension shapes");
@@ -51,9 +54,11 @@ public final class DeclaredShapes {
         return SHAPES.getEntries().get(id);
     }
 
-    public static @Nullable FlatShape resolve(DimensionShape shape, DimensionContext context) {
-        FlatShape resolved = shape.spans(context);
-        return resolved.getIdentification() == FlatShape.Identification.RECTANGLE ? null : resolved;
+    public static @Nullable ShapeModel resolve(DimensionShape shape, DimensionContext context) {
+        ShapeModel resolved = shape.spans(context);
+        return resolved instanceof FlatShape flat && flat.getIdentification() == FlatShape.Identification.RECTANGLE
+                ? null
+                : resolved;
     }
 
     public static void warnOfUnknownShapes() {

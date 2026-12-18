@@ -3,11 +3,10 @@ package com.exoticworlds.engine.client;
 import java.util.function.Consumer;
 
 import com.exoticworlds.accessors.ClientBoundsHolder;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.engine.level.CurrentClientLevel;
 import com.exoticworlds.engine.level.PublishedShapes;
 import com.exoticworlds.engine.net.ComponentPositions;
@@ -23,7 +22,7 @@ public final class WorldLoopClientNetwork {
     private static volatile Consumer<DimensionChoicesPayload> dimensionChoicesOpener = choices -> {
     };
 
-    public static void setDimensionShape(ResourceKey<Level> dimension, FlatShape shape) {
+    public static void setDimensionShape(ResourceKey<Level> dimension, ShapeModel shape) {
         WorldFold fold = WorldFolds.of(shape);
         PublishedShapes.publish(dimension, fold);
         ClientLevel level = Minecraft.getInstance().level;

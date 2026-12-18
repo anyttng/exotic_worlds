@@ -174,7 +174,7 @@ public final class FtbChunksFold {
             return 0;
         }
 
-        return MapCopies.getCurrent() == MapCopies.SINGLE
+        return MapCopies.of(fold) == MapCopies.SINGLE
                 ? FtbChunksZoomFloor.coverZoom(fold, windowWidthPixels, windowHeightPixels)
                 : FtbChunksZoomFloor.zoom(fold);
     }

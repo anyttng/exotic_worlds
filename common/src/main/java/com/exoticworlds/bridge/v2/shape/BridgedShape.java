@@ -90,8 +90,9 @@ final class BridgedShape extends AbstractDimensionShape {
 
         @Override
         public @Nullable LoopSpansV2 getOverworld() {
-            FlatShape overworld = this.context.overworld();
-            return overworld == null ? null : ShapeSpansAdapter.loopSpans(overworld);
+            return this.context.overworld() instanceof FlatShape overworld
+                    ? ShapeSpansAdapter.loopSpans(overworld)
+                    : null;
         }
 
         @Override

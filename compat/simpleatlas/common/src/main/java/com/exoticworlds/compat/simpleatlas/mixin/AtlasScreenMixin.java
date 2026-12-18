@@ -27,6 +27,7 @@ import com.exoticworlds.compat.simpleatlas.AtlasLayoutFold;
 import com.exoticworlds.compat.simpleatlas.AtlasTileFold;
 import com.exoticworlds.compat.simpleatlas.AtlasView;
 import com.exoticworlds.compat.simpleatlas.AtlasViews;
+import com.exoticworlds.settings.SettingsService;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -108,7 +109,7 @@ public abstract class AtlasScreenMixin {
         Minecraft minecraft = Minecraft.getInstance();
         List<AtlasTilePayload> relaid = AtlasLayoutFold.relaid(this.tiles,
                 tile -> AtlasTileFold.getBlocksPerTile(minecraft.level, tile), AtlasTileFold::getFold,
-                MapCopies.getCurrent());
+                SettingsService.get().getSettings().mapCopies());
         if (relaid == this.tiles) {
             return;
         }
@@ -121,7 +122,7 @@ public abstract class AtlasScreenMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void exotic_worlds$readSeamLines(CallbackInfo ci) {
-        this.exotic_worlds$isDrawingSeamLines = MapCopies.getCurrent().isDrawingSeamLines();
+        this.exotic_worlds$isDrawingSeamLines = exotic_worlds$selectedCopies().isDrawingSeamLines();
     }
 
     @ModifyArg(method = "screenToWorldPoint", at = @At(value = "INVOKE", target = WORLD_POINT_INIT), index = 0)
@@ -263,9 +264,14 @@ public abstract class AtlasScreenMixin {
 
     @Unique
     private List<AtlasCopies.Offset> exotic_worlds$iconCopies(float mapOriginX, float mapOriginY, float scaledTileSize) {
-        return MapCopies.getCurrent() == MapCopies.SINGLE
+        return exotic_worlds$selectedCopies() == MapCopies.SINGLE
                 ? AtlasCopies.BASE_ONLY
                 : exotic_worlds$tileCopies(mapOriginX, mapOriginY, scaledTileSize);
+    }
+
+    @Unique
+    private MapCopies exotic_worlds$selectedCopies() {
+        return MapCopies.of(AtlasTileFold.getFold(this.getSelectedDimension()));
     }
 
     @Unique
@@ -278,14 +284,14 @@ public abstract class AtlasScreenMixin {
 
     @Unique
     private List<AtlasCopies.Offset> exotic_worlds$tileCopies(float mapOriginX, float mapOriginY, float scaledTileSize) {
-        MapCopies mode = MapCopies.getCurrent();
+        String dimension = this.getSelectedDimension();
+        MapCopies mode = MapCopies.of(AtlasTileFold.getFold(dimension));
         AtlasViews views = exotic_worlds$asViews();
         AtlasView area = mode == MapCopies.SINGLE ? views.exotic_worlds$getSingleWorld() : views.exotic_worlds$getView();
         if (area == null) {
             return AtlasCopies.BASE_ONLY;
         }
 
-        String dimension = this.getSelectedDimension();
         if (this.exotic_worlds$copies != null && mode == this.exotic_worlds$copiesMode
                 && dimension.equals(this.exotic_worlds$copiesDimension) && area.equals(this.exotic_worlds$copiesArea)
                 && mapOriginX == this.exotic_worlds$copiesOriginX && mapOriginY == this.exotic_worlds$copiesOriginY

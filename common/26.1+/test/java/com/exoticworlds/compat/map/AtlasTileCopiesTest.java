@@ -272,4 +272,17 @@ class AtlasTileCopiesTest {
                         holding(new TileCenter(-15104, 0))),
                 "the atlas makes it as the neighbor of the key at -14976, one map past the bound");
     }
+
+    @Test
+    void aCuboidAsksTheKeyAloneAndMovesNoMap() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        AtlasTileCopies.TileLookup<TileCenter> held = holding(new TileCenter(0, 0), new TileCenter(128, 0));
+        assertEquals(List.of(new TileCenter(128, 0)), AtlasTileCopies.of(cuboid, 128, 0, MAP_BLOCKS),
+                "a key on the net was answered with another center");
+        assertNull(AtlasTileCopies.acrossEdge(cuboid, 128, 0, MAP_BLOCKS, held), "a map on the net has a copy across an edge");
+        assertEquals(List.of(), AtlasTileCopies.shifted(cuboid, new TileCenter(0, 0), 2, MAP_BLOCKS, held),
+                "a map of the net was drawn again off the grid");
+        assertFalse(AtlasTileCopies.isCoveredByShifted(cuboid, new TileCenter(0, 0), MAP_BLOCKS, held),
+                "a tile of the net reads as covered by a moved copy");
+    }
 }

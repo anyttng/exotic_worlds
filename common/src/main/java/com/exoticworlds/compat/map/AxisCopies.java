@@ -17,11 +17,15 @@ public final class AxisCopies {
     }
 
     public static AxisCopies of(@Nullable WorldFold fold, Direction.Axis axis) {
-        return fold != null && fold.isLooped(axis) ? looped(fold.getMinBlock(axis), fold.getWidthBlocks(axis)) : UNBOUNDED;
+        return fold != null && isLooped(fold, axis) ? looped(fold.getMinBlock(axis), fold.getWidthBlocks(axis)) : UNBOUNDED;
     }
 
     public static AxisCopies ofChunks(@Nullable WorldFold fold, Direction.Axis axis) {
-        return fold != null && fold.isLooped(axis) ? looped(fold.getMinChunk(axis), fold.getWidthChunks(axis)) : UNBOUNDED;
+        return fold != null && isLooped(fold, axis) ? looped(fold.getMinChunk(axis), fold.getWidthChunks(axis)) : UNBOUNDED;
+    }
+
+    private static boolean isLooped(WorldFold fold, Direction.Axis axis) {
+        return !WorldCopies.isDrawnOnce(fold) && fold.isLooped(axis);
     }
 
     public static AxisCopies looped(int min, int width) {

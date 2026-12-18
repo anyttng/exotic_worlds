@@ -1,6 +1,5 @@
 package com.exoticworlds.engine.seam;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -13,7 +12,6 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.RelativePosition;
 
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
@@ -60,7 +58,8 @@ public final class SeamTeleport {
         ChunkPos toAnchor = new ChunkPos(
                 SectionPos.blockToSectionCoord(clientDestination.x),
                 SectionPos.blockToSectionCoord(clientDestination.z));
-        List<ChunkPos> flipped = flipped(fold, mirror.getSeatChunk(), toAnchor, player.getChunkTrackingView());
+        List<ChunkPos> flipped = mirror.chunksChangingSeats(fold, mirror.getSeatChunk(), toAnchor,
+                player.getChunkTrackingView());
         if (!flipped.isEmpty()) {
             resender.exotic_worlds$dropChunks(player, flipped);
         }
@@ -81,17 +80,6 @@ public final class SeamTeleport {
 
         ((TrackedEntityRefresher) (Object) player.level().getChunkSource().chunkMap)
                 .exotic_worlds$refreshTrackedEntities(player);
-    }
-
-    static List<ChunkPos> flipped(WorldFold fold, ChunkPos fromAnchor, ChunkPos toAnchor, ChunkTrackingView view) {
-        List<ChunkPos> flipped = new ArrayList<>();
-        view.forEach(viewPos -> {
-            ChunkPos physical = fold.fold(viewPos);
-            if (!fold.nearestCopy(fromAnchor, physical).equals(fold.nearestCopy(toAnchor, physical))) {
-                flipped.add(viewPos);
-            }
-        });
-        return flipped;
     }
 
     private static @Nullable ChunkResender getChunkResender(ServerPlayer player) {

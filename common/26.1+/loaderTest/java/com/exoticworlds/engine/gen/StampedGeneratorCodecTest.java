@@ -1,5 +1,6 @@
 package com.exoticworlds.engine.gen;
 
+import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.world.CarriedShape;
@@ -9,6 +10,7 @@ import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.migration.FormerNamespace;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
@@ -50,6 +52,8 @@ class StampedGeneratorCodecTest {
             ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.OFF);
 
     private static final int STAMPED_WIDTH_CHUNKS = 64;
+
+    private static final CuboidShape CUBOID = new CuboidShape(16, 24, 40);
 
     private static final String UNREADABLE_SHAPE = "not a shape at all";
 
@@ -94,6 +98,16 @@ class StampedGeneratorCodecTest {
         CarriedShape decoded = carriedShapeOf(decode(encoded).getOrThrow());
         assertEquals(shape, decoded.getShape());
         assertEquals(ClimateScale.OFF, decoded.getOptions().get(CompactBiomes.FEATURE.getOption()));
+    }
+
+    @Test
+    void aStampedCuboidSurvivesTheRoundTrip() {
+        ChunkGenerator generator = noiseGenerator(worldgen);
+        ((ShapeStamp) generator).exotic_worlds$stamp(new CarriedShape(DeclaredShapes.CUBOID, CUBOID, ShapeOptions.DEFAULT));
+        CompoundTag encoded = encode(generator);
+
+        assertTrue(encoded.contains(SHAPE_KEY), "the stamped cuboid never reached the encoded generator");
+        assertEquals(CUBOID, carriedShapeOf(decode(encoded).getOrThrow()).getShape());
     }
 
     @Test

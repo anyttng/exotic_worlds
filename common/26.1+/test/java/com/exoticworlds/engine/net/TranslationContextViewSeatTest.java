@@ -53,7 +53,7 @@ class TranslationContextViewSeatTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static ClientPosition playerAtTheOrigin() {

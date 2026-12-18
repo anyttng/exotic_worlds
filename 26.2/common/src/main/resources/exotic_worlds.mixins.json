@@ -44,6 +44,7 @@
     "BreezeShootMixin",
     "BreezeSlideMixin",
     "BreezeUtilMixin",
+    "BulkSectionAccessMixin",
     "ChargeAttackMixin",
     "ChargeCursorAccessor",
     "ChunkAccessAccessor",
@@ -69,6 +70,7 @@
     "ClimateSamplerSpawnOriginMixin",
     "ClimateSpawnFinderMixin",
     "CloneCommandsMixin",
+    "CollisionGetterMixin",
     "CommandCoordinatesMixin",
     "CommandSourceStackMixin",
     "CommandsMixin",
@@ -125,7 +127,7 @@
     "FoxPounceGoalMixin",
     "GameEventDispatcherMixin",
     "GameEventListenerInfoMixin",
-    "GenerationChunkHolderMixin",
+    "GenerationChunkHolderAccessor",
     "GhastFacingAimMixin",
     "GhastFireballAimMixin",
     "GiveGiftToHeroMixin",
@@ -337,7 +339,8 @@
     "LevelHeldBlockEntityMixin",
     "LevelRendererMixin",
     "ModelBlockRendererMixin",
-    "RenderSectionRegionMixin"
+    "RenderSectionRegionMixin",
+    "ClientLevelChunkSeatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

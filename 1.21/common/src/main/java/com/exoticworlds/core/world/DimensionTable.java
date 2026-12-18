@@ -118,7 +118,7 @@ public final class DimensionTable {
         }
     }
 
-    private record Stated(boolean isFromOverworld, Optional<ResourceLocation> shapeId, Optional<FlatShape> shape,
+    private record Stated(boolean isFromOverworld, Optional<ResourceLocation> shapeId, Optional<ShapeModel> shape,
             ShapeOptions options) {
         private static Stated of(Entry entry) {
             CarriedShape carried = entry.carried();
@@ -132,7 +132,7 @@ public final class DimensionTable {
                 return Entry.FROM_OVERWORLD;
             }
 
-            return this.shape.map(flat -> new Entry(new CarriedShape(this.shapeId.orElse(null), flat, this.options)))
+            return this.shape.map(stated -> new Entry(new CarriedShape(this.shapeId.orElse(null), stated, this.options)))
                     .orElse(Entry.UNWRAPPED);
         }
     }

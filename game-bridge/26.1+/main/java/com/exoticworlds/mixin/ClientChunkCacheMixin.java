@@ -6,7 +6,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
+import com.exoticworlds.accessors.SeatedChunk;
+import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.client.ClientFrame;
+import com.exoticworlds.engine.client.HeldChunkSeats;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
@@ -26,6 +29,17 @@ public class ClientChunkCacheMixin {
     @Shadow
     @Final
     private LevelChunk emptyChunk;
+
+    @ModifyReturnValue(method = "replaceWithPacketData", at = @At("RETURN"))
+    private @Nullable LevelChunk exotic_worlds$seatTheLoadedChunk(@Nullable LevelChunk chunk) {
+        if (chunk != null) {
+            HeldChunkSeats.Seat seat = HeldChunkSeats.client().seatOf(this.level,
+                    WorldLoopAttachments.getWrappedClientBoundsFold(this.level), chunk.getPos());
+            ((SeatedChunk) chunk).exotic_worlds$setSeat(seat.canonical(), seat.toCanonical());
+        }
+
+        return chunk;
+    }
 
     @ModifyReturnValue(
             method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)"

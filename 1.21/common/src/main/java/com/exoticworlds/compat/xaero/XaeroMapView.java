@@ -35,7 +35,7 @@ public final class XaeroMapView {
     }
 
     public double beginFrame(double scaleMultiplier) {
-        this.mapCopies = MapCopies.getCurrent();
+        this.mapCopies = MapCopies.of(XaeroWorldMapFold.getBrowsedFold());
         return zoomFloor(scaleMultiplier);
     }
 

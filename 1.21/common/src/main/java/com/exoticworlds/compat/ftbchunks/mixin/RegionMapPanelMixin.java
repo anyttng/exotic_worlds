@@ -16,6 +16,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.SeamLine;
 import com.exoticworlds.compat.map.WorldCopies;
@@ -72,12 +73,12 @@ public abstract class RegionMapPanelMixin extends Panel {
     @Inject(method = "draw", at = @At("HEAD"))
     private void exotic_worlds$stopScrollAtTheEdge(GuiGraphics graphics, Theme theme, int x, int y, int w, int h,
             CallbackInfo ci) {
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        ResourceKey<Level> dimension = this.largeMap.currentDimension();
+        if (MapCopies.of(ClientFolds.of(dimension)) != MapCopies.SINGLE) {
             return;
         }
 
         RegionMapPanel panel = (RegionMapPanel) (Object) this;
-        ResourceKey<Level> dimension = this.largeMap.currentDimension();
         int tilePixels = this.largeMap.getRegionTileSize();
         panel.setScrollX(FtbChunksFold.clampScroll(dimension, Direction.Axis.X, panel.getScrollX(), this.regionMinX,
                 tilePixels, panel.width));
@@ -104,7 +105,7 @@ public abstract class RegionMapPanelMixin extends Panel {
         double pixelsPerBlock = tilePixels / (double) FtbChunksFold.REGION_BLOCKS;
         int originX = panel.getX() - this.regionMinX * tilePixels;
         int originY = panel.getY() - this.regionMinZ * tilePixels;
-        MapCopies mapCopies = MapCopies.getCurrent();
+        MapCopies mapCopies = MapCopies.of(ClientFolds.of(dimension));
         List<WorldCopies.Copy> copies = FtbChunksFold.drawnCopies(dimension,
                 Mth.floor((x - originX) / pixelsPerBlock), Mth.floor((y - originY) / pixelsPerBlock),
                 Mth.ceil((x + w - originX) / pixelsPerBlock), Mth.ceil((y + h - originY) / pixelsPerBlock), mapCopies);

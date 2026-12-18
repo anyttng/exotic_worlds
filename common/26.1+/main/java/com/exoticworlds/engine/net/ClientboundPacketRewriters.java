@@ -11,9 +11,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
+import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.engine.fold.SeamDelta;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.ClientPosition.BorderCenter;
 import com.exoticworlds.engine.seam.MirrorWriter;
@@ -37,6 +37,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
@@ -102,8 +103,20 @@ final class ClientboundPacketRewriters {
 
     static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
         ChunkPos serverPos = ChunkPacketForms.getPos(packet);
-        ChunkPos clientPos = context.toClient(serverPos);
-        FoldOrientation orientation = orientation(context, serverPos, clientPos);
+        DeckTransformation move = context.toClientMove(serverPos);
+        ChunkPos clientPos = move.apply(serverPos);
+        FoldOrientation orientation = move.getOrientation();
+        Packet<?> seated = turnedChunk(packet, clientPos, orientation, context);
+        if (!context.isSendingChunkSeats() || context.fold().isPreservingLocalIndices()) {
+            return seated;
+        }
+
+        ChunkSeatPayload seat = new ChunkSeatPayload(clientPos.pack(), serverPos.pack(), orientation.inverse());
+        return new ClientboundBundlePacket(List.of(new ClientboundCustomPayloadPacket(seat), toGamePacket(seated)));
+    }
+
+    private static Packet<?> turnedChunk(ClientboundLevelChunkWithLightPacket packet, ChunkPos clientPos,
+            FoldOrientation orientation, TranslationContext context) {
         if (orientation.isIdentity()) {
             return ChunkPacketForms.movedTo(packet, clientPos);
         }
@@ -114,20 +127,22 @@ final class ClientboundPacketRewriters {
                 TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), target);
     }
 
+    @SuppressWarnings("unchecked")
+    private static Packet<? super ClientGamePacketListener> toGamePacket(Packet<?> packet) {
+        return (Packet<? super ClientGamePacketListener>) packet;
+    }
+
     static Packet<?> lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {
         ChunkPos serverPos = ChunkPacketForms.getPos(packet);
-        ChunkPos clientPos = context.toClient(serverPos);
-        FoldOrientation orientation = orientation(context, serverPos, clientPos);
+        DeckTransformation move = context.toClientMove(serverPos);
+        ChunkPos clientPos = move.apply(serverPos);
+        FoldOrientation orientation = move.getOrientation();
         if (orientation.isIdentity()) {
             return ChunkPacketForms.movedTo(packet, clientPos);
         }
 
         return ChunkPacketForms.lightPacket(clientPos,
                 TurnedChunkData.turned(ChunkPacketForms.getLightData(packet), orientation), buffer(context));
-    }
-
-    private static FoldOrientation orientation(TranslationContext context, ChunkPos serverPos, ChunkPos clientPos) {
-        return context.fold().deckTransformation(serverPos, clientPos).getOrientation();
     }
 
     static Packet<?> forgetChunk(ClientboundForgetLevelChunkPacket packet, TranslationContext context) {
@@ -167,7 +182,7 @@ final class ClientboundPacketRewriters {
         Vec3 clientDestination = clientPosition.destinationOf(fold, position, relatives);
         FoldOrientation arriving = relatives.contains(Relative.X) || relatives.contains(Relative.Z)
                 ? standing
-                : ClientPosition.orientationAt(fold, clientDestination);
+                : clientPosition.orientationAt(fold, clientDestination);
         clientPosition.set(clientDestination.x, clientDestination.z, MirrorWriter.POSITION_PACKET);
 
         Vec3 sentPosition = sentPosition(fold, position, relatives, clientDestination, mirror, standing);
@@ -223,7 +238,7 @@ final class ClientboundPacketRewriters {
         boolean isRelativeX = relatives.contains(Relative.X);
         boolean isRelativeZ = relatives.contains(Relative.Z);
         return isRelativeX && isRelativeZ
-                ? standing.applyToDelta(SeamDelta.fold(fold, position))
+                ? standing.applyToDelta(ClientPosition.foldStep(fold, position))
                 : new Vec3(
                         isRelativeX ? clientDestination.x - mirror.x : clientDestination.x,
                         position.y,
@@ -279,7 +294,7 @@ final class ClientboundPacketRewriters {
     static Packet<?> moveVehicle(ClientboundMoveVehiclePacket packet, TranslationContext context) {
         PacketReach reach = context.getTrackedReach();
         return EntityMotionForms.movedVehicle(packet, position -> context.toClient(position, reach),
-                position -> ClientPosition.orientationAt(context.fold(), position));
+                position -> EntitySeat.orientationAt(context, position));
     }
 
     static ClientboundBlockUpdatePacket blockUpdate(ClientboundBlockUpdatePacket packet, TranslationContext context) {
@@ -289,7 +304,8 @@ final class ClientboundPacketRewriters {
 
     static ClientboundSectionBlocksUpdatePacket sectionBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet, TranslationContext context) {
         ChunkPos serverPos = ((SectionBlocksUpdatePacketAccessor) packet).exotic_worlds$getSectionPos().chunk();
-        ChunkPos clientPos = context.toClient(serverPos);
+        DeckTransformation move = context.toClientMove(serverPos);
+        ChunkPos clientPos = move.apply(serverPos);
         ClientboundSectionBlocksUpdatePacket seated = rewritePosition(
                 (sectionPacket, output) -> ((SectionBlocksUpdatePacketAccessor) sectionPacket).exotic_worlds$write(output),
                 SectionBlocksUpdatePacketAccessor::exotic_worlds$create,
@@ -297,7 +313,7 @@ final class ClientboundPacketRewriters {
                 section -> SectionPos.of(clientPos, section.y()));
         SectionBlocksUpdatePacketAccessor changes = (SectionBlocksUpdatePacketAccessor) seated;
         TurnedChunkData.turnSectionChanges(changes.exotic_worlds$getPositions(), changes.exotic_worlds$getStates(),
-                orientation(context, serverPos, clientPos));
+                move.getOrientation());
         return seated;
     }
 
@@ -411,7 +427,7 @@ final class ClientboundPacketRewriters {
             Vec3 clientOrigin) {
         return switch (particle) {
             case TrailParticleOption trail -> new TrailParticleOption(
-                    context.fold().nearestCopy(clientOrigin, trail.target()),
+                    context.clientPosition().nearestCopy(context.fold(), clientOrigin, trail.target()),
                     trail.color(), trail.duration());
             case VibrationParticleOption vibration -> {
                 if (!(vibration.getDestination() instanceof BlockPositionSource destination)) {
@@ -505,7 +521,8 @@ final class ClientboundPacketRewriters {
 
     static BorderCenter nearestCopyCenter(WorldFold fold, ClientPosition clientPosition,
             BorderCenter center) {
-        Vec3 nearest = fold.nearestCopy(clientPosition.anchor(0.0), new Vec3(center.x(), 0.0, center.z()));
+        Vec3 nearest = clientPosition.nearestCopy(fold, clientPosition.anchor(0.0),
+                new Vec3(center.x(), 0.0, center.z()));
         return new BorderCenter(nearest.x, nearest.z);
     }
 
@@ -559,9 +576,9 @@ final class ClientboundPacketRewriters {
 
     private static ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData(
             ClientboundChunksBiomesPacket.ChunkBiomeData data, TranslationContext context) {
-        ChunkPos clientPos = context.toClient(data.pos());
-        return new ClientboundChunksBiomesPacket.ChunkBiomeData(clientPos, TurnedChunkData.turnedBiomes(
-                data.buffer(), orientation(context, data.pos(), clientPos), context::registries));
+        DeckTransformation move = context.toClientMove(data.pos());
+        return new ClientboundChunksBiomesPacket.ChunkBiomeData(move.apply(data.pos()), TurnedChunkData.turnedBiomes(
+                data.buffer(), move.getOrientation(), context::registries));
     }
 
     private static <T, P> T rewritePosition(BiConsumer<T, RegistryFriendlyByteBuf> writer,

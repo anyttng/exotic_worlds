@@ -5,9 +5,8 @@ import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.gen.AddedStart;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.gen.AddedStart;
 import com.exoticworlds.core.world.ChunkPositions;
 
 import net.minecraft.world.level.ChunkPos;
@@ -18,20 +17,17 @@ public final class SpreadRingScan {
     private final List<AddedStart> added;
     private final RandomSpreadStructurePlacement placement;
     private final long seed;
-    private final int skewChunks;
-    private final SectorGridAxis xCells;
-    private final SectorGridAxis zCells;
+    private final SectorCells cells;
 
     private SpreadRingScan(WorldFold fold, List<AddedStart> added,
             RandomSpreadStructurePlacement placement, long seed, ChunkPos center) {
-        TranslationLattice lattice = fold.getChunkLattice();
         this.fold = fold;
         this.added = added;
         this.placement = placement;
         this.seed = seed;
-        this.skewChunks = lattice.getSkew();
-        this.xCells = SectorGridAxis.of(lattice.getX(), placement.spacing(), ChunkPositions.getX(center));
-        this.zCells = SectorGridAxis.of(lattice.getZ(), placement.spacing(), ChunkPositions.getZ(center));
+        this.cells = fold.getCuboidAtlas() != null
+                ? new SplitSectorCells(fold, placement.spacing(), center)
+                : new LatticeSectorCells(fold.getChunkLattice(), placement.spacing(), center);
     }
 
     public static SpreadRingScan of(WorldFold fold, AddedStructureStarts added,
@@ -41,7 +37,7 @@ public final class SpreadRingScan {
 
     public <T> @Nullable T ring(int radius, Function<ChunkPos, @Nullable T> candidate,
             Function<AddedStart, @Nullable T> addedStart) {
-        if (radius > Math.max(this.xCells.getOffsetCap(), this.zCells.getOffsetCap())) {
+        if (radius > this.cells.getOffsetCap()) {
             return null;
         }
 
@@ -65,30 +61,38 @@ public final class SpreadRingScan {
     // mc/1.21: Supplementaries' structure locator folds the cells of its own round rings through it.
     public <T> @Nullable T cell(int x, int z, Function<ChunkPos, @Nullable T> candidate,
             Function<AddedStart, @Nullable T> addedStart) {
-        if (Math.abs(x) > this.xCells.getOffsetCap() || Math.abs(z) > this.zCells.getOffsetCap()) {
-            return null;
+        for (SectorCells.Read read : this.cells.reads(x, z)) {
+            T found = read(read, candidate, addedStart);
+            if (found != null) {
+                return found;
+            }
         }
 
-        int probeX = this.xCells.probeChunkShifted(x, -this.zCells.lapsCrossed(z) * this.skewChunks);
-        int probeZ = this.zCells.probeChunk(z);
-        ChunkPos picked = this.placement.getPotentialStructureChunk(this.seed, probeX, probeZ);
-        if (!this.fold.isOver(picked)) {
+        return null;
+    }
+
+    private <T> @Nullable T read(SectorCells.Read read, Function<ChunkPos, @Nullable T> candidate,
+            Function<AddedStart, @Nullable T> addedStart) {
+        int spacingChunks = this.placement.spacing();
+        ChunkPos picked = this.placement.getPotentialStructureChunk(this.seed, read.cellX() * spacingChunks,
+                read.cellZ() * spacingChunks);
+        if (read.isHolding(picked) && !this.fold.isOver(picked)) {
             T found = candidate.apply(picked);
             if (found != null) {
                 return found;
             }
         }
 
-        return addedInCell(probeX, probeZ, addedStart);
+        return addedInCell(read, addedStart);
     }
 
-    private <T> @Nullable T addedInCell(int probeX, int probeZ,
+    private <T> @Nullable T addedInCell(SectorCells.Read read,
             Function<AddedStart, @Nullable T> addedStart) {
         int spacingChunks = this.placement.spacing();
         for (AddedStart start : this.added) {
             ChunkPos chunk = start.chunk();
-            if (Math.floorDiv(ChunkPositions.getX(chunk), spacingChunks) != Math.floorDiv(probeX, spacingChunks)
-                    || Math.floorDiv(ChunkPositions.getZ(chunk), spacingChunks) != Math.floorDiv(probeZ, spacingChunks)) {
+            if (Math.floorDiv(ChunkPositions.getX(chunk), spacingChunks) != read.cellX()
+                    || Math.floorDiv(ChunkPositions.getZ(chunk), spacingChunks) != read.cellZ() || !read.isHolding(chunk)) {
                 continue;
             }
 

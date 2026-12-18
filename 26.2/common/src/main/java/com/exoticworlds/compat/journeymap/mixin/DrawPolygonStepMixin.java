@@ -7,7 +7,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.journeymap.NetPose;
 import com.exoticworlds.compat.journeymap.OverlayCopies;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import journeymap.api.v2.client.model.ShapeProperties;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +19,18 @@ import org.joml.Matrix3x2fStack;
 
 @Mixin(targets = "journeymap.client.render.draw.DrawPolygonStep", remap = false)
 public abstract class DrawPolygonStepMixin {
+    @ModifyExpressionValue(method = "isTextInMinimap",
+            at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_X))
+    private double exotic_worlds$playerXOnTheNet(double x) {
+        return NetPose.playerX(x);
+    }
+
+    @ModifyExpressionValue(method = "isTextInMinimap",
+            at = @At(value = "INVOKE", target = InjectionTargets.LOCAL_PLAYER_GET_Z))
+    private double exotic_worlds$playerZOnTheNet(double z) {
+        return NetPose.playerZ(z);
+    }
+
     @WrapOperation(method = "drawGeometry",
             at = @At(value = "INVOKE",
                     target = "Ljourneymap/client/render/draw/DrawUtil;drawPolygon(Lnet/minecraft/client/gui/GuiGraphicsExtractor;"

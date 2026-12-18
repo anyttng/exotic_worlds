@@ -3,10 +3,14 @@ package com.exoticworlds.mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.PeriodicEndIslands;
+import com.exoticworlds.engine.noise.cuboid.CuboidEndIslandsSlot;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -20,6 +24,9 @@ public class DensityFunctionsEndIslandMixin {
     @Final
     private SimplexNoise islandNoise;
 
+    @Unique
+    private final CuboidEndIslandsSlot exotic_worlds$cuboidIslands = new CuboidEndIslandsSlot();
+
     @WrapMethod(method = "compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D")
     private double exotic_worlds$loopedCompute(DensityFunction.FunctionContext context, Operation<Double> original) {
         Context generation = GenerationFoldContext.wrappedContext();
@@ -27,7 +34,14 @@ public class DensityFunctionsEndIslandMixin {
             return original.call(context);
         }
 
-        return PeriodicEndIslands.density(PeriodicEndIslands.heightValue(this.islandNoise, generation.getFold(),
+        WorldFold fold = generation.getFold();
+        CuboidAtlas atlas = fold.getCuboidAtlas();
+        if (atlas != null) {
+            return PeriodicEndIslands.density(this.exotic_worlds$cuboidIslands.getIslands(fold, atlas)
+                    .outerHeightValue(this.islandNoise, context.blockX(), context.blockZ()));
+        }
+
+        return PeriodicEndIslands.density(PeriodicEndIslands.heightValue(this.islandNoise, fold,
                 context.blockX(), context.blockZ()));
     }
 }

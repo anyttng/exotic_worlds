@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.net;
 
 import java.lang.reflect.Proxy;
+import java.util.List;
 
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamTransform;
@@ -34,7 +35,9 @@ final class QuarterTurnSeat {
             (proxy, method, arguments) -> switch (method.getName()) {
                 case "isPreservingLocalIndices" -> false;
                 case "nearestCopy" -> SEAT_CHUNK;
-                case "deckTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
+                case "deckTransformation", "nearestCopyTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
+                case "nearestCopyTransformationsInView" -> List.of(new DeckTransformation(CLOCKWISE_TO_THE_SEAT));
+                case "foldTransformationAlong" -> DeckTransformation.IDENTITY;
                 case "reseat" -> CLOCKWISE_TO_THE_SEAT.apply((BlockPos) arguments[0]);
                 default -> throw new UnsupportedOperationException(method.getName());
             });
@@ -55,7 +58,7 @@ final class QuarterTurnSeat {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     static BlockState facing(Direction face) {

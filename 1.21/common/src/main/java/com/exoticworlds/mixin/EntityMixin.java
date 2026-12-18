@@ -14,6 +14,7 @@ import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.engine.fold.CuboidBorder;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.seam.SeamAim;
 import com.exoticworlds.engine.seam.SeamSteering;
@@ -30,8 +31,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Mixin(Entity.class)
 public class EntityMixin implements FoldSource {
@@ -141,6 +144,15 @@ public class EntityMixin implements FoldSource {
         BlockPos raw = found.get();
         BlockPos folded = WorldLoopAttachments.getFold(level).fold(raw);
         return folded == raw ? found : Optional.of(folded);
+    }
+
+    @WrapOperation(
+            method = InjectionTargets.ENTITY_COLLECT_COLLIDERS,
+            at = @At(value = "INVOKE", target = InjectionTargets.WORLD_BORDER_GET_COLLISION_SHAPE))
+    private static VoxelShape exotic_worlds$borderWallInColliderFrame(WorldBorder border, Operation<VoxelShape> original,
+            @Local(argsOnly = true) Entity source) {
+        CuboidBorder cuboid = CuboidBorder.of(border);
+        return cuboid == null ? original.call(border) : cuboid.wallAround(source.getX(), source.getZ());
     }
 
     @ModifyReturnValue(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At("RETURN"))

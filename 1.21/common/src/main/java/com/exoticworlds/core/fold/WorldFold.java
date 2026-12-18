@@ -1,7 +1,11 @@
 package com.exoticworlds.core.fold;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
@@ -69,6 +73,12 @@ public interface WorldFold {
 
     TranslationLattice getChunkLattice();
 
+    boolean isForeignBlock(Direction.Axis axis, double blockCoord);
+
+    boolean isForeignChunk(Direction.Axis axis, int chunkCoord);
+
+    @Nullable CuboidAtlas getCuboidAtlas();
+
     boolean isOver(Vec3 pos);
 
     boolean isOver(BlockPos pos);
@@ -94,6 +104,22 @@ public interface WorldFold {
     long foldBlockNode(long blockNode);
 
     long foldChunkKey(long chunkKey);
+
+    default long foldChunkKeyFrom(long refKey, long chunkKey) {
+        return foldChunkKey(chunkKey);
+    }
+
+    default ChunkPos foldFrom(ChunkPos ref, ChunkPos pos) {
+        return fold(pos);
+    }
+
+    default BlockPos foldFrom(Vec3 ref, BlockPos pos) {
+        return fold(pos);
+    }
+
+    default long foldSectionNodeFrom(long refNode, long sectionNode) {
+        return foldSectionNode(sectionNode);
+    }
 
     long foldSectionNode(long sectionNode);
 
@@ -121,11 +147,27 @@ public interface WorldFold {
 
     DeckTransformation foldTransformation(Vec3 pos);
 
+    default @Nullable DeckTransformation foldTransformationAlong(Vec3 from, Vec3 to) {
+        return foldTransformation(to);
+    }
+
     DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
+
+    default DeckTransformation deckTransformationFrom(ChunkPos ref, ChunkPos chunk) {
+        return deckTransformation(chunk, fold(chunk));
+    }
 
     DeckTransformation nearestCopyTransformation(Vec3 ref, Vec3 target);
 
     DeckTransformation nearestCopyTransformation(BlockPos ref, BlockPos target);
+
+    default DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
+        return deckTransformation(target, nearestCopy(ref, target));
+    }
+
+    default List<DeckTransformation> nearestCopyTransformationsInView(ChunkPos ref, ChunkPos target) {
+        return List.of(nearestCopyTransformation(ref, target));
+    }
 
     BlockPos reseat(BlockPos pos, ChunkPos copy);
 
@@ -188,6 +230,50 @@ public interface WorldFold {
 
     // mc/1.21: refuses a Create schematic wider than the world.
     boolean isFoldedOntoItself(BoundingBox region);
+
+    default boolean isCoveringEmptyCorner(BoundingBox region) {
+        return false;
+    }
+
+    default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
+        WrapDomain domain = getBlockLattice().getAxis(axis);
+        return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;
+    }
+
+    int stepsToCoverTheWorld(int step);
+
+    default List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {
+        ChunkPos nearest = nearestCopy(ref, target);
+        TranslationLattice lattice = getChunkLattice();
+        int[] xLaps = candidateLaps(lattice.getX(), nearest.x, nearest.x - ref.x, reachChunks);
+        int[] zLaps = candidateLaps(lattice.getZ(), nearest.z, nearest.z - ref.z, reachChunks);
+        List<ChunkPos> copies = new ArrayList<>(xLaps.length * zLaps.length);
+        for (int xLap : xLaps) {
+            for (int zLap : zLaps) {
+                copies.add(new ChunkPos(
+                        nearest.x + xLap * lattice.getX().domainLength + zLap * lattice.getSkew(),
+                        nearest.z + zLap * lattice.getZ().domainLength));
+            }
+        }
+
+        return copies;
+    }
+
+    private static int[] candidateLaps(WrapDomain domain, int nearest, int delta, int reachChunks) {
+        if (Math.abs(delta) <= reachChunks || !domain.isLooped() || domain.isForeign(nearest)) {
+            return new int[] {0};
+        }
+
+        return new int[] {0, delta > 0 ? -1 : 1};
+    }
+
+    default boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks) {
+        return getBlockLattice().getAxis(axis).canFitInHalf(spanBlocks);
+    }
+
+    default boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
+        return getChunkLattice().getAxis(axis).canFitInHalf(spanChunks);
+    }
 
     private AxisBounds.Looped looped(Direction.Axis axis) {
         if (isLooped(axis) && getBounds().getAxis(axis) instanceof AxisBounds.Looped looped) {

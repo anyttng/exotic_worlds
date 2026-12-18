@@ -3,10 +3,11 @@ package com.exoticworlds.engine.client;
 import java.util.function.Consumer;
 
 import com.exoticworlds.accessors.ClientBoundsHolder;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.level.PublishedShapes;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.ComponentPositions;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -20,7 +21,7 @@ public final class WorldLoopClientNetwork {
     private static volatile Consumer<DimensionChoicesPayload> dimensionChoicesOpener = choices -> {
     };
 
-    public static void setDimensionShape(ResourceKey<Level> dimension, FlatShape shape) {
+    public static void setDimensionShape(ResourceKey<Level> dimension, ShapeModel shape) {
         WorldFold fold = WorldFolds.of(shape);
         PublishedShapes.publish(dimension, fold);
         ClientLevel level = Minecraft.getInstance().level;
@@ -32,6 +33,13 @@ public final class WorldLoopClientNetwork {
     public static void declarePositionRows(PositionRowsPayload rows) {
         SyncedTagFold.declare(rows.blockEntities());
         ComponentPositions.declare(rows.components());
+    }
+
+    public static void recordChunkSeat(ChunkSeatPayload seat) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            HeldChunkSeats.client().record(level, seat.clientChunk(), seat.canonicalChunk(), seat.toCanonical());
+        }
     }
 
     public static void setDimensionChoicesOpener(Consumer<DimensionChoicesPayload> opener) {

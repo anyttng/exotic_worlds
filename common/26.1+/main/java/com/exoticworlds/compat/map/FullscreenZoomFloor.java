@@ -1,7 +1,5 @@
 package com.exoticworlds.compat.map;
 
-import java.util.function.ToDoubleFunction;
-
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.WorldFold;
 
@@ -15,68 +13,74 @@ public final class FullscreenZoomFloor {
 
     public static final int JOURNEYMAP_MAX_ZOOM = 16_384;
 
+    private interface PerLoopedAxis {
+        double of(Direction.Axis axis, int widthBlocks);
+    }
+
     public static int journeyMapZoom(WorldFold fold) {
-        return (int) maxOverLoopedAxes(fold, axis -> journeyMapZoom(fold.getWidthBlocks(axis)));
+        return (int) maxOverLoopedAxes(fold, (axis, widthBlocks) -> journeyMapZoom(widthBlocks));
     }
 
     public static double xaeroScale(WorldFold fold, double scaleMultiplier) {
-        return maxOverLoopedAxes(fold, axis -> xaeroScale(fold.getWidthBlocks(axis), scaleMultiplier));
+        return maxOverLoopedAxes(fold, (axis, widthBlocks) -> xaeroScale(widthBlocks, scaleMultiplier));
     }
 
     public static int journeyMapCoverZoom(WorldFold fold, int windowWidthPixels, int windowHeightPixels) {
         return (int) maxOverLoopedAxes(fold,
-                axis -> journeyMapCoverZoom(fold.getWidthBlocks(axis), windowSidePixels(axis, windowWidthPixels, windowHeightPixels)));
+                (axis, widthBlocks) -> journeyMapCoverZoom(widthBlocks, windowSidePixels(axis, windowWidthPixels, windowHeightPixels)));
     }
 
     public static double xaeroCoverScale(WorldFold fold, double scaleMultiplier, int windowWidthPixels, int windowHeightPixels) {
         return maxOverLoopedAxes(fold,
-                axis -> xaeroCoverScale(fold.getWidthBlocks(axis), scaleMultiplier, windowSidePixels(axis, windowWidthPixels, windowHeightPixels)));
+                (axis, widthBlocks) -> xaeroCoverScale(widthBlocks, scaleMultiplier, windowSidePixels(axis, windowWidthPixels, windowHeightPixels)));
     }
 
     // mc/26.2: Simple Atlas holds its SINGLE view at this zoom.
     public static float simpleAtlasCoverZoom(WorldFold fold, float viewWidthPixels, float viewHeightPixels, int blocksPerTile,
             float tilePixels) {
-        return (float) maxOverLoopedAxes(fold, axis -> simpleAtlasCoverZoom(fold.getWidthBlocks(axis),
+        return (float) maxOverLoopedAxes(fold, (axis, widthBlocks) -> simpleAtlasCoverZoom(widthBlocks,
                 windowSidePixels(axis, viewWidthPixels, viewHeightPixels), blocksPerTile, tilePixels));
     }
 
     public static float atlasZoom(WorldFold fold, float viewWidthPixels, int mapBlocks) {
         return (float) minOverLoopedAxes(fold,
-                axis -> atlasZoom(fold.getWidthBlocks(axis), viewWidthPixels, mapBlocks));
+                (axis, widthBlocks) -> atlasZoom(widthBlocks, viewWidthPixels, mapBlocks));
     }
 
     public static float atlasCoverZoom(WorldFold fold, float viewWidthPixels, float viewHeightPixels,
             int mapBlocks) {
-        return (float) minOverLoopedAxes(fold, axis -> atlasCoverZoom(fold.getWidthBlocks(axis), viewWidthPixels,
+        return (float) minOverLoopedAxes(fold, (axis, widthBlocks) -> atlasCoverZoom(widthBlocks, viewWidthPixels,
                 windowSidePixels(axis, viewWidthPixels, viewHeightPixels), mapBlocks));
     }
 
     public static float ultraTerraForgedZoom(WorldFold fold, int widgetPixels, int previewPixels) {
         return (float) minOverLoopedAxes(fold,
-                axis -> ultraTerraForgedZoom(fold.getWidthBlocks(axis), widgetPixels, previewPixels));
+                (axis, widthBlocks) -> ultraTerraForgedZoom(widthBlocks, widgetPixels, previewPixels));
     }
 
     public static float ultraTerraForgedCoverZoom(WorldFold fold, int previewPixels) {
         return (float) minOverLoopedAxes(fold,
-                axis -> ultraTerraForgedCoverZoom(fold.getWidthBlocks(axis), previewPixels));
+                (axis, widthBlocks) -> ultraTerraForgedCoverZoom(widthBlocks, previewPixels));
     }
 
-    private static double maxOverLoopedAxes(WorldFold fold, ToDoubleFunction<Direction.Axis> floorOf) {
+    private static double maxOverLoopedAxes(WorldFold fold, PerLoopedAxis floorOf) {
         double floor = 0.0;
         for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
-            if (fold.isLooped(axis)) {
-                floor = Math.max(floor, floorOf.applyAsDouble(axis));
+            AxisCopies copies = AxisCopies.of(fold, axis);
+            if (copies.isLooped()) {
+                floor = Math.max(floor, floorOf.of(axis, copies.getWidth()));
             }
         }
 
         return floor;
     }
 
-    private static double minOverLoopedAxes(WorldFold fold, ToDoubleFunction<Direction.Axis> ceilingOf) {
+    private static double minOverLoopedAxes(WorldFold fold, PerLoopedAxis ceilingOf) {
         double ceiling = Double.MAX_VALUE;
         for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
-            if (fold.isLooped(axis)) {
-                ceiling = Math.min(ceiling, ceilingOf.applyAsDouble(axis));
+            AxisCopies copies = AxisCopies.of(fold, axis);
+            if (copies.isLooped()) {
+                ceiling = Math.min(ceiling, ceilingOf.of(axis, copies.getWidth()));
             }
         }
 

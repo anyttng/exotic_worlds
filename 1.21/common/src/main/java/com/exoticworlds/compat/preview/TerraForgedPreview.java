@@ -33,14 +33,14 @@ public final class TerraForgedPreview {
             return zoom;
         }
 
-        float ceiling = PreviewView.zoomCeiling(shown.getFold(), MapCopies.getCurrent(),
+        float ceiling = PreviewView.zoomCeiling(shown.getFold(), MapCopies.of(shown.getFold()),
                 preview.exotic_worlds$widget().getWidth());
         return Math.min(zoom, Math.max(MIN_ZOOM, Mth.floor(ceiling)));
     }
 
     public static int heldCenter(Direction.Axis axis, int center, int zoom) {
         WorldFold fold = CreationShape.getRouterBuildFold();
-        return Mth.floor(PreviewView.heldCenter(fold, MapCopies.getCurrent(), axis, center, zoom));
+        return Mth.floor(PreviewView.heldCenter(fold, MapCopies.of(fold), axis, center, zoom));
     }
 
     public static @Nullable PreviewView view(PreviewHandle preview) {
@@ -50,7 +50,7 @@ public final class TerraForgedPreview {
         }
 
         PreviewReadout readout = preview.exotic_worlds$readout();
-        return new PreviewView(shown.getFold(), MapCopies.getCurrent(),
+        return new PreviewView(shown.getFold(), MapCopies.of(shown.getFold()),
                 readout.exotic_worlds$centerX(), readout.exotic_worlds$centerZ(), preview.exotic_worlds$zoom());
     }
 

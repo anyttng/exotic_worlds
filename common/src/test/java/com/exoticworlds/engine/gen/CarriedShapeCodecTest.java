@@ -15,6 +15,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.FlatShape.Identification;
@@ -222,7 +223,7 @@ class CarriedShapeCodecTest {
     }
 
     private static String readError(String json) {
-        DataResult<FlatShape> result =
+        DataResult<ShapeModel> result =
                 CarriedShape.SHAPE_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
         assertTrue(result.isError(), result.toString());
         return result.error().orElseThrow().message();

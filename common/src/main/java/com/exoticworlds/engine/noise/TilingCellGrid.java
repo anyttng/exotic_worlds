@@ -7,7 +7,8 @@ import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 
-public record TilingCellGrid(WorldFold fold, int xCellWidthBlocks, int zCellWidthBlocks, int skewBlocks, int rowsPerLap) {
+public record TilingCellGrid(WorldFold fold, int xCellWidthBlocks, int zCellWidthBlocks, int skewBlocks, int rowsPerLap)
+        implements AquiferCellGrid {
     private static final int SMALLEST_CELL_COUNT = 1;
 
     public static TilingCellGrid of(WorldFold fold, int vanillaCellWidthBlocks) {
@@ -25,6 +26,7 @@ public record TilingCellGrid(WorldFold fold, int xCellWidthBlocks, int zCellWidt
                 : of(fold, vanillaCellWidthBlocks);
     }
 
+    @Override
     public int cellOriginX(int blockX, int blockZ) {
         if (this.skewBlocks == TranslationLattice.NO_SKEW) {
             return Math.floorDiv(blockX, this.xCellWidthBlocks) * this.xCellWidthBlocks;
@@ -38,12 +40,23 @@ public record TilingCellGrid(WorldFold fold, int xCellWidthBlocks, int zCellWidt
         return Math.floorDiv(blockZ, this.zCellWidthBlocks) * this.zCellWidthBlocks;
     }
 
-    static int tilingWidthBlocks(WrapDomain domain, int vanillaCellWidthBlocks) {
-        if (!domain.isLooped()) {
-            return vanillaCellWidthBlocks;
-        }
+    @Override
+    public int cellOriginZ(int blockX, int blockZ) {
+        return cellOriginZ(blockZ);
+    }
 
-        int widthBlocks = domain.domainLength;
+    @Override
+    public GenerationFoldContext.Context.DivisorScope divide(GenerationFoldContext.Context context) {
+        return context.withDivisors(this.xCellWidthBlocks, this.zCellWidthBlocks);
+    }
+
+    static int tilingWidthBlocks(WrapDomain domain, int vanillaCellWidthBlocks) {
+        return domain.isLooped()
+                ? tilingWidthBlocks(domain.domainLength, vanillaCellWidthBlocks)
+                : vanillaCellWidthBlocks;
+    }
+
+    public static int tilingWidthBlocks(int widthBlocks, int vanillaCellWidthBlocks) {
         double vanillaCellCount = (double) widthBlocks / vanillaCellWidthBlocks;
         int cellCount = SMALLEST_CELL_COUNT;
 

@@ -16,7 +16,7 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
-import com.exoticworlds.engine.noise.periodic.SimplexSlot;
+import com.exoticworlds.engine.noise.SimplexSlot;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
