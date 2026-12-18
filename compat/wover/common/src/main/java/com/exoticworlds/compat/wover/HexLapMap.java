@@ -11,6 +11,8 @@ public final class HexLapMap<T> extends LapMap<T> {
 
     private static final double JITTER = 0.5;
 
+    private static final double WARP_RATE = 0.5;
+
     private static final double WARP_CELLS = 0.6;
 
     private static final double SUB_RATIO = 3.8;
@@ -19,8 +21,8 @@ public final class HexLapMap<T> extends LapMap<T> {
 
     private static final int SUB_DRAWS = 2;
 
-    private static final Style STYLE = new Style(ARE_ROWS_SHIFTED, JITTER, WARP_CELLS, SUB_RATIO, SUB_ODDS,
-            SUB_DRAWS);
+    private static final Style STYLE = new Style(ARE_ROWS_SHIFTED, JITTER, WARP_CELLS, WARP_RATE, SUB_RATIO,
+            SUB_ODDS, SUB_DRAWS);
 
     public HexLapMap(WorldFold fold, float scale, double factor, int seed, LapPicker<T> picker) {
         super(fold, factor, siteGrid(fold, scale / factor), STYLE, seed, picker);

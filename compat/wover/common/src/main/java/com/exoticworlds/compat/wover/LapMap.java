@@ -12,15 +12,13 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 public abstract class LapMap<T> {
-    record Style(boolean areRowsShifted, double jitter, double warpCells, double subRatio, double subOdds,
-            int subDraws) {
+    record Style(boolean areRowsShifted, double jitter, double warpCells, double warpRate, double subRatio,
+            double subOdds, int subDraws) {
     }
 
     private static final int ODDS_SHIFT = 11;
 
     private static final double ODDS_SCALE = 0x1.0p-53;
-
-    private static final double WARP_RATE = 0.5;
 
     private static final int WARP_OCTAVES = 2;
 
@@ -135,7 +133,7 @@ public abstract class LapMap<T> {
         double xPeriod = this.grid.x().period();
         double zPeriod = this.grid.z().period();
         double result = 0.0;
-        double rate = WARP_RATE;
+        double rate = this.style.warpRate();
         double amplitude = this.style.warpCells();
         for (int octave = 0; octave < WARP_OCTAVES; octave++) {
             result += amplitude * noise.eval(u * rate, v * rate, xPeriod * rate, zPeriod * rate);
