@@ -307,7 +307,7 @@ class PacketTranslatorTest {
                     new AxisBounds.Looped(-32, 32), AxisBounds.Unbounded.INSTANCE)));
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, singleAxis);
-            TranslationContext context = new TranslationContext(singleAxis, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(singleAxis, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundForgetLevelChunkPacket translated = (ClientboundForgetLevelChunkPacket) PacketTranslator.toClient(
@@ -355,7 +355,7 @@ class PacketTranslatorTest {
                 mirror.setHeldCacheCenter(heldCacheCenter);
             }
 
-            return new TranslationContext(FOLD, mirror, BUFFERS, Level.OVERWORLD,
+            return new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES, Level.OVERWORLD,
                     VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entityId -> null, () -> {});
         }
 
@@ -600,7 +600,7 @@ class PacketTranslatorTest {
         @Test
         void unseededMirrorPassesThrough() {
             ClientPosition mirror = new ClientPosition();
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
             ClientboundSetBorderCenterPacket packet = centerPacket();
 
@@ -808,7 +808,7 @@ class PacketTranslatorTest {
         void relativeLapFoldsToNoMove() {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
@@ -826,7 +826,7 @@ class PacketTranslatorTest {
         void relativeDeltaFoldsThroughTheSeam() {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
@@ -843,7 +843,7 @@ class PacketTranslatorTest {
         void relativeOffsetOfSeveralLapsFoldsAllTheWayDown() {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
@@ -862,7 +862,7 @@ class PacketTranslatorTest {
         void relativeXAndAbsoluteZReachOneDestination() {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
@@ -881,7 +881,7 @@ class PacketTranslatorTest {
         void absoluteXAndRelativeZReachOneDestination() {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
-            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS,
+            TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
                     Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(

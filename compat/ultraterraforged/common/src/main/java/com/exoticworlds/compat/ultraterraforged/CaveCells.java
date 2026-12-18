@@ -2,7 +2,7 @@ package com.exoticworlds.compat.ultraterraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.terraforged.SiteLattice;
+import com.exoticworlds.compat.worldgen.terraforged.SiteLattice;
 
 import com.pandaismyname1.ultraterraforged.world.worldgen.cave.CaveCarving;
 import com.pandaismyname1.ultraterraforged.world.worldgen.landform.SiteCache;

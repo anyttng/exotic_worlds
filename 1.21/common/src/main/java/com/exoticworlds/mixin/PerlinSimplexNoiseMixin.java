@@ -2,6 +2,7 @@ package com.exoticworlds.mixin;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -9,13 +10,12 @@ import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.periodic.SimplexLattice;
 import com.exoticworlds.engine.noise.SimplexSlots;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-@Mixin(PerlinSimplexNoise.class)
+// Below the default 1000, or another mod's INVOKE injector into the overwritten getValue is refused at load.
+@Mixin(value = PerlinSimplexNoise.class, priority = 900)
 public class PerlinSimplexNoiseMixin {
     @Shadow
     @Final
@@ -32,13 +32,31 @@ public class PerlinSimplexNoiseMixin {
     @Unique
     private final SimplexSlots exotic_worlds$slots = new SimplexSlots();
 
-    @WrapMethod(method = "getValue(DDZ)D")
-    private double exotic_worlds$periodicValue(double x, double z, boolean shouldUseNoiseStart, Operation<Double> original) {
+    @Overwrite
+    public double getValue(double x, double z, boolean shouldUseNoiseStart) {
         Context generation = GenerationFoldContext.wrappedContext();
-        if (generation == null) {
-            return original.call(x, z, shouldUseNoiseStart);
+        if (generation != null) {
+            return this.exotic_worlds$periodicValue(generation, x, z, shouldUseNoiseStart);
         }
 
+        double value = 0.0;
+        double factor = this.highestFreqInputFactor;
+        double valueFactor = this.highestFreqValueFactor;
+        for (SimplexNoise noiseLevel : this.noiseLevels) {
+            if (noiseLevel != null) {
+                value += noiseLevel.getValue(x * factor + (shouldUseNoiseStart ? noiseLevel.xo : 0.0),
+                        z * factor + (shouldUseNoiseStart ? noiseLevel.yo : 0.0)) * valueFactor;
+            }
+
+            factor /= 2.0;
+            valueFactor *= 2.0;
+        }
+
+        return value;
+    }
+
+    @Unique
+    private double exotic_worlds$periodicValue(Context generation, double x, double z, boolean shouldUseNoiseStart) {
         SimplexLattice[] lattices = this.exotic_worlds$slots.octaves(generation.getFold(), generation.getHorizontalScale(),
                 this.highestFreqInputFactor, this.noiseLevels.length);
         double value = 0.0;

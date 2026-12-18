@@ -89,7 +89,9 @@ public final class SeamSnap {
     private static void carryNavigation(Mob mob, DeckTransformation lap) {
         ((NavigationShifter) mob.getNavigation()).exotic_worlds$carry(lap);
         ((NavigationShifter) mob.getMoveControl()).exotic_worlds$carry(lap);
-        ((NavigationShifter) mob.getLookControl()).exotic_worlds$carry(lap);
+        if (mob.getLookControl() instanceof NavigationShifter look) {
+            look.exotic_worlds$carry(lap);
+        }
     }
 
     private SeamSnap() {

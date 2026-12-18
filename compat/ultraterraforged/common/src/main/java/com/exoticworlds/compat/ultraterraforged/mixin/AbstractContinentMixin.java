@@ -5,8 +5,8 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.exoticworlds.compat.terraforged.RiverReach;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RiverReach;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.compat.ultraterraforged.UltraTerraForgedRiverReach;
 
 import com.pandaismyname1.ultraterraforged.data.preset.settings.WorldSettings;

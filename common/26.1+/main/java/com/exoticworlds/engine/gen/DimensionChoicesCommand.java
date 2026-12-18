@@ -9,6 +9,7 @@ import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.engine.ChatPrefix;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
+import com.exoticworlds.engine.noise.check.CommandPermissions;
 import com.exoticworlds.platform.Platforms;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -39,12 +40,12 @@ public final class DimensionChoicesCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(ExoticWorlds.MODID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(CommandPermissions.gamemasterCheck())
                 .then(Commands.literal(DIMENSIONS_LITERAL).executes(context -> open(context.getSource()))));
     }
 
     public static void hintTo(ServerPlayer player) {
-        if (!isOperator(player)) {
+        if (!CommandPermissions.isGamemaster(player)) {
             return;
         }
 
@@ -62,7 +63,7 @@ public final class DimensionChoicesCommand {
     }
 
     public static void apply(ServerPlayer player, Map<ResourceKey<LevelStem>, DimensionTable.Entry> choices) {
-        if (!isOperator(player)) {
+        if (!CommandPermissions.isGamemaster(player)) {
             ExoticWorlds.LOGGER.warn("[ew/dimensions] apply refused=not_operator player={}",
                     player.getName().getString());
             return;
@@ -95,10 +96,6 @@ public final class DimensionChoicesCommand {
         }
 
         return rows.size();
-    }
-
-    private static boolean isOperator(ServerPlayer player) {
-        return Commands.LEVEL_GAMEMASTERS.check(player.permissions());
     }
 
     private static String names(List<ResourceKey<LevelStem>> keys) {

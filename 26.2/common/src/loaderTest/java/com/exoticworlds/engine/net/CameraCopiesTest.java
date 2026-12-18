@@ -50,7 +50,7 @@ class CameraCopiesTest {
         mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
         mirror.setHeldCacheCenter(HELD_CENTER);
         mirror.followCamera(camera, Level.OVERWORLD);
-        return new TranslationContext(FOLD, mirror, BUFFERS, Level.OVERWORLD,
+        return new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES, Level.OVERWORLD,
                 VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
     }
 

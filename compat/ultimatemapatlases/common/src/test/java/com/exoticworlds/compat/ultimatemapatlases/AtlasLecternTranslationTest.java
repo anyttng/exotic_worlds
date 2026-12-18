@@ -18,6 +18,7 @@ import com.exoticworlds.engine.net.TranslationContext;
 import com.exoticworlds.engine.seam.ClientPosition;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
@@ -47,6 +48,7 @@ class AtlasLecternTranslationTest {
                 size -> {
                     throw new UnsupportedOperationException();
                 },
+                RegistryAccess.EMPTY,
                 Level.OVERWORLD,
                 VIEW_DISTANCE_CHUNKS,
                 VIEW_DISTANCE_CHUNKS,

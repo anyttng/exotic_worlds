@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:create-fly:${create_fly_version}"
+    testCompileOnly "maven.modrinth:create-fly:${create_fly_version}"
+    testRuntimeOnly "maven.modrinth:create-fly:${create_fly_version}"
+}

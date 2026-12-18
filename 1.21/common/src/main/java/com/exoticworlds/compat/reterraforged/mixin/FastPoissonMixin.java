@@ -13,7 +13,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 import com.exoticworlds.compat.reterraforged.ReTerraForgedInjectionTargets;
 
 import raccoonman.reterraforged.world.worldgen.feature.placement.poisson.FastPoisson;

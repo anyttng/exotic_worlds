@@ -1,7 +1,5 @@
 package com.exoticworlds.mixin;
 
-import java.util.Map;
-
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,13 +15,12 @@ import com.exoticworlds.core.feature.NoiseOffset;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ContextKeyedCache;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
-import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseOrigin;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
+import it.unimi.dsi.fastutil.doubles.Double2DoubleMap;
+import it.unimi.dsi.fastutil.doubles.Double2DoubleMaps;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 
@@ -49,7 +46,7 @@ public class NormalNoiseMixin implements NoiseOriginHolder, NoiseScaleRungs, Ind
     private final ContextKeyedCache<NoiseOffset> exotic_worlds$offsets = new ContextKeyedCache<>();
 
     @Unique
-    private volatile Map<Double, Double> exotic_worlds$scaleRungs = Map.of();
+    private volatile Double2DoubleMap exotic_worlds$scaleRungs = Double2DoubleMaps.EMPTY_MAP;
 
     @Unique
     private final ContextKeyedCache<Boolean> exotic_worlds$indexability = new ContextKeyedCache<>();
@@ -84,23 +81,13 @@ public class NormalNoiseMixin implements NoiseOriginHolder, NoiseScaleRungs, Ind
     }
 
     @Override
-    public Map<Double, Double> exotic_worlds$getScaleRungs() {
+    public Double2DoubleMap exotic_worlds$getScaleRungs() {
         return this.exotic_worlds$scaleRungs;
     }
 
     @Override
-    public void exotic_worlds$setScaleRungs(Map<Double, Double> rungs) {
+    public void exotic_worlds$setScaleRungs(Double2DoubleMap rungs) {
         this.exotic_worlds$scaleRungs = rungs;
-    }
-
-    @WrapMethod(method = "getValue(DDD)D")
-    private double exotic_worlds$periodicValue(double x, double y, double z, Operation<Double> original) {
-        Context generation = GenerationFoldContext.wrappedContext();
-        if (generation == null) {
-            return original.call(x, y, z);
-        }
-
-        return exotic_worlds$sampleWrapped(generation, x, y, z);
     }
 
     @Override

@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.exoticworlds.compat.terraforged.ContinentWarp;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.ContinentWarp;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 
 import net.minecraft.core.Direction;
 import raccoonman.reterraforged.world.worldgen.cell.continent.advanced.AdvancedContinentGenerator;

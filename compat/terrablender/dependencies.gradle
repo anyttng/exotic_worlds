@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:terrablender:${terrablender_version}"
+    testCompileOnly "maven.modrinth:terrablender:${terrablender_version}"
+    testRuntimeOnly "maven.modrinth:terrablender:${terrablender_version}"
+}

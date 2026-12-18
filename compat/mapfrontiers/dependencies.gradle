@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+    testCompileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+    testRuntimeOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
+}

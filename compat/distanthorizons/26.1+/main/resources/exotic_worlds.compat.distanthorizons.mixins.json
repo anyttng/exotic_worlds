@@ -9,6 +9,7 @@
     "AbstractDhRepoMixin",
     "BeaconBeamRepoMixin",
     "ChunkHashRepoMixin",
+    "ChunkHashRepoSaveAllMixin",
     "ChunkUpdateQueueManagerMixin",
     "ChunkWrapperAccessor",
     "ChunkWrapperMixin",
@@ -20,6 +21,7 @@
   "client": [
     "LodQuadTreeAccessor",
     "LodQuadTreeMixin",
+    "LodQuadTreeParentWaitMixin",
     "QuadTreeMixin",
     "RenderBufferHandlerMixin"
   ],

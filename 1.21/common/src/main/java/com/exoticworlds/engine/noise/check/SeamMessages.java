@@ -21,7 +21,7 @@ final class SeamMessages {
     private static final String NONE_KEY = KEY_PREFIX + "none";
     private static final String HEADER_KEY = KEY_PREFIX + "header";
     private static final String HOLDS_KEY = KEY_PREFIX + "holds";
-    private static final String BROKEN_KEY = KEY_PREFIX + "isBroken";
+    private static final String BROKEN_KEY = KEY_PREFIX + "broken";
     private static final String UNCHECKED_KEY = KEY_PREFIX + "unchecked";
     private static final String STARTED_KEY = KEY_PREFIX + "started";
     private static final String RUNNING_KEY = KEY_PREFIX + "running";
@@ -29,7 +29,7 @@ final class SeamMessages {
     private static final String CAUSE_KEY_PREFIX = KEY_PREFIX + "cause.";
     private static final String CAUSE_MOD_KEY = CAUSE_KEY_PREFIX + "mod";
     private static final String CAUSE_AT_KEY = CAUSE_KEY_PREFIX + "at";
-    private static final String CAUSE_VANILLA_KEY = CAUSE_KEY_PREFIX + "isVanilla";
+    private static final String CAUSE_VANILLA_KEY = CAUSE_KEY_PREFIX + "vanilla";
     private static final String CAUSE_VANILLA_NONE_KEY = CAUSE_VANILLA_KEY + ".none";
     private static final String CAUSE_BIOME_SOURCE_KEY = CAUSE_KEY_PREFIX + "biome_source";
     private static final String CAUSE_GENERATOR_KEY = CAUSE_KEY_PREFIX + "generator";
@@ -74,9 +74,9 @@ final class SeamMessages {
         }
 
         List<Component> lines = new ArrayList<>();
-        for (SeamVerdict.Break isBroken : verdict.breaks()) {
-            lines.add(Component.translatable(BROKEN_KEY, dimension, isBroken.field()).withStyle(ChatFormatting.RED));
-            lines.add(causeLine(isBroken.cause()));
+        for (SeamVerdict.Break broken : verdict.breaks()) {
+            lines.add(Component.translatable(BROKEN_KEY, dimension, broken.field()).withStyle(ChatFormatting.RED));
+            lines.add(causeLine(broken.cause()));
         }
 
         return lines;
@@ -85,7 +85,7 @@ final class SeamMessages {
     static Component notice(SeamVerdict verdict) {
         String dimension = verdict.dimension().location().toString();
         List<String> mods = verdict.breaks().stream()
-                .flatMap(isBroken -> modsOf(isBroken.cause()))
+                .flatMap(broken -> modsOf(broken.cause()))
                 .distinct()
                 .toList();
         MutableComponent line = mods.isEmpty()
@@ -130,7 +130,7 @@ final class SeamMessages {
             case SeamCause.Node node -> Stream.of(ownerOf(node.namespace(), node.type()));
             case SeamCause.Biomes biomes -> Stream.of(ownerOf(biomes.namespace(), biomes.type()));
             case SeamCause.Generator generator -> Stream.of(ownerOf(generator.namespace(), generator.type()));
-            case SeamCause.Follows ignored -> Stream.empty();
+            case SeamCause.Follows ignored -> Stream.empty();
             case SeamCause.NotFound ignored -> Stream.empty();
         };
     }

@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:biolith:${biolith_version}"
+    testCompileOnly "maven.modrinth:biolith:${biolith_version}"
+    testRuntimeOnly "maven.modrinth:biolith:${biolith_version}"
+}

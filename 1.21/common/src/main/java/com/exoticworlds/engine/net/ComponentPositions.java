@@ -4,18 +4,26 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.registry.StartupRegistry;
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class ComponentPositions {
     @FunctionalInterface
@@ -54,6 +62,24 @@ public final class ComponentPositions {
     static ItemStack canonical(ItemStack stack, TranslationContext context) {
         FoldedValue.Leaves leaves = FoldedValue.toServer(context);
         return seatedIn(named, stack, stored -> FoldedValue.walk(context, leaves, stored));
+    }
+
+    static ItemStack seatedToward(ItemStack stack, TranslationContext context, Supplier<Vec3> anchor) {
+        return seatedIn(named, stack, stored -> FoldedValue.toward(context, anchor, stored));
+    }
+
+    static DataComponentPredicate seatedToward(DataComponentPredicate predicate, TranslationContext context,
+            Supplier<Vec3> anchor) {
+        return seatedIn(named, predicate, stored -> FoldedValue.toward(context, anchor, stored));
+    }
+
+    static boolean hasRow(ItemStack stack) {
+        return hasRow(named, stack);
+    }
+
+    static boolean isSeatMoved(ItemStack stack, WorldFold fold, ResourceKey<Level> dimension, Vec3 from, Vec3 to) {
+        return isSeatMoved(named, stack, stored -> FoldedValue.toward(fold, dimension, from, stored),
+                stored -> FoldedValue.toward(fold, dimension, to, stored));
     }
 
     static Map<ResourceLocation, Mover> javaRows() {
@@ -109,9 +135,56 @@ public final class ComponentPositions {
         return seated;
     }
 
+    static DataComponentPredicate seatedIn(Map<DataComponentType<?>, Mover> rows, DataComponentPredicate predicate,
+            UnaryOperator<Object> seat) {
+        PatchedDataComponentMap expected = PatchedDataComponentMap.fromPatch(DataComponentMap.EMPTY, predicate.asPatch());
+        boolean isMoved = false;
+        for (Map.Entry<DataComponentType<?>, Mover> row : rows.entrySet()) {
+            Object stored = expected.get(row.getKey());
+            if (stored == null) {
+                continue;
+            }
+
+            Object moved = row.getValue().moved(stored, seat);
+            if (moved != stored) {
+                set(expected, row.getKey(), moved);
+                isMoved = true;
+            }
+        }
+
+        return isMoved ? DataComponentPredicate.allOf(expected) : predicate;
+    }
+
+    static boolean hasRow(Map<DataComponentType<?>, Mover> rows, ItemStack stack) {
+        for (DataComponentType<?> type : rows.keySet()) {
+            if (stack.getComponents().has(type)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isSeatMoved(Map<DataComponentType<?>, Mover> rows, ItemStack stack, UnaryOperator<Object> from,
+            UnaryOperator<Object> to) {
+        for (Map.Entry<DataComponentType<?>, Mover> row : rows.entrySet()) {
+            Object stored = stack.getComponents().get(row.getKey());
+            if (stored != null && !row.getValue().moved(stored, from).equals(row.getValue().moved(stored, to))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> void set(ItemStack stack, DataComponentType<T> type, Object value) {
         stack.set(type, (T) value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void set(PatchedDataComponentMap components, DataComponentType<T> type, Object value) {
+        components.set(type, (T) value);
     }
 
     private ComponentPositions() {

@@ -46,6 +46,8 @@ public final class MixinTargetCheck {
     private static final String ACCESSOR = "Lorg/spongepowered/asm/mixin/gen/Accessor;";
     private static final String INVOKER = "Lorg/spongepowered/asm/mixin/gen/Invoker;";
     private static final String TARGET_HANDLER = "Lcom/bawnorton/mixinsquared/TargetHandler;";
+    private static final String DEFINITION = "Lcom/llamalad7/mixinextras/expression/Definition;";
+    private static final String DEFINITIONS = "Lcom/llamalad7/mixinextras/expression/Definitions;";
     private static final String INJECT = "Lorg/spongepowered/asm/mixin/injection/Inject;";
     private static final String CALLBACK_INFO = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;";
     private static final String CALLBACK_INFO_RETURNABLE =
@@ -53,6 +55,7 @@ public final class MixinTargetCheck {
 
     private static final String TARGETS_KEY = "targets";
     private static final String METHOD_KEY = "method";
+    private static final String FIELD_KEY = "field";
     private static final String AT_KEY = "at";
     private static final String SLICE_KEY = "slice";
     private static final String SLICE_FROM_KEY = "from";
@@ -143,12 +146,64 @@ public final class MixinTargetCheck {
                         refusals.add(refusal);
                     }
                 }
+                case DEFINITION -> checkDefinition(mixinClassName, annotation, refusals);
+                case DEFINITIONS -> {
+                    for (AnnotationNode definition : MixinAnnotations.getNested(annotation,
+                            MixinAnnotations.VALUE_KEY)) {
+                        checkDefinition(mixinClassName, definition, refusals);
+                    }
+                }
                 default -> {
                     if (MixinAnnotations.getElement(annotation, METHOD_KEY).isPresent()) {
                         checkInjector(mixinClassName, annotation, annotations, descriptor, target, refusals);
                     }
                 }
             }
+        }
+    }
+
+    private void checkDefinition(String mixinClassName, AnnotationNode definition, List<Refusal> refusals) {
+        for (String reference : MixinAnnotations.getStrings(definition, METHOD_KEY)) {
+            checkDefinedMember(mixinClassName, MemberRef.parse(reference), true, refusals);
+        }
+
+        for (String reference : MixinAnnotations.getStrings(definition, FIELD_KEY)) {
+            checkDefinedMember(mixinClassName, MemberRef.parse(reference), false, refusals);
+        }
+    }
+
+    private void checkDefinedMember(String mixinClassName, MemberRef member, boolean isMethod,
+            List<Refusal> refusals) {
+        String ownerName = member.owner();
+        if (ownerName == null || isGame(ownerName)) {
+            return;
+        }
+
+        Loaded owner = load(ownerName);
+        if (!owner.isPresent()) {
+            refusals.add(new Refusal(mixinClassName, ownerName, Reason.MISSING_CLASS));
+            return;
+        }
+
+        ClassNode model = owner.model();
+        if (model == null) {
+            return;
+        }
+
+        List<String> names = List.of(member.name());
+        String descriptor = member.descriptor();
+        if (!isMethod) {
+            if (!hasField(model, names, descriptor)) {
+                refusals.add(new Refusal(mixinClassName, ownerName + "#" + member.name(), Reason.MISSING_FIELD));
+            }
+
+            return;
+        }
+
+        Predicate<String> isDescribed = candidate -> descriptor == null || descriptor.equals(candidate);
+        if (!hasMethod(model, names, isDescribed)) {
+            String method = ownerName + "#" + member.name() + (descriptor == null ? "" : descriptor);
+            refusals.add(new Refusal(mixinClassName, method, Reason.MISSING_METHOD));
         }
     }
 

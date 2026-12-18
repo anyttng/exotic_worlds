@@ -158,28 +158,34 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public BlockPos fold(BlockPos pos) {
         DeckGroupLaps laps = this.blocks.laps;
-        long folded = laps.ofCells(pos.getX(), pos.getZ());
-        return folded == DeckGroupLaps.NONE
-                ? pos
-                : new BlockPos(laps.foldCellX(folded, pos.getX()), pos.getY(), laps.foldCellZ(folded, pos.getZ()));
+        if (laps.isUnmoved(pos.getX(), pos.getZ())) {
+            return pos;
+        }
+
+        long folded = laps.foldCells(pos.getX(), pos.getZ());
+        return new BlockPos(DeckGroupLaps.cellX(folded), pos.getY(), DeckGroupLaps.cellZ(folded));
     }
 
     @Override
     public ChunkPos fold(ChunkPos pos) {
         DeckGroupLaps laps = this.chunks.laps;
-        long folded = laps.ofCells(pos.x(), pos.z());
-        return folded == DeckGroupLaps.NONE
-                ? pos
-                : new ChunkPos(laps.foldCellX(folded, pos.x()), laps.foldCellZ(folded, pos.z()));
+        if (laps.isUnmoved(pos.x(), pos.z())) {
+            return pos;
+        }
+
+        long folded = laps.foldCells(pos.x(), pos.z());
+        return new ChunkPos(DeckGroupLaps.cellX(folded), DeckGroupLaps.cellZ(folded));
     }
 
     @Override
     public SectionPos fold(SectionPos pos) {
         DeckGroupLaps laps = this.chunks.laps;
-        long folded = laps.ofCells(pos.x(), pos.z());
-        return folded == DeckGroupLaps.NONE
-                ? pos
-                : SectionPos.of(laps.foldCellX(folded, pos.x()), pos.y(), laps.foldCellZ(folded, pos.z()));
+        if (laps.isUnmoved(pos.x(), pos.z())) {
+            return pos;
+        }
+
+        long folded = laps.foldCells(pos.x(), pos.z());
+        return SectionPos.of(DeckGroupLaps.cellX(folded), pos.y(), DeckGroupLaps.cellZ(folded));
     }
 
     @Override
@@ -187,10 +193,12 @@ public final class DeckGroupFold implements WorldFold {
         int x = BlockPos.getX(blockNode);
         int z = BlockPos.getZ(blockNode);
         DeckGroupLaps laps = this.blocks.laps;
-        long folded = laps.ofCells(x, z);
-        return folded == DeckGroupLaps.NONE
-                ? blockNode
-                : BlockPos.asLong(laps.foldCellX(folded, x), BlockPos.getY(blockNode), laps.foldCellZ(folded, z));
+        if (laps.isUnmoved(x, z)) {
+            return blockNode;
+        }
+
+        long folded = laps.foldCells(x, z);
+        return BlockPos.asLong(DeckGroupLaps.cellX(folded), BlockPos.getY(blockNode), DeckGroupLaps.cellZ(folded));
     }
 
     @Override
@@ -198,10 +206,12 @@ public final class DeckGroupFold implements WorldFold {
         int x = ChunkPos.getX(chunkKey);
         int z = ChunkPos.getZ(chunkKey);
         DeckGroupLaps laps = this.chunks.laps;
-        long folded = laps.ofCells(x, z);
-        return folded == DeckGroupLaps.NONE
-                ? chunkKey
-                : ChunkPos.pack(laps.foldCellX(folded, x), laps.foldCellZ(folded, z));
+        if (laps.isUnmoved(x, z)) {
+            return chunkKey;
+        }
+
+        long folded = laps.foldCells(x, z);
+        return ChunkPos.pack(DeckGroupLaps.cellX(folded), DeckGroupLaps.cellZ(folded));
     }
 
     @Override
@@ -209,10 +219,12 @@ public final class DeckGroupFold implements WorldFold {
         int x = SectionPos.x(sectionNode);
         int z = SectionPos.z(sectionNode);
         DeckGroupLaps laps = this.chunks.laps;
-        long folded = laps.ofCells(x, z);
-        return folded == DeckGroupLaps.NONE
-                ? sectionNode
-                : SectionPos.asLong(laps.foldCellX(folded, x), SectionPos.y(sectionNode), laps.foldCellZ(folded, z));
+        if (laps.isUnmoved(x, z)) {
+            return sectionNode;
+        }
+
+        long folded = laps.foldCells(x, z);
+        return SectionPos.asLong(DeckGroupLaps.cellX(folded), SectionPos.y(sectionNode), DeckGroupLaps.cellZ(folded));
     }
 
     @Override

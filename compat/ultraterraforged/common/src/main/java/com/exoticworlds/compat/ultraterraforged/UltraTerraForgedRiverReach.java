@@ -1,6 +1,6 @@
 package com.exoticworlds.compat.ultraterraforged;
 
-import com.exoticworlds.compat.terraforged.RiverReach;
+import com.exoticworlds.compat.worldgen.terraforged.RiverReach;
 
 public final class UltraTerraForgedRiverReach {
     private static final float CARVE_MARGIN = 443.0F;

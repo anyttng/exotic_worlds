@@ -14,12 +14,17 @@ import java.util.stream.Stream;
 public final class LineSourceDirs {
     private static final String JAVA_DIRS_PROPERTY = "toroidal.javaDirs";
     private static final String RESOURCE_DIRS_PROPERTY = "toroidal.resourceDirs";
+    private static final String MODULE_JAVA_DIRS_PROPERTY = "toroidal.%sJavaDirs";
 
     private LineSourceDirs() {
     }
 
     public static List<Path> getJavaDirs() {
         return readDirs(JAVA_DIRS_PROPERTY);
+    }
+
+    public static List<Path> getModuleJavaDirs(String module) {
+        return readDirs(MODULE_JAVA_DIRS_PROPERTY.formatted(module));
     }
 
     public static List<Path> getResourceDirs() {

@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.exoticworlds.compat.reterraforged.ReTerraForgedRiverReach;
-import com.exoticworlds.compat.terraforged.RiverReach;
-import com.exoticworlds.compat.terraforged.RtfLap;
+import com.exoticworlds.compat.worldgen.terraforged.RiverReach;
+import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
 
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.world.worldgen.cell.continent.SimpleContinent;

@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class TurnedChunkData {
     private static final int SECTION_WIDTH_BLOCKS = CoordinateConstants.CHUNK_WIDTH_BLOCKS;
 
-    private static final int SECTION_WIDTH_QUARTS = 4;
+    private static final int CONTAINER_AXES = 3;
 
     private static final int LOCAL_MASK = SECTION_WIDTH_BLOCKS - 1;
 
@@ -96,7 +96,8 @@ final class TurnedChunkData {
     static List<LevelChunkSection> turnedSections(List<LevelChunkSection> sections, FoldOrientation orientation,
             PalettedContainerFactory containers) {
         int[] blockSeats = orientation.localIndexTable(SECTION_WIDTH_BLOCKS);
-        int[] biomeSeats = orientation.localIndexTable(SECTION_WIDTH_QUARTS);
+        int biomeWidthCells = biomeWidthCells(containers);
+        int[] biomeSeats = orientation.localIndexTable(biomeWidthCells);
         Map<BlockState, BlockState> turnedStates = new Reference2ReferenceOpenHashMap<>();
         UnaryOperator<BlockState> turn = state -> turnedStates.computeIfAbsent(state, orientation::applyToState);
 
@@ -104,11 +105,15 @@ final class TurnedChunkData {
         for (LevelChunkSection section : sections) {
             turned.add(new LevelChunkSection(
                     seated(section.getStates(), containers.createForBlockStates(), blockSeats, SECTION_WIDTH_BLOCKS, turn),
-                    seated(section.getBiomes(), containers.createForBiomes(), biomeSeats, SECTION_WIDTH_QUARTS,
+                    seated(section.getBiomes(), containers.createForBiomes(), biomeSeats, biomeWidthCells,
                             UnaryOperator.identity())));
         }
 
         return turned;
+    }
+
+    private static int biomeWidthCells(PalettedContainerFactory containers) {
+        return 1 << (Integer.numberOfTrailingZeros(containers.biomeStrategy().entryCount()) / CONTAINER_AXES);
     }
 
     private static <T> PalettedContainer<T> seated(PalettedContainerRO<T> source, PalettedContainer<T> target,
@@ -184,7 +189,8 @@ final class TurnedChunkData {
         }
 
         PalettedContainerFactory containers = PalettedContainerFactory.create(registries.get());
-        int[] seats = orientation.localIndexTable(SECTION_WIDTH_QUARTS);
+        int widthCells = biomeWidthCells(containers);
+        int[] seats = orientation.localIndexTable(widthCells);
         FriendlyByteBuf input = new FriendlyByteBuf(Unpooled.wrappedBuffer(buffer));
         List<PalettedContainer<Holder<Biome>>> turned = new ArrayList<>();
         int size = 0;
@@ -192,7 +198,7 @@ final class TurnedChunkData {
             PalettedContainer<Holder<Biome>> sent = containers.createForBiomes();
             sent.read(input);
             PalettedContainer<Holder<Biome>> seated =
-                    seated(sent, containers.createForBiomes(), seats, SECTION_WIDTH_QUARTS, UnaryOperator.identity());
+                    seated(sent, containers.createForBiomes(), seats, widthCells, UnaryOperator.identity());
             size += seated.getSerializedSize();
             turned.add(seated);
         }

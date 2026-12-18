@@ -67,6 +67,7 @@ import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
@@ -355,6 +356,7 @@ final class ClientboundPacketRewriters {
             case GlobalPos globalPos -> true;
             case ParticleOptions particle -> true;
             case Direction face -> true;
+            case ItemStack stack -> true;
             case Optional<?> held -> held.isPresent() && isFoldedAsEntityData(held.get());
             case List<?> values -> isParticleList(values);
             default -> false;
@@ -379,6 +381,7 @@ final class ClientboundPacketRewriters {
         return value -> switch (value) {
             case ParticleOptions particle -> toClientParticle(context, particle, seat.get().position());
             case Direction face -> seat.get().orientation().applyToFace(face);
+            case ItemStack stack -> ComponentPositions.seatedToward(stack, context, () -> seat.get().position());
             default -> value;
         };
     }

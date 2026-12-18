@@ -9,7 +9,7 @@ public final class C2meDfc {
     static final List<String> MIXINS = List.of("McToAstMixin", "BytecodeGenRegistryMixin", "DotGenRegistryMixin",
             "CompiledDensityFallbackMixin");
     static final List<String> CLASSES = List.of("C2meDfc", "C2meDfcAst", "C2meFoldedNoiseDotEmitter",
-            "C2meFoldedNoiseEmitter", "C2meFoldedNoiseLoop", "C2meFoldedNoiseNode");
+            "C2meFoldedNoiseEmitter", "C2meFoldedNoiseLoop", "C2meFoldedNoiseNode", "C2meAstNodes");
 
     static final ModPresence GATE = ModPresence.gate(LogUtils.getLogger(), "[ew/c2me-compat] gate dfc_present")
             .probing("com/ishland/c2me/opts/dfc/mixin/MixinNoiseConfig.class")

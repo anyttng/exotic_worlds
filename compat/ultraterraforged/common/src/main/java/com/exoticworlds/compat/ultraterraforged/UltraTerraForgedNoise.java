@@ -1,6 +1,6 @@
 package com.exoticworlds.compat.ultraterraforged;
 
-import com.exoticworlds.compat.terraforged.TerraForgedNoise;
+import com.exoticworlds.compat.worldgen.terraforged.TerraForgedNoise;
 
 import com.pandaismyname1.ultraterraforged.world.worldgen.noise.function.Interpolation;
 import com.pandaismyname1.ultraterraforged.world.worldgen.noise.module.Perlin2;

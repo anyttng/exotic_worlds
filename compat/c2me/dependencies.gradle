@@ -1,0 +1,28 @@
+configurations {
+    c2meModules
+}
+
+dependencies {
+    c2meModules "maven.modrinth:c2me-neoforge:${c2me_version}"
+}
+
+def c2meModuleJars = tasks.register('unpackC2meModules', Sync) {
+    from(zipTree(configurations.c2meModules.singleFile)) {
+        include 'META-INF/jars/c2me-*.jar'
+        eachFile { it.relativePath = new RelativePath(true, it.name) }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('c2me-modules')
+}
+
+dependencies {
+    compileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+    testCompileOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+    testRuntimeOnly files(c2meModuleJars).asFileTree.matching { include '*.jar' }
+}
+
+compatManifestValues.neoforge.c2me_min_version = c2me_neoforge_min_version
+compatManifestValues.fabric.c2me_min_version = c2me_fabric_min_version
+if (findProperty('c2me_fabric_broken_version') != null) {
+    compatManifestValues.fabric.c2me_broken_version = c2me_fabric_broken_version
+}

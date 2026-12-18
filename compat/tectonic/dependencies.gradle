@@ -1,0 +1,4 @@
+dependencies {
+    compileOnly "maven.modrinth:tectonic:${tectonic_version}"
+    testRuntimeOnly "maven.modrinth:tectonic:${tectonic_version}"
+}

@@ -25,7 +25,7 @@ public class ConnectionMixin {
         throw new AssertionError();
     }
 
-    @WrapMethod(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;Z)V")
+    @WrapMethod(method = "sendPacket(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;Z)V")
     private void exotic_worlds$translateOutgoing(Packet<?> packet, @Nullable PacketSendListener listener, boolean flush,
             Operation<Void> original) {
         ServerPlayer player = exotic_worlds$playerOf(this.getPacketListener());

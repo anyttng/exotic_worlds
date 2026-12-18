@@ -2,7 +2,7 @@ package com.exoticworlds.compat.ultraterraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.terraforged.LapWave;
+import com.exoticworlds.compat.worldgen.terraforged.LapWave;
 
 import net.minecraft.core.Direction;
 

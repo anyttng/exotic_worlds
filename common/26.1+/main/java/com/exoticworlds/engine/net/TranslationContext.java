@@ -20,13 +20,13 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -36,6 +36,7 @@ public record TranslationContext(
         WorldFold fold,
         ClientPosition clientPosition,
         IntFunction<RegistryFriendlyByteBuf> bufferFactory,
+        RegistryAccess registries,
         ResourceKey<Level> dimension,
         int trackedViewDistanceChunks,
         int heldViewDistanceChunks,
@@ -56,11 +57,11 @@ public record TranslationContext(
             (double) CoordinateConstants.VIEW_DISTANCE_MARGIN_CHUNKS * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
 
     public TranslationContext(WorldFold fold, ClientPosition clientPosition,
-            IntFunction<RegistryFriendlyByteBuf> bufferFactory, ResourceKey<Level> dimension, int trackedViewDistanceChunks,
-            int heldViewDistanceChunks, IntFunction<@Nullable Vec3> entityPosition,
+            IntFunction<RegistryFriendlyByteBuf> bufferFactory, RegistryAccess registries, ResourceKey<Level> dimension,
+            int trackedViewDistanceChunks, int heldViewDistanceChunks, IntFunction<@Nullable Vec3> entityPosition,
             IntFunction<TagPositions.@Nullable Subject> entity, Runnable rebase) {
-        this(fold, clientPosition, bufferFactory, dimension, trackedViewDistanceChunks, heldViewDistanceChunks, entityPosition,
-                entity, rebase, new SeatPass());
+        this(fold, clientPosition, bufferFactory, registries, dimension, trackedViewDistanceChunks, heldViewDistanceChunks,
+                entityPosition, entity, rebase, new SeatPass());
     }
 
     public static TranslationContext followingCamera(ServerPlayer player, WorldFold fold) {
@@ -74,6 +75,7 @@ public record TranslationContext(
                 fold,
                 ClientPosition.of(player),
                 Platforms.get().packetBuffers(player),
+                player.registryAccess(),
                 player.level().dimension(),
                 trackedViewDistanceChunks,
                 getHeldViewDistanceChunks(player, trackedViewDistanceChunks),
@@ -85,7 +87,7 @@ public record TranslationContext(
     private static int trackedViewDistanceChunksOf(ServerPlayer player, WorldFold fold) {
         int serverViewDistanceChunks = player.level().getServer().getPlayerList().getViewDistance();
         return fold.limitViewDistance(
-                Mth.clamp(player.requestedViewDistance(), MIN_VIEW_DISTANCE_CHUNKS, serverViewDistanceChunks));
+                Math.min(Math.max(player.requestedViewDistance(), MIN_VIEW_DISTANCE_CHUNKS), serverViewDistanceChunks));
     }
 
     private static int getHeldViewDistanceChunks(ServerPlayer player, int trackedViewDistanceChunks) {

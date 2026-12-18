@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.exoticworlds.compat.scalablelux.ScalableLuxMixinPlugin",
   "mixins": [
+    "SchedulingUtilC2meLockMixin",
     "SchedulingUtilLockMixin",
     "SchedulingUtilTokensMixin",
     "StarLightInterfaceMixin",

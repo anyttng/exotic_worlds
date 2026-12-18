@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.seam.PlayerCameras;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +20,7 @@ public final class ListenerCopies {
                 continue;
             }
 
-            Vec3 copy = fold.nearestCopy(player.getCamera().position(), source);
+            Vec3 copy = fold.nearestCopy(PlayerCameras.getCamera(player).position(), source);
             if (!copies.contains(copy)) {
                 copies.add(copy);
             }

@@ -14,7 +14,7 @@ public interface FramedStructureStart {
 
     default @Nullable StructureStart exotic_worlds$framedToward(WorldGenLevel level, WorldFold fold, ChunkPos center) {
         StructureStart self = (StructureStart) (Object) this;
-        if (!self.isValid()) {
+        if (self.getPieces().isEmpty()) {
             return self;
         }
 

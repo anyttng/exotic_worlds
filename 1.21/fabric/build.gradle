@@ -87,6 +87,13 @@ repositories {
             includeGroup 'com.terraformersmc'
         }
     }
+    maven {
+        name = 'Nucleoid'
+        url = 'https://maven.nucleoid.xyz'
+        content {
+            includeGroup 'eu.pb4'
+        }
+    }
 }
 
 // Same unpack as in common, for the same reason: common's classes are remapped against this module's classpath, and
@@ -316,6 +323,7 @@ dependencies {
     modCompileOnly "curse.maven:reterraforged-unofficial-1607000:${reterraforged_fabric_version}"
     modCompileOnly "maven.modrinth:freeterraforged:${freeterraforged_fabric_version}"
     modCompileOnly "curse.maven:ultraterraforged-${ultraterraforged_cf_project}:${ultraterraforged_cf_fabric_file}"
+    modCompileOnly("eu.pb4:polymer-core:${polymer_version}") { transitive = false }
     // WorldWeaver: plain compileOnly on the neoforge flavor; the one game-named override its fold wraps is listed in
     // both spellings on the mixin, so nothing has to be remapped through its classes.
     compileOnly "maven.modrinth:worldweaver-neoforge:${worldweaver_version}"

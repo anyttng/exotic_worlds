@@ -6,9 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LevelClimateCompression;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
-import com.exoticworlds.engine.noise.PeriodicLattices;
+import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
+import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -86,48 +85,48 @@ public final class ReplacementNoiseFold {
 
     private double sum(WorldFold fold, double factor, long seed, double[] scaleQuarts, int quartX, int quartY,
             int quartZ, double amplitude) {
-        Context context = GenerationFoldContext.getContext();
-        Lattices resolved = latticesFor(seed);
+        Lattices resolved = latticesFor(fold, factor, seed, scaleQuarts);
         double x = QuartPos.toBlock(quartX);
         double y = QuartPos.toBlock(quartY);
         double z = QuartPos.toBlock(quartZ);
         double sum = 0.0;
         for (int octave = 0; octave < this.weights.length; octave++) {
-            ImprovedNoise noise = resolved.noises()[octave];
-            double horizontalQuarts = scaleQuarts[this.horizontalScaleSlots[octave]] * OPEN_SIMPLEX_ROW_RATE / factor;
-            double scale = 1.0 / (horizontalQuarts * BLOCKS_PER_QUART);
-            double verticalQuarts = scaleQuarts[this.verticalScaleSlots[octave]] * OPEN_SIMPLEX_COLUMN_RATE / factor;
-            double verticalScale = 1.0 / (verticalQuarts * BLOCKS_PER_QUART);
-            try (Context.ScaleScope scope = context.withScale(scale)) {
-                sum += this.weights[octave] * resolved.lattices()[octave].sample(noise.p, noise.xo, noise.yo,
-                        noise.zo, fold, context, x, PerlinNoise.wrap(y * verticalScale), z, NO_Y_SCALE, NO_FUDGE);
-            }
+            double octaveY = PerlinNoise.wrap(y * resolved.verticalScales()[octave]);
+            sum += this.weights[octave] * PeriodicNoiseSampler.sample(resolved.lattices()[octave], x, octaveY, z,
+                    NO_Y_SCALE, NO_FUDGE);
         }
 
         return sum * amplitude;
     }
 
-    private Lattices latticesFor(long seed) {
+    private Lattices latticesFor(WorldFold fold, double factor, long seed, double[] scaleQuarts) {
         Lattices held = this.lattices;
-        if (held != null && held.seed() == seed) {
+        if (held != null && held.seed() == seed && held.factor() == factor && held.scaleQuarts() == scaleQuarts
+                && held.fold().equals(fold)) {
             return held;
         }
 
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
-        ImprovedNoise[] noises = new ImprovedNoise[this.weights.length];
-        PeriodicLattices[] octaveLattices = new PeriodicLattices[this.weights.length];
-        for (int octave = 0; octave < noises.length; octave++) {
-            noises[octave] = new ImprovedNoise(random);
-            octaveLattices[octave] = new PeriodicLattices();
+        PeriodicLattice[] octaveLattices = new PeriodicLattice[this.weights.length];
+        double[] verticalScales = new double[this.weights.length];
+        for (int octave = 0; octave < octaveLattices.length; octave++) {
+            ImprovedNoise noise = new ImprovedNoise(random);
+            double horizontalQuarts = scaleQuarts[this.horizontalScaleSlots[octave]] * OPEN_SIMPLEX_ROW_RATE / factor;
+            double scale = 1.0 / (horizontalQuarts * BLOCKS_PER_QUART);
+            ReplacementLap lap = ReplacementLap.of(fold.getBlockLattice(), scale);
+            double verticalQuarts = scaleQuarts[this.verticalScaleSlots[octave]] * OPEN_SIMPLEX_COLUMN_RATE / factor;
+            verticalScales[octave] = lap.shrink() / (verticalQuarts * BLOCKS_PER_QUART);            octaveLattices[octave] = PeriodicNoiseSampler.closedLattice(noise.p, noise.xo, noise.yo, noise.zo, fold,
+                    lap.xPeriod(), lap.zPeriod(), scale * lap.shrink());
         }
 
-        Lattices built = new Lattices(seed, noises, octaveLattices);
+        Lattices built = new Lattices(fold, factor, seed, scaleQuarts, octaveLattices, verticalScales);
         this.lattices = built;
         return built;
     }
 
     @SuppressWarnings("ArrayRecordComponent")
-    private record Lattices(long seed, ImprovedNoise[] noises, PeriodicLattices[] lattices) {
+    private record Lattices(WorldFold fold, double factor, long seed, double[] scaleQuarts,
+            PeriodicLattice[] lattices, double[] verticalScales) {
     }
 
     private record Compression(WorldFold fold, DensityFunction temperature, double factor) {

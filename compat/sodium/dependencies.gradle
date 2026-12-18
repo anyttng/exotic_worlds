@@ -1,0 +1,4 @@
+dependencies {
+    compileOnly "maven.modrinth:sodium:${sodium_version}"
+    testRuntimeOnly "maven.modrinth:sodium:${sodium_version}"
+}

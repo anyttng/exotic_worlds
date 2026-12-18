@@ -33,8 +33,7 @@ public class StructureTemplateWireMixin {
 
     @WrapOperation(
             method = "@MixinSquared:Handler",
-            at = @At(value = "INVOKE",
-                    target = "Ljava/util/stream/Stream;filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;"))
+            at = @At(value = "INVOKE", target = InjectionTargets.STREAM_FILTER))
     @TargetHandler(
             mixin = STRUCTURE_TEMPLATE_MIXIN,
             name = CAPTURE_HANDLER)

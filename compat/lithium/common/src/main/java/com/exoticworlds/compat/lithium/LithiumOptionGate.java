@@ -1,9 +1,15 @@
 package com.exoticworlds.compat.lithium;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 
 import org.slf4j.Logger;
 
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.exoticworlds.compat.gate.ModPresence;
 
@@ -11,7 +17,8 @@ final class LithiumOptionGate {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final String MIXIN_ROOT = "net.caffeinemc.mods.lithium.mixin.";
-    private static final String MIXIN_PLUGIN_CLASS = MIXIN_ROOT + "LithiumMixinPlugin";
+    private static final String MIXIN_CONFIG = "lithium.mixins.json";
+    private static final String PLUGIN_KEY = "plugin";
     private static final String DISABLE_ALL_FIELD = "DISABLE_ALL_MIXINS";
     private static final String CONFIG_FIELD = "CONFIG";
     private static final String EFFECTIVE_OPTION_METHOD = "getEffectiveOptionForMixin";
@@ -36,15 +43,27 @@ final class LithiumOptionGate {
             boolean isEnabled = readOptionEnabled(classLoader);
             LOGGER.info("{} option_enabled={}", this.label, isEnabled);
             return isEnabled;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError unreadable) {
+        } catch (ReflectiveOperationException | IOException | RuntimeException | LinkageError unreadable) {
             // A read failure applies the mixin: an absent target then fails its apply in the log, while standing down leaves the seam blind and silent.
             LOGGER.warn("{} option_enabled=unreadable, applying", this.label, unreadable);
             return true;
         }
     }
 
-    private boolean readOptionEnabled(ClassLoader classLoader) throws ReflectiveOperationException {
-        return readOptionEnabled(Class.forName(MIXIN_PLUGIN_CLASS, true, classLoader), this.mixinRule);
+    private boolean readOptionEnabled(ClassLoader classLoader) throws ReflectiveOperationException, IOException {
+        return readOptionEnabled(Class.forName(readPluginClassName(classLoader), true, classLoader), this.mixinRule);
+    }
+
+    static String readPluginClassName(ClassLoader classLoader) throws IOException {
+        try (InputStream config = classLoader.getResourceAsStream(MIXIN_CONFIG)) {
+            if (config == null) {
+                throw new IOException(MIXIN_CONFIG + " is not on the class path");
+            }
+
+            try (Reader reader = new InputStreamReader(config, StandardCharsets.UTF_8)) {
+                return JsonParser.parseReader(reader).getAsJsonObject().get(PLUGIN_KEY).getAsString();
+            }
+        }
     }
 
     static boolean readOptionEnabled(Class<?> plugin, String mixinRule) throws ReflectiveOperationException {

@@ -9,10 +9,12 @@ import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.exoticworlds.ExoticWorlds;
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.feature.ChunkDataFeature;
@@ -27,11 +29,12 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.ChunkPos;
@@ -112,24 +115,26 @@ public class SerializableChunkDataMixin {
             method = "read",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/chunk/storage/SerializableChunkData;unpackStructureReferences(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Map;"))
+                    target = InjectionTargets.SERIALIZABLE_CHUNK_DATA_UNPACK_STRUCTURE_REFERENCES))
     private Map<Structure, LongSet> exotic_worlds$keepReferencesAcrossTheSeam(
-            RegistryAccess registryAccess,
+            @Coerce HolderGetter.Provider registries,
             ChunkPos pos,
             CompoundTag tag,
             Operation<Map<Structure, LongSet>> original,
             @Local(argsOnly = true) ServerLevel level) {
         WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
         if (fold == null) {
-            return original.call(registryAccess, pos, tag);
+            return original.call(registries, pos, tag);
         }
 
         Map<Structure, LongSet> references = Maps.newHashMap();
-        Registry<Structure> structures = registryAccess.lookupOrThrow(Registries.STRUCTURE);
+        HolderGetter<Structure> structures = registries.lookupOrThrow(Registries.STRUCTURE);
         tag.getCompoundOrEmpty(exotic_worlds$REFERENCES_KEY).forEach((key, entry) -> {
             Identifier structureId = Identifier.tryParse(key);
-            Structure structure = structures.getValue(structureId);
-            if (structure == null) {
+            Optional<Holder.Reference<Structure>> structure = structureId == null
+                    ? Optional.empty()
+                    : structures.get(ResourceKey.create(Registries.STRUCTURE, structureId));
+            if (structure.isEmpty()) {
                 exotic_worlds$LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", structureId, pos);
                 return;
             }
@@ -139,7 +144,7 @@ public class SerializableChunkDataMixin {
                 return;
             }
 
-            references.put(structure, exotic_worlds$keptReferences(fold, pos, structureId, stored.get()));
+            references.put(structure.get().value(), exotic_worlds$keptReferences(fold, pos, structureId, stored.get()));
         });
 
         return references;
