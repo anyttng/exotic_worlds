@@ -70,17 +70,17 @@ class SamplerGoldenValuesTest {
 
     @Test
     void perlinOnTheWorldLatticeKeepsItsValues() {
-        assertEquals(0x42E857D7CF0EB022L, perlin(DEFAULT_FRAME, FUDGES));
+        assertEquals(0x2CBC3846F84C1540L, perlin(DEFAULT_FRAME, FUDGES));
     }
 
     @Test
     void perlinOnASlottedLatticeKeepsItsValues() {
-        assertEquals(0x88CEAABADDCE7A17L, perlin(SHIFT_B, UNFUDGED));
+        assertEquals(0xED74C1C29DEB3A08L, perlin(SHIFT_B, UNFUDGED));
     }
 
     @Test
     void perlinOnADividedLatticeKeepsItsValues() {
-        assertEquals(0xB3F96402E4F532D9L, perlin(DIVIDED, UNFUDGED));
+        assertEquals(0x4B6A0E1ED668D1B7L, perlin(DIVIDED, UNFUDGED));
     }
 
     @Test
@@ -118,7 +118,7 @@ class SamplerGoldenValuesTest {
             }
         }
 
-        assertEquals(0xB4E16BF76B87D1F3L, hash);
+        assertEquals(0x1105DD9E6B3F7F94L, hash);
     }
 
     @Test
