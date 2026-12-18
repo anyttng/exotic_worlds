@@ -4,26 +4,23 @@ import com.exoticworlds.compat.worldgen.LapCells;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
 import com.exoticworlds.core.fold.WrapDomain;
 
-record LapAxis(WrapDomain blocks, double cellBlocks, int cells, int chunks, int chunkSide) {
-    static LapAxis of(WrapDomain blocks, double cellBlocks, boolean areCellsEven, int chunkSide) {
-        if (!blocks.isLooped()) {
-            return new LapAxis(blocks, cellBlocks, 0, 0, chunkSide);
-        }
+record LapAxis(WrapDomain blocks, double cellBlocks, int cells) {
+    private static final int MIN_LOOPED_CELLS = 2;
 
-        int cells = Math.toIntExact(LapCells.whole(blocks.domainLength / cellBlocks, 1));
-        if (areCellsEven && (cells & 1) == 1) {
-            cells++;
-        }
+    private static final long MIN_CELLS = 1L;
 
-        return new LapAxis(blocks, cellBlocks, cells, Math.ceilDiv(cells, chunkSide), chunkSide);
+    static LapAxis of(WrapDomain blocks, double cellBlocks, boolean areCellsEven) {
+        return new LapAxis(blocks, cellBlocks, blocks.isLooped() ? countOf(blocks, cellBlocks, areCellsEven) : 0);
+    }
+
+    static int countOf(WrapDomain blocks, double cellBlocks, boolean areCellsEven) {
+        int cells = Math.max(MIN_LOOPED_CELLS,
+                Math.toIntExact(LapCells.whole(blocks.domainLength / cellBlocks, MIN_CELLS)));
+        return areCellsEven && (cells & 1) == 1 ? cells + 1 : cells;
     }
 
     boolean isLooped() {
         return this.blocks.isLooped();
-    }
-
-    boolean isWrapping() {
-        return this.chunks == 1;
     }
 
     double toLattice(double block) {
@@ -42,38 +39,5 @@ record LapAxis(WrapDomain blocks, double cellBlocks, int cells, int chunks, int 
 
     int wrapCell(int cell) {
         return isLooped() ? Math.floorMod(cell, this.cells) : cell;
-    }
-
-    int chunkOf(int cell) {
-        if (!isLooped()) {
-            return Math.floorDiv(cell, this.chunkSide);
-        }
-
-        int chunk = (int) ((long) cell * this.chunks / this.cells);
-        while (startOf(chunk + 1) <= cell) {
-            chunk++;
-        }
-
-        while (startOf(chunk) > cell) {
-            chunk--;
-        }
-
-        return chunk;
-    }
-
-    int startOf(int chunk) {
-        return isLooped() ? (int) ((long) this.cells * chunk / this.chunks) : chunk * this.chunkSide;
-    }
-
-    int sideOf(int chunk) {
-        return startOf(chunk + 1) - startOf(chunk);
-    }
-
-    boolean isBorder(int chunk, int local) {
-        return !isWrapping() && local == sideOf(chunk) - 1;
-    }
-
-    int next(int chunk) {
-        return isLooped() ? (chunk + 1) % this.chunks : chunk + 1;
     }
 }

@@ -63,6 +63,7 @@ class UnreachedMembersTest {
             "compat.distanthorizons.DhProbes.getUnchangedKeys",
             "compat.distanthorizons.DhProbes.resetKeyGates",
             "compat.wover.LapAxis.latticeBlocks",
+            "compat.wover.LapMap.getAxis",
             "shape.WorldLoopPresets.getWidthBlocks",
             "engine.net.PacketTranslator.toClient",
             "engine.net.PacketTranslator.toServer",

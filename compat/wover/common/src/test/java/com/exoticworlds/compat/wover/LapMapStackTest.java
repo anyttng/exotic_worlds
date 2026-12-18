@@ -12,72 +12,52 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 
-import net.minecraft.core.Direction;
-
 class LapMapStackTest {
-    private static final int VERTICAL = 0;
+    private static final int LOWER_VERTICAL = 0;
 
-    private static final int PALETTE = 4;
+    private static final int UPPER_VERTICAL = 1;
+
+    private static final int PALETTE = 6;
+
+    private static final float SCALE = 32.0F;
 
     private static final LapPicker<Integer> PICKER = new LapPicker<>(
             random -> random.nextInt(PALETTE), (biome, random) -> biome);
 
     private static boolean isVertical(int biome) {
-        return biome == VERTICAL;
+        return biome == LOWER_VERTICAL || biome == UPPER_VERTICAL;
     }
 
     @Test
-    void aVerticalCellReadsTheSameOnEveryLayerAndTheLowestLayerWins() {
-        List<LapChunk<Integer>> chunks = List.of(chunk(new int[][] {{-1, 2}, {3, 1}}),
-                chunk(new int[][] {{-2, 2}, {-3, 3}}), chunk(new int[][] {{2, -4}, {1, 1}}));
-        LapMapStack.copyVertical(chunks, biome -> biome < 0);
-        for (LapChunk<Integer> chunk : chunks) {
-            assertEquals(-1, chunk.get(0, 0), "the lowest layer's vertical cell");
-            assertEquals(-4, chunk.get(0, 1), "a vertical cell of the top layer alone");
-            assertEquals(-3, chunk.get(1, 0), "a vertical cell of the middle layer alone");
-        }
-
-        assertEquals(List.of(1, 3, 1), chunks.stream().map(chunk -> chunk.get(1, 1)).toList(),
-                "a cell no layer holds vertical was changed");
-    }
-
-    @Test
-    void layersSharingAStackCarryEveryVerticalCellThroughAllOfThem() {
+    void everyLayerReadsTheLowestVerticalPickAtAPointAndItsOwnPickElsewhere() {
         WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-64, 64, -64, 64)));
-        List<LapMap<Integer>> layers = List.of(
-                new HexLapMap<>(fold, 32.0F, ClimateScaleCompression.NO_COMPRESSION, 1, PICKER),
-                new HexLapMap<>(fold, 32.0F, ClimateScaleCompression.NO_COMPRESSION, 2, PICKER));
-        new LapMapStack<>(fold, layers, LapMapStackTest::isVertical);
-        LapAxis x = layers.getFirst().getAxis(Direction.Axis.X);
-        LapAxis z = layers.getFirst().getAxis(Direction.Axis.Z);
+        HexLapMap<Integer> lower = new HexLapMap<>(fold, SCALE, ClimateScaleCompression.NO_COMPRESSION, 1, PICKER);
+        HexLapMap<Integer> upper = new HexLapMap<>(fold, SCALE, ClimateScaleCompression.NO_COMPRESSION, 2, PICKER);
+        new LapMapStack<>(fold, List.of(lower, upper), LapMapStackTest::isVertical);
         int vertical = 0;
-        for (int kx = 0; kx < x.chunks(); kx++) {
-            for (int kz = 0; kz < z.chunks(); kz++) {
-                LapChunk<Integer> lower = layers.get(0).getChunk(kx, kz);
-                LapChunk<Integer> upper = layers.get(1).getChunk(kx, kz);
-                for (int lx = 0; lx < lower.getSideX(); lx++) {
-                    for (int lz = 0; lz < lower.getSideZ(); lz++) {
-                        if (lower.get(lx, lz) == VERTICAL || upper.get(lx, lz) == VERTICAL) {
-                            vertical++;
-                            assertEquals(VERTICAL, lower.get(lx, lz), "lower layer, chunk " + kx + "," + kz);
-                            assertEquals(VERTICAL, upper.get(lx, lz), "upper layer, chunk " + kx + "," + kz);
-                        }
-                    }
+        int bothVertical = 0;
+        for (int x = -1024; x < 1024; x += 13) {
+            for (int z = -1024; z < 1024; z += 17) {
+                int lowerPick = lower.pickAt(x, z);
+                int upperPick = upper.pickAt(x, z);
+                String where = "x " + x + " z " + z;
+                if (isVertical(lowerPick)) {
+                    vertical++;
+                    bothVertical += isVertical(upperPick) ? 1 : 0;
+                    assertEquals(lowerPick, lower.biomeAt(x, z), where + ", the lower layer's own vertical pick");
+                    assertEquals(lowerPick, upper.biomeAt(x, z), where + ", the lower layer's vertical pick");
+                } else if (isVertical(upperPick)) {
+                    vertical++;
+                    assertEquals(upperPick, lower.biomeAt(x, z), where + ", the upper layer's vertical pick");
+                    assertEquals(upperPick, upper.biomeAt(x, z), where + ", the upper layer's own vertical pick");
+                } else {
+                    assertEquals(lowerPick, lower.biomeAt(x, z), where + ", the lower layer's own pick");
+                    assertEquals(upperPick, upper.biomeAt(x, z), where + ", the upper layer's own pick");
                 }
             }
         }
 
-        assertTrue(vertical > 0, "no layer laid a vertical cell");
-    }
-
-    private static LapChunk<Integer> chunk(int[][] cells) {
-        LapChunk<Integer> chunk = new LapChunk<>(cells.length, cells[0].length);
-        for (int x = 0; x < cells.length; x++) {
-            for (int z = 0; z < cells[0].length; z++) {
-                chunk.set(x, z, cells[x][z]);
-            }
-        }
-
-        return chunk;
+        assertTrue(vertical > 0, "no layer picked a vertical biome");
+        assertTrue(bothVertical > 0, "no point held a vertical pick on both layers");
     }
 }

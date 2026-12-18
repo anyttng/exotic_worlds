@@ -22,24 +22,6 @@ Derived files, under common/src/main/java/com/exoticworlds/compat/betterend/:
   mixin/ColourBlockPlacementMixin.java (noise scale)
 
 
-WorldWeaver
-
-Copyright (c) 2023 Frank Bauer
-Copyright (c) 2026 Raijin
-
-Copyright (c) 2020 paulevsGitch
-Copyright (c) 2026 Raijin
-
-Derived files, under common/src/main/java/com/exoticworlds/compat/wover/:
-  HexLapMap.java
-  HexLapChunk.java
-  SquareLapMap.java
-  SquareLapChunk.java
-  LapMapStack.java
-  EdgeBiomes.java
-  mixin/ThresholdConditionImplMixin.java
-
-
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
