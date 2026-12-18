@@ -8,7 +8,6 @@
     "EndTunnelCarverMixin",
     "SplitNoiseConditionMixin",
     "SulphuricSurfaceNoiseConditionMixin",
-    "TerrainGeneratorConfigAccessor",
     "TerrainGeneratorMixin"
   ],
   "injectors": {

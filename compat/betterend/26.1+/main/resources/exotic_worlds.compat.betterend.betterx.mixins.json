@@ -7,7 +7,6 @@
   "mixins": [
     "SplitNoiseConditionMixin",
     "SulphuricSurfaceNoiseConditionMixin",
-    "TerrainGeneratorConfigAccessor",
     "TerrainGeneratorMixin",
     "TunelCaveFeatureMixin"
   ],

@@ -3,8 +3,6 @@ package com.exoticworlds.compat.betterend;
 import com.exoticworlds.compat.worldgen.LapCells;
 import com.exoticworlds.core.fold.WrapDomain;
 
-import net.minecraft.util.Mth;
-
 public record IslandLapAxis(int lapBlocks, int cells, double cellBlocks) {
     private static final int UNBOUNDED = 0;
 
@@ -19,10 +17,6 @@ public record IslandLapAxis(int lapBlocks, int cells, double cellBlocks) {
 
     public boolean isLooped() {
         return this.cells != UNBOUNDED;
-    }
-
-    public int cell(double block) {
-        return Mth.floor(block / this.cellBlocks);
     }
 
     public int wrap(int cell) {
