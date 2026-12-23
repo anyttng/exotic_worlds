@@ -5,9 +5,15 @@ import java.util.Optional;
 
 import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
+import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.cuboid.CuboidFold;
+import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.registry.RegistrationBoundary;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.engine.mechanics.ShapeMechanicsRegistry;
 import com.exoticworlds.shape.cuboid.Cuboid;
+import com.exoticworlds.shape.cuboid.CuboidMechanics;
 import com.exoticworlds.core.world.LegacyShapeIds;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.cylinder.Cylinder;
@@ -19,6 +25,7 @@ import com.exoticworlds.shape.feature.floatingcrumbs.FloatingCrumbs;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
 import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
 import com.exoticworlds.shape.feature.spawnpoint.ChosenSpawn;
+import com.exoticworlds.shape.flat.FlatMechanics;
 import com.exoticworlds.shape.layout.LayoutShape;
 import com.exoticworlds.shape.layout.client.LayoutShapeSetup;
 import com.exoticworlds.shape.torus.Torus;
@@ -30,6 +37,7 @@ public final class ShapeSetup {
 
     public static void registerAll(boolean isClient) {
         LegacyShapeIds.register(ShapeSetup::recognizeLegacy);
+        registerMechanics();
         registerFeatures();
         if (isClient) {
             registerFeatureViews();
@@ -39,6 +47,14 @@ public final class ShapeSetup {
         registerCylinder();
         registerCuboid();
         registerLayout(isClient);
+    }
+
+    private static void registerMechanics() {
+        ShapeMechanicsRegistry.register(WorldLoopFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(DeckGroupFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(CuboidFold.class, CuboidMechanics::new);
+        RegistrationBoundary.STARTUP.atFirstClose(
+                () -> ShapeMechanicsRegistry.requireRegistered(WorldFolds.TYPES));
     }
 
     private static void registerFeatures() {

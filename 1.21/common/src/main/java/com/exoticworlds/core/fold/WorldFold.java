@@ -40,6 +40,8 @@ public interface WorldFold {
 
     ShapeOptions getOptions();
 
+    FoldSlot getSlot();
+
     WrapDomain getBlockDomain(Direction.Axis axis);
 
     WrapDomain getChunkDomain(Direction.Axis axis);

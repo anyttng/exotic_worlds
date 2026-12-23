@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
@@ -92,6 +93,8 @@ public final class CuboidFold implements WorldFold {
     private final CuboidAtlas atlas;
 
     private final ShapeOptions options;
+
+    private final FoldSlot slot = new FoldSlot();
 
     private final Rect[] faces;
 
@@ -408,6 +411,11 @@ public final class CuboidFold implements WorldFold {
     @Override
     public ShapeOptions getOptions() {
         return this.options;
+    }
+
+    @Override
+    public FoldSlot getSlot() {
+        return this.slot;
     }
 
     @Override

@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.LatticeCopies;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
@@ -41,6 +42,8 @@ public final class DeckGroupFold implements WorldFold {
     private final boolean isWrapped;
 
     private final ShapeOptions options;
+
+    private final FoldSlot slot = new FoldSlot();
 
     public DeckGroupFold(FlatShape shape, ShapeOptions options) {
         this.shape = shape;
@@ -81,6 +84,11 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public ShapeOptions getOptions() {
         return this.options;
+    }
+
+    @Override
+    public FoldSlot getSlot() {
+        return this.slot;
     }
 
     @Override

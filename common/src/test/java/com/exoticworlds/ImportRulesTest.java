@@ -33,6 +33,7 @@ class ImportRulesTest {
 
     private static final Set<String> ENGINE_READERS =
             Set.of("engine", "mixin", "accessors", COMPAT_GROUP, "platform", BRIDGE_GROUP);
+    private static final List<String> SHAPE_FAMILIES = List.of("shape.flat", "shape.cuboid");
     private static final String MIGRATION_GROUP = "migration";
     private static final String CLIENT_SEGMENT = "client";
     private static final String GAME_CLIENT_IMPORT = "import net.minecraft.client.";
@@ -44,6 +45,7 @@ class ImportRulesTest {
     private static final Set<String> EXCEPTIONS = Set.of(
             "shape.feature.compactbiomes.ClimateCompression -> engine.noise.ClimateScaleCompression",
             "shape.feature.floatingcrumbs.FloatingCrumbs -> engine.gen.terrain.TerrainCeiling",
+            "shape.ShapeSetup -> engine.mechanics.ShapeMechanicsRegistry",
             "shape.WorldShapes -> engine.gen.ShapedDimensions",
             "shape.layout.LayoutDimensions -> engine.gen.ShapedDimensions",
             "shape.layout.client.DimensionChoicesScreens -> engine.gen.DimensionChoices",
@@ -92,8 +94,10 @@ class ImportRulesTest {
         }
         if (importedGroup.equals("engine")
                 && !ENGINE_READERS.contains(readerGroup)
+                && !isShapeFamily(packageOf(reader))
                 && !LOADER_ENTRIES.contains(simpleNameOf(reader))) {
-            return "engine is read by mixins, accessors, compat, platform and the loader entries alone";
+            return "engine is read by mixins, accessors, compat, platform, the shape families and the loader"
+                    + " entries alone";
         }
         if (readerGroup.equals("engine") && (importedGroup.equals("shape")
                 || (isClientSide(packageOf(imported)) && !importedGroup.equals("engine")))) {
@@ -134,6 +138,11 @@ class ImportRulesTest {
 
     private static boolean isClientSide(String packageName) {
         return List.of(packageName.split("\\.")).contains(CLIENT_SEGMENT);
+    }
+
+    private static boolean isShapeFamily(String packageName) {
+        return SHAPE_FAMILIES.stream()
+                .anyMatch(family -> packageName.equals(family) || packageName.startsWith(family + "."));
     }
 
     private static boolean isVocabulary(String group) {

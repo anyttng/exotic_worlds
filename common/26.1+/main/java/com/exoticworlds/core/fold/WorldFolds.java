@@ -1,5 +1,6 @@
 package com.exoticworlds.core.fold;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
@@ -17,6 +18,9 @@ import net.minecraft.core.Direction;
 
 public final class WorldFolds {
     private static final String REVERSED_LOCAL_INDICES = "its seam reverses the local indices inside a chunk";
+
+    public static final List<Class<? extends WorldFold>> TYPES =
+            List.of(WorldLoopFold.class, DeckGroupFold.class, CuboidFold.class);
 
     public static final WorldFold NOOP = of(FlatShape.rectangle());
 
