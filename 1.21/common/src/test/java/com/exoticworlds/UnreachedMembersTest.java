@@ -60,6 +60,7 @@ class UnreachedMembersTest {
     private static final Pattern MEMBER_NAME = Pattern.compile("(\\w+)\\s*\\(");
 
     private static final Set<String> READ_BY_TESTS = Set.of(
+            "core.fold.PeriodicFold.of",
             "engine.mechanics.ShapeMechanics.of",
             "compat.distanthorizons.DhProbes.getFoldedKeyLines",
             "compat.distanthorizons.DhProbes.getUnchangedKeys",

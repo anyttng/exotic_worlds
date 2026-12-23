@@ -8,10 +8,10 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.LatticeCopies;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class DeckGroupFold implements WorldFold {
+public final class DeckGroupFold implements PeriodicFold {
     private final FlatShape shape;
 
     private final DeckGroupLattice blocks;
