@@ -315,6 +315,7 @@
     "BiomePrecipitationMixin",
     "ClientboundAddEntityPacketMixin",
     "ClientChunkCacheMixin",
+    "ClientLevelChunkSeatMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "CompassAngleStateMixin",

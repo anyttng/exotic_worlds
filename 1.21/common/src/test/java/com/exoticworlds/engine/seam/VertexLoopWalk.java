@@ -72,7 +72,7 @@ public final class VertexLoopWalk {
                 },
                 Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     public static void assertNear(Vec3 expected, Vec3 actual, String what) {

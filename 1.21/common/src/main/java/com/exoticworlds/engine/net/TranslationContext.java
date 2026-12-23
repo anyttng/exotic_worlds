@@ -40,7 +40,8 @@ public record TranslationContext(
         IntFunction<@Nullable Vec3> entityPosition,
         IntFunction<TagPositions.@Nullable Subject> entity,
         Runnable rebase,
-        SeatPass seatPass) {
+        SeatPass seatPass,
+        boolean isSendingChunkSeats) {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -56,9 +57,9 @@ public record TranslationContext(
     public TranslationContext(WorldFold fold, ClientPosition clientPosition,
             IntFunction<RegistryFriendlyByteBuf> bufferFactory, ResourceKey<Level> dimension, int trackedViewDistanceChunks,
             int heldViewDistanceChunks, IntFunction<@Nullable Vec3> entityPosition,
-            IntFunction<TagPositions.@Nullable Subject> entity, Runnable rebase) {
+            IntFunction<TagPositions.@Nullable Subject> entity, Runnable rebase, boolean isSendingChunkSeats) {
         this(fold, clientPosition, bufferFactory, dimension, trackedViewDistanceChunks, heldViewDistanceChunks, entityPosition,
-                entity, rebase, new SeatPass());
+                entity, rebase, new SeatPass(), isSendingChunkSeats);
     }
 
     public static TranslationContext followingCamera(ServerPlayer player, WorldFold fold) {
@@ -77,7 +78,8 @@ public record TranslationContext(
                 getHeldViewDistanceChunks(player, trackedViewDistanceChunks),
                 entityId -> getPosition(player, entityId),
                 entityId -> getSubject(player, entityId),
-                () -> ClientPosition.rebase(player));
+                () -> ClientPosition.rebase(player),
+                Platforms.get().canSendChunkSeats(player));
     }
 
     private static int trackedViewDistanceChunksOf(ServerPlayer player, WorldFold fold) {

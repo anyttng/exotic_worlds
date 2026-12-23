@@ -39,6 +39,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
@@ -125,6 +126,17 @@ final class ClientboundPacketRewriters {
         DeckTransformation move = context.toClientMove(serverPos, ChunkTraffic.CHUNK_DATA);
         ChunkPos clientPos = move.apply(serverPos);
         FoldOrientation orientation = move.getOrientation();
+        Packet<?> seated = turnedChunk(packet, clientPos, orientation, context);
+        if (!context.isSendingChunkSeats() || context.fold().isPreservingLocalIndices()) {
+            return seated;
+        }
+
+        ChunkSeatPayload seat = new ChunkSeatPayload(clientPos.toLong(), serverPos.toLong(), orientation.inverse());
+        return new ClientboundBundlePacket(List.of(new ClientboundCustomPayloadPacket(seat), toGamePacket(seated)));
+    }
+
+    private static Packet<?> turnedChunk(ClientboundLevelChunkWithLightPacket packet, ChunkPos clientPos,
+            FoldOrientation orientation, TranslationContext context) {
         if (orientation.isIdentity()) {
             return movedCopy(packet, clientPos);
         }
@@ -135,6 +147,11 @@ final class ClientboundPacketRewriters {
         TurnedChunkData.turned(packet.getChunkData(), orientation, target::registryAccess).write(target);
         TurnedChunkData.turned(packet.getLightData(), orientation).write(target);
         return ClientboundLevelChunkWithLightPacket.STREAM_CODEC.decode(target);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Packet<? super ClientGamePacketListener> toGamePacket(Packet<?> packet) {
+        return (Packet<? super ClientGamePacketListener>) packet;
     }
 
     static Packet<?> lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {

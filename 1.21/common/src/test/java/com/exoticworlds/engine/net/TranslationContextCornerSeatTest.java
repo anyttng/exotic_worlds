@@ -58,7 +58,7 @@ class TranslationContextCornerSeatTest {
                 },
                 Level.OVERWORLD, TORUS_VIEW_DISTANCE_CHUNKS, TORUS_VIEW_DISTANCE_CHUNKS, entityId -> null,
                 entityId -> null, () -> {
-                });
+                }, false);
 
         assertEquals(Set.of(TORUS_CHUNK_IN_VIEW), seatsOf(context, TORUS_CHUNK_IN_VIEW));
     }

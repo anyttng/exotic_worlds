@@ -10,6 +10,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.ShapeFixtures;
 
 import net.minecraft.world.level.ChunkPos;
@@ -26,7 +27,7 @@ class HeldChunkSeatsTest {
     @Test
     void aRecordedSeatAnswersOverThePlainFold() {
         HeldChunkSeats seats = new HeldChunkSeats();
-        seats.record(LEVEL, IN_THE_CORNER.pack(), FRONT.pack(), FoldOrientation.QUARTER_TURN_CLOCKWISE);
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(FRONT), FoldOrientation.QUARTER_TURN_CLOCKWISE);
 
         assertEquals(new HeldChunkSeats.Seat(FRONT, FoldOrientation.QUARTER_TURN_CLOCKWISE),
                 seats.seatOf(LEVEL, CUBOID, IN_THE_CORNER), "the record the server sent did not win over the plain fold");
@@ -35,8 +36,8 @@ class HeldChunkSeatsTest {
     @Test
     void aSecondSeatReplacesTheFirst() {
         HeldChunkSeats seats = new HeldChunkSeats();
-        seats.record(LEVEL, IN_THE_CORNER.pack(), FRONT.pack(), FoldOrientation.QUARTER_TURN_CLOCKWISE);
-        seats.record(LEVEL, IN_THE_CORNER.pack(), WEST.pack(), FoldOrientation.QUARTER_TURN_COUNTERCLOCKWISE);
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(FRONT), FoldOrientation.QUARTER_TURN_CLOCKWISE);
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(WEST), FoldOrientation.QUARTER_TURN_COUNTERCLOCKWISE);
 
         assertEquals(new HeldChunkSeats.Seat(WEST, FoldOrientation.QUARTER_TURN_COUNTERCLOCKWISE),
                 seats.seatOf(LEVEL, CUBOID, IN_THE_CORNER), "a reseated chunk kept its old seat");
@@ -45,8 +46,8 @@ class HeldChunkSeatsTest {
     @Test
     void anUnloadedChunkFallsBackToThePlainFold() {
         HeldChunkSeats seats = new HeldChunkSeats();
-        seats.record(LEVEL, IN_THE_CORNER.pack(), FRONT.pack(), FoldOrientation.QUARTER_TURN_CLOCKWISE);
-        seats.forget(LEVEL, IN_THE_CORNER.pack());
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(FRONT), FoldOrientation.QUARTER_TURN_CLOCKWISE);
+        seats.forget(LEVEL, ChunkPositions.pack(IN_THE_CORNER));
 
         assertEquals(plain(CUBOID, IN_THE_CORNER), seats.seatOf(LEVEL, CUBOID, IN_THE_CORNER),
                 "an unloaded chunk kept its seat");
@@ -55,11 +56,11 @@ class HeldChunkSeatsTest {
     @Test
     void anotherLevelSeesNoSeatAndDropsTheOldOnes() {
         HeldChunkSeats seats = new HeldChunkSeats();
-        seats.record(LEVEL, IN_THE_CORNER.pack(), FRONT.pack(), FoldOrientation.QUARTER_TURN_CLOCKWISE);
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(FRONT), FoldOrientation.QUARTER_TURN_CLOCKWISE);
 
         assertEquals(plain(CUBOID, IN_THE_CORNER), seats.seatOf(NEXT_LEVEL, CUBOID, IN_THE_CORNER),
                 "a seat recorded on one level answered on another");
-        seats.record(NEXT_LEVEL, WEST.pack(), WEST.pack(), FoldOrientation.IDENTITY);
+        seats.record(NEXT_LEVEL, ChunkPositions.pack(WEST), ChunkPositions.pack(WEST), FoldOrientation.IDENTITY);
         assertEquals(plain(CUBOID, IN_THE_CORNER), seats.seatOf(LEVEL, CUBOID, IN_THE_CORNER),
                 "the old level's seats outlived the switch");
     }
@@ -79,7 +80,7 @@ class HeldChunkSeatsTest {
     void aChunkCarriesTheSeatItWasLoadedWithOverTheRecordForItsPosition() {
         HeldChunkSeats seats = new HeldChunkSeats();
         SeatedChunk loadedAsFront = new StampedChunk(FRONT, FoldOrientation.QUARTER_TURN_CLOCKWISE);
-        seats.record(LEVEL, IN_THE_CORNER.pack(), WEST.pack(), FoldOrientation.HALF_TURN);
+        seats.record(LEVEL, ChunkPositions.pack(IN_THE_CORNER), ChunkPositions.pack(WEST), FoldOrientation.HALF_TURN);
 
         assertEquals(new HeldChunkSeats.Seat(FRONT, FoldOrientation.QUARTER_TURN_CLOCKWISE),
                 seats.seatOf(LEVEL, CUBOID, loadedAsFront, IN_THE_CORNER),

@@ -47,7 +47,7 @@ class ClientboundPacketRewritersHeadingTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static TranslationContext context(WalkedMirrors.Walked walked) {

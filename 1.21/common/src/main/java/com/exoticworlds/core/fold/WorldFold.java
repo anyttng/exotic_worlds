@@ -76,6 +76,8 @@ public interface WorldFold {
 
     boolean isForeignBlock(Direction.Axis axis, double blockCoord);
 
+    boolean isMeetingForeignBlocks(Direction.Axis axis, double fromBlock, double toBlock);
+
     boolean isForeignChunk(Direction.Axis axis, int chunkCoord);
 
     @Nullable CuboidAtlas getCuboidAtlas();

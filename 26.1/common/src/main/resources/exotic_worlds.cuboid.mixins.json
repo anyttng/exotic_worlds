@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.shape.cuboid.stretch.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.shape.cuboid.stretch.StretchMixinPlugin",
+  "client": [
+    "ChunkSectionsToRenderMixin",
+    "LevelRendererMixin",
+    "RenderSectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

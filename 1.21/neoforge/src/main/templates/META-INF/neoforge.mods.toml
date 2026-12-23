@@ -106,6 +106,9 @@ config="exotic_worlds.mixins.json"
 config="exotic_worlds.shape.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.cuboid.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.migration.mixins.json"
 
 [[mixins]]

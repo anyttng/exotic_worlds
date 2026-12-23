@@ -173,6 +173,11 @@ public final class DeckGroupFold implements WorldFold {
     }
 
     @Override
+    public boolean isMeetingForeignBlocks(Direction.Axis axis, double fromBlock, double toBlock) {
+        return axisDomain(this.blocks, axis).isMeetingForeign(fromBlock, toBlock);
+    }
+
+    @Override
     public boolean isForeignChunk(Direction.Axis axis, int chunkCoord) {
         return axisDomain(this.chunks, axis).isForeign(chunkCoord);
     }

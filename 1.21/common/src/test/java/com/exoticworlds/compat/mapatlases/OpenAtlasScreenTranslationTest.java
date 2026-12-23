@@ -42,7 +42,7 @@ class OpenAtlasScreenTranslationTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     @Test

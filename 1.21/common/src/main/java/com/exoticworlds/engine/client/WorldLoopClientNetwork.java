@@ -9,6 +9,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.level.CurrentClientLevel;
 import com.exoticworlds.engine.level.PublishedShapes;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.ComponentPositions;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -35,6 +36,13 @@ public final class WorldLoopClientNetwork {
     public static void declarePositionRows(PositionRowsPayload rows) {
         SyncedTagFold.declare(rows.blockEntities());
         ComponentPositions.declare(rows.components());
+    }
+
+    public static void recordChunkSeat(ChunkSeatPayload seat) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            HeldChunkSeats.client().record(level, seat.clientChunk(), seat.canonicalChunk(), seat.toCanonical());
+        }
     }
 
     public static void setDimensionChoicesOpener(Consumer<DimensionChoicesPayload> opener) {

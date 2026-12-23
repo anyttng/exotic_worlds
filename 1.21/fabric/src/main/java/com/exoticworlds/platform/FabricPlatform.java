@@ -6,6 +6,7 @@ import java.util.function.IntFunction;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -73,7 +74,7 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public boolean canSendChunkSeats(ServerPlayer player) {
-        return false;
+        return ServerPlayNetworking.canSend(player, ChunkSeatPayload.TYPE);
     }
 
     @Override

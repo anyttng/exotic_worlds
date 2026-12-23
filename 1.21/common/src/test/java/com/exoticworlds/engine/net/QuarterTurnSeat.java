@@ -57,7 +57,7 @@ final class QuarterTurnSeat {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     static BlockState facing(Direction face) {

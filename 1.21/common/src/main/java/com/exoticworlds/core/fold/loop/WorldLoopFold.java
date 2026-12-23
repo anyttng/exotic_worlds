@@ -434,6 +434,11 @@ public final class WorldLoopFold implements WorldFold {
     }
 
     @Override
+    public boolean isMeetingForeignBlocks(Direction.Axis axis, double fromBlock, double toBlock) {
+        return this.blockLattice.getAxis(axis).isMeetingForeign(fromBlock, toBlock);
+    }
+
+    @Override
     public boolean isForeignChunk(Direction.Axis axis, int chunkCoord) {
         return this.chunkLattice.getAxis(axis).isForeign(chunkCoord);
     }

@@ -444,6 +444,11 @@ public final class CuboidFold implements WorldFold {
     }
 
     @Override
+    public boolean isMeetingForeignBlocks(Direction.Axis axis, double fromBlock, double toBlock) {
+        return false;
+    }
+
+    @Override
     public boolean isForeignChunk(Direction.Axis axis, int chunkCoord) {
         return false;
     }

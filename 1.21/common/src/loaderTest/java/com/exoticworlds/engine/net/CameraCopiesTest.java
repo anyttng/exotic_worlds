@@ -52,7 +52,7 @@ class CameraCopiesTest {
         mirror.setHeldCacheCenter(HELD_CENTER);
         mirror.followCamera(camera, Level.OVERWORLD);
         return new TranslationContext(FOLD, mirror, BUFFERS, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
     }
 
     private static ClientboundLevelChunkWithLightPacket levelChunk(ChunkPos pos) {

@@ -31,7 +31,6 @@ public interface Platform {
 
     void sendPositionRows(ServerPlayer player, PositionRowsPayload rows);
 
-    // mc/26.1+: the 26.x lines send held chunk seats, 1.21 has none to send.
     boolean canSendChunkSeats(ServerPlayer player);
 
     boolean sendDimensionChoices(ServerPlayer player, DimensionChoicesPayload choices);
