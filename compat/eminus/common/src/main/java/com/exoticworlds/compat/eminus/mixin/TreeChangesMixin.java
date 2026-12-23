@@ -42,7 +42,7 @@ public class TreeChangesMixin {
     }
 
     @WrapOperation(
-            method = {"changed", "covered", "requestNeighbors", "requestAcrossEdges"},
+            method = {"tryApplyChange", "covered", "requestNeighbors", "requestAcrossEdges"},
             at = @At(value = "INVOKE", target = EminusInjectionTargets.NODE_TABLE_GET))
     private @Nullable TreeNode exotic_worlds$everyNodeOfTheStoredKey(NodeTable table, long key,
             Operation<@Nullable TreeNode> original, @Local(argsOnly = true) @Nullable CameraFrame camera) {
@@ -54,14 +54,14 @@ public class TreeChangesMixin {
         return StoredKeyRebuilds.firstNodeRebuildingTheRest(fold, table, key, node -> requestBuild(node, camera));
     }
 
-    @WrapOperation(method = "changed",
-            at = @At(value = "INVOKE", target = "Lcom/eminus/render/tree/TreeNode;changeOccupancy(IJ)Z"))
+    @WrapOperation(method = "tryApplyChange",
+            at = @At(value = "INVOKE", target = "Lcom/eminus/render/tree/TreeNode;tryChangeOccupancy(IJ)Z"))
     private boolean exotic_worlds$changeEveryLapCopy(TreeNode node, int occupancy, long sequence,
             Operation<Boolean> original) {
         boolean isChanged = original.call(node, occupancy, sequence);
         CellFold fold = CellFoldHolder.getFold(nodes);
         if (fold.isRepeating()) {
-            exotic_worlds$isCopyWalkDue = StoredKeyRebuilds.isWalkDueAfterChangingLapCopies(fold, nodes, node.key(),
+            exotic_worlds$isCopyWalkDue = StoredKeyRebuilds.isWalkDueAfterChangingLapCopies(fold, nodes, node.getKey(),
                     copy -> original.call(copy, occupancy, sequence)
                             && ((TreeNodeAccessor) (Object) copy).exotic_worlds$hasGivenWay());
         }
@@ -69,7 +69,7 @@ public class TreeChangesMixin {
         return isChanged;
     }
 
-    @ModifyReturnValue(method = "changed", at = @At("RETURN"))
+    @ModifyReturnValue(method = "tryApplyChange", at = @At("RETURN"))
     private boolean exotic_worlds$walkForLapCopies(boolean isWalkDue) {
         boolean isDue = isWalkDue || exotic_worlds$isCopyWalkDue;
         exotic_worlds$isCopyWalkDue = false;

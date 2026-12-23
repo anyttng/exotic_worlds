@@ -25,7 +25,7 @@ public class BeamPassMixin {
                     + "Ljava/util/List;"))
     private List<Beam> exotic_worlds$drawEachBeamAtItsLapCopy(List<Beam> beams, ClientLevel level,
             GameFrame game, Operation<List<Beam>> original) {
-        CellFold fold = CellFoldHolder.getFold(ClientSession.runtime());
+        CellFold fold = CellFoldHolder.getFold(ClientSession.getRuntime());
         List<Beam> copies = new ArrayList<>(beams.size());
         for (Beam beam : beams) {
             copies.add(new Beam(fold.copyNear(beam.pos(), game.eyeX(), game.eyeZ()), beam.sections()));

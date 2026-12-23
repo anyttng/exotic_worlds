@@ -18,7 +18,7 @@ public class SavedColumnMixin {
     @Final
     private SavedChunk center;
 
-    @ModifyReturnValue(method = "biomeWindow", at = @At("RETURN"))
+    @ModifyReturnValue(method = "captureBiomeWindow", at = @At("RETURN"))
     private BiomeWindow exotic_worlds$zoomOnTheSavedLevel(BiomeWindow window) {
         ((BiomeZoomOwner) ((BiomeWindowAccessor) (Object) window).exotic_worlds$getManager())
                 .exotic_worlds$setOwner(SavedChunkOwner.getOwner(center));

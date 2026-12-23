@@ -16,9 +16,9 @@ public class MeshServiceFillRequestMixin {
     @Inject(method = "request" + EminusInjectionTargets.MESH_SERVICE_FILL_REQUEST, at = @At("HEAD"),
             cancellable = true)
     private void exotic_worlds$joinAWaitingCopy(long key, @Nullable CellHandle held, int references, long request,
-            float priority, boolean isFill, CallbackInfo ci) {
+            float priority, boolean isFirstMesh, long waitingSinceNanos, boolean isDrawnByGame, CallbackInfo ci) {
         if (((MeshServiceCopies) (Object) this).exotic_worlds$tryJoin(key, held, references, request, priority,
-                isFill)) {
+                isFirstMesh, waitingSinceNanos, isDrawnByGame)) {
             ci.cancel();
         }
     }

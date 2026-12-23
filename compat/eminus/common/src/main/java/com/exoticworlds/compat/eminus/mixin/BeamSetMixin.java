@@ -33,7 +33,7 @@ public class BeamSetMixin implements CellFoldHolder {
         exotic_worlds$fold = fold;
     }
 
-    @ModifyVariable(method = {"load", "put", "remove", "holds"}, at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = {"load", "put", "remove", "isHolding"}, at = @At("HEAD"), argsOnly = true)
     private long exotic_worlds$storeTheFoldedBlock(long pos) {
         return exotic_worlds$fold.foldBlock(pos);
     }

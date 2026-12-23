@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -17,6 +18,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.CachedChunkBiomeResolver;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -71,8 +73,9 @@ public class CachedChunkBiomeResolverMixin {
     private void exotic_worlds$fillUnderTheChunksFold(CachedChunkBiomeResolver resolver,
             NoiseBiomeResolver noiseBiomeResolver, long seed, Operation<Void> original,
             @Local(argsOnly = true) ChunkAccess chunk) {
-        this.exotic_worlds$fold = WorldLoopAttachments.getFoldIfLevel(
-                ((ChunkAccessAccessor) chunk).exotic_worlds$getLevelHeightAccessor());
+        LevelHeightAccessor height = ((ChunkAccessAccessor) chunk).exotic_worlds$getLevelHeightAccessor();
+        WorldFold handed = height instanceof FoldSource source ? source.exotic_worlds$getWrappedFold() : null;
+        this.exotic_worlds$fold = handed != null ? handed : WorldLoopAttachments.getFoldIfLevel(height);
         original.call(resolver, noiseBiomeResolver, seed);
     }
 

@@ -35,10 +35,10 @@ public class ClientSessionMixin {
         }
 
         CellFold opened = CellFoldHolder.getFold(current);
-        CellFold published = EminusShapes.getPublishedFold(current.identity().dimension());
+        CellFold published = EminusShapes.getPublishedFold(current.getIdentity().dimension());
         if (published.isRepeating() && !opened.equals(published)) {
             LOGGER.info("[ew/eminus-compat] session_restart dimension={} opened={} published={}",
-                    current.identity().dimension(), opened, published);
+                    current.getIdentity().dimension(), opened, published);
             restartSession();
         }
     }
