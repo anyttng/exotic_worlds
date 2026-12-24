@@ -132,18 +132,23 @@ public record TranslationContext(
             return seatInsideView(chunkPos, viewMoves, anchor, viewReachChunks);
         }
 
+        DeckTransformation remoteMove = moveOutsideView(chunkPos);
+        if (remoteMove != null) {
+            return remoteMove;
+        }
+
+        guardView(traffic, chunkPos, clientPos, anchor, viewReachChunks);
+        return clientMove;
+    }
+
+    private @Nullable DeckTransformation moveOutsideView(ChunkPos chunkPos) {
         DeckTransformation areaMove = heldAreaMove(chunkPos);
         if (areaMove != null) {
             return areaMove;
         }
 
         ChunkPos cameraChunk = clientPosition.getCameraChunk();
-        if (cameraChunk != null) {
-            return clientPosition.nearestCopyTransformation(fold, cameraChunk, chunkPos);
-        }
-
-        guardView(traffic, chunkPos, clientPos, anchor, viewReachChunks);
-        return clientMove;
+        return cameraChunk == null ? null : clientPosition.nearestCopyTransformation(fold, cameraChunk, chunkPos);
     }
 
     // mc/1.21: Vista's zone re-check asks where a held zone's center would be seated now.
@@ -158,11 +163,19 @@ public record TranslationContext(
 
     private DeckTransformation seatInsideView(ChunkPos chunkPos, List<DeckTransformation> viewMoves, ChunkPos anchor,
             int viewReachChunks) {
+        List<DeckTransformation> seats = seatMovesInsideView(chunkPos, viewMoves, anchor, viewReachChunks);
+        seatPass.sawSeats(seats.size());
+        int answered = seatPass.getAnswered();
+        return answered < seats.size() ? seats.get(answered) : seats.getFirst();
+    }
+
+    private List<DeckTransformation> seatMovesInsideView(ChunkPos chunkPos, List<DeckTransformation> viewMoves,
+            ChunkPos anchor, int viewReachChunks) {
         DeckTransformation clientMove = viewMoves.getFirst();
         DeckTransformation cameraMove = cameraMoveInsideView(chunkPos, clientMove.apply(chunkPos), viewReachChunks);
         List<HeldArea> areas = clientPosition.getHeldAreas();
         if (viewMoves.size() == 1 && cameraMove == null && areas.isEmpty()) {
-            return clientMove;
+            return viewMoves;
         }
 
         List<DeckTransformation> seats = new ArrayList<>();
@@ -184,9 +197,7 @@ public record TranslationContext(
             }
         }
 
-        seatPass.sawSeats(seats.size());
-        int answered = seatPass.getAnswered();
-        return answered < seats.size() ? seats.get(answered) : clientMove;
+        return seats;
     }
 
     private static void addSeat(List<DeckTransformation> seats, ChunkPos chunkPos, DeckTransformation move) {
@@ -290,6 +301,10 @@ public record TranslationContext(
     }
 
     public List<ChunkPos> forgetCandidates(ChunkPos chunkPos) {
+        if (!fold.isPreservingLocalIndices()) {
+            return seatsOf(chunkPos);
+        }
+
         List<ChunkPos> candidates = new ArrayList<>(clientPosition.copiesInReach(
                 fold, clientPosition.getAnchorChunk(), chunkPos, copyAmbiguityReachChunks()));
         addCandidate(candidates, clientPosition.nearestCopy(fold, getChunkAnchor(), chunkPos));
@@ -301,6 +316,28 @@ public record TranslationContext(
         return candidates;
     }
 
+    private List<ChunkPos> seatsOf(ChunkPos chunkPos) {
+        ChunkPos anchor = getChunkAnchor();
+        List<DeckTransformation> viewMoves = clientPosition.nearestCopyTransformationsInView(fold, anchor, chunkPos);
+        ChunkPos clientPos = viewMoves.getFirst().apply(chunkPos);
+        if (isForeign(chunkPos)) {
+            return List.of(clientPos);
+        }
+
+        int viewReachChunks = getViewReachChunks();
+        if (!isWithinView(clientPos, anchor, viewReachChunks)) {
+            DeckTransformation remoteMove = moveOutsideView(chunkPos);
+            return List.of(remoteMove == null ? clientPos : remoteMove.apply(chunkPos));
+        }
+
+        List<ChunkPos> seats = new ArrayList<>();
+        for (DeckTransformation move : seatMovesInsideView(chunkPos, viewMoves, anchor, viewReachChunks)) {
+            seats.add(move.apply(chunkPos));
+        }
+
+        return seats;
+    }
+
     private static void addCandidate(List<ChunkPos> candidates, ChunkPos candidate) {
         if (!candidates.contains(candidate)) {
             candidates.add(candidate);
@@ -308,7 +345,11 @@ public record TranslationContext(
     }
 
     private int getViewReachChunks() {
-        return heldViewDistanceChunks + VIEW_REACH_SLACK_CHUNKS;
+        return viewReachChunks(heldViewDistanceChunks);
+    }
+
+    static int viewReachChunks(int viewDistanceChunks) {
+        return viewDistanceChunks + VIEW_REACH_SLACK_CHUNKS;
     }
 
     private int copyAmbiguityReachChunks() {

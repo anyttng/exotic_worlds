@@ -54,6 +54,10 @@ public final class SeamTeleport {
         }
 
         WorldFold fold = WorldLoopAttachments.getFold(player.level());
+        if (!fold.isPreservingLocalIndices()) {
+            return new Dropped(false, List.of());
+        }
+
         Vec3 clientDestination = mirror.destinationOf(fold, destination.position(), relatives);
         ChunkPos toAnchor = new ChunkPos(
                 SectionPos.blockToSectionCoord(clientDestination.x),

@@ -62,6 +62,16 @@ public final class VertexLoopWalk {
         return mirror;
     }
 
+    public static ClientPosition mirrorAt(Vec3 server) {
+        ClientPosition mirror = new ClientPosition();
+        mirror.rebase(server.x, server.z, Level.OVERWORLD, FOLD);
+        return mirror;
+    }
+
+    public static void moveMirror(ClientPosition mirror, Vec3 client, MirrorWriter writer) {
+        mirror.set(client.x, client.z, writer);
+    }
+
     public static Vec3 mirrorPoint(ClientPosition mirror) {
         return new Vec3(mirror.getX(), 0.0, mirror.getZ());
     }

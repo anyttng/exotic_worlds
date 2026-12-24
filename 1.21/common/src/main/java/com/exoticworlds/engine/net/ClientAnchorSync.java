@@ -1,6 +1,5 @@
 package com.exoticworlds.engine.net;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -9,11 +8,14 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.accessors.ChunkResender;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.ClientPosition.BorderCenter;
+import com.exoticworlds.engine.seam.SeatChanges;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
@@ -158,17 +160,29 @@ public final class ClientAnchorSync {
         }
 
         ChunkPos nextCenter = TranslationContext.nearestCopy(fold, clientPosition, next.center());
-        List<ChunkPos> reseated = new ArrayList<>();
-        for (ChunkPos changing : clientPosition.chunksChangingSeats(fold, heldCenter, nextCenter, held)) {
-            if (next.contains(changing)) {
-                reseated.add(changing);
-            }
+        int heldDistanceChunks = held instanceof ChunkTrackingView.Positioned view
+                ? view.viewDistance()
+                : next.viewDistance();
+        SeatChanges changes = SeatChanges.between(clientPosition, fold,
+                new SeatChanges.Around(heldCenter, TranslationContext.viewReachChunks(heldDistanceChunks), held),
+                new SeatChanges.Around(nextCenter, TranslationContext.viewReachChunks(next.viewDistance()), next));
+        forgetLeaving(player, changes.leaving());
+        if (!changes.reseated().isEmpty()) {
+            resenderOf(level).exotic_worlds$dropChunks(player, changes.reseated());
+        }
+        return changes.reseated();
+    }
+
+    private static void forgetLeaving(ServerPlayer player, List<ChunkPos> leaving) {
+        if (!player.isAlive()) {
+            return;
         }
 
-        if (!reseated.isEmpty()) {
-            resenderOf(level).exotic_worlds$dropChunks(player, reseated);
+        for (ChunkPos chunk : leaving) {
+            if (!player.connection.chunkSender.isPending(ChunkPositions.pack(chunk))) {
+                player.connection.send(new ClientboundForgetLevelChunkPacket(chunk));
+            }
         }
-        return reseated;
     }
 
     public static void resendAfterCacheCenter(ServerPlayer player, List<ChunkPos> reseated) {
