@@ -184,6 +184,9 @@ config="exotic_worlds.compat.apprenticecodex.mixins.json"
 config="exotic_worlds.compat.electroenergetics.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.railways.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.mtchunkgeneration.mixins.json"
 
 [[mixins]]

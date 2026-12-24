@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:create-fly-steam-n-rails-unofficial-port:${railways_version}"
+    testCompileOnly "maven.modrinth:create-fly-steam-n-rails-unofficial-port:${railways_version}"
+    testRuntimeOnly "maven.modrinth:create-fly-steam-n-rails-unofficial-port:${railways_version}"
+}

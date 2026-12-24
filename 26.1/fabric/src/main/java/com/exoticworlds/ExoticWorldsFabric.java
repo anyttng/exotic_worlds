@@ -1,6 +1,7 @@
 package com.exoticworlds;
 
 import com.exoticworlds.compat.create.CreateTranslation;
+import com.exoticworlds.compat.railways.RailwaysTranslation;
 import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
@@ -68,6 +69,7 @@ public class ExoticWorldsFabric implements ModInitializer {
         AtlasLecternTranslation.register();
         OpenAtlasScreenTranslation.register();
         CreateTranslation.register();
+        RailwaysTranslation.register();
         PolymerPacketCarriers.register();
     }
 }

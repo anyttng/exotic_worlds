@@ -1,6 +1,7 @@
 package com.exoticworlds;
 
 import com.exoticworlds.compat.create.CreateTranslation;
+import com.exoticworlds.compat.railways.RailwaysTranslation;
 import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
 import com.exoticworlds.compat.ultimatemapatlases.AtlasLecternTranslation;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
@@ -62,6 +63,7 @@ public class ExoticWorldsFabric implements ModInitializer {
         OpenMenuTranslation.register();
         AtlasLecternTranslation.register();
         CreateTranslation.register();
+        RailwaysTranslation.register();
         PolymerPacketCarriers.register();
     }
 }

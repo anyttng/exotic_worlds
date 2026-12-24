@@ -12,6 +12,7 @@ import com.exoticworlds.compat.ironsspellbooks.IronsSpellbooksPackets;
 import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
+import com.exoticworlds.compat.railways.RailwaysTranslation;
 import com.exoticworlds.compat.sable.SableMod;
 import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.compat.vista.VistaPackets;
@@ -49,6 +50,7 @@ public final class WorldLoop {
         CreateTranslation.register();
         AeronauticsTranslation.register();
         ElectroEnergeticsTranslation.register();
+        RailwaysTranslation.register();
         NorthboundLatitude.register();
         MoonlightParticles.register();
         SupplementariesPackets.register();

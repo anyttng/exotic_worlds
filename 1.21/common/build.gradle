@@ -355,6 +355,7 @@ dependencies {
     compileOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
     compileOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
     compileOnly "maven.modrinth:create-electro-energetics:${electroenergetics_version}"
+    compileOnly "maven.modrinth:create-steam-n-rails-1.21.1:${railways_version}"
     compileOnly "maven.modrinth:biolith:${biolith_version}"
     compileOnly "maven.modrinth:cobblemon:${cobblemon_version}"
     compileOnly "curse.maven:reterraforged-unofficial-1607000:${reterraforged_version}"
@@ -465,6 +466,7 @@ dependencies {
     testCompileOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
     testRuntimeOnly "maven.modrinth:apprentices-codex:${apprentices_codex_version}"
     testRuntimeOnly "maven.modrinth:create-electro-energetics:${electroenergetics_version}"
+    testRuntimeOnly "maven.modrinth:create-steam-n-rails-1.21.1:${railways_version}"
     testRuntimeOnly "curse.maven:mt-chunk-generation-1120044:${mtchunkgeneration_version}"
     testRuntimeOnly "maven.modrinth:journeymap-integration:${jmi_version}"
     testCompileOnly files(eminusModJars).asFileTree.matching { include '*.jar' }
