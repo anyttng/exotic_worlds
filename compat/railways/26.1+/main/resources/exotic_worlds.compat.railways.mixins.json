@@ -10,6 +10,7 @@
     "CurvedTrackHandcarPlacementPacketMixin",
     "PacketSetAccessor",
     "StationLimitPacketMixin",
+    "TrackCouplerBlockEntityMixin",
     "VentBlockMixin"
   ],
   "injectors": {
