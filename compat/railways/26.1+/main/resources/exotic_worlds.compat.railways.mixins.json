@@ -11,7 +11,11 @@
     "PacketSetAccessor",
     "StationLimitPacketMixin",
     "TrackCouplerBlockEntityMixin",
+    "TrackSwitchMixin",
     "VentBlockMixin"
+  ],
+  "client": [
+    "TrackSwitchDebugVisualizerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -11,7 +11,11 @@
     "PacketSetAccessor",
     "SlabUseOnCurvePacketMixin",
     "TrackCouplerBlockEntityMixin",
+    "TrackSwitchMixin",
     "VentBlockMixin"
+  ],
+  "client": [
+    "TrackSwitchDebugVisualizerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
