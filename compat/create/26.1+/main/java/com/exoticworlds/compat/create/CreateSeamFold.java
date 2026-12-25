@@ -88,8 +88,12 @@ public final class CreateSeamFold {
     }
 
     public static BlockPos canonical(@Nullable ResourceKey<Level> dimension, BlockPos position) {
+        return foldOf(dimension).fold(position);
+    }
+
+    private static WorldFold foldOf(@Nullable ResourceKey<Level> dimension) {
         WorldFold fold = getWrappedFold(null, dimension);
-        return (fold == null ? WorldFolds.NOOP : fold).fold(position);
+        return fold == null ? WorldFolds.NOOP : fold;
     }
 
     public static BlockPos canonicalOnServer(@Nullable BlockGetter level, BlockPos position) {
@@ -105,11 +109,11 @@ public final class CreateSeamFold {
     // Off the server thread the write is the viewer's frame, and canonicalizing it jumps the carriage a world width.
     public static Vec3 canonicalOnServer(@Nullable ResourceKey<Level> dimension, Vec3 position) {
         MinecraftServer server = CurrentServer.get();
-        if (server == null || !server.isSameThread() || dimension == null) {
+        if (server == null || !server.isSameThread()) {
             return position;
         }
 
-        return WorldLoopAttachments.getFoldIfLevel(server.getLevel(dimension)).fold(position);
+        return foldOf(dimension).fold(position);
     }
 
     static BlockPos delta(@Nullable WorldFold fold, BlockPos anchor, BlockPos target, BlockPos rawDelta) {
