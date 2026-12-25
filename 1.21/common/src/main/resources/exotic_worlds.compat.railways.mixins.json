@@ -13,6 +13,7 @@
     "PacketSetAccessor",
     "SlabUseOnCurvePacketMixin",
     "TrackCouplerBlockEntityMixin",
+    "TrackReplacePaverMixin",
     "TrackSwitchMixin",
     "VentBlockMixin"
   ],

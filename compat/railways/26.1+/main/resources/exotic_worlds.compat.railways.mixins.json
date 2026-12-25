@@ -12,6 +12,7 @@
     "PacketSetAccessor",
     "StationLimitPacketMixin",
     "TrackCouplerBlockEntityMixin",
+    "TrackReplacePaverMixin",
     "TrackSwitchMixin",
     "VentBlockMixin"
   ],
