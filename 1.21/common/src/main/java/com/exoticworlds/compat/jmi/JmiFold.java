@@ -3,6 +3,7 @@ package com.exoticworlds.compat.jmi;
 import java.util.Collection;
 
 import com.exoticworlds.compat.map.ClientFolds;
+import com.exoticworlds.compat.ftbchunks.FtbChunksCopies;
 import com.exoticworlds.compat.ftbchunks.FtbChunksFold;
 
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public final class JmiFold {
             return folded;
         }
 
-        return FtbChunksFold.nearestChunk(foldChunk(player.chunkPosition()), folded);
+        return FtbChunksCopies.nearestChunk(foldChunk(player.chunkPosition()), folded);
     }
 
     public static Collection<ChunkPos> outlineOf(Collection<ChunkPos> area, Collection<ChunkPos> seated) {

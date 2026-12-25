@@ -1,4 +1,4 @@
-package com.exoticworlds.compat.ftbxaerocompat.mixin;
+package com.exoticworlds.compat.ftbxaerocompat.legacy.mixin;
 
 import java.util.ArrayList;
 

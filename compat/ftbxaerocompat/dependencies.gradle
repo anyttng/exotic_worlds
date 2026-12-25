@@ -1,0 +1,3 @@
+dependencies {
+    testRuntimeOnly "curse.maven:ftbxaerocompat-1357724:${ftbxaerocompat_version}"
+}

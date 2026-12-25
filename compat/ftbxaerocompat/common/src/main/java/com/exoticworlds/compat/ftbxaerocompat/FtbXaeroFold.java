@@ -4,7 +4,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.compat.ftbchunks.FtbChunksFold;
+import com.exoticworlds.compat.ftbchunks.FtbChunksCopies;
 
 import net.minecraft.world.level.ChunkPos;
 
@@ -22,7 +22,7 @@ public final class FtbXaeroFold {
 
         ChunkPos middle = new ChunkPos(Math.floorDiv(selection.getLeft() + selection.getRight(), 2),
                 Math.floorDiv(selection.getTop() + selection.getBottom(), 2));
-        return FtbChunksFold.nearestChunk(middle, player);
+        return FtbChunksCopies.nearestChunk(middle, player);
     }
 
     public static boolean hasStoredClaims(int regionX, int regionZ) {
@@ -32,7 +32,7 @@ public final class FtbXaeroFold {
         }
 
         Map<XZ, MapRegion> regions = dimension.getRegions();
-        for (XZ region : FtbChunksFold.canonicalRegions(regionX, regionZ)) {
+        for (XZ region : FtbChunksCopies.canonicalRegions(regionX, regionZ)) {
             if (regions.get(region) != null) {
                 return true;
             }

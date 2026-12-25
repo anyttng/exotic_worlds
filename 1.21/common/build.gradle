@@ -460,6 +460,7 @@ dependencies {
     testRuntimeOnly "maven.modrinth:simple-clouds:${simpleclouds_version}"
     testRuntimeOnly files(simpleCloudsApiJars).asFileTree.matching { include '*.jar' }
     testRuntimeOnly("dev.ftb.mods:ftb-chunks-neoforge:${ftbchunks_version}") { transitive = false }
+    testRuntimeOnly "curse.maven:ftbxaerocompat-1357724:${ftbxaerocompat_version}"
     testRuntimeOnly "maven.modrinth:astikorcarts-redux:${astikorcarts_version}"
     testRuntimeOnly "maven.modrinth:ars-nouveau:${ars_nouveau_version}"
     testRuntimeOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
