@@ -7,6 +7,8 @@
   "mixins": [
     "CameraMovePacketMixin",
     "ConductorEntityMixin",
+    "ConductorWhistleItemMixin",
+    "ConductorWhistleSideMixin",
     "CurvedTrackHandcarPlacementPacketMixin",
     "PacketSetAccessor",
     "SlabUseOnCurvePacketMixin",
