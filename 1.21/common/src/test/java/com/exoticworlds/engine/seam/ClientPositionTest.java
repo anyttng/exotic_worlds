@@ -370,6 +370,11 @@ class ClientPositionTest {
         }
 
         @Override
+        public Optional<ForeignFrame> getFrameBeforeLevel() {
+            return Optional.empty();
+        }
+
+        @Override
         public Vec3 seatInWorld(@Nullable Level level, Vec3 stored) {
             if (!PLOT_BLOCKS.contains(stored.x) || !PLOT_BLOCKS.contains(stored.z) || stored.x >= EMPTY_PLOT_X) {
                 return stored;

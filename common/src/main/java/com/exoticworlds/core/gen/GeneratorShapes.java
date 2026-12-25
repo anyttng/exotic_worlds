@@ -9,13 +9,16 @@ import com.exoticworlds.core.feature.GenerationFeature;
 import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.registry.RegistryReads;
 import com.exoticworlds.core.world.CarriedShape;
 
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
@@ -38,6 +41,11 @@ public final class GeneratorShapes {
 
     public static @Nullable CarriedShape getCarriedShape(ServerLevel level) {
         return getCarriedShape(level.getChunkSource().getGenerator());
+    }
+
+    public static @Nullable CarriedShape getCarriedShape(Registry<LevelStem> stems, ResourceKey<Level> dimension) {
+        LevelStem stem = RegistryReads.getValue(stems, Registries.levelToLevelStem(dimension));
+        return stem == null ? null : getCarriedShape(stem.generator());
     }
 
     public static @Nullable WorldFold getWrappedFold(ChunkGenerator generator) {

@@ -8,6 +8,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
@@ -43,6 +44,12 @@ public final class WorldFolds {
             case FlatShape flat -> flatFold(flat, foreignFrames, options);
             case CuboidShape cuboid -> new CuboidFold(cuboid.atlas(), options);
         };
+    }
+
+    public static WorldFold of(CarriedShape carried, List<ForeignFrame> foreignFrames) {
+        return foreignFrames.isEmpty()
+                ? carried.getFold()
+                : of(carried.getShape(), foreignFrames, carried.getOptions());
     }
 
     private static WorldFold flatFold(FlatShape shape, List<ForeignFrame> foreignFrames, ShapeOptions options) {

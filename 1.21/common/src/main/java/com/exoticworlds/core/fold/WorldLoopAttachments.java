@@ -4,7 +4,12 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.ClientBoundsHolder;
 import com.exoticworlds.accessors.FoldCache;
+import com.exoticworlds.core.ForeignFrames;
+import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.registry.RegistryReads;
+import com.exoticworlds.core.world.CarriedShape;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +38,18 @@ public final class WorldLoopAttachments {
 
     public static @Nullable WorldFold getWrappedFold(
             @Nullable MinecraftServer server, ResourceKey<Level> dimension) {
-        return server != null ? getWrappedFold(server.getLevel(dimension)) : null;
+        if (server == null) {
+            return null;
+        }
+
+        ServerLevel level = server.getLevel(dimension);
+        return level != null ? getWrappedFold(level) : getWrappedFoldBeforeLevel(server, dimension);
+    }
+
+    private static @Nullable WorldFold getWrappedFoldBeforeLevel(MinecraftServer server, ResourceKey<Level> dimension) {
+        CarriedShape carried = GeneratorShapes.getCarriedShape(
+                RegistryReads.getRegistry(server.registryAccess(), Registries.LEVEL_STEM), dimension);
+        return carried == null ? null : WorldFolds.of(carried, ForeignFrames.getFramesBeforeLevel());
     }
 
     public static WorldFold getClientBoundsFold(Level level) {

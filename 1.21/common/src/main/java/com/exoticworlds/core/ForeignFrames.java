@@ -2,7 +2,9 @@ package com.exoticworlds.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
@@ -17,13 +19,21 @@ public final class ForeignFrames {
     }
 
     public static List<ForeignFrame> of(Level level) {
+        return collectFrames(source -> source.frameOf(level));
+    }
+
+    public static List<ForeignFrame> getFramesBeforeLevel() {
+        return collectFrames(ForeignFrameSource::getFrameBeforeLevel);
+    }
+
+    private static List<ForeignFrame> collectFrames(Function<ForeignFrameSource, Optional<ForeignFrame>> frame) {
         if (SOURCES.isEmpty()) {
             return List.of();
         }
 
         List<ForeignFrame> frames = new ArrayList<>(SOURCES.size());
         for (ForeignFrameSource source : SOURCES) {
-            source.frameOf(level).ifPresent(frames::add);
+            frame.apply(source).ifPresent(frames::add);
         }
 
         return List.copyOf(frames);
