@@ -16,6 +16,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.net.ServerboundPacketFields;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.SeamMove;
+import com.exoticworlds.engine.seam.SeamStep;
 import com.exoticworlds.engine.seam.SeamTeleport;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -138,15 +139,16 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     target = InjectionTargets.SERVER_GAME_PACKET_LISTENER_CLAMP_HORIZONTAL,
                     ordinal = 1))
     private double exotic_worlds$continuousZ(double requestedZ, Operation<Double> original,
-            @Share(namespace = "exotic_worlds", value = "continuous") LocalRef<Vec3> continuous) {
+            @Share(namespace = "exotic_worlds", value = "continuous") LocalRef<SeamStep> continuous) {
         double clampedZ = original.call(requestedZ);
-        Vec3 seated = continuous.get();
-        return seated == null ? clampedZ : seated.z;
+        SeamStep step = continuous.get();
+        return step == null ? clampedZ : step.to().z;
     }
 
     @Inject(method = InjectionTargets.SERVER_GAME_PACKET_LISTENER_HANDLE_PLAYER_MOVE, at = @At("RETURN"))
-    private void exotic_worlds$wrapIntoBounds(CallbackInfo ci) {
-        SeamMove.playerIntoBounds(this.player, this);
+    private void exotic_worlds$wrapIntoBounds(CallbackInfo ci,
+            @Share(namespace = "exotic_worlds", value = "continuous") LocalRef<SeamStep> continuous) {
+        SeamMove.playerIntoBounds(this.player, this, continuous.get());
     }
 
     @WrapOperation(
@@ -157,17 +159,17 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     ordinal = 0))
     private double exotic_worlds$vehicleContinuousX(double clientX, Operation<Double> original,
             @Local(argsOnly = true) ServerboundMoveVehiclePacket packet,
-            @Share("vehicleContinuous") LocalRef<Vec3> continuous) {
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
         double clampedX = original.call(clientX);
         WorldFold fold = WorldLoopAttachments.getWrappedFold(this.player.level());
         if (fold == null) {
             return clampedX;
         }
 
-        Vec3 seated = SeamMove.vehicle(this.player, fold, clampedX,
+        SeamStep step = SeamMove.vehicle(this.player, fold, clampedX,
                 original.call(ServerboundPacketFields.getVehiclePosition(packet).z()));
-        continuous.set(seated);
-        return seated.x;
+        continuous.set(step);
+        return step.to().x;
     }
 
     @WrapOperation(
@@ -177,10 +179,10 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     target = InjectionTargets.SERVER_GAME_PACKET_LISTENER_CLAMP_HORIZONTAL,
                     ordinal = 1))
     private double exotic_worlds$vehicleContinuousZ(double clientZ, Operation<Double> original,
-            @Share("vehicleContinuous") LocalRef<Vec3> continuous) {
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
         double clampedZ = original.call(clientZ);
-        Vec3 seated = continuous.get();
-        return seated == null ? clampedZ : seated.z;
+        SeamStep step = continuous.get();
+        return step == null ? clampedZ : step.to().z;
     }
 
     @ModifyExpressionValue(
@@ -215,7 +217,8 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
     }
 
     @Inject(method = "handleMoveVehicle", at = @At("RETURN"))
-    private void exotic_worlds$wrapVehicleIntoBounds(ServerboundMoveVehiclePacket packet, CallbackInfo ci) {
-        SeamMove.vehicleIntoBounds(this.player, this);
+    private void exotic_worlds$wrapVehicleIntoBounds(ServerboundMoveVehiclePacket packet, CallbackInfo ci,
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
+        SeamMove.vehicleIntoBounds(this.player, this, continuous.get());
     }
 }

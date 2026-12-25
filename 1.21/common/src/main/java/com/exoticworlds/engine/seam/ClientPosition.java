@@ -409,13 +409,10 @@ public final class ClientPosition {
 
     // destinationOf unwraps a server value already, but it bails on a foreign one, so a seated value arrives raw.
     private static Vec3 clientCopy(MirrorWriter writer, boolean isSeated, Mirror currMirror, Vec3 reported) {
-        if (!writer.isSeatingNeeded() && !isSeated) {
-            return reported;
-        }
-
         WorldFold fold = currMirror.fold();
-        Vec3 serverPoint = isSeated ? reported : chartAt(currMirror, fold, reported).apply(reported);
-        return nearestCopy(currMirror, fold, currMirror.point(), serverPoint);
+        return isSeated || writer.isSeatingNeeded(fold)
+                ? nearestCopy(currMirror, fold, currMirror.point(), reported)
+                : reported;
     }
 
     private DeckTransformation chartAfterStep(MirrorWriter writer, Mirror currMirror, Vec3 seated) {

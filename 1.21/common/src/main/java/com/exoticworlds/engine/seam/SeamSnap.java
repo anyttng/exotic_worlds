@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.seam;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.accessors.NavigationShifter;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
@@ -16,13 +18,20 @@ import net.minecraft.world.phys.Vec3;
 
 public final class SeamSnap {
     public static boolean trySnapIntoBounds(Entity entity) {
+        return trySnapIntoBounds(entity, null);
+    }
+
+    public static boolean trySnapIntoBounds(Entity entity, @Nullable SeamStep step) {
         WorldFold fold = WorldLoopAttachments.getFold(entity.level());
-        DeckTransformation lap = fold.foldTransformation(entity.position());
+        Vec3 position = entity.position();
+        DeckTransformation nearest = fold.foldTransformation(position);
+        DeckTransformation lap = step == null ? nearest : step.foldTransformation(fold, position);
         if (lap.isIdentity()) {
             return false;
         }
 
-        carryWithPassengers(entity, lap, fold.fold(entity.position()));
+        carryWithPassengers(entity, lap,
+                lap.equals(nearest) ? fold.fold(position) : lap.blockTransform().applyWithinCell(position));
         return true;
     }
 

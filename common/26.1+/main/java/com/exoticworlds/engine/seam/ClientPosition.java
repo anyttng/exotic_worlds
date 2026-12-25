@@ -391,13 +391,8 @@ public final class ClientPosition {
     }
 
     private static Vec3 clientCopy(MirrorWriter writer, Mirror currMirror, Vec3 reported) {
-        if (!writer.isSeatingNeeded()) {
-            return reported;
-        }
-
         WorldFold fold = currMirror.fold();
-        Vec3 serverPoint = chartAt(currMirror, fold, reported).apply(reported);
-        return nearestCopy(currMirror, fold, currMirror.point(), serverPoint);
+        return writer.isSeatingNeeded(fold) ? nearestCopy(currMirror, fold, currMirror.point(), reported) : reported;
     }
 
     private DeckTransformation chartAfterStep(MirrorWriter writer, Mirror currMirror, Vec3 seated) {

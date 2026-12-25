@@ -12,21 +12,27 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public final class SeamMove {
-    public static Vec3 player(ServerPlayer player, MoveCheckpoints checkpoints, WorldFold fold, double clampedX,
-            double clampedZ) {
-        Vec3 clamped = new Vec3(clampedX, player.getY(), clampedZ);
+    public static @Nullable SeamStep player(ServerPlayer player, MoveCheckpoints checkpoints, WorldFold fold,
+            double clampedX, double clampedZ, boolean hasPosition) {
         ClientPosition mirror = ClientPosition.of(player);
         if (player.isPassenger()) {
             if (player.getRootVehicle().getControllingPassenger() != player) {
                 mirror.set(player.getX(), player.getZ(), MirrorWriter.PASSENGER);
             }
-            return clamped;
+            return null;
         }
 
-        mirror.set(clampedX, clampedZ, MirrorWriter.PLAYER_MOVE);
-        Vec3 unwrapped = fold.nearestCopy(player.position(), mirror.toServerFrame(fold, clamped));
-        reseatCheckpoints(checkpoints, fold, unwrapped);
-        return unwrapped;
+        Vec3 from = player.position();
+        Vec3 to = from;
+        if (hasPosition) {
+            mirror.set(clampedX, clampedZ, MirrorWriter.PLAYER_MOVE);
+            to = besideEntity(player, fold, player, clampedX, clampedZ);
+        } else {
+            mirror.set(from.x, from.z, MirrorWriter.PLAYER_TURN);
+        }
+
+        reseatCheckpoints(checkpoints, fold, to);
+        return new SeamStep(from, to);
     }
 
     private static void reseatCheckpoints(MoveCheckpoints checkpoints, WorldFold fold, Vec3 unwrapped) {
@@ -35,9 +41,10 @@ public final class SeamMove {
                 fold.nearestCopy(unwrapped, checkpoints.exotic_worlds$lastGood(unwrapped.y)));
     }
 
-    public static Vec3 vehicle(ServerPlayer player, WorldFold fold, double clampedX, double clampedZ) {
+    public static SeamStep vehicle(ServerPlayer player, WorldFold fold, double clampedX, double clampedZ) {
         ClientPosition.of(player).set(clampedX, clampedZ, MirrorWriter.VEHICLE_MOVE);
-        return besideEntity(player, fold, player.getRootVehicle(), clampedX, clampedZ);
+        Entity vehicle = player.getRootVehicle();
+        return new SeamStep(vehicle.position(), besideEntity(player, fold, vehicle, clampedX, clampedZ));
     }
 
     public static Vec3 besideEntity(ServerPlayer player, WorldFold fold, Entity entity, double clientX,
@@ -81,15 +88,15 @@ public final class SeamMove {
         return mirror.orientationAt(fold, clientPoint).inverse().applyToYaw(yaw);
     }
 
-    public static void playerIntoBounds(ServerPlayer player, MoveCheckpoints checkpoints) {
-        if (SeamSnap.trySnapIntoBounds(player)) {
+    public static void playerIntoBounds(ServerPlayer player, MoveCheckpoints checkpoints, @Nullable SeamStep step) {
+        if (SeamSnap.trySnapIntoBounds(player, step)) {
             checkpoints.exotic_worlds$setGood(player.position(), player.position());
         }
     }
 
-    public static void vehicleIntoBounds(ServerPlayer player, MoveCheckpoints checkpoints) {
+    public static void vehicleIntoBounds(ServerPlayer player, MoveCheckpoints checkpoints, @Nullable SeamStep step) {
         Entity vehicle = player.getRootVehicle();
-        if (vehicle != player && SeamSnap.trySnapIntoBounds(vehicle)) {
+        if (vehicle != player && SeamSnap.trySnapIntoBounds(vehicle, step)) {
             checkpoints.exotic_worlds$setVehicleGood(vehicle.position(), vehicle.position());
         }
     }

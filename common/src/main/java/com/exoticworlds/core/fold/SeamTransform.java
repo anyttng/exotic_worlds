@@ -3,6 +3,7 @@ package com.exoticworlds.core.fold;
 import com.exoticworlds.core.world.ChunkPositions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -63,6 +64,18 @@ public record SeamTransform(int xSign, int zSign, int xShift, int zShift, boolea
         }
 
         return new Vec3(applyX(pos.x, pos.z), pos.y, applyZ(pos.x, pos.z));
+    }
+
+    public Vec3 applyWithinCell(Vec3 pos) {
+        if (isIdentity()) {
+            return pos;
+        }
+
+        int blockX = Mth.floor(pos.x);
+        int blockZ = Mth.floor(pos.z);
+        double x = Math.min(applyX(pos.x, pos.z), Math.nextDown(applyCellX(blockX, blockZ) + 1.0));
+        double z = Math.min(applyZ(pos.x, pos.z), Math.nextDown(applyCellZ(blockX, blockZ) + 1.0));
+        return new Vec3(x, pos.y, z);
     }
 
     public BlockPos apply(BlockPos pos) {
