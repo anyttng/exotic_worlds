@@ -36,11 +36,14 @@ public final class SeamMove {
     }
 
     public static Vec3 vehicle(ServerPlayer player, WorldFold fold, double clampedX, double clampedZ) {
-        ClientPosition mirror = ClientPosition.of(player);
-        mirror.set(clampedX, clampedZ, MirrorWriter.VEHICLE_MOVE);
-        Entity vehicle = player.getRootVehicle();
-        return fold.nearestCopy(vehicle.position(),
-                mirror.toServerFrame(fold, new Vec3(clampedX, vehicle.getY(), clampedZ)));
+        ClientPosition.of(player).set(clampedX, clampedZ, MirrorWriter.VEHICLE_MOVE);
+        return besideEntity(player, fold, player.getRootVehicle(), clampedX, clampedZ);
+    }
+
+    public static Vec3 besideEntity(ServerPlayer player, WorldFold fold, Entity entity, double clientX,
+            double clientZ) {
+        return fold.nearestCopy(entity.position(),
+                ClientPosition.of(player).toServerFrame(fold, new Vec3(clientX, entity.getY(), clientZ)));
     }
 
     public static float playerYaw(ServerPlayer player, ServerboundMovePlayerPacket packet, float yaw) {

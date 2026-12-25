@@ -5,9 +5,12 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.exoticworlds.compat.railways.RailwaysMixinPlugin",
   "mixins": [
+    "CameraMovePacketMixin",
+    "ConductorEntityMixin",
     "CurvedTrackHandcarPlacementPacketMixin",
     "PacketSetAccessor",
-    "StationLimitPacketMixin"
+    "StationLimitPacketMixin",
+    "VentBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

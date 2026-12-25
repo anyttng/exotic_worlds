@@ -30,6 +30,7 @@ class PacketBodyMovesTest {
     private static final int OTHER_INDEX = 3;
     private static final int VIEW_DISTANCE_CHUNKS = 6;
     private static final int WIDTH = CompatFoldFixture.WORLD_BLOCKS;
+    private static final int CONDUCTOR_ID = 300;
     private static final int TAIL = 0x5A17;
     private static final List<WorldFold> FOLDS = List.of(CompatFoldFixture.PER_AXIS, CompatFoldFixture.SKEWED,
             CompatFoldFixture.CYLINDER);
@@ -65,6 +66,13 @@ class PacketBodyMovesTest {
         ByteBuf packet = Unpooled.buffer();
         VarInt.write(packet, MOVED_INDEX);
         return packet.writeLong(display.asLong()).writeBoolean(true).writeLong(signal.asLong()).writeInt(TAIL);
+    }
+
+    private static ByteBuf camera(double x) {
+        ByteBuf packet = Unpooled.buffer();
+        VarInt.write(packet, MOVED_INDEX);
+        VarInt.write(packet, CONDUCTOR_ID);
+        return packet.writeDouble(x).writeDouble(TRACK.getY()).writeDouble(TRACK.getZ()).writeInt(TAIL);
     }
 
     private static TranslationContext contextAt(WorldFold fold, double x) {
@@ -122,6 +130,15 @@ class PacketBodyMovesTest {
     }
 
     @Test
+    void aPossessedConductorIsMovedToTheCopyTheClientHolds() {
+        PacketBodyMoves moves = movesOf(RailwaysPacketRows.TO_CLIENT, RailwaysPacketRows.CAMERA_MOVE);
+        for (WorldFold fold : FOLDS) {
+            assertMoved(camera(TRACK.getX() + WIDTH), camera(TRACK.getX()), moves,
+                    contextAt(fold, TRACK.getX() + WIDTH));
+        }
+    }
+
+    @Test
     void aSignalAcrossTheSeamIsSeatedBesideItsDisplay() {
         PacketBodyMoves moves = movesOf(RailwaysPacketRows.TO_CLIENT, RailwaysPacketRows.OVERRIDABLE_SIGNAL);
         for (WorldFold fold : List.of(CompatFoldFixture.PER_AXIS, CompatFoldFixture.CYLINDER)) {
@@ -144,7 +161,7 @@ class PacketBodyMovesTest {
     @ParameterizedTest
     @ValueSource(strings = {RailwaysPacketRows.CURVE_CASING, RailwaysPacketRows.CURVE_HANDCAR,
             RailwaysPacketRows.STATION_LIMIT, RailwaysPacketRows.SPY_INTERACT, RailwaysPacketRows.COUPLER_INFO,
-            RailwaysPacketRows.OVERRIDABLE_SIGNAL})
+            RailwaysPacketRows.OVERRIDABLE_SIGNAL, RailwaysPacketRows.CAMERA_MOVE})
     void everyRowTheBuildShipsNamesAClassOfIt(String row) {
         assertDoesNotThrow(() -> Class.forName(row, false, PacketBodyMovesTest.class.getClassLoader()));
     }
