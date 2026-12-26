@@ -38,9 +38,9 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [JourneyMap](https://modrinth.com/mod/journeymap) | All | NeoForge, Fabric | Supported | |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | All | NeoForge, Fabric | Supported | |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | All | NeoForge, Fabric | Supported | |
-| FTB Chunks x Xaero's Map Compat | 1.21.1 | NeoForge, Fabric | Supported | |
+| FTB Chunks x Xaero's Map Compat | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | FTB Chunks | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
-| JourneyMap Integration | 1.21.1 | NeoForge, Fabric | Supported | |
+| JourneyMap Integration | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [Simple Atlas](https://modrinth.com/mod/simple-atlas) | 26.1-26.2 | Fabric | Supported | Where the world's width is not a whole number of maps, maps across the world's edge overlap and no copies are drawn |
 | [Seed Viewer](https://modrinth.com/mod/seed-viewer) | 1.21.1-26.2 | NeoForge, Fabric | Supported | |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
