@@ -151,6 +151,9 @@ public final class InjectionTargets {
 
     public static final String LIVING_ENTITY_GET_Z = "Lnet/minecraft/world/entity/LivingEntity;getZ()D";
 
+    public static final String LIVING_ENTITY_POSITION =
+            "Lnet/minecraft/world/entity/LivingEntity;position()Lnet/minecraft/world/phys/Vec3;";
+
     public static final String LLAMA = "net.minecraft.world.entity.animal.equine.Llama";
 
     public static final String LOCAL_PLAYER_GET_X = "Lnet/minecraft/client/player/LocalPlayer;getX()D";

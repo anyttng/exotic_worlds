@@ -58,7 +58,6 @@ public final class SpreadRingScan {
         return null;
     }
 
-    // mc/1.21: Supplementaries' structure locator folds the cells of its own round rings through it.
     public <T> @Nullable T cell(int x, int z, Function<ChunkPos, @Nullable T> candidate,
             Function<AddedStart, @Nullable T> addedStart) {
         for (SectorCells.Read read : this.cells.reads(x, z)) {

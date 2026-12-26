@@ -10,22 +10,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
-import com.exoticworlds.engine.seam.ClientPosition;
 
-import io.netty.buffer.Unpooled;
 import net.mehvahdjukaar.supplementaries.common.network.ClientBoundParticlePacket;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 class SupplementariesParticleTranslationTest {
-    private static final RegistryAccess.Frozen REGISTRIES =
-            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-
     private static final int VIEW_DISTANCE = 16;
 
     private static final double PLAYER_X = 200.0;
@@ -80,17 +71,6 @@ class SupplementariesParticleTranslationTest {
     private static ClientBoundParticlePacket seated(CustomPacketPayload payload) {
         ClientboundCustomPayloadPacket sent = new ClientboundCustomPayloadPacket(payload);
         return (ClientBoundParticlePacket) ((ClientboundCustomPayloadPacket) PacketTranslator.toClient(sent,
-                context())).payload();
-    }
-
-    private static TranslationContext context() {
-        ClientPosition mirror = new ClientPosition();
-        mirror.rebase(PLAYER_X, PLAYER_Z, Level.OVERWORLD, null, PER_AXIS);
-        return new TranslationContext(PER_AXIS, mirror, SupplementariesParticleTranslationTest::buffer,
-                Level.OVERWORLD, VIEW_DISTANCE, VIEW_DISTANCE, entityId -> null, entityId -> null, () -> {}, false);
-    }
-
-    private static RegistryFriendlyByteBuf buffer(int capacityBytes) {
-        return new RegistryFriendlyByteBuf(Unpooled.buffer(capacityBytes), REGISTRIES);
+                SupplementariesContexts.anchoredAt(PER_AXIS, PLAYER_X, PLAYER_Z, VIEW_DISTANCE))).payload();
     }
 }

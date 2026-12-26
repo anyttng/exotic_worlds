@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
@@ -63,7 +64,8 @@ public class StructureLocatorSeamMixin {
                 ((StructureManagerAccessor) level.structureManager()).exotic_worlds$getStructureCheck(), carried,
                 level.dimension());
         int spacingChunks = placement.spacing();
-        SpreadRingScan.of(carried.getFold(), added, placement, level.getSeed(), new ChunkPos(searchCenter))
+        SpreadRingScan.of(carried.getFold(), added, placement, level.getSeed(),
+                        ChunkPositions.containing(searchCenter))
                 .cell(Math.floorDiv(cell.x(), spacingChunks), Math.floorDiv(cell.y(), spacingChunks),
                         picked -> exotic_worlds$add(candidates, picked, placementInfo, original),
                         start -> start.structure().equals(structure)

@@ -6,6 +6,7 @@ import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
 import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
+import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.compat.ultimatemapatlases.AtlasLecternTranslation;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
@@ -40,6 +41,7 @@ public class ExoticWorldsFabric implements ModInitializer {
         StartupSetup.registerAll();
         NorthboundLatitude.register();
         MoonlightParticles.register();
+        SupplementariesPackets.register();
 
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR,
                 Identifier.fromNamespaceAndPath(ExoticWorlds.MODID, LegacyGenerators.TOROIDAL_ID),
