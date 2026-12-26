@@ -11,6 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -42,14 +43,15 @@ class ForeignFrameFoldTest {
 
     private static final FlatShape SHAPE = ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_CHUNKS));
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
-    private static final WorldFold FRAMED = WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
-    private static final WorldFold BARE = WorldFolds.of(SHAPE);
+    private static final PeriodicFold FRAMED = PeriodicFold.of(
+            WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
+    private static final PeriodicFold BARE = PeriodicFold.of(WorldFolds.of(SHAPE));
     private static final int LATTICE_SKEW_CHUNKS = 7;
     private static final FlatShape LATTICE_SHAPE =
             FlatShape.latticeTorus(WorldLoopBounds.ofWidth(WORLD_CHUNKS), LATTICE_SKEW_CHUNKS);
-    private static final WorldFold LATTICE =
-            WorldFolds.of(LATTICE_SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
-    private static final WorldFold BARE_LATTICE = WorldFolds.of(LATTICE_SHAPE);
+    private static final PeriodicFold LATTICE = PeriodicFold.of(
+            WorldFolds.of(LATTICE_SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
+    private static final PeriodicFold BARE_LATTICE = PeriodicFold.of(WorldFolds.of(LATTICE_SHAPE));
 
     private static final ChunkPos PLOT_CHUNK_POS = new ChunkPos(PLOT_CHUNK, PLOT_CHUNK);
     private static final BlockPos PLOT_BLOCK_POS = new BlockPos(PLOT_BLOCK, SEA_LEVEL, PLOT_BLOCK);
@@ -308,17 +310,13 @@ class ForeignFrameFoldTest {
     @Test
     void aPlotChunkIsItsOwnOnlyCopy() {
         assertTrue(LATTICE.deckTransformation(PLOT_CHUNK_POS, PLOT_CHUNK_POS).isIdentity());
-        assertSame(PLOT_BLOCK_POS, LATTICE.reseat(PLOT_BLOCK_POS, PLOT_CHUNK_POS));
-        assertSame(PLOT_BLOCK_POS, FRAMED.reseat(PLOT_BLOCK_POS, PLOT_CHUNK_POS));
 
         ChunkPos plainLap = new ChunkPos(PLOT_CHUNK + WORLD_CHUNKS, PLOT_CHUNK);
         assertThrows(IllegalArgumentException.class, () -> FRAMED.deckTransformation(PLOT_CHUNK_POS, plainLap));
-        assertThrows(IllegalArgumentException.class, () -> FRAMED.reseat(PLOT_BLOCK_POS, plainLap));
         assertFalse(BARE.deckTransformation(PLOT_CHUNK_POS, plainLap).isIdentity());
 
         ChunkPos latticeStep = new ChunkPos(PLOT_CHUNK + LATTICE_SKEW_CHUNKS, PLOT_CHUNK + WORLD_CHUNKS);
         assertThrows(IllegalArgumentException.class, () -> LATTICE.deckTransformation(PLOT_CHUNK_POS, latticeStep));
-        assertThrows(IllegalArgumentException.class, () -> LATTICE.reseat(PLOT_BLOCK_POS, latticeStep));
         assertFalse(BARE_LATTICE.deckTransformation(PLOT_CHUNK_POS, latticeStep).isIdentity());
     }
 

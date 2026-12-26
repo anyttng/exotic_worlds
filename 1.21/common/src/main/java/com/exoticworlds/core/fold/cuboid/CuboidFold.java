@@ -636,21 +636,6 @@ public final class CuboidFold implements WorldFold {
     }
 
     @Override
-    public DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy) {
-        if (chunk.equals(copy)) {
-            return DeckTransformation.IDENTITY;
-        }
-
-        SeamTransform chunkMove = moveOfChunk(chunk.x, chunk.z);
-        SeamTransform copyMove = moveOfChunk(copy.x, copy.z);
-        if (!carried(chunkMove).apply(chunk).equals(carried(copyMove).apply(copy))) {
-            throw new IllegalArgumentException(copy + " is not a copy of " + chunk + " on the cuboid");
-        }
-
-        return carried(chunkMove.then(copyMove.inverse()));
-    }
-
-    @Override
     public Vec3 nearestCopy(Vec3 ref, Vec3 target) {
         return nearestMoveOfCoord(ref.x, ref.z, target.x, target.z).apply(target);
     }
@@ -727,11 +712,6 @@ public final class CuboidFold implements WorldFold {
         }
 
         return moves;
-    }
-
-    @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        return deckTransformation(new ChunkPos(pos), copy).apply(pos);
     }
 
     @Override

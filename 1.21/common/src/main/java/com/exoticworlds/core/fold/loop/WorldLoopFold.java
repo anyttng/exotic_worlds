@@ -578,18 +578,6 @@ public final class WorldLoopFold implements PeriodicFold {
                 SectionPos.sectionToBlockCoord(deltaX), SectionPos.sectionToBlockCoord(deltaZ)));
     }
 
-    @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        int deltaX = copy.x - SectionPos.blockToSectionCoord(pos.getX());
-        int deltaZ = copy.z - SectionPos.blockToSectionCoord(pos.getZ());
-        if (deltaX == 0 && deltaZ == 0) {
-            return pos;
-        }
-
-        requireCopy(new ChunkPos(pos), copy);
-        return pos.offset(SectionPos.sectionToBlockCoord(deltaX), 0, SectionPos.sectionToBlockCoord(deltaZ));
-    }
-
     private void requireCopy(ChunkPos chunk, ChunkPos copy) {
         if (!chunks.x.isCopy(chunk.x, copy.x) || !chunks.z.isCopy(chunk.z, copy.z)) {
             throw new IllegalArgumentException(copy + " is not a copy of " + chunk + " in " + this);

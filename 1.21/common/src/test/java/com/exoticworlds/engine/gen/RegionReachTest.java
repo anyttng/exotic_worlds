@@ -18,6 +18,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.fold.ChunkSeat;
@@ -26,7 +27,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
 class RegionReachTest {
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(64)));
+    private static final PeriodicFold TORUS =
+            PeriodicFold.of(WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(64))));
     private static final ChunkPos CENTER = new ChunkPos(31, 0);
     private static final int TORUS_LAP_CHUNKS = 64;
     private static final int REACH_CHUNKS = 2;

@@ -308,7 +308,7 @@ class IdentityFastPathTest {
             BoundingBox box = new BoundingBox(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(),
                     chunk.getMaxBlockX(), 10, chunk.getMaxBlockZ());
 
-            assertSame(DeckTransformation.IDENTITY, fold.deckTransformation(chunk, chunk),
+            assertSame(DeckTransformation.IDENTITY, PeriodicFold.of(fold).deckTransformation(chunk, chunk),
                     () -> "a chunk carried onto itself " + in(fold));
             assertSame(box, DeckTransformation.IDENTITY.apply(box), "the identity rebuilt a box");
             assertSame(chunk, DeckTransformation.IDENTITY.apply(chunk), "the identity rebuilt a chunk");

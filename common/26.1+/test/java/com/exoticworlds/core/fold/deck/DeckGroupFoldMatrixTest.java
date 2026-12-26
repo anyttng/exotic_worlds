@@ -20,6 +20,7 @@ import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold.Folded;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -1263,7 +1264,7 @@ class DeckGroupFoldMatrixTest {
         void theDecomposableShapesAgreeWithThePerAxisFoldOnTheDeckTransformation() {
             for (Case testCase : decomposableCases()) {
                 DeckGroupFold generic = testCase.fold();
-                WorldFold perAxis = new WorldLoopFold(testCase.shape().bounds(), ShapeOptions.DEFAULT);
+                PeriodicFold perAxis = new WorldLoopFold(testCase.shape().bounds(), ShapeOptions.DEFAULT);
                 Random random = new Random(SEED + 21);
                 for (int sample = 0; sample < SAMPLES; sample++) {
                     int x = sample(random);

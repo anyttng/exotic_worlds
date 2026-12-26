@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.CompatFoldFixture;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CuboidShape;
 
@@ -279,7 +280,8 @@ class CuboidFoldFromTest {
 
     @Test
     void aTorusFoldsFromAnyChunkAsItFoldsAlone() {
-        for (WorldFold fold : List.of(CompatFoldFixture.PER_AXIS, CompatFoldFixture.DECK_TORUS)) {
+        for (WorldFold torus : List.of(CompatFoldFixture.PER_AXIS, CompatFoldFixture.DECK_TORUS)) {
+            PeriodicFold fold = PeriodicFold.of(torus);
             long ref = key(0, 0);
             ChunkPos refPos = new ChunkPos(ref);
             long refSection = SectionPos.asLong(0, REF_SECTION_Y, 0);

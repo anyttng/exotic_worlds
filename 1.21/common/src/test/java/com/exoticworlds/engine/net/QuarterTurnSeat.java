@@ -35,10 +35,9 @@ final class QuarterTurnSeat {
                 case "isPreservingLocalIndices" -> false;
                 case "isForeignChunk", "isForeignBlock" -> false;
                 case "nearestCopy" -> SEAT_CHUNK;
-                case "deckTransformation", "nearestCopyTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
+                case "nearestCopyTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
                 case "nearestCopyTransformationsInView" -> List.of(new DeckTransformation(CLOCKWISE_TO_THE_SEAT));
                 case "foldTransformationAlong" -> DeckTransformation.IDENTITY;
-                case "reseat" -> CLOCKWISE_TO_THE_SEAT.apply((BlockPos) arguments[0]);
                 default -> throw new UnsupportedOperationException(method.getName());
             });
 

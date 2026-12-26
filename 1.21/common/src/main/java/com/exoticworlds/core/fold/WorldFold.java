@@ -157,25 +157,17 @@ public interface WorldFold {
         return foldTransformation(to);
     }
 
-    DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
-
-    default DeckTransformation deckTransformationFrom(ChunkPos ref, ChunkPos chunk) {
-        return deckTransformation(chunk, fold(chunk));
-    }
+    DeckTransformation deckTransformationFrom(ChunkPos ref, ChunkPos chunk);
 
     DeckTransformation nearestCopyTransformation(Vec3 ref, Vec3 target);
 
     DeckTransformation nearestCopyTransformation(BlockPos ref, BlockPos target);
 
-    default DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
-        return deckTransformation(target, nearestCopy(ref, target));
-    }
+    DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target);
 
     default List<DeckTransformation> nearestCopyTransformationsInView(ChunkPos ref, ChunkPos target) {
         return List.of(nearestCopyTransformation(ref, target));
     }
-
-    BlockPos reseat(BlockPos pos, ChunkPos copy);
 
     default Vec3 foldDelta(Vec3 from, Vec3 to) {
         return nearestCopy(from, to).subtract(from);

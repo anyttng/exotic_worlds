@@ -7,6 +7,7 @@ import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.ChunkPos;
 
 public interface PeriodicFold extends WorldFold {
 
@@ -25,6 +26,18 @@ public interface PeriodicFold extends WorldFold {
 
     @Override
     TranslationLattice getChunkLattice();
+
+    DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
+
+    @Override
+    default DeckTransformation deckTransformationFrom(ChunkPos ref, ChunkPos chunk) {
+        return deckTransformation(chunk, fold(chunk));
+    }
+
+    @Override
+    default DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
+        return deckTransformation(target, nearestCopy(ref, target));
+    }
 
     @Override
     default boolean isLooped(Direction.Axis axis) {

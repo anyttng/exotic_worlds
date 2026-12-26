@@ -14,7 +14,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
@@ -275,41 +274,6 @@ class CuboidFoldTest {
             assertEquals(fold.isOver(outside), fold.isOver(chunk));
             assertEquals(fold.isOver(chunk) ? 1 : 0, fold.chunkOvershoot(chunk));
         });
-    }
-
-    @Test
-    void aCopyIsReachedByTheMoveBackFromItsChunk() {
-        forEveryCrossing((crossing, inside, outside) -> {
-            WorldFold fold = crossing.fold();
-            ChunkPos copy = ChunkPos.containing(outside);
-            if (chunkTied(crossing, copy)) {
-                return;
-            }
-
-            ChunkPos chunk = fold.fold(copy);
-            DeckTransformation toCopy = fold.deckTransformation(chunk, copy);
-
-            assertEquals(copy, toCopy.apply(chunk));
-            assertEquals(crossing.transform().getOrientation().inverse(), toCopy.getOrientation());
-            BlockPos folded = fold.fold(outside);
-            assertEquals(outside, fold.deckTransformation(ChunkPos.containing(folded), copy).apply(folded));
-            assertSame(DeckTransformation.IDENTITY, fold.deckTransformation(chunk, chunk));
-        });
-    }
-
-    @Test
-    void aChunkThatIsNoCopyIsRefused() {
-        for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
-            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
-            ChunkPos front = chunkOf(CuboidFixtures.face(atlas, Side.FRONT));
-            ChunkPos back = chunkOf(CuboidFixtures.face(atlas, Side.BACK));
-
-            assertThrows(IllegalArgumentException.class, () -> fold.deckTransformation(front, back));
-        }
-    }
-
-    private static ChunkPos chunkOf(CuboidFace face) {
-        return ChunkPos.containing(new BlockPos(face.minBlockX(), BLOCK_Y, face.minBlockZ()));
     }
 
     @Test
