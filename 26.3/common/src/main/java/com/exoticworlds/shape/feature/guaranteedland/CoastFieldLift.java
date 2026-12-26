@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.feature.guaranteedland;
 
 import com.exoticworlds.core.feature.RandomStateMoment;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.gen.DensityNoises;
 
 import net.minecraft.core.Direction;
@@ -23,8 +23,8 @@ public final class CoastFieldLift {
 
     static void lift(GuaranteedLand feature, RandomStateMoment moment) {
         RandomState randomState = moment.randomState();
-        WorldFold fold = moment.fold();
-        if (!fold.isLooped(Direction.Axis.X) || !fold.isLooped(Direction.Axis.Z)) {
+        PeriodicFold fold = PeriodicFold.of(moment.fold());
+        if (fold == null || !fold.isLooped(Direction.Axis.X) || !fold.isLooped(Direction.Axis.Z)) {
             return;
         }
 
@@ -33,12 +33,12 @@ public final class CoastFieldLift {
             return;
         }
 
-        searchLift(feature, moment, router);
+        searchLift(feature, moment, fold, router);
     }
 
-    private static void searchLift(GuaranteedLand feature, RandomStateMoment moment, NoiseRouter router) {
+    private static void searchLift(GuaranteedLand feature, RandomStateMoment moment, PeriodicFold fold,
+            NoiseRouter router) {
         RandomState randomState = moment.randomState();
-        WorldFold fold = moment.fold();
         int seaLevel = moment.seaLevel();
         int xLengthBlocks = fold.getWidthBlocks(Direction.Axis.X);
         int zLengthBlocks = fold.getWidthBlocks(Direction.Axis.Z);

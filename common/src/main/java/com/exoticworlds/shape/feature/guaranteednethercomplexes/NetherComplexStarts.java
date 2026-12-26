@@ -12,6 +12,7 @@ import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.gen.AddedStart;
 import com.exoticworlds.core.gen.StructurePick;
 import com.exoticworlds.core.gen.StructureStartSet;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
 
@@ -33,10 +34,9 @@ public final class NetherComplexStarts {
             return List.of();
         }
 
-        WorldFold fold = set.getFold();
-        StructureSet structures = set.getStructureSet().value();
-        if (!fold.isLooped(Direction.Axis.X) || !fold.isLooped(Direction.Axis.Z)
-                || !(structures.placement() instanceof RandomSpreadStructurePlacement spread)) {
+        PeriodicFold fold = PeriodicFold.of(set.getFold());
+        if (fold == null || !fold.isLooped(Direction.Axis.X) || !fold.isLooped(Direction.Axis.Z)
+                || !(set.getStructureSet().value().placement() instanceof RandomSpreadStructurePlacement spread)) {
             return List.of();
         }
 
@@ -47,14 +47,13 @@ public final class NetherComplexStarts {
             pick.structure().ifPresent(present::add);
         }
 
-        return placeMissing(set, structures, spread, taken, present);
+        return placeMissing(set, fold, spread, taken, present);
     }
 
-    private static List<AddedStart> placeMissing(StructureStartSet set, StructureSet structures,
+    private static List<AddedStart> placeMissing(StructureStartSet set, PeriodicFold fold,
             RandomSpreadStructurePlacement spread, List<ChunkPos> taken, Set<Holder<Structure>> present) {
-        WorldFold fold = set.getFold();
         List<AddedStart> added = new ArrayList<>();
-        for (StructureSet.StructureSelectionEntry entry : structures.structures()) {
+        for (StructureSet.StructureSelectionEntry entry : set.getStructureSet().value().structures()) {
             Holder<Structure> structure = entry.structure();
             if (present.contains(structure)) {
                 continue;
@@ -74,7 +73,7 @@ public final class NetherComplexStarts {
         return added;
     }
 
-    static @Nullable ChunkPos firstFree(WorldFold fold, Predicate<ChunkPos> canStart, List<ChunkPos> taken,
+    static @Nullable ChunkPos firstFree(PeriodicFold fold, Predicate<ChunkPos> canStart, List<ChunkPos> taken,
             int separation) {
         int xWidthChunks = fold.getWidthChunks(Direction.Axis.X);
         int zWidthChunks = fold.getWidthChunks(Direction.Axis.Z);

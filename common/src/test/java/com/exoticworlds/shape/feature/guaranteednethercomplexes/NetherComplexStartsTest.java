@@ -11,19 +11,64 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.gen.StructurePick;
+import com.exoticworlds.core.gen.StructureStartSet;
+import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 class NetherComplexStartsTest {
     private static final int WIDTH_CHUNKS = 16;
     private static final int SEPARATION = 4;
-    private static final WorldFold SMALLEST_NETHER =
-            WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDTH_CHUNKS)));
+    private static final PeriodicFold SMALLEST_NETHER =
+            PeriodicFold.of(WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDTH_CHUNKS))));
+
+    private record NetherComplexesOn(WorldFold fold) implements StructureStartSet {
+        @Override
+        public WorldFold getFold() {
+            return this.fold;
+        }
+
+        @Override
+        public ShapeOptions getOptions() {
+            return ShapeOptions.DEFAULT;
+        }
+
+        @Override
+        public ResourceKey<LevelStem> getDimension() {
+            return LevelStem.NETHER;
+        }
+
+        @Override
+        public Holder<StructureSet> getStructureSet() {
+            return Holder.Reference.createStandAlone(new HolderOwner<>() {
+            }, BuiltinStructureSets.NETHER_COMPLEXES);
+        }
+
+        @Override
+        public List<StructurePick> getPicks() {
+            throw new AssertionError("a shape without a period was asked for its picks");
+        }
+
+        @Override
+        public boolean canStart(Holder<Structure> structure, ChunkPos chunk) {
+            throw new AssertionError("a shape without a period was asked about " + chunk);
+        }
+    }
 
     @Test
     void takesTheOriginWhenNothingStandsNearIt() {
@@ -67,6 +112,12 @@ class NetherComplexStartsTest {
                 || ChunkPositions.getX(chunk) >= WIDTH_CHUNKS / 2
                 || ChunkPositions.getZ(chunk) < -WIDTH_CHUNKS / 2
                 || ChunkPositions.getZ(chunk) >= WIDTH_CHUNKS / 2));
+    }
+
+    @Test
+    void aShapeWithoutAPeriodGetsNoStarts() {
+        assertEquals(List.of(),
+                NetherComplexStarts.starts(new NetherComplexesOn(WorldFolds.of(new CuboidShape(16, 16, 16)))));
     }
 
     private static int gapChunks(int from, int to) {
