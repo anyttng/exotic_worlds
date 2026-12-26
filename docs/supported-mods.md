@@ -70,7 +70,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | --- | --- | --- | --- | --- |
 | [AntiXray](https://modrinth.com/mod/anti-xray) | All | NeoForge, Fabric | No patch needed | |
 | [Polymer](https://modrinth.com/mod/polymer)-based mods, such as Lootr Polymer Patch | All | Fabric | Supported | |
-| [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1 | NeoForge, Fabric | Supported | |
+| [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [Cobblemon](https://modrinth.com/mod/cobblemon) | 1.21.1 | NeoForge, Fabric | Supported | |
 | [Ars Nouveau](https://modrinth.com/mod/ars-nouveau) | 1.21.1 | NeoForge | Supported | |
 | Vista | 1.21.1 | NeoForge, Fabric | Supported | |
