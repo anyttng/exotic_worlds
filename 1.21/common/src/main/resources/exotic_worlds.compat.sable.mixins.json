@@ -15,6 +15,7 @@
     "PhysicsChunkTicketManagerMixin",
     "PlayerReachFrameMixin",
     "Pose3dcMixin",
+    "Rapier3DInvoker",
     "RapierConstraintHandleMixin",
     "RapierGenericConstraintHandleMixin",
     "RapierPhysicsPipelineMixin",

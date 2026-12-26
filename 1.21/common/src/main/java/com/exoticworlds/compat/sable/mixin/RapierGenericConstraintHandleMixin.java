@@ -3,31 +3,33 @@ package com.exoticworlds.compat.sable.mixin;
 import org.joml.Quaterniondc;
 import org.joml.Vector3dc;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.Unique;
 
-import com.exoticworlds.compat.sable.SableMotorGoal;
-import com.exoticworlds.compat.sable.SableMotorGoalHolder;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.exoticworlds.compat.sable.SableStaticAnchor;
+import com.exoticworlds.compat.sable.SableStaticJoint;
 
 @Mixin(targets = "dev.ryanhcode.sable.physics.impl.rapier.constraint.generic.RapierGenericConstraintHandle",
         remap = false)
 public class RapierGenericConstraintHandleMixin {
-    @Inject(method = "setFrame1", at = @At("HEAD"))
-    private void exotic_worlds$followStaticFrame(Vector3dc localPosition, Quaterniondc localOrientation,
-            CallbackInfo callback) {
-        SableMotorGoal goal = ((SableMotorGoalHolder) (Object) this).exotic_worlds$motorGoal();
-        if (goal != null) {
-            goal.staticFrame(localPosition, localOrientation);
-        }
+    @WrapMethod(method = "setFrame1")
+    private void exotic_worlds$seatFirstFrame(Vector3dc localPosition, Quaterniondc localOrientation,
+            Operation<Void> original) {
+        original.call(this.exotic_worlds$seated(true, localPosition, localOrientation), localOrientation);
+        ((SableStaticJoint) (Object) this).exotic_worlds$resendMotors();
     }
 
-    @Inject(method = "setFrame2", at = @At("HEAD"))
-    private void exotic_worlds$followBodyFrame(Vector3dc localPosition, Quaterniondc localOrientation,
-            CallbackInfo callback) {
-        SableMotorGoal goal = ((SableMotorGoalHolder) (Object) this).exotic_worlds$motorGoal();
-        if (goal != null) {
-            goal.bodyFrame(localPosition);
-        }
+    @WrapMethod(method = "setFrame2")
+    private void exotic_worlds$seatSecondFrame(Vector3dc localPosition, Quaterniondc localOrientation,
+            Operation<Void> original) {
+        original.call(this.exotic_worlds$seated(false, localPosition, localOrientation), localOrientation);
+        ((SableStaticJoint) (Object) this).exotic_worlds$resendMotors();
+    }
+
+    @Unique
+    private Vector3dc exotic_worlds$seated(boolean isFirst, Vector3dc position, Quaterniondc orientation) {
+        SableStaticAnchor anchor = ((SableStaticJoint) (Object) this).exotic_worlds$staticAnchor();
+        return anchor == null ? position : anchor.place(isFirst, position, orientation);
     }
 }
