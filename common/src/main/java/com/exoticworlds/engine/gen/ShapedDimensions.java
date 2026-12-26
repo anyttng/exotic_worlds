@@ -209,11 +209,6 @@ public final class ShapedDimensions {
         return stem == null ? null : GeneratorShapes.getCarriedShape(stem.generator());
     }
 
-    public static @Nullable FlatShape getShape(WorldDimensions dimensions, ResourceKey<LevelStem> key) {
-        CarriedShape carried = getCarriedShape(dimensions, key);
-        return carried != null && carried.getShape() instanceof FlatShape flat ? flat : null;
-    }
-
     private static @Nullable ChunkGenerator shapedGeneratorFor(ChunkGenerator generator, CarriedShape carried) {
         ChunkGenerator copy = copyOf(generator);
         return copy == null ? null : stampedGeneratorFor(copy, carried);

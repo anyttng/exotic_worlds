@@ -24,8 +24,8 @@ import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.api.v1.option.WorldOption;
-import com.exoticworlds.api.v1.option.WorldOptions;
+import com.exoticworlds.core.option.ShapeOption;
+import com.exoticworlds.core.option.ShapeOptionRegistry;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.packs.PackType;
@@ -113,14 +113,14 @@ class DatapackTemplatesJsonTest {
                 .getOrThrow(message -> new AssertionError(context + ": wrapping is refused: " + message));
         assertEquals(identification, shape.getIdentification(), context + ": identification");
 
-        WorldOptions.all().stream()
+        ShapeOptionRegistry.getAll().stream()
                 .filter(option -> !option.key().startsWith(TEST_OPTION_PREFIX))
                 .forEach(option -> assertOption(context, stated, option, statesOptions));
 
         return shape.bounds();
     }
 
-    private static <V> void assertOption(String context, JsonObject shape, WorldOption<V> option,
+    private static <V> void assertOption(String context, JsonObject shape, ShapeOption<V> option,
             boolean isStated) {
         JsonElement value = shape.get(option.key());
         if (!isStated) {

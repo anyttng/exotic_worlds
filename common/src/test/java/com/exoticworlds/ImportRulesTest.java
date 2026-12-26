@@ -25,7 +25,7 @@ class ImportRulesTest {
     private static final String API_GROUP = "api";
     private static final String BRIDGE_GROUP = "bridge";
     private static final Set<String> VERSIONED_ROOTS = Set.of(API_GROUP, BRIDGE_GROUP);
-    private static final Set<String> VERSIONS = Set.of("v1", "v2");
+    private static final Set<String> VERSIONS = Set.of("v2");
 
     private static final String COMPAT_GROUP = "compat";
     private static final String COMPAT_GATE_PACKAGE = "compat.gate";

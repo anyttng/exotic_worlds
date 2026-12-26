@@ -1,8 +1,8 @@
 # Exotic Worlds from Another Mod
 
-Exotic Worlds exposes two packages to other mods, `com.exoticworlds.api.v2` and the older `com.exoticworlds.api.v1`. Write new code against `api.v2`. [What still works in `api.v1`](modding/v1.md) lists what the older package still does.
+Exotic Worlds exposes one package to other mods, `com.exoticworlds.api.v2`.
 
-Everything outside those packages is internal. It moves between releases without notice, and mixins into it are unsupported.
+Everything outside that package is internal. It moves between releases without notice, and mixins into it are unsupported.
 
 ## Depending on it
 
@@ -35,8 +35,6 @@ if (geometry.isEmpty()) {
 ```
 
 The view is immutable and cheap, so hold it for as long as the level lives.
-
-`ExoticWorldsApi.travelOf(player, axis)` answers how far a player has traveled toward the next lap of the dimension they are in, in blocks, signed with the direction of travel. Pacing back and forth cancels out, crossing the seam does not count as a world width, and one whole width comes off each time a lap closes. It lives in `api.v1` alone.
 
 ## Client side
 
@@ -77,20 +75,9 @@ if (folded != pos) {
 
 `shortestDelta` is the one exception. Its result is neither of its arguments, so it can only answer by value.
 
-## Reading through `api.v2`
-
-`WorldGeometry` in `com.exoticworlds.api.v2.geometry` is the v2 form of `ToroidalShape`. `WorldGeometries.of(level)` answers it on the server, `ClientGeometries.of(clientLevel)` and `ClientGeometries.of(dimension)` on the client, and each is empty where `shapeOf` is empty.
-
-Every whole-position member keeps its name and its arguments, and the `==` guarantee holds for it. `SeamShift`, `Oriented` and `Orientation` have types of their own in the same package, so import them from `api.v2.geometry` wherever a result is stored.
-
-The per-axis members and `decomposesPerAxis()` are gone. Read a bound or a width from `spans()`, which answers the dimension's `LoopSpans` in chunks, and fold the whole position where v1 code called `foldBlock`, `foldChunk`, `foldCoord` or `nearestCoord`.
-
-`Orientation` has no `flipsX()` or `flipsZ()`. Carry a vector through `applyToDelta(delta)`, and ask `isIdentity()` or `preservesHandedness()` where the code branched on a flip.
-
 ## The rest of the API
 
 - [Adding a feature to a shape](modding/features.md), for generation rules and the options the player sets.
 - [Declaring a world shape](modding/shapes.md), for a shape of your own and its parameters.
-- [Making your own mechanism cross the seam](modding/crossing.md), for packets, particles, stored positions, rigid groups and client anchors.
+- [Making your own mechanism cross the seam](modding/crossing.md), for packets, particles, stored positions, and rigid groups.
 - [Generating terrain outside the chunk map](modding/generation.md), for a mod that computes terrain itself.
-- [What still works in `api.v1`](modding/v1.md), for the older package.

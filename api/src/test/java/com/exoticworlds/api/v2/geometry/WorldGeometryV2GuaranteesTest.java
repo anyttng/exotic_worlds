@@ -1,10 +1,9 @@
-package com.exoticworlds.api.v1;
+package com.exoticworlds.api.v2.geometry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -15,10 +14,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v1.ToroidalShape.Orientation;
-import com.exoticworlds.api.v1.ToroidalShape.Oriented;
+import com.exoticworlds.bridge.v2.geometry.GeometryBridge;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -31,7 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-class ToroidalShapeContractTest {
+class WorldGeometryV2GuaranteesTest {
     private static final int UNIT = 16;
     private static final int MIN_CHUNK = -8;
     private static final int MAX_CHUNK = 8;
@@ -45,164 +42,69 @@ class ToroidalShapeContractTest {
     private static final WorldLoopBounds BOTH = new WorldLoopBounds(LOOPED, LOOPED);
     private static final WorldLoopBounds X_ONLY = new WorldLoopBounds(LOOPED, AxisBounds.Unbounded.INSTANCE);
 
-    private static ToroidalShape torus() {
-        return TestShapes.of(WorldFolds.of(ShapeFixtures.torus(BOTH)));
+    private static WorldGeometryV2 torus() {
+        return GeometryBridge.of(WorldFolds.of(ShapeFixtures.torus(BOTH)));
     }
 
-    private static ToroidalShape cylinder() {
-        return TestShapes.of(WorldFolds.of(ShapeFixtures.cylinder(X_ONLY)));
+    private static WorldGeometryV2 cylinder() {
+        return GeometryBridge.of(WorldFolds.of(ShapeFixtures.cylinder(X_ONLY)));
     }
 
-    private static ToroidalShape mobius() {
-        return TestShapes.of(
+    private static WorldGeometryV2 mobius() {
+        return GeometryBridge.of(
                 new DeckGroupFold(ShapeFixtures.mirrored(X_ONLY, Direction.Axis.Z, 0), ShapeOptions.DEFAULT));
     }
 
-    private static ToroidalShape klein() {
-        return TestShapes.of(
+    private static WorldGeometryV2 klein() {
+        return GeometryBridge.of(
                 new DeckGroupFold(ShapeFixtures.mirrored(BOTH, Direction.Axis.Z, 3), ShapeOptions.DEFAULT));
     }
 
-    private static ToroidalShape latticeTorus() {
-        return TestShapes.of(
+    private static WorldGeometryV2 latticeTorus() {
+        return GeometryBridge.of(
                 new DeckGroupFold(FlatShape.latticeTorus(BOTH, LATTICE_SKEW_CHUNKS), ShapeOptions.DEFAULT));
     }
 
-    private static ToroidalShape cuboid() {
-        return TestShapes.of(WorldFolds.of(new CuboidShape(16, 16, 16)));
+    private static void assertFlipsZ(OrientationV2 orientation, String message) {
+        assertEquals(new Vec3(1.0, 2.0, -3.0), orientation.applyToDelta(new Vec3(1.0, 2.0, 3.0)), message);
     }
 
     @Nested
-    class TheTorusIsUnchanged {
-        @Test
-        void itDecomposesPerAxisAndKeepsLocalIndices() {
-            ToroidalShape shape = torus();
-            assertTrue(shape.decomposesPerAxis(), "the torus stopped decomposing per axis");
-            assertTrue(shape.preservesLocalIndices(), "the torus stopped preserving local indices");
-            assertTrue(shape.loops(Direction.Axis.X), "the torus stopped looping x");
-            assertFalse(shape.loops(Direction.Axis.Y), "y loops");
-            assertEquals(MIN_CHUNK, shape.minChunk(Direction.Axis.X), "the first chunk moved");
-            assertEquals(WIDTH, shape.widthBlocks(Direction.Axis.Z), "the world width moved");
-        }
-
+    class AnUnmirroredShape {
         @Test
         void everyFoldStillReportsTheIdentity() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             Random random = new Random(0x7150L);
             for (int sample = 0; sample < 200; sample++) {
                 int x = LOWER - 3 * WIDTH + random.nextInt(6 * WIDTH);
                 int z = LOWER - 3 * WIDTH + random.nextInt(6 * WIDTH);
-                Oriented<BlockPos> folded = shape.foldOriented(new BlockPos(x, 64, z));
+                OrientedV2<BlockPos> folded = shape.foldOriented(new BlockPos(x, 64, z));
                 assertTrue(folded.isIdentity(), "an unmirrored fold reported a flip");
                 assertEquals(shape.fold(new BlockPos(x, 64, z)), folded.value(),
                         "the oriented fold disagrees with the plain one");
             }
         }
 
-        @Test
-        void theSpansReadTheBounds() {
-            ToroidalShape shape = torus();
-            for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
-                assertTheSpansOf(shape, axis);
-            }
-        }
-    }
-
-    private static void assertTheSpansOf(ToroidalShape shape, Direction.Axis axis) {
-        assertTrue(shape.loops(axis), "the axis stopped looping");
-        assertEquals(MIN_CHUNK, shape.minChunk(axis), "the first chunk moved");
-        assertEquals(MAX_CHUNK, shape.maxChunk(axis), "the last chunk moved");
-        assertEquals(MAX_CHUNK - MIN_CHUNK, shape.widthChunks(axis), "the width in chunks moved");
-        assertEquals(LOWER, shape.minBlock(axis), "the first block moved");
-        assertEquals(UPPER, shape.maxBlock(axis), "the last block moved");
-        assertEquals(WIDTH, shape.widthBlocks(axis), "the width in blocks moved");
-    }
-
-    @Nested
-    class TheCylinderIsUnchanged {
-        @Test
-        void onlyTheLoopedAxisHasSpans() {
-            ToroidalShape shape = cylinder();
-            assertTrue(shape.decomposesPerAxis(), "the cylinder stopped decomposing per axis");
-            assertTheSpansOf(shape, Direction.Axis.X);
-            assertFalse(shape.loops(Direction.Axis.Z), "the open axis loops");
-            assertThrows(IllegalArgumentException.class, () -> shape.minChunk(Direction.Axis.Z),
-                    "the open axis reported an extent");
-        }
-    }
-
-    @Nested
-    class ACuboidHasNoPeriod {
-        @Test
-        void theSpansRefuse() {
-            ToroidalShape shape = cuboid();
-            Direction.Axis axis = Direction.Axis.X;
-            assertFalse(shape.decomposesPerAxis(), "a cuboid claims to decompose per axis");
-            assertFalse(shape.loops(Direction.Axis.Y), "y loops on a cuboid");
-            assertThrows(IllegalStateException.class, () -> shape.loops(axis));
-            assertThrows(IllegalStateException.class, () -> shape.minChunk(axis));
-            assertThrows(IllegalStateException.class, () -> shape.maxChunk(axis));
-            assertThrows(IllegalStateException.class, () -> shape.widthChunks(axis));
-            assertThrows(IllegalStateException.class, () -> shape.minBlock(axis));
-            assertThrows(IllegalStateException.class, () -> shape.maxBlock(axis));
-            assertThrows(IllegalStateException.class, () -> shape.widthBlocks(axis));
-        }
-    }
-
-    @Nested
-    @SuppressWarnings("deprecation")
-    class TheBrokenPerAxisFolds {
-        @Test
-        void theyHandTheCoordinateBackOnEveryShape() {
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus(), klein(), cuboid())) {
-                for (Direction.Axis axis : Direction.Axis.values()) {
-                    assertEquals(900.5, shape.foldCoord(axis, 900.5), "the coordinate fold moved something");
-                    assertEquals(900, shape.foldBlock(axis, 900), "the block fold moved something");
-                    assertEquals(90, shape.foldChunk(axis, 90), "the chunk fold moved something");
-                    assertEquals(900.5, shape.nearestCoord(axis, 0.0, 900.5), "the nearest copy moved something");
-                }
-            }
-        }
     }
 
     @Nested
     class ACoupledShape {
         @Test
-        void theSkewedLatticeAndTheBottleDoNotDecompose() {
-            for (ToroidalShape shape : new ToroidalShape[] {latticeTorus(), klein(), mobius()}) {
-                assertFalse(shape.decomposesPerAxis(), "a coupled shape claims to decompose per axis");
-            }
-        }
-
-        @Test
         void theWholePositionFoldsStillAnswerThere() {
-            for (ToroidalShape shape : new ToroidalShape[] {latticeTorus(), klein(), mobius()}) {
+            for (WorldGeometryV2 shape : new WorldGeometryV2[] {latticeTorus(), klein(), mobius()}) {
                 BlockPos folded = shape.fold(new BlockPos(LOWER + 3 * WIDTH, 64, LOWER + 5));
                 assertTrue(folded.getX() >= LOWER && folded.getX() < LOWER + WIDTH,
                         "the whole-position fold left the world on x");
             }
         }
 
-        @Test
-        void yDoesNotLoopThereEither() {
-            assertFalse(klein().loops(Direction.Axis.Y), "y loops on a bottle");
-        }
-
-        @Test
-        void theExtentsStillAnswerBecauseTheDomainIsStillARectangle() {
-            ToroidalShape shape = latticeTorus();
-            assertEquals(MIN_CHUNK, shape.minChunk(Direction.Axis.X), "a coupled shape lost its x extent");
-            assertEquals(WIDTH, shape.widthBlocks(Direction.Axis.Z), "a coupled shape lost its z width");
-            assertThrows(IllegalArgumentException.class, () -> shape.minChunk(Direction.Axis.Y),
-                    "y reported an extent");
-        }
     }
 
     @Nested
     class SeatingABox {
         @Test
         void aBoxAWorldAwayComesBackBesideTheReference() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             AABB seated = shape.nearestCopy(new Vec3(LOWER + WIDTH - 7.5, 64.0, 0.5),
                     new AABB(LOWER + 6.0, 60.0, -1.0, LOWER + 10.0, 62.0, 1.0));
 
@@ -212,7 +114,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aBoxSeatedBesideAReferencePastTheEdgeMovesByExactlyOneLap() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             AABB box = new AABB(-38.850555167338115, 60.0, -1.0, -38.645934821519134, 62.0, 1.0);
             AABB seated = shape.nearestCopy(new Vec3(-343.9936046295191, 64.0, 0.5), box);
 
@@ -223,7 +125,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aBoxAlreadyNearestIsHandedBack() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             AABB box = new AABB(LOWER + 6.0, 60.0, -1.0, LOWER + 10.0, 62.0, 1.0);
 
             assertSame(box, shape.nearestCopy(new Vec3(LOWER + 8.0, 64.0, 0.5), box),
@@ -232,7 +134,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aBoxStraddlingTheSeamStaysWhole() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             AABB box = new AABB(LOWER + WIDTH - 2.0, 60.0, -1.0, LOWER + WIDTH + 2.0, 62.0, 1.0);
             AABB seated = shape.nearestCopy(new Vec3(LOWER + WIDTH - 4.0, 64.0, 0.5), box);
 
@@ -241,12 +143,12 @@ class ToroidalShapeContractTest {
 
         @Test
         void aBoxCarriedAcrossAMirroredSeamKeepsItsSizeAndReportsTheFlip() {
-            ToroidalShape shape = mobius();
+            WorldGeometryV2 shape = mobius();
             Vec3 ref = new Vec3(LOWER + WIDTH - 1.5, 64.0, 100.5);
             AABB box = new AABB(LOWER + 0.5, 60.0, -102.5, LOWER + 2.5, 62.0, -98.5);
-            Oriented<AABB> seated = shape.nearestCopyOriented(ref, box);
+            OrientedV2<AABB> seated = shape.nearestCopyOriented(ref, box);
 
-            assertTrue(seated.orientation().flipsZ(), "the flipped copy did not report its flip");
+            assertFlipsZ(seated.orientation(), "the flipped copy did not report its flip");
             assertEquals(shape.nearestCopy(ref, box), seated.value(),
                     "the oriented seating disagrees with the plain one");
             assertEquals(box.getXsize(), seated.value().getXsize(), "the box changed width across the seam");
@@ -259,7 +161,7 @@ class ToroidalShapeContractTest {
     class ShiftingARigidGroup {
         @Test
         void oneShiftHoldsTogetherAGroupThatSeatingApartWouldTear() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             Vec3 ref = new Vec3(LOWER + WIDTH - 7.5, 64.0, 0.5);
             Vec3 anchor = new Vec3(-6.0, 64.0, 0.5);
             Vec3 member = new Vec3(-10.0, 64.0, 0.5);
@@ -268,7 +170,7 @@ class ToroidalShapeContractTest {
             assertNotEquals(apart, shape.nearestCopy(ref, anchor).x - shape.nearestCopy(ref, member).x,
                     "the pair no longer straddles half a world width, so it proves nothing");
 
-            SeamShift shift = shape.shiftToNearestCopy(ref, anchor);
+            SeamShiftV2 shift = shape.shiftToNearestCopy(ref, anchor);
             assertEquals(apart, shift.apply(anchor).x - shift.apply(member).x, "one shift tore the group");
             assertEquals(shape.nearestCopy(ref, anchor), shift.apply(anchor),
                     "the shift lands the anchor somewhere else than seating it does");
@@ -276,22 +178,22 @@ class ToroidalShapeContractTest {
 
         @Test
         void aGroupAlreadyInTheRightCopyGetsTheIdentity() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             Vec3 member = new Vec3(6.0, 64.0, 0.5);
-            SeamShift shift = shape.shiftToNearestCopy(new Vec3(0.0, 64.0, 0.5), new Vec3(2.0, 64.0, 0.5));
+            SeamShiftV2 shift = shape.shiftToNearestCopy(new Vec3(0.0, 64.0, 0.5), new Vec3(2.0, 64.0, 0.5));
 
             assertTrue(shift.isIdentity(), "a group already in the right copy was moved");
-            assertTrue(shift.orientation().isIdentity(), "an identity shift reported a turn");
+            assertTrue(shift.getOrientation().isIdentity(), "an identity shift reported a turn");
             assertSame(member, shift.apply(member), "an identity shift rebuilt its argument");
         }
 
         @Test
         void theBlockGridFormAgreesWithSeatingTheAnchor() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             BlockPos ref = new BlockPos(LOWER + WIDTH - 8, 64, 0);
             BlockPos anchor = new BlockPos(-6, 64, 0);
             BlockPos member = new BlockPos(-10, 64, 0);
-            SeamShift shift = shape.shiftToNearestCopy(ref, anchor);
+            SeamShiftV2 shift = shape.shiftToNearestCopy(ref, anchor);
 
             assertEquals(shape.nearestCopy(ref, anchor), shift.apply(anchor),
                     "the shift lands the anchor somewhere else than seating it does");
@@ -301,12 +203,12 @@ class ToroidalShapeContractTest {
 
         @Test
         void aShiftAcrossAMirroredSeamCarriesItsTurnAndKeepsABoxRigid() {
-            ToroidalShape shape = mobius();
+            WorldGeometryV2 shape = mobius();
             Vec3 ref = new Vec3(LOWER + WIDTH - 1.5, 64.0, 100.5);
             Vec3 anchor = new Vec3(LOWER + 1.5, 64.0, -100.5);
-            SeamShift shift = shape.shiftToNearestCopy(ref, anchor);
+            SeamShiftV2 shift = shape.shiftToNearestCopy(ref, anchor);
 
-            assertTrue(shift.orientation().flipsZ(), "the shift across a mirrored seam reported no turn");
+            assertFlipsZ(shift.getOrientation(), "the shift across a mirrored seam reported no turn");
             assertEquals(shape.nearestCopy(ref, anchor), shift.apply(anchor),
                     "the shift lands the anchor somewhere else than seating it does");
 
@@ -321,24 +223,23 @@ class ToroidalShapeContractTest {
     class Mirroring {
         @Test
         void aLapAcrossAMirroredSeamIsReported() {
-            ToroidalShape shape = mobius();
+            WorldGeometryV2 shape = mobius();
             int inside = LOWER + WIDTH / 2;
-            Oriented<BlockPos> oneLap = shape.foldOriented(new BlockPos(inside + WIDTH, 64, inside));
+            OrientedV2<BlockPos> oneLap = shape.foldOriented(new BlockPos(inside + WIDTH, 64, inside));
             assertFalse(oneLap.isIdentity(), "one lap across a mirrored seam reported no flip");
-            assertTrue(oneLap.orientation().flipsZ(), "the flip is not on z");
-            assertFalse(oneLap.orientation().flipsX(), "the glide axis was flipped");
-            assertFalse(oneLap.orientation().preservesHandedness(), "a single mirror kept handedness");
+            assertFlipsZ(oneLap.orientation(), "the flip is not on z");
+            assertFalse(oneLap.orientation().isHandednessPreserved(), "a single mirror kept handedness");
 
-            Oriented<BlockPos> twoLaps = shape.foldOriented(new BlockPos(inside + 2 * WIDTH, 64, inside));
+            OrientedV2<BlockPos> twoLaps = shape.foldOriented(new BlockPos(inside + 2 * WIDTH, 64, inside));
             assertTrue(twoLaps.isIdentity(), "two laps did not come back upright");
         }
 
         @Test
         void theNearestCopyAcrossAMirroredSeamCarriesItsOrientation() {
-            ToroidalShape shape = mobius();
-            Oriented<Vec3> nearest = shape.nearestCopyOriented(
+            WorldGeometryV2 shape = mobius();
+            OrientedV2<Vec3> nearest = shape.nearestCopyOriented(
                     new Vec3(LOWER + WIDTH - 1.5, 64.0, 100.5), new Vec3(LOWER + 1.5, 64.0, -100.5));
-            assertTrue(nearest.orientation().flipsZ(), "the flipped copy did not report its flip");
+            assertFlipsZ(nearest.orientation(), "the flipped copy did not report its flip");
             assertEquals(shape.nearestCopy(new Vec3(LOWER + WIDTH - 1.5, 64.0, 100.5),
                             new Vec3(LOWER + 1.5, 64.0, -100.5)),
                     nearest.value(), "the oriented nearest copy disagrees with the plain one");
@@ -346,22 +247,23 @@ class ToroidalShapeContractTest {
 
         @Test
         void aDeltaCarriedAcrossTheSeamIsTurnedWithIt() {
-            Orientation flipped = new Orientation(false, true);
-            assertEquals(new Vec3(1.0, 2.0, -3.0), flipped.applyToDelta(new Vec3(1.0, 2.0, 3.0)),
-                    "a mirrored delta was not turned");
-
+            WorldGeometryV2 shape = mobius();
             Vec3 delta = new Vec3(1.0, 2.0, 3.0);
-            assertSame(delta, Orientation.IDENTITY.applyToDelta(delta), "an upright delta was rebuilt");
-            assertTrue(Orientation.IDENTITY.isIdentity(), "the identity orientation is not identity");
-            assertTrue(new Orientation(true, true).preservesHandedness(), "a half turn reverses handedness");
+            int inside = LOWER + WIDTH / 2;
+            OrientationV2 flipped = shape.foldOriented(new BlockPos(inside + WIDTH, 64, inside)).orientation();
+            OrientationV2 upright = shape.foldOriented(new BlockPos(inside, 64, inside)).orientation();
+
+            assertEquals(new Vec3(1.0, 2.0, -3.0), flipped.applyToDelta(delta), "a mirrored delta was not turned");
+            assertSame(delta, upright.applyToDelta(delta), "an upright delta was rebuilt");
+            assertTrue(upright.isIdentity(), "the identity orientation is not identity");
         }
 
         @Test
         void onlyAMirroredShapeLosesItsLocalIndices() {
-            assertTrue(torus().preservesLocalIndices(), "the torus lost its local indices");
-            assertTrue(latticeTorus().preservesLocalIndices(), "a skew lost the local indices");
-            assertFalse(mobius().preservesLocalIndices(), "a band kept its local indices");
-            assertFalse(klein().preservesLocalIndices(), "a bottle kept its local indices");
+            assertTrue(torus().areLocalIndicesPreserved(), "the torus lost its local indices");
+            assertTrue(latticeTorus().areLocalIndicesPreserved(), "a skew lost the local indices");
+            assertFalse(mobius().areLocalIndicesPreserved(), "a band kept its local indices");
+            assertFalse(klein().areLocalIndicesPreserved(), "a bottle kept its local indices");
         }
     }
 
@@ -373,12 +275,12 @@ class ToroidalShapeContractTest {
         @Test
         void aSquaredDistanceIsTheShortestDeltaSquared() {
             Random random = new Random(0x1447L);
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
                 for (int sample = 0; sample < 200; sample++) {
                     Vec3 from = randomPosition(random);
                     Vec3 to = randomPosition(random);
                     double expected = shape.shortestDelta(from, to).lengthSqr();
-                    assertEquals(expected, shape.sqrDistance(from, to), 1.0e-9 * Math.max(1.0, expected),
+                    assertEquals(expected, shape.sqrDistanceBlocks(from, to), 1.0e-9 * Math.max(1.0, expected),
                             "the squared distance from " + from + " to " + to);
                 }
             }
@@ -387,11 +289,11 @@ class ToroidalShapeContractTest {
         @Test
         void boxesOverlapAcrossTheSeamAndLapsOutButNotWhereTheyOnlyTouch() {
             AABB acrossTheSeam = new AABB(LOWER - 4, 0, 0, LOWER + 4, 8, 8);
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
-                assertTrue(shape.boxesOverlap(NEAR_THE_X_EDGE, acrossTheSeam), "a box across the seam");
-                assertTrue(shape.boxesOverlap(NEAR_THE_X_EDGE, acrossTheSeam.move(5 * WIDTH, 0, 0)), "laps out");
-                assertFalse(shape.boxesOverlap(NEAR_THE_X_EDGE, acrossTheSeam.move(0, 100, 0)), "apart on y");
-                assertFalse(shape.boxesOverlap(NEAR_THE_X_EDGE.setMaxX(UPPER), new AABB(LOWER, 0, 0, LOWER + 4, 8, 8)),
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
+                assertTrue(shape.areBoxesOverlapping(NEAR_THE_X_EDGE, acrossTheSeam), "a box across the seam");
+                assertTrue(shape.areBoxesOverlapping(NEAR_THE_X_EDGE, acrossTheSeam.move(5 * WIDTH, 0, 0)), "laps out");
+                assertFalse(shape.areBoxesOverlapping(NEAR_THE_X_EDGE, acrossTheSeam.move(0, 100, 0)), "apart on y");
+                assertFalse(shape.areBoxesOverlapping(NEAR_THE_X_EDGE.setMaxX(UPPER), new AABB(LOWER, 0, 0, LOWER + 4, 8, 8)),
                         "faces touching across the seam");
             }
         }
@@ -400,14 +302,14 @@ class ToroidalShapeContractTest {
         void theSkewedSeamMovesTheOverlapTheSkewOver() {
             AABB nearTheZEdge = new AABB(0, 0, UPPER - 8, 8, 8, UPPER - 1);
             AABB acrossTheZSeam = new AABB(0, 0, LOWER - 4, 8, 8, LOWER + 4);
-            assertTrue(latticeTorus().boxesOverlap(nearTheZEdge, acrossTheZSeam.move(-SKEW, 0, 0)), "the skew over");
-            assertFalse(latticeTorus().boxesOverlap(nearTheZEdge, acrossTheZSeam), "straight across");
+            assertTrue(latticeTorus().areBoxesOverlapping(nearTheZEdge, acrossTheZSeam.move(-SKEW, 0, 0)), "the skew over");
+            assertFalse(latticeTorus().areBoxesOverlapping(nearTheZEdge, acrossTheZSeam), "straight across");
         }
 
         @Test
         void aBoxInsideTheWorldIsItsOwnOnePiece() {
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
-                List<Oriented<AABB>> pieces = shape.split(NEAR_THE_X_EDGE);
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
+                List<OrientedV2<AABB>> pieces = shape.split(NEAR_THE_X_EDGE);
                 assertEquals(1, pieces.size(), "a box inside the world was cut");
                 assertSame(NEAR_THE_X_EDGE, pieces.getFirst().value(), "a box inside the world was rebuilt");
             }
@@ -416,19 +318,19 @@ class ToroidalShapeContractTest {
         @Test
         void thePiecesLieInsideTheWorldAndCoverTheBoxOnce() {
             AABB widerThanTheWorld = new AABB(LOWER - 10, 0, 0, UPPER + 10, 8, 8);
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
                 assertPieces(shape, ACROSS_THE_CORNER, area(ACROSS_THE_CORNER));
                 assertPieces(shape, widerThanTheWorld, WIDTH * 8.0);
             }
         }
 
-        private static void assertPieces(ToroidalShape shape, AABB box, double expectedArea) {
+        private static void assertPieces(WorldGeometryV2 shape, AABB box, double expectedArea) {
             double total = 0.0;
-            for (Oriented<AABB> piece : shape.split(box)) {
+            for (OrientedV2<AABB> piece : shape.split(box)) {
                 AABB value = piece.value();
                 assertTrue(piece.isIdentity(), "an unmirrored piece reported a flip");
                 assertTrue(value.minX >= LOWER && value.maxX <= UPPER, "a piece past the x bounds: " + value);
-                assertTrue(!shape.loops(Direction.Axis.Z) || (value.minZ >= LOWER && value.maxZ <= UPPER),
+                assertTrue(!shape.getSpans().isLooped(Direction.Axis.Z) || (value.minZ >= LOWER && value.maxZ <= UPPER),
                         "a piece past the z bounds: " + value);
                 assertEquals(box.minY, value.minY, "a piece moved on y");
                 total += area(value);
@@ -471,8 +373,8 @@ class ToroidalShapeContractTest {
 
         @Test
         void aRectangleInsideTheWorldMeetsTheWorldAlone() {
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
-                List<SeamShift> copies = shape.copiesMeeting(INSIDE);
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
+                List<SeamShiftV2> copies = shape.copiesMeeting(INSIDE);
                 assertEquals(1, copies.size(), "a rectangle inside the world met " + copies.size() + " copies");
                 assertTrue(copies.getFirst().isIdentity(), "the one copy met is not the world itself");
             }
@@ -480,7 +382,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aSkewedCopyOneRowUpSitsTheSkewOver() {
-            List<SeamShift> copies = latticeTorus().copiesMeeting(ACROSS_THE_Z_SEAM);
+            List<SeamShiftV2> copies = latticeTorus().copiesMeeting(ACROSS_THE_Z_SEAM);
             assertEquals(List.of(BlockPos.ZERO, new BlockPos(SKEW, 0, WIDTH)), offsetsOf(copies),
                     "the copy across the z seam is not the skew over");
         }
@@ -488,7 +390,7 @@ class ToroidalShapeContractTest {
         @Test
         void anEmptyRectangleMeetsNothing() {
             AABB flat = new AABB(LOWER + 10, 0, LOWER + 10, LOWER + 10, 0, LOWER + 20);
-            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus())) {
+            for (WorldGeometryV2 shape : List.of(torus(), cylinder(), latticeTorus())) {
                 assertTrue(shape.copiesMeeting(flat).isEmpty(), "an empty rectangle met a copy");
                 assertTrue(shape.copiesInside(flat, new Vec3(LOWER + 10, Y, LOWER + 15)).isEmpty(),
                         "a position was found inside an empty rectangle");
@@ -497,7 +399,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aPositionOnTheMinEdgeIsInsideAndOneOnTheMaxEdgeIsNot() {
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             AABB inland = new AABB(LOWER, 0, LOWER, 10, 0, UPPER);
             Vec3 onMin = new Vec3(LOWER, Y, 0.5);
             assertEquals(List.of(onMin), valuesOf(shape.copiesInside(inland, onMin)), "a position on the min edge");
@@ -514,7 +416,7 @@ class ToroidalShapeContractTest {
 
         @Test
         void aCopyAcrossTheSkewedSeamLandsTheSkewOver() {
-            List<Oriented<Vec3>> copies = latticeTorus().copiesInside(
+            List<OrientedV2<Vec3>> copies = latticeTorus().copiesInside(
                     new AABB(-64, 0, UPPER - 8, 64, 0, UPPER + 8), new Vec3(0.5, Y, LOWER + 1.5));
             assertEquals(List.of(new Vec3(SKEW + 0.5, Y, UPPER + 1.5)), valuesOf(copies),
                     "the copy of a position past the z seam");
@@ -527,7 +429,7 @@ class ToroidalShapeContractTest {
             Vec3 lapOut = new Vec3(UPPER + 5.5, Y, LOWER + 15.5);
             BlockPos blockLapOut = new BlockPos(UPPER + 5, 64, LOWER + 15);
             AABB pastTheSeam = new AABB(UPPER, 0, LOWER, UPPER + 16, 0, UPPER);
-            ToroidalShape shape = torus();
+            WorldGeometryV2 shape = torus();
             assertSame(inside, shape.copiesInside(INSIDE, inside).getFirst().value(), "a position inside was rebuilt");
             assertSame(lapOut, shape.copiesInside(pastTheSeam, lapOut).getFirst().value(),
                     "a position a lap out was rebuilt where its copy is itself");
@@ -537,15 +439,15 @@ class ToroidalShapeContractTest {
 
         @Test
         void aCopyAcrossAMirroredSeamReportsTheFlip() {
-            List<Oriented<Vec3>> copies = mobius().copiesInside(
+            List<OrientedV2<Vec3>> copies = mobius().copiesInside(
                     new AABB(UPPER, 0, -32, UPPER + 16, 0, 32), new Vec3(LOWER + 5.5, Y, 10.5));
             assertEquals(List.of(new Vec3(UPPER + 5.5, Y, -10.5)), valuesOf(copies),
                     "the copy across the mirrored seam");
-            assertTrue(copies.getFirst().orientation().flipsZ(), "the mirrored copy did not report its flip");
+            assertFlipsZ(copies.getFirst().orientation(), "the mirrored copy did not report its flip");
         }
 
-        private static void assertOrbit(ToroidalShape shape, int skew, boolean zLoops, AABB box, String name) {
-            List<SeamShift> copies = shape.copiesMeeting(box);
+        private static void assertOrbit(WorldGeometryV2 shape, int skew, boolean zLoops, AABB box, String name) {
+            List<SeamShiftV2> copies = shape.copiesMeeting(box);
             List<BlockPos> offsets = offsetsOf(copies);
             assertEquals(expectedOffsets(skew, zLoops, box), new HashSet<>(offsets),
                     name + ": copiesMeeting(" + box + ") disagrees with the orbit");
@@ -573,12 +475,12 @@ class ToroidalShapeContractTest {
             return expected;
         }
 
-        private static List<BlockPos> offsetsOf(List<SeamShift> copies) {
+        private static List<BlockPos> offsetsOf(List<SeamShiftV2> copies) {
             return copies.stream().map(copy -> copy.apply(BlockPos.ZERO)).toList();
         }
 
-        private static <T> List<T> valuesOf(List<Oriented<T>> copies) {
-            return copies.stream().map(Oriented::value).toList();
+        private static <T> List<T> valuesOf(List<OrientedV2<T>> copies) {
+            return copies.stream().map(OrientedV2::value).toList();
         }
     }
 }

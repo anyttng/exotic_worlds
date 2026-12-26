@@ -19,9 +19,6 @@ import net.minecraft.network.protocol.game.ServerGamePacketListener;
  * load, and a later registration throws rather than being silently half-effective. A registered rewriter runs for every
  * payload or packet of that exact class, on a folding level and nowhere else.</p>
  *
- * <p>These registrations share one table with {@link com.exoticworlds.api.v1.net.PacketRewriters}, so a class
- * registered through both throws on the second registration.</p>
- *
  * <p>A rewriter is handed a {@link SeamContextV2} for the connection the packet is on, and returns the value to send,
  * or the argument itself where nothing moved, which costs nothing.</p>
  */

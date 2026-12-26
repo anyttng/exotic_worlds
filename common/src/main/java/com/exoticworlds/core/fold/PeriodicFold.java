@@ -26,6 +26,7 @@ public interface PeriodicFold extends WorldFold {
     @Override
     WorldLoopBounds getBounds();
 
+    // mc/26.3: Map Frontiers reads a period through it, up to this line.
     @Override
     boolean isDecomposedPerAxis();
 

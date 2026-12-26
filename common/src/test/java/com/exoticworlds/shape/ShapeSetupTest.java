@@ -9,8 +9,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v1.option.WorldOptions;
-import com.exoticworlds.bridge.v1.option.OptionBridge;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -34,10 +32,9 @@ class ShapeSetupTest {
     }
 
     @Test
-    void theModsOwnOptionsAreKnownInsideAndShownToV1() {
+    void theModsOwnOptionsAreRegistered() {
         for (ShapeOption<?> key : OWN) {
             assertTrue(ShapeOptionRegistry.getAll().contains(key), key.key());
-            assertTrue(WorldOptions.all().contains(OptionBridge.twin(key)), key.key());
         }
     }
 

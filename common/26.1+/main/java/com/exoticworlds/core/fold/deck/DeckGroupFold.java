@@ -70,6 +70,7 @@ public final class DeckGroupFold implements PeriodicFold {
         return this.isWrapped;
     }
 
+    // mc/26.3: Map Frontiers reads a period through it, up to this line.
     @Override
     public boolean isDecomposedPerAxis() {
         return this.shape.isDecomposedPerAxis();

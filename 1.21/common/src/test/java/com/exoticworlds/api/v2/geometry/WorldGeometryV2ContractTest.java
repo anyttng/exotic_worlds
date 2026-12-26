@@ -9,8 +9,10 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v1.ToroidalShape;
 import com.exoticworlds.bridge.v2.geometry.GeometryBridge;
+import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -51,10 +53,9 @@ class WorldGeometryV2ContractTest {
             new AABB(LOWER - WIDTH_BLOCKS / 2.0, 0, LOWER - WIDTH_BLOCKS / 2.0, UPPER + WIDTH_BLOCKS / 2.0, 8, UPPER + WIDTH_BLOCKS / 2.0);
     private static final List<AABB> BOXES = List.of(INSIDE, ACROSS_THE_CORNER, WIDER_THAN_THE_WORLD);
 
-    private record Twins(String name, ToroidalShape v1, WorldGeometryV2 v2, LoopSpansV2 spans) {
+    private record Twins(String name, WorldFold fold, WorldGeometryV2 geometry, LoopSpansV2 spans) {
         static Twins of(String name, WorldFold fold, LoopSpansV2 spans) {
-            return new Twins(name, com.exoticworlds.bridge.v1.geometry.GeometryBridge.of(fold),
-                    GeometryBridge.of(fold), spans);
+            return new Twins(name, fold, GeometryBridge.of(fold), spans);
         }
     }
 
@@ -70,17 +71,17 @@ class WorldGeometryV2ContractTest {
     @Test
     void theSpansAreTheOnesTheShapeWasDeclaredWith() {
         for (Twins twins : shapes()) {
-            assertEquals(twins.spans(), twins.v2().getSpans(), twins.name() + ": the spans");
+            assertEquals(twins.spans(), twins.geometry().getSpans(), twins.name() + ": the spans");
         }
     }
 
     @Test
-    void theWholePositionMembersAnswerWhatV1Answers() {
+    void theWholePositionMembersAnswerWhatTheFoldAnswers() {
         Random random = new Random(0x1667L);
         for (Twins twins : shapes()) {
-            ToroidalShape v1 = twins.v1();
-            WorldGeometryV2 v2 = twins.v2();
-            assertEquals(v1.preservesLocalIndices(), v2.areLocalIndicesPreserved(), twins.name() + ": local indices");
+            WorldFold fold = twins.fold();
+            WorldGeometryV2 geometry = twins.geometry();
+            assertEquals(fold.isPreservingLocalIndices(), geometry.areLocalIndicesPreserved(), twins.name() + ": local indices");
             for (int sample = 0; sample < SAMPLES; sample++) {
                 Vec3 ref = randomPosition(random);
                 Vec3 target = randomPosition(random);
@@ -89,26 +90,26 @@ class WorldGeometryV2ContractTest {
                 AABB box = new AABB(target, target.add(3.0, 2.0, 5.0));
                 String at = twins.name() + " at " + ref + " and " + target;
 
-                assertEquals(v1.fold(target), v2.fold(target), at);
-                assertEquals(v1.fold(targetBlock), v2.fold(targetBlock), at);
-                assertEquals(v1.fold(new ChunkPos(targetBlock)), v2.fold(new ChunkPos(targetBlock)), at);
-                assertEquals(v1.nearestCopy(ref, target), v2.nearestCopy(ref, target), at);
-                assertEquals(v1.nearestCopy(refBlock, targetBlock), v2.nearestCopy(refBlock, targetBlock), at);
-                assertEquals(v1.nearestCopy(ref, box), v2.nearestCopy(ref, box), at);
-                assertEquals(v1.shortestDelta(ref, target), v2.shortestDelta(ref, target), at);
-                assertEquals(v1.sqrDistance(ref, target), v2.sqrDistanceBlocks(ref, target), at);
-                assertEquals(v1.boxesOverlap(box, ACROSS_THE_CORNER),
-                        v2.areBoxesOverlapping(box, ACROSS_THE_CORNER), at);
+                assertEquals(fold.fold(target), geometry.fold(target), at);
+                assertEquals(fold.fold(targetBlock), geometry.fold(targetBlock), at);
+                assertEquals(fold.fold(new ChunkPos(targetBlock)), geometry.fold(new ChunkPos(targetBlock)), at);
+                assertEquals(fold.nearestCopy(ref, target), geometry.nearestCopy(ref, target), at);
+                assertEquals(fold.nearestCopy(refBlock, targetBlock), geometry.nearestCopy(refBlock, targetBlock), at);
+                assertEquals(fold.nearestCopyOriented(ref, box).value(), geometry.nearestCopy(ref, box), at);
+                assertEquals(fold.foldDelta(ref, target), geometry.shortestDelta(ref, target), at);
+                assertEquals(fold.sqrDistanceBlocks(ref.x, ref.y, ref.z, target.x, target.y, target.z), geometry.sqrDistanceBlocks(ref, target), at);
+                assertEquals(fold.areBoxesOverlapping(box, ACROSS_THE_CORNER),
+                        geometry.areBoxesOverlapping(box, ACROSS_THE_CORNER), at);
             }
         }
     }
 
     @Test
-    void theOrientedMembersAnswerWhatV1Answers() {
+    void theOrientedMembersAnswerWhatTheFoldAnswers() {
         Random random = new Random(0x0715L);
         for (Twins twins : shapes()) {
-            ToroidalShape v1 = twins.v1();
-            WorldGeometryV2 v2 = twins.v2();
+            WorldFold fold = twins.fold();
+            WorldGeometryV2 geometry = twins.geometry();
             for (int sample = 0; sample < SAMPLES; sample++) {
                 Vec3 ref = randomPosition(random);
                 Vec3 target = randomPosition(random);
@@ -117,44 +118,44 @@ class WorldGeometryV2ContractTest {
                 AABB box = new AABB(target, target.add(3.0, 2.0, 5.0));
                 String at = twins.name() + " at " + ref + " and " + target;
 
-                assertTwin(v1.foldOriented(target), v2.foldOriented(target), at);
-                assertTwin(v1.foldOriented(targetBlock), v2.foldOriented(targetBlock), at);
-                assertTwin(v1.foldOriented(new ChunkPos(targetBlock)), v2.foldOriented(new ChunkPos(targetBlock)), at);
-                assertTwin(v1.nearestCopyOriented(ref, target), v2.nearestCopyOriented(ref, target), at);
-                assertTwin(v1.nearestCopyOriented(refBlock, targetBlock),
-                        v2.nearestCopyOriented(refBlock, targetBlock), at);
-                assertTwin(v1.nearestCopyOriented(ref, box), v2.nearestCopyOriented(ref, box), at);
+                assertTwin(fold.foldOriented(target), geometry.foldOriented(target), at);
+                assertTwin(fold.foldOriented(targetBlock), geometry.foldOriented(targetBlock), at);
+                assertTwin(fold.foldOriented(new ChunkPos(targetBlock)), geometry.foldOriented(new ChunkPos(targetBlock)), at);
+                assertTwin(fold.nearestCopyOriented(ref, target), geometry.nearestCopyOriented(ref, target), at);
+                assertTwin(fold.nearestCopyOriented(refBlock, targetBlock),
+                        geometry.nearestCopyOriented(refBlock, targetBlock), at);
+                assertTwin(fold.nearestCopyOriented(ref, box), geometry.nearestCopyOriented(ref, box), at);
             }
 
             for (AABB box : BOXES) {
                 Vec3 pos = new Vec3(LOWER + 15.5, 64.0, LOWER + 15.5);
                 String at = twins.name() + " over " + box;
-                assertTwins(v1.split(box), v2.split(box), at);
-                assertTwins(v1.copiesInside(box, pos), v2.copiesInside(box, pos), at);
-                assertTwins(v1.copiesInside(box, BlockPos.containing(pos)),
-                        v2.copiesInside(box, BlockPos.containing(pos)), at);
+                assertTwins(fold.split(box), geometry.split(box), at);
+                assertTwins(RectangleCopies.inside(fold, box, pos, WorldFold.Folded::new), geometry.copiesInside(box, pos), at);
+                assertTwins(RectangleCopies.inside(fold, box, BlockPos.containing(pos), WorldFold.Folded::new),
+                        geometry.copiesInside(box, BlockPos.containing(pos)), at);
             }
         }
     }
 
     @Test
-    void theShiftsAnswerWhatV1Answers() {
+    void theShiftsAnswerWhatTheFoldAnswers() {
         Random random = new Random(0x5417L);
         for (Twins twins : shapes()) {
-            ToroidalShape v1 = twins.v1();
-            WorldGeometryV2 v2 = twins.v2();
+            WorldFold fold = twins.fold();
+            WorldGeometryV2 geometry = twins.geometry();
             for (int sample = 0; sample < SAMPLES; sample++) {
                 Vec3 ref = randomPosition(random);
                 Vec3 anchor = randomPosition(random);
                 String at = twins.name() + " at " + ref + " and " + anchor;
-                assertTwin(v1.shiftToNearestCopy(ref, anchor), v2.shiftToNearestCopy(ref, anchor), anchor, at);
-                assertTwin(v1.shiftToNearestCopy(BlockPos.containing(ref), BlockPos.containing(anchor)),
-                        v2.shiftToNearestCopy(BlockPos.containing(ref), BlockPos.containing(anchor)), anchor, at);
+                assertTwin(fold.nearestCopyTransformation(ref, anchor), geometry.shiftToNearestCopy(ref, anchor), anchor, at);
+                assertTwin(fold.nearestCopyTransformation(BlockPos.containing(ref), BlockPos.containing(anchor)),
+                        geometry.shiftToNearestCopy(BlockPos.containing(ref), BlockPos.containing(anchor)), anchor, at);
             }
 
             for (AABB box : BOXES) {
-                List<com.exoticworlds.api.v1.SeamShift> expected = v1.copiesMeeting(box);
-                List<SeamShiftV2> actual = v2.copiesMeeting(box);
+                List<DeckTransformation> expected = RectangleCopies.meeting(fold, box);
+                List<SeamShiftV2> actual = geometry.copiesMeeting(box);
                 String at = twins.name() + " over " + box;
                 assertEquals(expected.size(), actual.size(), at + ": the number of copies");
                 for (int index = 0; index < expected.size(); index++) {
@@ -169,7 +170,7 @@ class WorldGeometryV2ContractTest {
         Vec3 pos = new Vec3(LOWER + 15.5, 64.0, LOWER + 15.5);
         BlockPos block = BlockPos.containing(pos);
         for (Twins twins : shapes()) {
-            WorldGeometryV2 geometry = twins.v2();
+            WorldGeometryV2 geometry = twins.geometry();
             assertSame(pos, geometry.fold(pos), twins.name() + ": a position inside was rebuilt");
             assertSame(block, geometry.fold(block), twins.name() + ": a block inside was rebuilt");
             assertSame(pos, geometry.nearestCopy(pos, pos), twins.name() + ": a nearest position was rebuilt");
@@ -184,7 +185,7 @@ class WorldGeometryV2ContractTest {
         }
     }
 
-    private static <T> void assertTwins(List<ToroidalShape.Oriented<T>> expected, List<OrientedV2<T>> actual,
+    private static <T> void assertTwins(List<WorldFold.Folded<T>> expected, List<OrientedV2<T>> actual,
             String at) {
         assertEquals(expected.size(), actual.size(), at + ": the number of values");
         for (int index = 0; index < expected.size(); index++) {
@@ -192,27 +193,27 @@ class WorldGeometryV2ContractTest {
         }
     }
 
-    private static <T> void assertTwin(ToroidalShape.Oriented<T> expected, OrientedV2<T> actual, String at) {
+    private static <T> void assertTwin(WorldFold.Folded<T> expected, OrientedV2<T> actual, String at) {
         assertEquals(expected.value(), actual.value(), at);
-        assertEquals(expected.isIdentity(), actual.isIdentity(), at);
+        assertEquals(expected.orientation().isIdentity(), actual.isIdentity(), at);
         assertTwin(expected.orientation(), actual.orientation(), at);
     }
 
-    private static void assertTwin(com.exoticworlds.api.v1.SeamShift expected, SeamShiftV2 actual, Vec3 member,
+    private static void assertTwin(DeckTransformation expected, SeamShiftV2 actual, Vec3 member,
             String at) {
         BlockPos block = BlockPos.containing(member);
         AABB box = new AABB(member, member.add(3.0, 2.0, 5.0));
         assertEquals(expected.isIdentity(), actual.isIdentity(), at);
-        assertTwin(expected.orientation(), actual.getOrientation(), at);
+        assertTwin(expected.getOrientation(), actual.getOrientation(), at);
         assertEquals(expected.apply(member), actual.apply(member), at);
         assertEquals(expected.apply(block), actual.apply(block), at);
         assertEquals(expected.apply(new ChunkPos(block)), actual.apply(new ChunkPos(block)), at);
         assertEquals(expected.apply(box), actual.apply(box), at);
     }
 
-    private static void assertTwin(ToroidalShape.Orientation expected, OrientationV2 actual, String at) {
+    private static void assertTwin(FoldOrientation expected, OrientationV2 actual, String at) {
         assertEquals(expected.isIdentity(), actual.isIdentity(), at);
-        assertEquals(expected.preservesHandedness(), actual.isHandednessPreserved(), at);
+        assertEquals(expected.isHandednessPreserved(), actual.isHandednessPreserved(), at);
         assertEquals(expected.applyToDelta(CARRIED_DELTA), actual.applyToDelta(CARRIED_DELTA), at);
     }
 

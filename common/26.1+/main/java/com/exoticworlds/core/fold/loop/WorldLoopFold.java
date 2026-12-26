@@ -355,6 +355,7 @@ public final class WorldLoopFold implements PeriodicFold {
         return this.bounds;
     }
 
+    // mc/26.3: Map Frontiers reads a period through it, up to this line.
     @Override
     public boolean isDecomposedPerAxis() {
         return true;

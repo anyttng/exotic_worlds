@@ -13,9 +13,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v1.shape.LoopSpans;
-import com.exoticworlds.api.v1.shape.ShapeDimensions;
-import com.exoticworlds.bridge.v1.option.OptionBridge;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.FlatShape;
@@ -26,6 +23,7 @@ import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.engine.gen.ShapedDimensions;
+import com.exoticworlds.engine.gen.StampedShapes;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
@@ -82,9 +80,9 @@ class LayoutDimensionsTest {
     void theDefaultLayoutLeavesTheWorldAsItWas() {
         WorldDimensions created = LayoutDimensions.apply(vanillaDimensions(), WorldLayout.newWorld());
 
-        assertNull(ShapeDimensions.spansOf(created, LevelStem.OVERWORLD));
-        assertNull(ShapeDimensions.spansOf(created, LevelStem.NETHER));
-        assertNull(ShapeDimensions.spansOf(created, LevelStem.END));
+        assertNull(StampedShapes.getShape(created, LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(created, LevelStem.NETHER));
+        assertNull(StampedShapes.getShape(created, LevelStem.END));
         assertNull(LayoutDimensions.read(created));
     }
 
@@ -109,8 +107,8 @@ class LayoutDimensionsTest {
 
         WorldDimensions created = LayoutDimensions.apply(vanillaDimensions(), chosen);
 
-        assertEquals(LoopSpans.ofWidths(16, 24).withSkew(2), ShapeDimensions.spansOf(created, LevelStem.NETHER));
-        assertEquals(LoopSpans.ofWidths(240, 272), ShapeDimensions.spansOf(created, LevelStem.END));
+        assertEquals(ShapeFixtures.latticeTorus(16, 24, 2), StampedShapes.getShape(created, LevelStem.NETHER));
+        assertEquals(ShapeFixtures.torus(240, 272), StampedShapes.getShape(created, LevelStem.END));
         assertEquals(chosen, LayoutDimensions.read(created));
     }
 
@@ -124,8 +122,8 @@ class LayoutDimensionsTest {
 
         WorldDimensions created = LayoutDimensions.apply(vanillaDimensions(), chosen);
 
-        assertEquals(LoopSpans.ofWidth(Direction.Axis.Z, 16), ShapeDimensions.spansOf(created, LevelStem.NETHER));
-        assertEquals(LoopSpans.ofWidth(Direction.Axis.Z, 304), ShapeDimensions.spansOf(created, LevelStem.END));
+        assertEquals(ShapeFixtures.cylinder(Direction.Axis.Z, 16), StampedShapes.getShape(created, LevelStem.NETHER));
+        assertEquals(ShapeFixtures.cylinder(Direction.Axis.Z, 304), StampedShapes.getShape(created, LevelStem.END));
         assertEquals(chosen, LayoutDimensions.read(created));
     }
 
@@ -142,10 +140,9 @@ class LayoutDimensionsTest {
     }
 
     @Test
-    void aToroidalWorldWrittenThroughThePublicWriterReadsWithItsSizesScaleAndEnd() {
-        LoopSpans overworld = LoopSpans.ofWidths(64, 128).withSkew(16);
-        WorldDimensions made = ShapeDimensions.withSpans(vanillaDimensions(), overworld, overworld.scaledDown(4),
-                LoopSpans.ofWidth(320), OptionBridge.toV1(LAND));
+    void aToroidalWorldStoredWithoutItsShapeIdReadsWithItsSizesScaleAndEnd() {
+        FlatShape overworld = ShapeFixtures.latticeTorus(64, 128, 16);
+        WorldDimensions made = withoutIds(overworld, overworld.scaledDown(4), ShapeFixtures.torus(320), LAND);
 
         WorldLayout read = LayoutDimensions.read(made);
 
@@ -158,11 +155,11 @@ class LayoutDimensionsTest {
     }
 
     @Test
-    void aCylinderWorldWrittenThroughThePublicWriterReadsWithItsAxisSizeAndScale() {
-        LoopSpans overworld = LoopSpans.ofWidth(Direction.Axis.X, 128);
-        WorldDimensions made = ShapeDimensions.withSpans(vanillaDimensions(), overworld, overworld.scaledDown(8),
-                LoopSpans.ofWidth(Direction.Axis.X, 256),
-                OptionBridge.toV1(PLAIN.with(SpawnPoint.OPTION, new SpawnPoint(4, -3))));
+    void aCylinderWorldStoredWithoutItsShapeIdReadsWithItsAxisSizeAndScale() {
+        FlatShape overworld = ShapeFixtures.cylinder(Direction.Axis.X, 128);
+        WorldDimensions made = withoutIds(overworld, overworld.scaledDown(8),
+                ShapeFixtures.cylinder(Direction.Axis.X, 256),
+                PLAIN.with(SpawnPoint.OPTION, new SpawnPoint(4, -3)));
 
         WorldLayout read = LayoutDimensions.read(made);
 
@@ -329,10 +326,19 @@ class LayoutDimensionsTest {
 
     private static void assertSameShapes(WorldDimensions expected, WorldDimensions actual) {
         for (ResourceKey<LevelStem> key : expected.dimensions().keySet()) {
-            assertEquals(ShapeDimensions.spansOf(expected, key), ShapeDimensions.spansOf(actual, key), key.toString());
-            assertEquals(ShapeDimensions.optionsOf(expected, key), ShapeDimensions.optionsOf(actual, key),
-                    key.toString());
+            assertEquals(StampedShapes.getShape(expected, key), StampedShapes.getShape(actual, key), key.toString());
+            assertEquals(ShapedDimensions.getCarriedShape(expected, key).getOptions(),
+                    ShapedDimensions.getCarriedShape(actual, key).getOptions(), key.toString());
         }
+    }
+
+    private static WorldDimensions withoutIds(FlatShape overworld, FlatShape nether, FlatShape end,
+            ShapeOptions options) {
+        WorldDimensions withOverworld = ShapedDimensions.withShape(vanillaDimensions(), LevelStem.OVERWORLD,
+                new CarriedShape(null, overworld, options));
+        WorldDimensions withNether = ShapedDimensions.withShape(withOverworld, LevelStem.NETHER,
+                new CarriedShape(null, nether, options));
+        return ShapedDimensions.withShape(withNether, LevelStem.END, new CarriedShape(null, end, options));
     }
 
     private static WorldDimensions vanillaDimensions() {

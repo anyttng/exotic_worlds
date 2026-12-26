@@ -82,7 +82,7 @@ class CreationShapeTest {
                 new CarriedShape(null, shape, ShapeOptions.DEFAULT));
 
         assertNotSame(dimensions, shaped, "the shaped dimensions are the object the apply guard compares");
-        assertEquals(shape, ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD));
+        assertEquals(shape, StampedShapes.getShape(shaped, LevelStem.OVERWORLD));
         assertSame(overworld, shaped.get(LevelStem.OVERWORLD).orElseThrow().generator());
     }
 
@@ -96,7 +96,7 @@ class CreationShapeTest {
                 new CarriedShape(null, shape, ShapeOptions.DEFAULT));
 
         assertNotSame(dimensions, shaped, "the shaped dimensions are the object the apply guard compares");
-        assertEquals(shape, ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD));
+        assertEquals(shape, StampedShapes.getShape(shaped, LevelStem.OVERWORLD));
         assertSame(overworld, shaped.get(LevelStem.OVERWORLD).orElseThrow().generator());
     }
 
@@ -105,9 +105,9 @@ class CreationShapeTest {
         WorldDimensions shaped = LayoutDimensions.apply(vanillaThree(noiseSubclassGenerator(worldgen)),
                 LayoutFixtures.defaultTorus());
 
-        assertNotNull(ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD), "the overworld carries no shape");
-        assertNotNull(ShapedDimensions.getShape(shaped, LevelStem.NETHER), "the nether was never reached");
-        assertNotNull(ShapedDimensions.getShape(shaped, LevelStem.END), "the End was never reached");
+        assertNotNull(StampedShapes.getShape(shaped, LevelStem.OVERWORLD), "the overworld carries no shape");
+        assertNotNull(StampedShapes.getShape(shaped, LevelStem.NETHER), "the nether was never reached");
+        assertNotNull(StampedShapes.getShape(shaped, LevelStem.END), "the End was never reached");
     }
 
     @Test
@@ -115,7 +115,7 @@ class CreationShapeTest {
         WorldDimensions shaped = LayoutDimensions.apply(vanillaThree(noiseSubclassGenerator(worldgen)),
                 LayoutFixtures.defaultTorus());
 
-        assertNotNull(ShapedDimensions.getShape(shaped, LevelStem.NETHER), "the nether was never reached");
+        assertNotNull(StampedShapes.getShape(shaped, LevelStem.NETHER), "the nether was never reached");
         for (ResourceKey<LevelStem> key : List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) {
             CarriedShape carried = ShapedDimensions.getCarriedShape(shaped, key);
             assertNotNull(carried, key.location().toString());
@@ -134,7 +134,7 @@ class CreationShapeTest {
         WorldDimensions shaped = ShapedDimensions.withShape(overworldOnly(overworld), LevelStem.OVERWORLD,
                 new CarriedShape(null, squareTorus(CHOSEN_WIDTH_CHUNKS), ShapeOptions.DEFAULT));
 
-        assertNull(ShapedDimensions.getShape(ShapedDimensions.stripShapes(shaped), LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(ShapedDimensions.stripShapes(shaped), LevelStem.OVERWORLD));
     }
 
     @Test
@@ -150,7 +150,7 @@ class CreationShapeTest {
         assertEquals(NoiseBasedChunkGenerator.class, copy.getClass());
         assertSame(overworld.getBiomeSource(), copy.getBiomeSource());
         assertSame(overworld.generatorSettings(), copy.generatorSettings());
-        assertEquals(shape, ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD));
+        assertEquals(shape, StampedShapes.getShape(shaped, LevelStem.OVERWORLD));
         assertNull(GeneratorShapes.getCarriedShape(overworld));
     }
 
@@ -166,7 +166,7 @@ class CreationShapeTest {
         assertNotSame(overworld, copy);
         assertEquals(FlatLevelSource.class, copy.getClass());
         assertSame(overworld.settings(), copy.settings());
-        assertEquals(shape, ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD));
+        assertEquals(shape, StampedShapes.getShape(shaped, LevelStem.OVERWORLD));
         assertNull(GeneratorShapes.getCarriedShape(overworld));
     }
 
@@ -180,7 +180,7 @@ class CreationShapeTest {
         WorldDimensions reshaped = ShapedDimensions.withShape(torus, LevelStem.OVERWORLD,
                 new CarriedShape(null, cylinder, ShapeOptions.DEFAULT));
 
-        assertEquals(cylinder, ShapedDimensions.getShape(reshaped, LevelStem.OVERWORLD));
+        assertEquals(cylinder, StampedShapes.getShape(reshaped, LevelStem.OVERWORLD));
         assertSame(overworld.settings(), ((FlatLevelSource) overworldGeneratorOf(reshaped)).settings());
     }
 
@@ -192,8 +192,8 @@ class CreationShapeTest {
         WorldDimensions stripped = ShapedDimensions.stripShapes(shaped);
 
         for (ResourceKey<LevelStem> key : List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) {
-            assertNull(ShapedDimensions.getShape(stripped, key), key.location().toString());
-            assertNotNull(ShapedDimensions.getShape(shaped, key), key.location().toString());
+            assertNull(StampedShapes.getShape(stripped, key), key.location().toString());
+            assertNotNull(StampedShapes.getShape(shaped, key), key.location().toString());
         }
         assertEquals(NoiseBasedChunkGenerator.class, overworldGeneratorOf(stripped).getClass());
     }

@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.api.v1.net.PacketRewriters;
+import com.exoticworlds.api.v2.net.PacketRewritersV2;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -1006,7 +1006,7 @@ class PacketTranslatorTest {
     class ServerboundPayloads {
         @BeforeAll
         static void registerTheProbeThroughThePublicSeamAlone() {
-            PacketRewriters.registerServerboundPayload(SeamProbePayload.class, (payload, context) -> {
+            PacketRewritersV2.registerServerboundPayload(SeamProbePayload.class, (payload, context) -> {
                 BlockPos canonical = context.toServer(payload.pos());
                 return canonical.equals(payload.pos()) ? payload : new SeamProbePayload(canonical);
             });
@@ -1041,7 +1041,7 @@ class PacketTranslatorTest {
     class ClientboundPayloads {
         @BeforeAll
         static void registerTheProbeThroughThePublicSeamAlone() {
-            PacketRewriters.registerClientboundPayload(SeamProbePayload.class, (payload, context) -> {
+            PacketRewritersV2.registerClientboundPayload(SeamProbePayload.class, (payload, context) -> {
                 BlockPos client = context.toClient(payload.pos());
                 return client.equals(payload.pos()) ? payload : new SeamProbePayload(client);
             });
@@ -1117,7 +1117,7 @@ class PacketTranslatorTest {
 
         @BeforeAll
         static void registerTheRewrittenProbeAndDenyTheDeniedOne() {
-            PacketRewriters.registerClientboundPayload(RewrittenProbePayload.class,
+            PacketRewritersV2.registerClientboundPayload(RewrittenProbePayload.class,
                     (payload, context) -> new RewrittenProbePayload(BlockPos.ZERO));
             RecordPayloadFold.declare(Set.of(DeniedProbePayload.TYPE.id()), Map.of());
         }

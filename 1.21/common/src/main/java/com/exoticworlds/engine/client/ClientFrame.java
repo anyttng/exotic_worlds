@@ -38,14 +38,6 @@ public final class ClientFrame {
         return NearestCopy.toward(getFold(), anchor, target);
     }
 
-    public static @Nullable ChunkPos nearestCopy(@Nullable ChunkPos anchor, @Nullable ChunkPos target) {
-        if (anchor == null || target == null) {
-            return target;
-        }
-
-        return NearestCopy.toward(getFold(), anchor, target);
-    }
-
     @Contract("!null -> !null")
     public static @Nullable BlockPos nearestToPlayer(@Nullable BlockPos target) {
         LocalPlayer player = Minecraft.getInstance().player;
