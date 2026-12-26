@@ -43,7 +43,12 @@ public class StructureGenerateBindingMixin {
             LevelHeightAccessor heightAccessor,
             Predicate<Holder<Biome>> validBiome,
             Operation<StructureStart> original) {
-        WorldFold fold = GeneratorShapes.getFold(chunkGenerator);
+        WorldFold fold = GeneratorShapes.getWrappedFold(chunkGenerator);
+        if (fold == null) {
+            return original.call(selected, dimension, registryAccess, chunkGenerator, biomeSource, climateSampler,
+                    randomState, structureTemplateManager, seed, sourceChunkPos, heightAccessor, validBiome);
+        }
+
         try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
             return original.call(selected, dimension, registryAccess, chunkGenerator, biomeSource, climateSampler,
                     randomState, structureTemplateManager, seed, sourceChunkPos, heightAccessor, validBiome);

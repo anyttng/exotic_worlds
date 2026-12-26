@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.exoticworlds.compat.jmi.JmiMixinPlugin",
   "client": [
+    "ClaimedChunkInfoSlotMixin",
     "ClaimingModeMixin"
   ],
   "injectors": {

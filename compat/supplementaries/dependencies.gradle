@@ -1,0 +1,6 @@
+dependencies {
+    compileOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+    testCompileOnly "maven.modrinth:moonlight:${moonlight_version}"
+    testCompileOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+    testRuntimeOnly "maven.modrinth:supplementaries:${supplementaries_version}"
+}

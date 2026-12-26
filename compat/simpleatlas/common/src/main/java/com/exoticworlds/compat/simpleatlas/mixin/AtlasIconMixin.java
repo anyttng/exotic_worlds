@@ -38,7 +38,7 @@ public abstract class AtlasIconMixin {
 
     @Unique
     private static Vec3 exotic_worlds$seat(AtlasTilePayload tile, double x, double z) {
-        return MapCopies.getCurrent() == MapCopies.SINGLE
+        return MapCopies.of(AtlasTileFold.getFold(tile.dimension())) == MapCopies.SINGLE
                 ? AtlasTileFold.foldOnTile(tile, x, z)
                 : AtlasTileFold.nearestToTile(tile, x, z);
     }

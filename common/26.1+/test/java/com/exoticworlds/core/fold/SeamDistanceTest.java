@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -75,19 +74,19 @@ class SeamDistanceTest {
     }
 
     private static WrapDomain blockX(WorldFold fold) {
-        return fold.getBlockDomain(Direction.Axis.X);
+        return fold.getBlockLattice().getX();
     }
 
     private static WrapDomain blockZ(WorldFold fold) {
-        return fold.getBlockDomain(Direction.Axis.Z);
+        return fold.getBlockLattice().getZ();
     }
 
     private static WrapDomain chunkX(WorldFold fold) {
-        return fold.getChunkDomain(Direction.Axis.X);
+        return fold.getChunkLattice().getX();
     }
 
     private static WrapDomain chunkZ(WorldFold fold) {
-        return fold.getChunkDomain(Direction.Axis.Z);
+        return fold.getChunkLattice().getZ();
     }
 
     @Nested

@@ -9,8 +9,8 @@ import net.minecraft.world.level.levelgen.NoiseSettings;
 public record PreliminarySurfaceLevel(DensityFunction density, NoiseSettings bounds) implements DensityFunction {
     private static final double SOLID_THRESHOLD = 0.390625;
 
-    public PreliminarySurfaceLevel {
-        density = ColumnMemo.overColumnMarkers(density);
+    public static PreliminarySurfaceLevel of(DensityFunction density, NoiseSettings bounds) {
+        return new PreliminarySurfaceLevel(ColumnMemo.overColumnMarkers(density), bounds);
     }
 
     @Override

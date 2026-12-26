@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -54,14 +53,15 @@ class NetherColumnProbeTest {
 
     private static HolderLookup.Provider holders;
     private static NoiseGeneratorSettings netherSettings;
-    private static NoiseBasedChunkGenerator generator;
+    private static Holder<NoiseGeneratorSettings> settingsHolder;
     private static LevelHeightAccessor heightAccessor;
     private static BlockState defaultBlock;
 
     private record Gate(String size, String path, double control, double folded) {
     }
 
-    private final List<Gate> gates = new ArrayList<>();
+    private record Measurement(String report, Gate chain, Gate density) {
+    }
 
     @BeforeAll
     static void bootstrapVanilla() {
@@ -69,18 +69,15 @@ class NetherColumnProbeTest {
         Bootstrap.bootStrap();
         StartupRegistrations.options();
         holders = VanillaRegistries.createWorldLookup();
-        Holder<NoiseGeneratorSettings> settingsHolder =
+        settingsHolder =
                 holders.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.NETHER);
         netherSettings = settingsHolder.value();
-        generator = new NoiseBasedChunkGenerator(
-                new FixedBiomeSource(holders.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.NETHER_WASTES)),
-                settingsHolder);
         NoiseSettings noiseSettings = netherSettings.noiseSettings();
         heightAccessor = LevelHeightAccessor.create(noiseSettings.minY(), noiseSettings.height());
         defaultBlock = netherSettings.defaultBlock();
     }
 
-    private record WorldSize(String name, int xChunks, int zChunks) {
+    record WorldSize(String name, int xChunks, int zChunks) {
         WorldFold fold() {
             if (this.zChunks == UNBOUNDED_CHUNKS) {
                 return WorldFolds.of(ShapeFixtures.cylinder(
@@ -110,7 +107,7 @@ class NetherColumnProbeTest {
         }
     }
 
-    private static final List<WorldSize> SIZES = List.of(
+    static final List<WorldSize> SIZES = List.of(
             new WorldSize("square 16x16 chunks (256x256 blocks)", 16, 16),
             new WorldSize("square 32x32 chunks (512x512 blocks)", 32, 32),
             new WorldSize("square 64x64 chunks (1024x1024 blocks)", 64, 64),
@@ -120,64 +117,25 @@ class NetherColumnProbeTest {
             new WorldSize("cylinder x=16 chunks (256 blocks), z unbounded", 16, UNBOUNDED_CHUNKS),
             new WorldSize("cylinder z=32 chunks (512 blocks), x unbounded", UNBOUNDED_CHUNKS, 32));
 
+    private static final List<WorldSize> GRADED_SIZES = List.of(SIZES.get(0), SIZES.get(4), SIZES.get(7));
+
     @Test
     void measuresNetherColumnsThroughTheRealChain() {
+        measure(GRADED_SIZES, Path.of("build", "reports", "nether-column-probe.txt"));
+    }
+
+    void measure(List<WorldSize> sizes, Path out) {
         StringBuilder report = new StringBuilder();
         report.append("Nether column probe — vanilla NoiseBasedChunkGenerator.getBaseColumn over")
                 .append(" NoiseGeneratorSettings.NETHER: full router, postProcess, cell interpolation, aquifer and fluid picker.\n")
                 .append("chain = getBaseColumn, solid is the default block; density = router finalDensity > 0, no cells and no aquifer.\n")
                 .append("Folded and control runs are the same code — the control compiles its RandomState without the fold and binds WorldFolds.NOOP, the folded run compiles it with the fold.\n\n");
 
-        for (WorldSize size : SIZES) {
-            WorldFold fold = size.fold();
-            double stepX = size.spanX() / (double) GRID;
-            double stepZ = size.spanZ() / (double) GRID;
-            Random windows = new Random(SEED_BASE);
-            report.append("  ").append(size.name())
-                    .append(String.format(" stride %.0fx%.0f blocks%n", stepX, stepZ));
-            double vanillaTop1Sum = 0.0;
-            double foldedTop1Sum = 0.0;
-            double densityControlTop1Sum = 0.0;
-            double densityFoldedTop1Sum = 0.0;
-            for (int s = 0; s < SEEDS; s++) {
-                long seed = SEED_BASE + s * SEED_STEP;
-                RandomState controlState = RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed,
-                        netherSettings);
-                RandomState foldedState = GenerationFoldContext.withRouterBuild(fold, LevelStem.NETHER,
-                        List.copyOf(StartupRegistrations.noiseFeaturesFor(fold.getOptions())),
-                        () -> RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed, netherSettings));
-                int windowX = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
-                int windowZ = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
-
-                int foldedX = -size.spanX() / 2;
-                int foldedZ = -size.spanZ() / 2;
-                Relief control = measureRelief(controlState, WorldFolds.NOOP, windowX, windowZ,
-                        stepX, stepZ, this::chainColumn);
-                Relief folded = measureRelief(foldedState, fold, foldedX, foldedZ,
-                        stepX, stepZ, this::chainColumn);
-                Relief densityControl = measureRelief(controlState, WorldFolds.NOOP, windowX, windowZ,
-                        stepX, stepZ, this::densityColumn);
-                Relief densityFolded = measureRelief(foldedState, fold, foldedX, foldedZ,
-                        stepX, stepZ, this::densityColumn);
-                vanillaTop1Sum += control.floorTop1Share();
-                foldedTop1Sum += folded.floorTop1Share();
-                densityControlTop1Sum += densityControl.floorTop1Share();
-                densityFoldedTop1Sum += densityFolded.floorTop1Share();
-                report.append(String.format("    seed %d chain   control: %s%n", s, control.line()));
-                report.append(String.format("    seed %d chain   folded:  %s%n", s, folded.line()));
-                report.append(String.format("    seed %d density control: %s%n", s, densityControl.line()));
-                report.append(String.format("    seed %d density folded:  %s%n", s, densityFolded.line()));
-            }
-            report.append(String.format("    mean floor_top1 chain:   control %.3f | folded %.3f%n",
-                    vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
-            report.append(String.format("    mean floor_top1 density: control %.3f | folded %.3f%n",
-                    densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
-            this.gates.add(new Gate(size.name(), "chain", vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
-            this.gates.add(new Gate(size.name(), "density",
-                    densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
+        List<Measurement> measurements = sizes.parallelStream().map(this::measureSize).toList();
+        for (Measurement measurement : measurements) {
+            report.append(measurement.report());
         }
 
-        Path out = Path.of("build", "reports", "nether-column-probe.txt");
         try {
             Files.createDirectories(out.getParent());
             Files.writeString(out, report.toString());
@@ -185,12 +143,71 @@ class NetherColumnProbeTest {
             throw new UncheckedIOException(e);
         }
 
-        for (Gate gate : this.gates) {
-            double drift = Math.abs(gate.folded() - gate.control());
-            assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(
-                    "%s (%s): folded floor_top1 %.3f drifted %.3f off the unfolded control %.3f",
-                    gate.size(), gate.path(), gate.folded(), drift, gate.control()));
+        for (Measurement measurement : measurements) {
+            assertDrift(measurement.chain());
+            assertDrift(measurement.density());
         }
+    }
+
+    private static void assertDrift(Gate gate) {
+        double drift = Math.abs(gate.folded() - gate.control());
+        assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(
+                "%s (%s): folded floor_top1 %.3f drifted %.3f off the unfolded control %.3f",
+                gate.size(), gate.path(), gate.folded(), drift, gate.control()));
+    }
+
+    private Measurement measureSize(WorldSize size) {
+        StringBuilder report = new StringBuilder();
+        NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(
+                new FixedBiomeSource(holders.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.NETHER_WASTES)),
+                settingsHolder);
+        ColumnSampler chain = (state, x, z) -> chainColumn(generator, state, x, z);
+        WorldFold fold = size.fold();
+        double stepX = size.spanX() / (double) GRID;
+        double stepZ = size.spanZ() / (double) GRID;
+        Random windows = new Random(SEED_BASE);
+        report.append("  ").append(size.name())
+                .append(String.format(" stride %.0fx%.0f blocks%n", stepX, stepZ));
+        double vanillaTop1Sum = 0.0;
+        double foldedTop1Sum = 0.0;
+        double densityControlTop1Sum = 0.0;
+        double densityFoldedTop1Sum = 0.0;
+        for (int s = 0; s < SEEDS; s++) {
+            long seed = SEED_BASE + s * SEED_STEP;
+            RandomState controlState = RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed,
+                    netherSettings);
+            RandomState foldedState = GenerationFoldContext.withRouterBuild(fold, LevelStem.NETHER,
+                    List.copyOf(StartupRegistrations.noiseFeaturesFor(fold.getOptions())),
+                    () -> RandomState.create(holders.lookupOrThrow(Registries.NOISE), seed, netherSettings));
+            int windowX = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
+            int windowZ = (int) (windows.nextDouble() * VANILLA_WINDOW_SPAN);
+
+            int foldedX = -size.spanX() / 2;
+            int foldedZ = -size.spanZ() / 2;
+            Relief control = measureRelief(controlState, WorldFolds.NOOP, windowX, windowZ,
+                    stepX, stepZ, chain);
+            Relief folded = measureRelief(foldedState, fold, foldedX, foldedZ,
+                    stepX, stepZ, chain);
+            Relief densityControl = measureRelief(controlState, WorldFolds.NOOP, windowX, windowZ,
+                    stepX, stepZ, this::densityColumn);
+            Relief densityFolded = measureRelief(foldedState, fold, foldedX, foldedZ,
+                    stepX, stepZ, this::densityColumn);
+            vanillaTop1Sum += control.floorTop1Share();
+            foldedTop1Sum += folded.floorTop1Share();
+            densityControlTop1Sum += densityControl.floorTop1Share();
+            densityFoldedTop1Sum += densityFolded.floorTop1Share();
+            report.append(String.format("    seed %d chain   control: %s%n", s, control.line()));
+            report.append(String.format("    seed %d chain   folded:  %s%n", s, folded.line()));
+            report.append(String.format("    seed %d density control: %s%n", s, densityControl.line()));
+            report.append(String.format("    seed %d density folded:  %s%n", s, densityFolded.line()));
+        }
+        report.append(String.format("    mean floor_top1 chain:   control %.3f | folded %.3f%n",
+                vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
+        report.append(String.format("    mean floor_top1 density: control %.3f | folded %.3f%n",
+                densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
+        return new Measurement(report.toString(),
+                new Gate(size.name(), "chain", vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS),
+                new Gate(size.name(), "density", densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
     }
 
     private record Relief(double floorTop1Share, double floorTop3Share, int distinctFloorLevels,
@@ -288,7 +305,8 @@ class NetherColumnProbeTest {
                 columns.solidBlocks() / (double) (GRID * GRID * heightBlocks));
     }
 
-    private boolean[] chainColumn(RandomState randomState, int blockX, int blockZ) {
+    private static boolean[] chainColumn(NoiseBasedChunkGenerator generator, RandomState randomState,
+            int blockX, int blockZ) {
         NoiseColumn column = generator.getBaseColumn(blockX, blockZ, heightAccessor, randomState);
         int minY = heightAccessor.getMinY();
         boolean[] solid = new boolean[heightAccessor.getHeight()];

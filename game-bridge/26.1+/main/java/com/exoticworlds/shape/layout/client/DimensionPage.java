@@ -21,6 +21,7 @@ import com.ascendiacore.gui.widget.label.model.LabelRole;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
@@ -156,7 +157,9 @@ final class DimensionPage {
     private List<ShapeChoice> getChoices() {
         List<ShapeChoice> choices = new ArrayList<>();
         this.offer.modes().forEach(mode -> choices.add(ShapeChoice.of(mode)));
-        DeclaredShapes.getAll().forEach(shape -> choices.add(ShapeChoice.of(shape)));
+        DeclaredShapes.getAll().stream()
+                .filter(shape -> shape.isOfferedIn(this.offer.dimension()))
+                .forEach(shape -> choices.add(ShapeChoice.of(shape)));
         return choices;
     }
 
@@ -187,8 +190,8 @@ final class DimensionPage {
 
     private Component getSizeError() {
         DimensionShape shape = this.chosen.get().shape();
-        FlatShape spans = shape == null ? null : this.getShapeSpans(shape);
-        if (spans == null) {
+        ShapeModel resolved = shape == null ? null : this.getShapeSpans(shape);
+        if (!(resolved instanceof FlatShape spans)) {
             return Component.empty();
         }
 
@@ -208,11 +211,12 @@ final class DimensionPage {
     }
 
     private List<Integer> getNetherScales() {
-        FlatShape spans = this.overworld.get().spans();
-        return spans == null ? List.of(this.netherScale.get()) : NetherScales.allowedFor(spans);
+        return this.overworld.get().spans() instanceof FlatShape spans
+                ? NetherScales.allowedFor(spans)
+                : List.of(this.netherScale.get());
     }
 
-    private @Nullable FlatShape getResolvedSpans() {
+    private @Nullable ShapeModel getResolvedSpans() {
         ShapeChoice choice = this.chosen.get();
         DimensionShape shape = choice.shape();
         if (shape != null) {
@@ -227,7 +231,7 @@ final class DimensionPage {
         return derivation == null ? null : derivation.apply(this.overworld.get(), this.netherScale.get());
     }
 
-    private @Nullable FlatShape getShapeSpans(DimensionShape shape) {
+    private @Nullable ShapeModel getShapeSpans(DimensionShape shape) {
         ShapeOptions additional = this.declared.commit(this.options);
         ShapeOptions chosenOptions = additional == null ? null : this.parameters.commit(additional);
         if (chosenOptions == null) {
@@ -259,7 +263,7 @@ final class DimensionPage {
     }
 
     private ShapeOptions getShownParameters(DimensionLayout layout) {
-        FlatShape spans = layout.spans();
+        ShapeModel spans = layout.spans();
         ShapeOptions shown = ShapeOptions.DEFAULT;
         for (DimensionShape shape : DeclaredShapes.getAll()) {
             ShapeOptions source = (spans == null ? Optional.<ShapeOptions>empty() : shape.optionsFor(spans))

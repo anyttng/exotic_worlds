@@ -2,6 +2,7 @@ package com.exoticworlds.engine.noise;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -11,9 +12,12 @@ public final class CanonicalCellSampler {
         double at(DensityFunction.FunctionContext cell);
     }
 
+    private record Held(WorldFold fold, AquiferCellGrid grid) {
+    }
+
     private final int vanillaCellWidthBlocks;
 
-    private @Nullable TilingCellGrid grid;
+    private @Nullable Held held;
 
     public CanonicalCellSampler(int vanillaCellWidthBlocks) {
         this.vanillaCellWidthBlocks = vanillaCellWidthBlocks;
@@ -25,11 +29,15 @@ public final class CanonicalCellSampler {
             return sample.at(cell);
         }
 
-        TilingCellGrid grid = TilingCellGrid.resolve(this.grid, generation.getFold(), this.vanillaCellWidthBlocks);
-        this.grid = grid;
+        WorldFold fold = generation.getFold();
+        Held held = this.held;
+        if (held == null || held.fold() != fold) {
+            held = new Held(fold, AquiferCellGrid.of(fold, this.vanillaCellWidthBlocks));
+            this.held = held;
+        }
 
-        try (Context.DivisorScope _ = generation.withDivisors(grid.xCellWidthBlocks(), grid.zCellWidthBlocks())) {
-            return sample.at(QuantizedCoordinates.inBlocks(grid, blockX, cell.blockY(), blockZ));
+        try (Context.DivisorScope _ = held.grid().divide(generation)) {
+            return sample.at(QuantizedCoordinates.inBlocks(held.grid(), blockX, cell.blockY(), blockZ));
         }
     }
 }

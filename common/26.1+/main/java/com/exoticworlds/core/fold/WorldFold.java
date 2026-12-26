@@ -2,6 +2,9 @@ package com.exoticworlds.core.fold;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
@@ -37,9 +40,7 @@ public interface WorldFold {
 
     ShapeOptions getOptions();
 
-    WrapDomain getBlockDomain(Direction.Axis axis);
-
-    WrapDomain getChunkDomain(Direction.Axis axis);
+    FoldSlot getSlot();
 
     default boolean isLooped(Direction.Axis axis) {
         return axis != Direction.Axis.Y && getBounds().getAxis(axis) instanceof AxisBounds.Looped;
@@ -69,6 +70,8 @@ public interface WorldFold {
 
     TranslationLattice getChunkLattice();
 
+    @Nullable CuboidAtlas getCuboidAtlas();
+
     boolean isOver(Vec3 pos);
 
     boolean isOver(BlockPos pos);
@@ -95,6 +98,22 @@ public interface WorldFold {
 
     long foldChunkKey(long chunkKey);
 
+    default long foldChunkKeyFrom(long refKey, long chunkKey) {
+        return foldChunkKey(chunkKey);
+    }
+
+    default ChunkPos foldFrom(ChunkPos ref, ChunkPos pos) {
+        return fold(pos);
+    }
+
+    default BlockPos foldFrom(Vec3 ref, BlockPos pos) {
+        return fold(pos);
+    }
+
+    default long foldSectionNodeFrom(long refNode, long sectionNode) {
+        return foldSectionNode(sectionNode);
+    }
+
     long foldSectionNode(long sectionNode);
 
     Folded<Vec3> foldOriented(Vec3 pos);
@@ -119,13 +138,21 @@ public interface WorldFold {
 
     DeckTransformation foldTransformation(Vec3 pos);
 
-    DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
+    default @Nullable DeckTransformation foldTransformationAlong(Vec3 from, Vec3 to) {
+        return foldTransformation(to);
+    }
+
+    DeckTransformation deckTransformationFrom(ChunkPos ref, ChunkPos chunk);
 
     DeckTransformation nearestCopyTransformation(Vec3 ref, Vec3 target);
 
     DeckTransformation nearestCopyTransformation(BlockPos ref, BlockPos target);
 
-    BlockPos reseat(BlockPos pos, ChunkPos copy);
+    DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target);
+
+    default List<DeckTransformation> nearestCopyTransformationsInView(ChunkPos ref, ChunkPos target) {
+        return List.of(nearestCopyTransformation(ref, target));
+    }
 
     default Vec3 foldDelta(Vec3 from, Vec3 to) {
         return nearestCopy(from, to).subtract(from);
@@ -185,6 +212,23 @@ public interface WorldFold {
     }
 
     boolean isFoldedOntoItself(BoundingBox region);
+
+    default boolean isCoveringEmptyCorner(BoundingBox region) {
+        return false;
+    }
+
+    default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
+        WrapDomain domain = getBlockLattice().getAxis(axis);
+        return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;
+    }
+
+    int stepsToCoverTheWorld(int step);
+
+    List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks);
+
+    boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks);
+
+    boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks);
 
     private AxisBounds.Looped looped(Direction.Axis axis) {
         if (isLooped(axis) && getBounds().getAxis(axis) instanceof AxisBounds.Looped looped) {

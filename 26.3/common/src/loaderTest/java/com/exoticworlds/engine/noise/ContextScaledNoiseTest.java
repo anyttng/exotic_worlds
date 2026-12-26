@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -33,13 +32,13 @@ class ContextScaledNoiseTest {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
             TranslationLattice lattice = fold.getBlockLattice();
-            int xWidthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
-            int zWidthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
+            int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (double scale : SCALES) {
                 for (int i = 0; i < SAMPLES; i++) {
-                    int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                    int x = blockIn(random, fold.getBlockLattice().getX());
                     int y = blockY(random);
-                    int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                    int z = blockIn(random, fold.getBlockLattice().getZ());
                     for (int[] block : new int[][] {{x, z}, {x + xWidthBlocks, z}, {x, z + zWidthBlocks}}) {
                         float expected = UNINDEXABLE.get(lattice.foldX(block[0], block[1]) * scale, y,
                                 lattice.foldZ(block[1]) * scale);

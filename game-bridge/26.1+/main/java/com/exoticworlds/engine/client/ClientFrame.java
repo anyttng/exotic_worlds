@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClientFrame {
-    // mc/1.21: calls the explicit-anchor trio from compat/.
+    // mc/1.21: calls the explicit-anchor pair from compat/.
     public static @Nullable BlockPos nearestCopy(@Nullable BlockPos anchor, @Nullable BlockPos target) {
         if (anchor == null || target == null) {
             return target;
@@ -31,14 +31,6 @@ public final class ClientFrame {
     }
 
     public static @Nullable Vec3 nearestCopy(@Nullable Vec3 anchor, @Nullable Vec3 target) {
-        if (anchor == null || target == null) {
-            return target;
-        }
-
-        return NearestCopy.toward(getFold(), anchor, target);
-    }
-
-    public static @Nullable ChunkPos nearestCopy(@Nullable ChunkPos anchor, @Nullable ChunkPos target) {
         if (anchor == null || target == null) {
             return target;
         }

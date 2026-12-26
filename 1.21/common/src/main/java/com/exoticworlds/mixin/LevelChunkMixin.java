@@ -1,5 +1,6 @@
 package com.exoticworlds.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -11,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.accessors.SeatedChunk;
+import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.engine.client.SyncedTagFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
@@ -33,13 +36,35 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(LevelChunk.class)
-public class LevelChunkMixin {
+public class LevelChunkMixin implements SeatedChunk {
     @Unique
     private static final String FLUID_STATE_AT = "getFluidState(III)Lnet/minecraft/world/level/material/FluidState;";
 
     @Unique
     private static final String SECTION_FLUID_STATE = "Lnet/minecraft/world/level/chunk/LevelChunkSection;"
             + "getFluidState(III)Lnet/minecraft/world/level/material/FluidState;";
+
+    @Unique
+    private @Nullable ChunkPos exotic_worlds$canonicalChunk;
+
+    @Unique
+    private FoldOrientation exotic_worlds$toCanonical = FoldOrientation.IDENTITY;
+
+    @Override
+    public @Nullable ChunkPos exotic_worlds$getCanonicalChunk() {
+        return this.exotic_worlds$canonicalChunk;
+    }
+
+    @Override
+    public FoldOrientation exotic_worlds$getToCanonical() {
+        return this.exotic_worlds$toCanonical;
+    }
+
+    @Override
+    public void exotic_worlds$setSeat(ChunkPos canonical, FoldOrientation toCanonical) {
+        this.exotic_worlds$canonicalChunk = canonical;
+        this.exotic_worlds$toCanonical = toCanonical;
+    }
 
     @Shadow
     @Final

@@ -6,11 +6,13 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldSlot;
+import com.exoticworlds.core.fold.LatticeCopies;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
@@ -25,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class DeckGroupFold implements WorldFold {
+public final class DeckGroupFold implements PeriodicFold {
     private final FlatShape shape;
 
     private final DeckGroupLattice blocks;
@@ -39,6 +41,8 @@ public final class DeckGroupFold implements WorldFold {
     private final boolean isWrapped;
 
     private final ShapeOptions options;
+
+    private final FoldSlot slot = new FoldSlot();
 
     public DeckGroupFold(FlatShape shape, ShapeOptions options) {
         this.shape = shape;
@@ -66,6 +70,7 @@ public final class DeckGroupFold implements WorldFold {
         return this.isWrapped;
     }
 
+    // mc/26.3: Map Frontiers reads a period through it, up to this line.
     @Override
     public boolean isDecomposedPerAxis() {
         return this.shape.isDecomposedPerAxis();
@@ -82,13 +87,8 @@ public final class DeckGroupFold implements WorldFold {
     }
 
     @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        return perAxisDomain(this.blocks, axis);
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        return perAxisDomain(this.chunks, axis);
+    public FoldSlot getSlot() {
+        return this.slot;
     }
 
     @Override
@@ -114,18 +114,6 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public int getMaxViewDistanceChunks() {
         return this.shape.bounds().getMaxViewDistanceChunks();
-    }
-
-    private WrapDomain perAxisDomain(DeckGroupLattice lattice, Direction.Axis axis) {
-        if (!isDecomposedPerAxis()) {
-            throw new IllegalStateException(this.shape.getIdentification() + " does not decompose per axis");
-        }
-
-        return switch (axis) {
-            case X -> lattice.x;
-            case Z -> lattice.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
     }
 
     @Override
@@ -316,11 +304,6 @@ public final class DeckGroupFold implements WorldFold {
     }
 
     @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        return deckTransformation(ChunkPos.containing(pos), copy).apply(pos);
-    }
-
-    @Override
     public double sqrDistanceBlocks(double xFrom, double yFrom, double zFrom, double xTo, double yTo, double zTo) {
         double dy = yTo - yFrom;
         return this.blocks.nearestCoordsSqrDistance(xFrom, zFrom, xTo, zTo) + dy * dy;
@@ -401,6 +384,31 @@ public final class DeckGroupFold implements WorldFold {
     @Override
     public boolean isFoldedOntoItself(BoundingBox region) {
         return this.blocks.regions.isFoldedOntoItself(region);
+    }
+
+    @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(this.blocks.x.stepsToCoverTheWorld(step), this.blocks.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {
+        return LatticeCopies.inReach(getChunkLattice(), ref, nearestCopy(ref, target), reachChunks);
+    }
+
+    @Override
+    public boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks) {
+        return getBlockLattice().getAxis(axis).canFitInHalf(spanBlocks);
+    }
+
+    @Override
+    public boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
+        return getChunkLattice().getAxis(axis).canFitInHalf(spanChunks);
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
     }
 
     @Override

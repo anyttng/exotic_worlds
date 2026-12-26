@@ -1,6 +1,7 @@
 package com.exoticworlds.engine.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.CarriedShape;
@@ -17,6 +19,7 @@ import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.shape.StartupRegistrations;
 
@@ -43,6 +46,7 @@ class SpawnSearchTest {
     private static final int WIDE_CHUNKS = 1024;
     private static final SpawnPoint FAR_POINT = new SpawnPoint(300, -300);
     private static final int SEARCH_REACH_BLOCKS = 2560;
+    private static final int CUBE_CHUNKS = 16;
 
     private static final Identifier SHAPE_WITHOUT_SPAWN =
             Identifier.fromNamespaceAndPath("example_mod", "shape_without_spawn");
@@ -135,6 +139,19 @@ class SpawnSearchTest {
                 SpawnSearch.from(generator, () -> generator.getOrigin(state)));
     }
 
+    @Test
+    void theSpawnSearchOnACuboidAnswersOnAFace() {
+        NoiseBasedChunkGenerator generator = stamped(new NoiseBasedChunkGenerator(
+                new FixedBiomeSource(holders.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)),
+                overworldSettings), new CarriedShape(DeclaredShapes.CUBOID,
+                        new CuboidShape(CUBE_CHUNKS, CUBE_CHUNKS, CUBE_CHUNKS), ShapeOptions.DEFAULT));
+        RandomState state = randomState(generator);
+
+        ChunkPos origin = generator.getOrigin(state);
+
+        assertFalse(GeneratorShapes.getFold(generator).isOver(origin), "origin " + origin + " is on no face");
+    }
+
     private static NoiseBasedChunkGenerator noiseGenerator(SpawnPoint point) {
         return stamped(new NoiseBasedChunkGenerator(
                 new FixedBiomeSource(holders.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)),
@@ -142,8 +159,12 @@ class SpawnSearchTest {
     }
 
     private static <G extends ChunkGenerator> G stamped(G generator, SpawnPoint point) {
-        ((ShapeStamp) generator).exotic_worlds$stamp(new CarriedShape(null,
+        return stamped(generator, new CarriedShape(null,
                 ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDE_CHUNKS)), ShapeOptions.DEFAULT.with(SpawnPoint.OPTION, point)));
+    }
+
+    private static <G extends ChunkGenerator> G stamped(G generator, CarriedShape shape) {
+        ((ShapeStamp) generator).exotic_worlds$stamp(shape);
         return generator;
     }
 

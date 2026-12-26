@@ -24,11 +24,14 @@
   "mixins": [
     "exotic_worlds.mixins.json",
     "exotic_worlds.shape.mixins.json",
+    "exotic_worlds.cuboid.mixins.json",
     "exotic_worlds.migration.mixins.json",
     "exotic_worlds.fabric.mixins.json",
     "exotic_worlds.compat.journeymap.mixins.json",
     "exotic_worlds.compat.xaero.mixins.json",
     "exotic_worlds.compat.ftbchunks.mixins.json",
+    "exotic_worlds.compat.ftbxaerocompat.mixins.json",
+    "exotic_worlds.compat.jmi.mixins.json",
     "exotic_worlds.compat.c2me.mixins.json",
     "exotic_worlds.compat.distanthorizons.mixins.json",
     "exotic_worlds.compat.terrablender.mixins.json",
@@ -48,6 +51,7 @@
     "exotic_worlds.compat.lithium.mixins.json",
     "exotic_worlds.compat.eminus.mixins.json",
     "exotic_worlds.compat.moonlight.mixins.json",
+    "exotic_worlds.compat.supplementaries.mixins.json",
     "exotic_worlds.compat.mapfrontiers.mixins.json",
     "exotic_worlds.compat.ultimatemapatlases.mixins.json",
     "exotic_worlds.compat.mapatlases.mixins.json",
@@ -56,7 +60,8 @@
     "exotic_worlds.compat.lithostitched.mixins.json",
     "exotic_worlds.compat.tectonic.mixins.json",
     "exotic_worlds.compat.adlods.mixins.json",
-    "exotic_worlds.compat.create.mixins.json"
+    "exotic_worlds.compat.create.mixins.json",
+    "exotic_worlds.compat.railways.mixins.json"
   ],
   "accessWidener": "exotic_worlds.accesswidener",
   "depends": {

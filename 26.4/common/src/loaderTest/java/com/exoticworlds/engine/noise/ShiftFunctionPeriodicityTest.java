@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.TranslationLattice;
 
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
@@ -56,12 +55,12 @@ class ShiftFunctionPeriodicityTest {
             for (WorldFold fold : WORLDS) {
                 DensitySampler folded = compile(shift.function(), fold);
                 TranslationLattice lattice = fold.getBlockLattice();
-                int xWidthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
-                int zWidthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+                int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
+                int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
                 for (int i = 0; i < SAMPLES; i++) {
-                    int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                    int x = blockIn(random, fold.getBlockLattice().getX());
                     int y = blockY(random);
-                    int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                    int z = blockIn(random, fold.getBlockLattice().getZ());
                     for (int[] block : new int[][] {{x, z}, {x + xWidthBlocks, z}, {x, z + zWidthBlocks}}) {
                         float expected = DensityFunctionFixture.sample(vanilla,
                                 lattice.foldX(block[0], block[1]), y, lattice.foldZ(block[1]));
@@ -78,12 +77,12 @@ class ShiftFunctionPeriodicityTest {
     void everyShiftFunctionAgreesOneWorldWidthApartInX() {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+            int widthBlocks = fold.getBlockLattice().getX().domainLength;
             for (ShiftFunction shift : SHIFTS) {
                 for (int i = 0; i < SAMPLES; i++) {
-                    int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                    int x = blockIn(random, fold.getBlockLattice().getX());
                     int y = blockY(random);
-                    int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                    int z = blockIn(random, fold.getBlockLattice().getZ());
                     assertEquals(sample(shift, fold, x, y, z),
                             sample(shift, fold, x + widthBlocks, y, z),
                             at(shift, fold, "x", x, x + widthBlocks, y, z));
@@ -96,12 +95,12 @@ class ShiftFunctionPeriodicityTest {
     void everyShiftFunctionAgreesOneWorldWidthApartInZ() {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (ShiftFunction shift : SHIFTS) {
                 for (int i = 0; i < SAMPLES; i++) {
-                    int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                    int x = blockIn(random, fold.getBlockLattice().getX());
                     int y = blockY(random);
-                    int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                    int z = blockIn(random, fold.getBlockLattice().getZ());
                     assertEquals(sample(shift, fold, x, y, z),
                             sample(shift, fold, x, y, z + widthBlocks),
                             at(shift, fold, "z", z, z + widthBlocks, x, y));
@@ -118,8 +117,8 @@ class ShiftFunctionPeriodicityTest {
             double highest = -Double.MAX_VALUE;
             for (int i = 0; i < SAMPLES; i++) {
                 double value = sample(shift, SQUARE,
-                        blockIn(random, SQUARE.getBlockDomain(Direction.Axis.X)), blockY(random),
-                        blockIn(random, SQUARE.getBlockDomain(Direction.Axis.Z)));
+                        blockIn(random, SQUARE.getBlockLattice().getX()), blockY(random),
+                        blockIn(random, SQUARE.getBlockLattice().getZ()));
                 lowest = Math.min(lowest, value);
                 highest = Math.max(highest, value);
             }

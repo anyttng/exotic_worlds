@@ -65,7 +65,7 @@ public abstract class TerrainPreviewCopiesMixin implements DrawnPreview {
     private float exotic_worlds$capTheZoom(float zoom, @Share("fold") LocalRef<WorldFold> fold,
             @Share("copies") LocalRef<MapCopies> copies) {
         fold.set(CreationShape.getRouterBuildFold());
-        copies.set(MapCopies.getCurrent());
+        copies.set(MapCopies.of(fold.get()));
         int widgetPixels = ((AbstractWidget) (Object) this).getWidth();
         return Math.min(zoom, PreviewView.zoomCeiling(fold.get(), copies.get(), widgetPixels));
     }

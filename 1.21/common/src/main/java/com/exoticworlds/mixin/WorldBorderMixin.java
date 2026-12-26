@@ -8,15 +8,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.FoldHolder;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.engine.fold.CuboidBorder;
+import com.exoticworlds.engine.fold.LatticeBorder;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -99,12 +101,15 @@ public class WorldBorderMixin implements FoldHolder {
         double maxX = getMaxX();
         double minZ = getMinZ();
         double maxZ = getMaxZ();
+        if (fold.getCuboidAtlas() != null) {
+            return new CuboidBorder(fold, minX, maxX, minZ, maxZ).wallAround((minX + maxX) / 2.0, (minZ + maxZ) / 2.0);
+        }
 
         double[] bounds = this.exotic_worlds$wallBounds;
         VoxelShape wall = this.exotic_worlds$wall;
         if (wall == null || bounds == null
                 || bounds[0] != minX || bounds[1] != maxX || bounds[2] != minZ || bounds[3] != maxZ) {
-            wall = exotic_worlds$buildWall(exotic_worlds$border(fold));
+            wall = exotic_worlds$buildWall(new LatticeBorder(fold.getBlockLattice(), minX, maxX, minZ, maxZ));
             this.exotic_worlds$wall = wall;
             this.exotic_worlds$wallBounds = new double[] {minX, maxX, minZ, maxZ};
         }
@@ -114,17 +119,16 @@ public class WorldBorderMixin implements FoldHolder {
 
     @Unique
     private static boolean exotic_worlds$isForeign(WorldFold fold, double x, double z) {
-        TranslationLattice lattice = fold.getBlockLattice();
-        return lattice.getX().isForeign(x) || lattice.getZ().isForeign(z);
+        return fold.isForeignBlock(Direction.Axis.X, x) || fold.isForeignBlock(Direction.Axis.Z, z);
     }
 
     @Unique
     private SeamBorder exotic_worlds$border(WorldFold fold) {
-        return new SeamBorder(fold.getBlockLattice(), getMinX(), getMaxX(), getMinZ(), getMaxZ());
+        return SeamBorder.of(fold, getMinX(), getMaxX(), getMinZ(), getMaxZ());
     }
 
     @Unique
-    private static VoxelShape exotic_worlds$buildWall(SeamBorder border) {
+    private static VoxelShape exotic_worlds$buildWall(LatticeBorder border) {
         VoxelShape wall = Shapes.INFINITY;
         for (Vec3 shift : border.getWallShifts()) {
             wall = Shapes.join(wall, Shapes.box(

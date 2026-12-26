@@ -52,22 +52,22 @@ class WorldDimensionsNbtRoundTripTest {
     void theUnshapedPresetComesBackUnshaped() {
         WorldDimensions preset = normalWorldDimensions();
 
-        assertNull(ShapedDimensions.getShape(rereadThroughNbt(preset), LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(rereadThroughNbt(preset), LevelStem.OVERWORLD));
     }
 
     @Test
     void everyShapedStemComesBackWithTheSameShape() {
         WorldDimensions shaped = shapedPreset();
-        assertNotNull(ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD), "the fixture carries no shape to lose");
+        assertNotNull(StampedShapes.getShape(shaped, LevelStem.OVERWORLD), "the fixture carries no shape to lose");
 
         WorldDimensions reread = rereadThroughNbt(shaped);
 
-        assertEquals(ShapedDimensions.getShape(shaped, LevelStem.OVERWORLD),
-                ShapedDimensions.getShape(reread, LevelStem.OVERWORLD));
-        assertEquals(ShapedDimensions.getShape(shaped, LevelStem.NETHER),
-                ShapedDimensions.getShape(reread, LevelStem.NETHER));
-        assertEquals(ShapedDimensions.getShape(shaped, LevelStem.END),
-                ShapedDimensions.getShape(reread, LevelStem.END));
+        assertEquals(StampedShapes.getShape(shaped, LevelStem.OVERWORLD),
+                StampedShapes.getShape(reread, LevelStem.OVERWORLD));
+        assertEquals(StampedShapes.getShape(shaped, LevelStem.NETHER),
+                StampedShapes.getShape(reread, LevelStem.NETHER));
+        assertEquals(StampedShapes.getShape(shaped, LevelStem.END),
+                StampedShapes.getShape(reread, LevelStem.END));
         assertEquals(GENERATION_OPTIONS, carriedShapeOf(reread, LevelStem.OVERWORLD).getOptions());
         assertEquals(GENERATION_OPTIONS, carriedShapeOf(reread, LevelStem.NETHER).getOptions());
         assertEquals(GENERATION_OPTIONS, carriedShapeOf(reread, LevelStem.END).getOptions());

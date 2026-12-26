@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.api.v1.net.PacketRewriters;
+import com.exoticworlds.api.v2.net.PacketRewritersV2;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -308,7 +308,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, singleAxis);
             TranslationContext context = new TranslationContext(singleAxis, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundForgetLevelChunkPacket translated = (ClientboundForgetLevelChunkPacket) PacketTranslator.toClient(
                     new ClientboundForgetLevelChunkPacket(new ChunkPos(0, -100)), context);
@@ -356,7 +356,7 @@ class PacketTranslatorTest {
             }
 
             return new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES, Level.OVERWORLD,
-                    VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entityId -> null, () -> {});
+                    VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entityId -> null, () -> {}, false);
         }
 
         @Test
@@ -601,7 +601,7 @@ class PacketTranslatorTest {
         void unseededMirrorPassesThrough() {
             ClientPosition mirror = new ClientPosition();
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
             ClientboundSetBorderCenterPacket packet = centerPacket();
 
             assertSame(packet, PacketTranslator.toClient(packet, context));
@@ -809,7 +809,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
                     new ClientboundPlayerPositionPacket(1,
@@ -827,7 +827,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
                     new ClientboundPlayerPositionPacket(1,
@@ -844,7 +844,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
                     new ClientboundPlayerPositionPacket(1,
@@ -863,7 +863,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
                     new ClientboundPlayerPositionPacket(1,
@@ -882,7 +882,7 @@ class PacketTranslatorTest {
             ClientPosition mirror = new ClientPosition();
             mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
             TranslationContext context = new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES,
-                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                    Level.OVERWORLD, VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
 
             ClientboundPlayerPositionPacket translated = (ClientboundPlayerPositionPacket) PacketTranslator.toClient(
                     new ClientboundPlayerPositionPacket(1,
@@ -1070,7 +1070,7 @@ class PacketTranslatorTest {
     class ServerboundPayloads {
         @BeforeAll
         static void registerTheProbeThroughThePublicSeamAlone() {
-            PacketRewriters.registerServerboundPayload(SeamProbePayload.class, (payload, context) -> {
+            PacketRewritersV2.registerServerboundPayload(SeamProbePayload.class, (payload, context) -> {
                 BlockPos canonical = context.toServer(payload.pos());
                 return canonical.equals(payload.pos()) ? payload : new SeamProbePayload(canonical);
             });
@@ -1105,7 +1105,7 @@ class PacketTranslatorTest {
     class ClientboundPayloads {
         @BeforeAll
         static void registerTheProbeThroughThePublicSeamAlone() {
-            PacketRewriters.registerClientboundPayload(SeamProbePayload.class, (payload, context) -> {
+            PacketRewritersV2.registerClientboundPayload(SeamProbePayload.class, (payload, context) -> {
                 BlockPos client = context.toClient(payload.pos());
                 return client.equals(payload.pos()) ? payload : new SeamProbePayload(client);
             });
@@ -1181,7 +1181,7 @@ class PacketTranslatorTest {
 
         @BeforeAll
         static void registerTheRewrittenProbeAndDenyTheDeniedOne() {
-            PacketRewriters.registerClientboundPayload(RewrittenProbePayload.class,
+            PacketRewritersV2.registerClientboundPayload(RewrittenProbePayload.class,
                     (payload, context) -> new RewrittenProbePayload(BlockPos.ZERO));
             RecordPayloadFold.declare(Set.of(DeniedProbePayload.TYPE.id()), Map.of());
         }

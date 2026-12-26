@@ -16,7 +16,6 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -65,8 +64,8 @@ class NoiseScalePairTest {
                 DensityFunctions.mul(noise(FAR_SCALE), DensityFunctions.constant(-1.0)));
         ladderOf(gap, fold).install();
 
-        int lower = fold.getBlockDomain(Direction.Axis.X).lowerBound;
-        int widthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lower = fold.getBlockLattice().getX().lowerBound;
+        int widthBlocks = fold.getBlockLattice().getX().domainLength;
         int stepBlocks = widthBlocks / GRID_STEPS;
         double widest = 0.0;
         for (int i = 0; i < GRID_STEPS; i++) {

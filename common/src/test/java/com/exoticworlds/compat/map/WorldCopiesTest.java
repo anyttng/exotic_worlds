@@ -24,6 +24,7 @@ class WorldCopiesTest {
     private static final WorldFold TORUS = MapFolds.torus(MIN_CHUNK, MAX_CHUNK);
     private static final WorldFold LATTICE = MapFolds.latticeTorus(MIN_CHUNK, MAX_CHUNK, SKEW_CHUNKS);
     private static final WorldFold CYLINDER = MapFolds.cylinder(MIN_CHUNK, MAX_CHUNK);
+    private static final WorldFold CUBOID = MapFolds.cuboid(2, 3, 2);
 
     @Test
     void aViewWiderThanThePlainTorusMeetsEveryCopyOnTheGrid() {
@@ -139,6 +140,46 @@ class WorldCopiesTest {
         List<WorldCopies.Edge> seams = WorldCopies.seams(CYLINDER, -300, -5000, 300, 5000);
         assertEquals(Set.of(), horizontalAt(seams), "a cylinder drew a Z seam");
         assertEquals(Set.of(LOWER, LOWER + WIDTH_BLOCKS), verticalAt(seams, -5000, 5000), "a cylinder lost its X seams");
+    }
+
+    @Test
+    void aCuboidIsItsOwnOnlyCopyForAnyWindow() {
+        for (WorldCopies.Window window : MapFolds.windows(CUBOID)) {
+            List<WorldCopies.Copy> expected = window.minX() < window.maxX() ? List.of(WorldCopies.IDENTITY) : List.of();
+            assertEquals(expected, window.copies(), "a cuboid met a copy other than the net itself");
+        }
+
+        assertEquals(List.of(WorldCopies.IDENTITY), WorldCopies.meeting(CUBOID, 40, 40, 50, 50),
+                "a window inside the net met another copy");
+    }
+
+    @Test
+    void aCuboidKeepsTheWindowAsItsOnePiece() {
+        assertEquals(List.of(new WorldCopies.Piece(WorldCopies.IDENTITY, -300, -200, 500, 400)),
+                WorldCopies.pieces(CUBOID, -300, -200, 500, 400), "the window over the net was cut or moved");
+    }
+
+    @Test
+    void theSeamsOfAWindowOverTheWholeNetAreItsOutline() {
+        assertEquals(Set.of(
+                        new WorldCopies.Edge(32, 0, 64, 0), new WorldCopies.Edge(96, 32, 128, 32),
+                        new WorldCopies.Edge(32, 0, 32, 32), new WorldCopies.Edge(0, 32, 32, 32),
+                        new WorldCopies.Edge(64, 0, 64, 32), new WorldCopies.Edge(64, 32, 96, 32),
+                        new WorldCopies.Edge(32, 112, 64, 112), new WorldCopies.Edge(96, 80, 128, 80),
+                        new WorldCopies.Edge(32, 80, 32, 112), new WorldCopies.Edge(0, 80, 32, 80),
+                        new WorldCopies.Edge(64, 80, 64, 112), new WorldCopies.Edge(64, 80, 96, 80),
+                        new WorldCopies.Edge(0, 32, 0, 80), new WorldCopies.Edge(128, 32, 128, 80)),
+                new HashSet<>(WorldCopies.seams(CUBOID, -10, -10, 200, 200)),
+                "the seams over a 32 x 48 x 32 net are not the 14 sides of its seven glued pairs");
+    }
+
+    @Test
+    void theSeamsOfAWindowOverPartOfTheNetAreTheOutlineInsideIt() {
+        assertEquals(Set.of(new WorldCopies.Edge(32, 0, 48, 0), new WorldCopies.Edge(32, 0, 32, 32),
+                        new WorldCopies.Edge(0, 32, 32, 32), new WorldCopies.Edge(0, 32, 0, 48)),
+                new HashSet<>(WorldCopies.seams(CUBOID, 0, 0, 48, 48)),
+                "0..47 x 0..47 does not hold Top's north and west sides, West's north side and the head of its west side");
+        assertEquals(List.of(), WorldCopies.seams(CUBOID, 40, 40, 50, 50), "a window inside Front drew a seam");
     }
 
     private static Set<WorldCopies.Copy> expected(int skewBlocks, boolean zLoops, int minX, int minZ, int maxX, int maxZ) {

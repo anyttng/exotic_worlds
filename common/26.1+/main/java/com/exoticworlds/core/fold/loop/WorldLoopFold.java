@@ -3,12 +3,17 @@ package com.exoticworlds.core.fold.loop;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldSlot;
+import com.exoticworlds.core.fold.LatticeCopies;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -21,7 +26,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class WorldLoopFold implements WorldFold {
+public final class WorldLoopFold implements PeriodicFold {
     private final CoordOps coords;
     private final ChunkOps chunks;
     private final VectorOps vectors;
@@ -35,6 +40,8 @@ public final class WorldLoopFold implements WorldFold {
     private final boolean isWrapped;
 
     private final ShapeOptions options;
+
+    private final FoldSlot slot = new FoldSlot();
 
     private final int maxViewDistanceChunks;
 
@@ -284,6 +291,31 @@ public final class WorldLoopFold implements WorldFold {
     }
 
     @Override
+    public int stepsToCoverTheWorld(int step) {
+        return Math.max(coords.x.stepsToCoverTheWorld(step), coords.z.stepsToCoverTheWorld(step));
+    }
+
+    @Override
+    public List<ChunkPos> copiesInReach(ChunkPos ref, ChunkPos target, int reachChunks) {
+        return LatticeCopies.inReach(this.chunkLattice, ref, nearestCopy(ref, target), reachChunks);
+    }
+
+    @Override
+    public boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks) {
+        return this.blockLattice.getAxis(axis).canFitInHalf(spanBlocks);
+    }
+
+    @Override
+    public boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
+        return this.chunkLattice.getAxis(axis).canFitInHalf(spanChunks);
+    }
+
+    @Override
+    public @Nullable CuboidAtlas getCuboidAtlas() {
+        return null;
+    }
+
+    @Override
     public int getMaxViewDistanceChunks() {
         return maxViewDistanceChunks;
     }
@@ -323,6 +355,7 @@ public final class WorldLoopFold implements WorldFold {
         return this.bounds;
     }
 
+    // mc/26.3: Map Frontiers reads a period through it, up to this line.
     @Override
     public boolean isDecomposedPerAxis() {
         return true;
@@ -339,21 +372,8 @@ public final class WorldLoopFold implements WorldFold {
     }
 
     @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> coords.x;
-            case Z -> coords.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> chunks.x;
-            case Z -> chunks.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
+    public FoldSlot getSlot() {
+        return this.slot;
     }
 
     @Override
@@ -488,18 +508,6 @@ public final class WorldLoopFold implements WorldFold {
         requireCopy(chunk, copy, deltaX, deltaZ);
         return new DeckTransformation(SeamTransform.translation(
                 SectionPos.sectionToBlockCoord(deltaX), SectionPos.sectionToBlockCoord(deltaZ)));
-    }
-
-    @Override
-    public BlockPos reseat(BlockPos pos, ChunkPos copy) {
-        int deltaX = copy.x() - SectionPos.blockToSectionCoord(pos.getX());
-        int deltaZ = copy.z() - SectionPos.blockToSectionCoord(pos.getZ());
-        if (deltaX == 0 && deltaZ == 0) {
-            return pos;
-        }
-
-        requireCopy(ChunkPos.containing(pos), copy, deltaX, deltaZ);
-        return pos.offset(SectionPos.sectionToBlockCoord(deltaX), 0, SectionPos.sectionToBlockCoord(deltaZ));
     }
 
     private void requireCopy(ChunkPos chunk, ChunkPos copy, int deltaX, int deltaZ) {

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,11 +35,13 @@ import com.exoticworlds.core.feature.SpawnMoment;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
+import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.OptionFeature;
 import com.mojang.serialization.Codec;
 
@@ -72,6 +75,8 @@ class FeatureV2Test {
             Identifier.fromNamespaceAndPath(NAMESPACE, "feature_v2_test_nether_only_shape");
 
     private static final int TORUS_WIDTH_CHUNKS = 32;
+
+    private static final int CUBOID_EDGE_CHUNKS = 16;
 
     private static final int STORED_DEFAULT = 0;
 
@@ -131,6 +136,18 @@ class FeatureV2Test {
         assertEquals(LevelStem.NETHER, SEEN.get(0).dimension());
         assertEquals(CHOSEN_VALUE, SEEN.get(0).value());
         assertEquals(settingsOf(NoiseGeneratorSettings.OVERWORLD).seaLevel(), SEEN.get(0).seaLevel());
+    }
+
+    @Test
+    void aCuboidRunsNoFeatureAttachedToAnotherShape() {
+        CarriedShape cuboid = new CarriedShape(DeclaredShapes.CUBOID,
+                new CuboidShape(CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS),
+                ShapeOptions.DEFAULT.with(optionOf(COUNTED), CHOSEN_VALUE));
+
+        randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), cuboid.getFold(), SEED_BASE, LevelStem.OVERWORLD,
+                ShapeFeatures.activeFeatures(cuboid, LevelStem.OVERWORLD));
+
+        assertTrue(SEEN.isEmpty());
     }
 
     @Test

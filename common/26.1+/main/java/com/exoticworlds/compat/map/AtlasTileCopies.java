@@ -36,7 +36,7 @@ public final class AtlasTileCopies {
 
     public static List<TileCenter> of(@Nullable WorldFold fold, int x, int z, int mapBlocks) {
         TileCenter request = new TileCenter(x, z);
-        if (fold == null) {
+        if (fold == null || WorldCopies.isDrawnOnce(fold)) {
             return List.of(request);
         }
 
@@ -167,11 +167,13 @@ public final class AtlasTileCopies {
     }
 
     private static int heldMapsMin(WorldFold fold, Direction.Axis axis, int coord, int mapBlocks) {
-        return fold.isLooped(axis) ? fold.getMinBlock(axis) - mapBlocks : coord;
+        AxisCopies copies = AxisCopies.of(fold, axis);
+        return copies.isLooped() ? copies.getMin() - mapBlocks : coord;
     }
 
     private static int heldMapsMax(WorldFold fold, Direction.Axis axis, int coord, int mapBlocks) {
-        return fold.isLooped(axis) ? fold.getMinBlock(axis) + fold.getWidthBlocks(axis) + mapBlocks : coord;
+        AxisCopies copies = AxisCopies.of(fold, axis);
+        return copies.isLooped() ? copies.getMax() + mapBlocks : coord;
     }
 
     private AtlasTileCopies() {

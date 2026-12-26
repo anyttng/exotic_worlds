@@ -38,8 +38,9 @@ class EndIslandDensityPeriodicityTest {
     private static void repeatsAcrossTheSeam(List<WorldFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
         for (WorldFold fold : folds) {
-            WrapDomain domain = fold.getBlockDomain(axis);
-            WrapDomain other = fold.getBlockDomain(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+            WrapDomain domain = fold.getBlockLattice().getAxis(axis);
+            WrapDomain other = fold.getBlockLattice()
+                    .getAxis(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
             int hits = 0;
             for (int i = 0; i < SAMPLES; i++) {
                 int along = acrossTheSeam(random, domain);

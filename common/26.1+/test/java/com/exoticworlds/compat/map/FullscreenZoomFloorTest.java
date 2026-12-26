@@ -117,6 +117,25 @@ class FullscreenZoomFloorTest {
                 "a cylinder reads its Z width against the view height alone: 1024 * 256 / (128 * 128)");
     }
 
+    @Test
+    void aCuboidAsksForNoFloorAndNoCeiling() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        assertEquals(0, FullscreenZoomFloor.journeyMapZoom(cuboid), "a cuboid floored JourneyMap's zoom");
+        assertEquals(0, FullscreenZoomFloor.journeyMapCoverZoom(cuboid, 2560, 1369), "a cuboid floored the cover zoom");
+        assertEquals(0.0, FullscreenZoomFloor.xaeroScale(cuboid, 1.0), "a cuboid floored Xaero's scale");
+        assertEquals(0.0, FullscreenZoomFloor.xaeroCoverScale(cuboid, 1.0, 2560, 1369), "a cuboid floored the cover scale");
+        assertEquals(0.0F, FullscreenZoomFloor.simpleAtlasCoverZoom(cuboid, 320.0F, 200.0F, 128, 64.0F),
+                "a cuboid floored Simple Atlas's zoom");
+        assertEquals(Float.POSITIVE_INFINITY, FullscreenZoomFloor.atlasZoom(cuboid, 256.0F, 128),
+                "a cuboid capped the atlas zoom");
+        assertEquals(Float.POSITIVE_INFINITY, FullscreenZoomFloor.atlasCoverZoom(cuboid, 256.0F, 128.0F, 128),
+                "a cuboid capped the atlas cover zoom");
+        assertEquals(Float.POSITIVE_INFINITY, FullscreenZoomFloor.ultraTerraForgedZoom(cuboid, 200, 256),
+                "a cuboid capped the preview zoom");
+        assertEquals(Float.POSITIVE_INFINITY, FullscreenZoomFloor.ultraTerraForgedCoverZoom(cuboid, 256),
+                "a cuboid capped the preview cover zoom");
+    }
+
     private static WorldFold torus(int widthBlocksX, int widthBlocksZ) {
         return shape(looped(widthBlocksX), looped(widthBlocksZ));
     }

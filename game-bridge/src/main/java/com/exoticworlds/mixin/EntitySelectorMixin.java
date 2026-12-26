@@ -1,5 +1,6 @@
 package com.exoticworlds.mixin;
 
+import java.util.OptionalDouble;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -19,7 +20,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.phys.AABB;
@@ -54,14 +54,9 @@ public class EntitySelectorMixin {
             return resolved;
         }
 
-        if (pos.x != senderPos.x) {
-            SeamCommandErrors.requireInsideWorld(fold, Direction.Axis.X, pos.x);
-        }
-
-        if (pos.z != senderPos.z) {
-            SeamCommandErrors.requireInsideWorld(fold, Direction.Axis.Z, pos.z);
-        }
-
+        SeamCommandErrors.requireInsideWorld(fold,
+                pos.x != senderPos.x ? OptionalDouble.of(pos.x) : OptionalDouble.empty(),
+                pos.z != senderPos.z ? OptionalDouble.of(pos.z) : OptionalDouble.empty());
         return resolved;
     }
 

@@ -3,17 +3,32 @@ package com.exoticworlds.engine.noise;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 
 class PreliminarySurfaceLevelTest {
     private static final int OVERWORLD_MIN_Y = -64;
@@ -64,6 +79,15 @@ class PreliminarySurfaceLevelTest {
 
     private static final int GRID_CELLS = 5;
 
+    private static final double SOLID_THRESHOLD = 0.390625;
+
+    private static final int WORLD_GRID_STEP = 397;
+
+    private static DensityFunction.Visitor mergingEqualNodes() {
+        Map<DensityFunction, DensityFunction> merged = new HashMap<>();
+        return node -> merged.computeIfAbsent(node, first -> first);
+    }
+
     private static DensityFunction columnDensity(DensityFunction column) {
         return DensityFunctions.add(
                 DensityFunctions.yClampedGradient(OVERWORLD_MIN_Y, OVERWORLD_TOP, 1.0, -1.0), column);
@@ -74,11 +98,11 @@ class PreliminarySurfaceLevelTest {
     }
 
     private static double surfaceAt(DensityFunction density, NoiseSettings bounds) {
-        return new PreliminarySurfaceLevel(density, bounds).compute(new DensityFunction.SinglePointContext(0, 0, 0));
+        return PreliminarySurfaceLevel.of(density, bounds).compute(new DensityFunction.SinglePointContext(0, 0, 0));
     }
 
     private static double surfaceAt(DensityFunction density, int x, int z) {
-        return new PreliminarySurfaceLevel(density, OVERWORLD)
+        return PreliminarySurfaceLevel.of(density, OVERWORLD)
                 .compute(new DensityFunction.SinglePointContext(x, 0, z));
     }
 
@@ -157,7 +181,7 @@ class PreliminarySurfaceLevelTest {
 
         @Test
         void followsEachColumnWhenOneSearchServesSeveral() {
-            PreliminarySurfaceLevel shared = new PreliminarySurfaceLevel(
+            PreliminarySurfaceLevel shared = PreliminarySurfaceLevel.of(
                     columnDensity(DensityFunctions.flatCache(new CountingColumn())), OVERWORLD);
             for (int cellX = 0; cellX < GRID_CELLS; cellX++) {
                 for (int cellZ = 0; cellZ < GRID_CELLS; cellZ++) {
@@ -196,6 +220,79 @@ class PreliminarySurfaceLevelTest {
         @Test
         void walksInTheGeneratorsOwnCellHeight() {
             assertEquals(MID_LAND_Y, surfaceAt(landUpTo(MID_LAND_Y), FINE));
+        }
+    }
+
+    @Nested
+    class AMappedSearch {
+        private static int memosReachableFrom(DensityFunction root) {
+            Set<DensityFunction> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            Deque<DensityFunction> pending = new ArrayDeque<>(List.of(root));
+            int memos = 0;
+            while (!pending.isEmpty()) {
+                DensityFunction node = pending.remove();
+                if (!seen.add(node)) {
+                    continue;
+                }
+
+                if (node instanceof ColumnMemo) {
+                    memos++;
+                }
+
+                pending.addAll(node instanceof PreliminarySurfaceLevel surface
+                        ? List.of(surface.density())
+                        : DensityFunctionChildren.of(node));
+            }
+
+            return memos;
+        }
+
+        @Test
+        void keepsOneMemoPerInputAndKindOfMarker() {
+            CountingColumn column = new CountingColumn();
+            DensityFunction density = DensityFunctions.add(
+                    DensityFunctions.mul(DensityFunctions.flatCache(column), DensityFunctions.cache2d(column)),
+                    DensityFunctions.max(DensityFunctions.flatCache(column), DensityFunctions.cache2d(column)));
+            DensityFunction mapped = PreliminarySurfaceLevel.of(density, OVERWORLD).mapAll(mergingEqualNodes());
+            assertEquals(2, memosReachableFrom(mapped));
+        }
+    }
+
+    @Nested
+    class TheVanillaOverworld {
+        private static HolderLookup.Provider registries;
+
+        @BeforeAll
+        static void readTheRegistries() {
+            registries = VanillaRegistries.createLookup();
+        }
+
+        private static int bareSurfaceAt(DensityFunction density, NoiseSettings bounds, int x, int z) {
+            for (int y = bounds.minY() + bounds.height(); y >= bounds.minY(); y -= bounds.getCellHeight()) {
+                if (density.compute(new DensityFunction.SinglePointContext(x, y, z)) > SOLID_THRESHOLD) {
+                    return y;
+                }
+            }
+
+            return bounds.minY();
+        }
+
+        @ParameterizedTest
+        @ValueSource(longs = {1L, 20261226L})
+        void keepsTheBareSearchsSurfaceOnceItsMemosMerge(long seed) {
+            NoiseGeneratorSettings settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
+                    .getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+            NoiseSettings bounds = settings.noiseSettings();
+            DensityFunction density = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed)
+                    .router().initialDensityWithoutJaggedness();
+            DensityFunction merged = PreliminarySurfaceLevel.of(density, bounds).mapAll(mergingEqualNodes());
+            for (int cell = 0; cell < GRID_CELLS * GRID_CELLS; cell++) {
+                int x = (cell % GRID_CELLS - GRID_CELLS / 2) * WORLD_GRID_STEP;
+                int z = (cell / GRID_CELLS - GRID_CELLS / 2) * WORLD_GRID_STEP;
+                assertEquals(bareSurfaceAt(density, bounds, x, z),
+                        merged.compute(new DensityFunction.SinglePointContext(x, 0, z)),
+                        "column x=" + x + " z=" + z);
+            }
         }
     }
 }

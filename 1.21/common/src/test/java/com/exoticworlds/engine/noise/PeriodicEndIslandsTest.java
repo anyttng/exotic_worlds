@@ -62,8 +62,8 @@ class PeriodicEndIslandsTest {
             for (WorldFold fold : WRAPPED_X) {
                 int hits = 0;
                 for (int i = 0; i < SAMPLES; i++) {
-                    int x = clearOfSeam(random, fold.getBlockDomain(Direction.Axis.X));
-                    int z = clearOfSeam(random, fold.getBlockDomain(Direction.Axis.Z));
+                    int x = clearOfSeam(random, fold.getBlockLattice().getX());
+                    int z = clearOfSeam(random, fold.getBlockLattice().getZ());
                     float folded = PeriodicEndIslands.heightValue(ISLAND_NOISE, fold, x, z);
                     assertEquals(PeriodicEndIslands.heightValue(ISLAND_NOISE, WorldFolds.NOOP, x, z), folded,
                             () -> "at (" + x + ", " + z + ") in " + fold);
@@ -173,7 +173,7 @@ class PeriodicEndIslandsTest {
     private static void mainIslandRepeats(List<WorldFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
         for (WorldFold fold : folds) {
-            int widthBlocks = fold.getBlockDomain(axis).domainLength;
+            int widthBlocks = fold.getBlockLattice().getAxis(axis).domainLength;
             for (int i = 0; i < SAMPLES; i++) {
                 int along = random.nextInt(2 * MAIN_ISLAND_REACH_BLOCKS) - MAIN_ISLAND_REACH_BLOCKS;
                 int across = random.nextInt(2 * MAIN_ISLAND_REACH_BLOCKS) - MAIN_ISLAND_REACH_BLOCKS;
@@ -189,8 +189,9 @@ class PeriodicEndIslandsTest {
     private static void outerIslandsRepeat(List<WorldFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
         for (WorldFold fold : folds) {
-            WrapDomain domain = fold.getBlockDomain(axis);
-            WrapDomain other = fold.getBlockDomain(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+            WrapDomain domain = fold.getBlockLattice().getAxis(axis);
+            WrapDomain other = fold.getBlockLattice()
+                    .getAxis(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
             int hits = 0;
             for (int i = 0; i < SAMPLES; i++) {
                 int along = domain.lowerBound - SWEEP_REACH_BLOCKS + random.nextInt(2 * SWEEP_REACH_BLOCKS);

@@ -8,5 +8,5 @@ public interface MeshServiceCopies {
     CopyBuilds<CellHandle> exotic_worlds$getCopies();
 
     boolean exotic_worlds$tryJoin(long key, @Nullable CellHandle held, int references, long request, float priority,
-            boolean isFill);
+            boolean isFirstMesh, long waitingSinceNanos, boolean isDrawnByGame);
 }

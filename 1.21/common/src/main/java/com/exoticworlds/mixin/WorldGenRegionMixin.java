@@ -8,10 +8,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.LevelHolder;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.accessors.RegionPlacementFrame;
+import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.ChunkFrame;
 import com.exoticworlds.engine.gen.ChunkFrameTicks;
@@ -39,11 +43,12 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.status.ChunkStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.TickContainerAccess;
 
 @Mixin(WorldGenRegion.class)
-public abstract class WorldGenRegionMixin implements LevelHolder {
+public abstract class WorldGenRegionMixin implements LevelHolder, RegionPlacementFrame {
     @Unique
     private static final String NEW_BLOCK_ENTITY =
             "Lnet/minecraft/world/level/block/EntityBlock;newBlockEntity(Lnet/minecraft/core/BlockPos;"
@@ -67,53 +72,146 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
     @Unique
     private @Nullable LevelTickAccess<Fluid> exotic_worlds$fluidTicks;
 
+    @Unique
+    private RegionReach exotic_worlds$regionReach;
+
+    @Unique
+    private RegionReach exotic_worlds$reach;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void exotic_worlds$measureTheReach(CallbackInfo ci) {
+        this.exotic_worlds$regionReach = RegionReach.of(WorldLoopAttachments.getWrappedFold(this.level),
+                this.center.getPos(), this.generatingStep.directDependencies().size());
+        this.exotic_worlds$reach = this.exotic_worlds$regionReach;
+    }
+
     @Override
     public ServerLevel exotic_worlds$getLevel() {
         return this.level;
     }
 
-    @Unique
-    private @Nullable ChunkPos exotic_worlds$nearestPastTheReach(int chunkX, int chunkZ) {
-        return RegionReach.nearestPastTheReach(WorldLoopAttachments.getWrappedFold(this.level),
-                this.center.getPos(), this.generatingStep.directDependencies().size(), chunkX, chunkZ);
+    @Override
+    public RegionReach exotic_worlds$enterPlacementFrame(DeckTransformation placementToRegion) {
+        RegionReach found = this.exotic_worlds$reach;
+        this.exotic_worlds$reach = this.exotic_worlds$regionReach.framedBy(placementToRegion);
+        return found;
+    }
+
+    @Override
+    public void exotic_worlds$exitPlacementFrame(RegionReach found) {
+        this.exotic_worlds$reach = found;
     }
 
     @WrapMethod(
             method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;")
     private @Nullable ChunkAccess exotic_worlds$chunkNearestTheGeneratingChunk(int chunkX, int chunkZ,
             ChunkStatus targetStatus, boolean loadOrGenerate, Operation<@Nullable ChunkAccess> original) {
-        ChunkPos nearest = this.exotic_worlds$nearestPastTheReach(chunkX, chunkZ);
-        return nearest == null
+        ChunkPos named = this.exotic_worlds$reach.restatedName(chunkX, chunkZ);
+        return named == null
                 ? original.call(chunkX, chunkZ, targetStatus, loadOrGenerate)
-                : original.call(nearest.x, nearest.z, targetStatus, loadOrGenerate);
+                : original.call(named.x, named.z, targetStatus, loadOrGenerate);
     }
 
     @WrapMethod(method = "ensureCanWrite")
-    private boolean exotic_worlds$writeZoneThroughTheSeam(BlockPos pos, Operation<Boolean> original) {
-        ChunkPos nearest = this.exotic_worlds$nearestPastTheReach(
-                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        return nearest == null
-                ? original.call(pos)
-                : original.call(WorldLoopAttachments.getFold(this.level).reseat(pos, nearest));
+    private boolean exotic_worlds$writeGateThroughTheSeam(BlockPos pos, Operation<Boolean> original) {
+        RegionReach reach = this.exotic_worlds$reach;
+        BlockPos restated = reach.restatingMove(SectionPos.blockToSectionCoord(pos.getX()),
+                SectionPos.blockToSectionCoord(pos.getZ())).apply(pos);
+        this.exotic_worlds$reach = this.exotic_worlds$regionReach;
+        try {
+            return original.call(restated);
+        } finally {
+            this.exotic_worlds$reach = reach;
+        }
     }
 
     @WrapMethod(method = "hasChunk")
     private boolean exotic_worlds$holdsTheChunkNearestTheGeneratingChunk(int chunkX, int chunkZ,
             Operation<Boolean> original) {
-        ChunkPos nearest = this.exotic_worlds$nearestPastTheReach(chunkX, chunkZ);
-        return nearest == null
+        ChunkPos named = this.exotic_worlds$reach.restatedName(chunkX, chunkZ);
+        return named == null
                 ? original.call(chunkX, chunkZ)
-                : original.call(nearest.x, nearest.z);
+                : original.call(named.x, named.z);
+    }
+
+    @Unique
+    private DeckTransformation exotic_worlds$slotMove(int chunkX, int chunkZ) {
+        return this.exotic_worlds$reach.moveToAnsweredChunk(chunkX, chunkZ);
+    }
+
+    @Unique
+    private DeckTransformation exotic_worlds$moveInto(ChunkAccess chunk, int blockX, int blockZ) {
+        ChunkPos raw = new ChunkPos(SectionPos.blockToSectionCoord(blockX), SectionPos.blockToSectionCoord(blockZ));
+        DeckTransformation move = this.exotic_worlds$slotMove(raw.x, raw.z);
+        return move.isIdentity() || !move.apply(raw).equals(chunk.getPos()) ? DeckTransformation.IDENTITY : move;
+    }
+
+    @Unique
+    private DeckTransformation exotic_worlds$cellMoveInto(ChunkAccess chunk, int blockX, int blockZ) {
+        return WorldLoopAttachments.getFold(this.level).isPreservingLocalIndices()
+                ? DeckTransformation.IDENTITY
+                : this.exotic_worlds$moveInto(chunk, blockX, blockZ);
     }
 
     @Unique
     private BlockPos exotic_worlds$keyIn(ChunkAccess chunk, BlockPos pos) {
-        return WorldLoopAttachments.getFold(this.level).reseat(pos, chunk.getPos());
+        return this.exotic_worlds$moveInto(chunk, pos.getX(), pos.getZ()).apply(pos);
+    }
+
+    @Unique
+    private BlockPos exotic_worlds$cellIn(ChunkAccess chunk, BlockPos pos) {
+        return this.exotic_worlds$cellMoveInto(chunk, pos.getX(), pos.getZ()).apply(pos);
     }
 
     @ModifyVariable(method = "setBlock", at = @At("HEAD"), argsOnly = true)
     private BlockState exotic_worlds$turnPlacedState(BlockState state, @Local(argsOnly = true) BlockPos pos) {
-        return ChunkFrame.toChunk(WorldLoopAttachments.getFold(this.level), pos, state);
+        if (WorldLoopAttachments.getFold(this.level).isPreservingLocalIndices()) {
+            return state;
+        }
+
+        DeckTransformation move = this.exotic_worlds$slotMove(
+                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        return ChunkFrame.toChunk(state, move.getOrientation());
+    }
+
+    @WrapOperation(
+            method = {"getBlockState", "getBlockEntity"},
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
+    private BlockState exotic_worlds$readStateInChunkFrame(ChunkAccess chunk, BlockPos pos,
+            Operation<BlockState> original) {
+        DeckTransformation move = this.exotic_worlds$cellMoveInto(chunk, pos.getX(), pos.getZ());
+        return move.isIdentity()
+                ? original.call(chunk, pos)
+                : ChunkFrame.toReader(original.call(chunk, move.apply(pos)), move.getOrientation());
+    }
+
+    @WrapOperation(
+            method = "getFluidState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
+    private FluidState exotic_worlds$readFluidInChunkFrame(ChunkAccess chunk, BlockPos pos,
+            Operation<FluidState> original) {
+        return original.call(chunk, this.exotic_worlds$cellIn(chunk, pos));
+    }
+
+    @WrapOperation(
+            method = "setBlock",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/chunk/ChunkAccess;setBlockState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"))
+    private @Nullable BlockState exotic_worlds$writeStateInChunkFrame(ChunkAccess chunk, BlockPos pos,
+            BlockState state, boolean isMoving, Operation<@Nullable BlockState> original) {
+        return original.call(chunk, this.exotic_worlds$cellIn(chunk, pos), state, isMoving);
+    }
+
+    @WrapOperation(
+            method = InjectionTargets.WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING,
+            at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING))
+    private void exotic_worlds$markInChunkFrame(ChunkAccess chunk, BlockPos pos, Operation<Void> original) {
+        original.call(chunk, this.exotic_worlds$cellIn(chunk, pos));
     }
 
     @WrapOperation(
@@ -124,9 +222,14 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
     private int exotic_worlds$heightInChunkFrame(ChunkAccess chunk, Heightmap.Types type, int localX, int localZ,
             Operation<Integer> original, @Local(argsOnly = true, ordinal = 0) int x,
             @Local(argsOnly = true, ordinal = 1) int z) {
-        long seated = ChunkFrame.seatColumn(WorldLoopAttachments.getFold(this.level), chunk.getPos(), x, z);
+        DeckTransformation move = this.exotic_worlds$cellMoveInto(chunk, x, z);
+        if (move.isIdentity()) {
+            return original.call(chunk, type, localX, localZ);
+        }
+
+        BlockPos seated = move.apply(new BlockPos(x, 0, z));
         return original.call(chunk, type,
-                SectionPos.sectionRelative(BlockPos.getX(seated)), SectionPos.sectionRelative(BlockPos.getZ(seated)));
+                SectionPos.sectionRelative(seated.getX()), SectionPos.sectionRelative(seated.getZ()));
     }
 
     @WrapOperation(
@@ -251,9 +354,9 @@ public abstract class WorldGenRegionMixin implements LevelHolder {
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/chunk/ChunkAccess;addEntity(Lnet/minecraft/world/entity/Entity;)V"))
     private void exotic_worlds$addEntityInChunkFrame(ChunkAccess chunk, Entity entity, Operation<Void> original) {
-        WorldFold fold = WorldLoopAttachments.getWrappedFold(this.level);
-        if (fold != null && fold.isOver(entity.position())) {
-            entity.setPos(fold.fold(entity.position()));
+        DeckTransformation move = this.exotic_worlds$moveInto(chunk, entity.getBlockX(), entity.getBlockZ());
+        if (!move.isIdentity()) {
+            entity.setPos(move.apply(entity.position()));
         }
 
         original.call(chunk, entity);

@@ -2,7 +2,9 @@ package com.exoticworlds.compat.journeymap.mixin;
 
 import java.awt.geom.Rectangle2D;
 
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -11,7 +13,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
 import com.exoticworlds.compat.journeymap.JourneyMapViews;
 import com.exoticworlds.compat.journeymap.OverlayCopies;
+import com.exoticworlds.compat.journeymap.SingleCopyOverlay;
 
+import journeymap.api.v2.client.display.Overlay;
 import journeymap.client.render.draw.DrawUtil;
 import journeymap.client.render.map.Renderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -23,6 +27,10 @@ public abstract class BaseOverlayDrawStepMixin implements OverlayCopies {
 
     @Unique
     private static final double[][] EXOTIC_WORLDS$BASE_ONLY = {{0.0, 0.0}};
+
+    @Shadow(remap = false)
+    @Final
+    public Overlay overlay;
 
     @Unique
     private double[][] exotic_worlds$copies = EXOTIC_WORLDS$NONE;
@@ -43,8 +51,11 @@ public abstract class BaseOverlayDrawStepMixin implements OverlayCopies {
             return isOnScreen;
         }
 
-        exotic_worlds$copies = JourneyMapFold.copyOffsets(JourneyMapViews.toView(renderer.getContext()), renderer.getZoom(),
+        double[][] copies = JourneyMapFold.copyOffsets(JourneyMapViews.toView(renderer.getContext()), renderer.getZoom(),
                 bounds, screen);
+        exotic_worlds$copies = ((SingleCopyOverlay) this.overlay).exotic_worlds$drawsOnce()
+                ? JourneyMapFold.nearestCopyOffset(copies, bounds, screen)
+                : copies;
         return exotic_worlds$copies.length > 0;
     }
 

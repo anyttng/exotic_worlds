@@ -143,8 +143,8 @@ class RtfLapClosureTest {
     void theSeamJumpsWhereNoLapIsBound() {
         WorldFold fold = torus(NARROW_CHUNKS);
         Noise noise = CONTINUOUS.get("perlin");
-        int seam = fold.getBlockDomain(Direction.Axis.X).lowerBound;
-        int span = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int seam = fold.getBlockLattice().getX().lowerBound;
+        int span = fold.getBlockLattice().getX().domainLength;
         int jumps = 0;
         for (int line = 0; line < LINES; line++) {
             float cross = seam + line * span / (float) LINES;

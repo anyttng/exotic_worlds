@@ -14,6 +14,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(targets = "net.minecraft.world.entity.animal.bee.Bee$BeePollinateGoal")
 public class BeePollinateGoalFlowerSearchMixin {
@@ -34,6 +35,7 @@ public class BeePollinateGoalFlowerSearchMixin {
             return byRawPos;
         }
 
-        return (pos, state) -> byRawPos.test(fold.fold(pos), state);
+        Vec3 scanOrigin = Vec3.atCenterOf(this.bee.blockPosition());
+        return (pos, state) -> byRawPos.test(fold.foldFrom(scanOrigin, pos), state);
     }
 }

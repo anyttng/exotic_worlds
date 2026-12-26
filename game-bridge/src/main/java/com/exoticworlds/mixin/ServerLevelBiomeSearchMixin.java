@@ -48,9 +48,7 @@ public class ServerLevelBiomeSearchMixin {
     @Unique
     private static int exotic_worlds$radiusToCoverTheWorld(WorldFold fold, int maxSearchRadiusBlocks,
             int sampleResolutionHorizontal) {
-        int steps = Math.max(
-                fold.getBlockLattice().getX().stepsToCoverTheWorld(sampleResolutionHorizontal),
-                fold.getBlockLattice().getZ().stepsToCoverTheWorld(sampleResolutionHorizontal));
+        int steps = fold.stepsToCoverTheWorld(sampleResolutionHorizontal);
         return (int) Math.min(maxSearchRadiusBlocks, (long) steps * sampleResolutionHorizontal);
     }
 }

@@ -13,6 +13,7 @@ import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.compat.vista.VistaPackets;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.FabricPositionRowsReloadListener;
@@ -63,6 +64,7 @@ public class ExoticWorldsFabric implements ModInitializer {
 
         PayloadTypeRegistry.playS2C().register(WrappingSettingsPayload.TYPE, WrappingSettingsPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(PositionRowsPayload.TYPE, PositionRowsPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(ChunkSeatPayload.TYPE, ChunkSeatPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(DimensionChoicesPayload.TYPE, DimensionChoicesPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(DimensionChoicesUpdatePayload.TYPE,
                 DimensionChoicesUpdatePayload.STREAM_CODEC);

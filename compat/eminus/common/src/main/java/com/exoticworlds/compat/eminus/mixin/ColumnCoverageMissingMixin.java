@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 @Mixin(ColumnCoverage.class)
 public class ColumnCoverageMissingMixin {
-    @WrapOperation(method = "missingColumns", at = @At(value = "INVOKE", target = EminusInjectionTargets.COVERAGE_PACK))
+    @WrapOperation(method = "hasMissingColumns", at = @At(value = "INVOKE", target = EminusInjectionTargets.COVERAGE_PACK))
     private long exotic_worlds$packFoldedMissingChunk(int chunkX, int chunkZ, Operation<Long> original) {
         CellFold fold = CellFoldHolder.getFold((Object) this);
         return original.call(fold.foldChunkX(chunkX, chunkZ), fold.foldChunkZ(chunkZ));

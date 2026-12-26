@@ -44,7 +44,7 @@ public class LivingEntityMixin {
     @ModifyExpressionValue(
             method = "isDamageSourceBlocked",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/phys/Vec3;vectorTo(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
+                    target = InjectionTargets.VEC3_VECTOR_TO))
     private Vec3 exotic_worlds$blockConeThroughSeam(Vec3 attackDirection) {
         return SeamAim.foldDelta((LivingEntity) (Object) this, attackDirection);
     }

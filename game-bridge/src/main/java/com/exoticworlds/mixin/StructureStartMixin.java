@@ -9,9 +9,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.accessors.FramedStructureStart;
+import com.exoticworlds.accessors.RegionPlacementFrame;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.engine.gen.RegionReach;
 import com.exoticworlds.engine.gen.structure.MovedStructureStart;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -71,8 +73,19 @@ public class StructureStartMixin implements FramedStructureStart {
             return;
         }
 
-        original.call(level, structureManager, generator, random, move.apply(chunkBB),
-                ChunkPositions.containing(move.apply(chunkPos.getWorldPosition())));
+        BoundingBox movedBox = move.apply(chunkBB);
+        ChunkPos movedPos = ChunkPositions.containing(move.apply(chunkPos.getWorldPosition()));
+        if (!(level instanceof RegionPlacementFrame region)) {
+            original.call(level, structureManager, generator, random, movedBox, movedPos);
+            return;
+        }
+
+        RegionReach found = region.exotic_worlds$enterPlacementFrame(move.inverse());
+        try {
+            original.call(level, structureManager, generator, random, movedBox, movedPos);
+        } finally {
+            region.exotic_worlds$exitPlacementFrame(found);
+        }
     }
 
     @Unique

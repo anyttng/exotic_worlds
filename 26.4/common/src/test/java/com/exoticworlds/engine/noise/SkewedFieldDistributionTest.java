@@ -9,6 +9,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -89,12 +90,9 @@ class SkewedFieldDistributionTest {
     }
 
     private static List<Reading> measure(String world, WorldFold fold) {
-        List<Reading> readings = new ArrayList<>();
-        for (double fraction : FRACTIONS) {
-            readings.add(reading(world, fold, fraction));
-        }
-
-        return readings;
+        return Arrays.stream(FRACTIONS).parallel()
+                .mapToObj(fraction -> reading(world, fold, fraction))
+                .toList();
     }
 
     private static Reading reading(String world, WorldFold fold, double fraction) {

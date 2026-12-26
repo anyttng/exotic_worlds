@@ -5,7 +5,8 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -57,7 +58,7 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, FlatShape shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, ShapeModel shape) {
         if (ServerPlayNetworking.canSend(player, WrappingSettingsPayload.TYPE)) {
             ServerPlayNetworking.send(player, new WrappingSettingsPayload(dimension, shape));
         }
@@ -68,6 +69,11 @@ public final class FabricPlatform implements Platform {
         if (ServerPlayNetworking.canSend(player, PositionRowsPayload.TYPE)) {
             ServerPlayNetworking.send(player, rows);
         }
+    }
+
+    @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, ChunkSeatPayload.TYPE);
     }
 
     @Override

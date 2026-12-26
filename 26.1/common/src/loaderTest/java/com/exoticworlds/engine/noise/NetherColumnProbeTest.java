@@ -79,7 +79,7 @@ class NetherColumnProbeTest {
         defaultBlock = netherSettings.defaultBlock();
     }
 
-    private record WorldSize(String name, int xChunks, int zChunks) {
+    record WorldSize(String name, int xChunks, int zChunks) {
         WorldFold fold() {
             if (this.zChunks == UNBOUNDED_CHUNKS) {
                 return WorldFolds.of(ShapeFixtures.cylinder(
@@ -109,7 +109,7 @@ class NetherColumnProbeTest {
         }
     }
 
-    private static final List<WorldSize> SIZES = List.of(
+    static final List<WorldSize> SIZES = List.of(
             new WorldSize("square 16x16 chunks (256x256 blocks)", 16, 16),
             new WorldSize("square 32x32 chunks (512x512 blocks)", 32, 32),
             new WorldSize("square 64x64 chunks (1024x1024 blocks)", 64, 64),
@@ -119,8 +119,14 @@ class NetherColumnProbeTest {
             new WorldSize("cylinder x=16 chunks (256 blocks), z unbounded", 16, UNBOUNDED_CHUNKS),
             new WorldSize("cylinder z=32 chunks (512 blocks), x unbounded", UNBOUNDED_CHUNKS, 32));
 
+    private static final List<WorldSize> GRADED_SIZES = List.of(SIZES.get(0), SIZES.get(4), SIZES.get(7));
+
     @Test
     void measuresNetherColumnsThroughTheRealChain() {
+        measure(GRADED_SIZES, Path.of("build", "reports", "nether-column-probe.txt"));
+    }
+
+    void measure(List<WorldSize> sizes, Path out) {
         StringBuilder report = new StringBuilder();
         report.append("Nether column probe — vanilla NoiseBasedChunkGenerator.getBaseColumn over")
                 .append(" NoiseGeneratorSettings.NETHER: full router, postProcess, cell interpolation (")
@@ -129,7 +135,7 @@ class NetherColumnProbeTest {
                 .append("chain = getBaseColumn, solid is the default block; density = router finalDensity > 0, no cells and no aquifer.\n")
                 .append("Folded and control runs are the same code — the control binds WorldFolds.NOOP.\n\n");
 
-        for (WorldSize size : SIZES) {
+        for (WorldSize size : sizes) {
             WorldFold fold = size.fold();
             double stepX = size.spanX() / (double) GRID;
             double stepZ = size.spanZ() / (double) GRID;
@@ -175,7 +181,6 @@ class NetherColumnProbeTest {
                     densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
         }
 
-        Path out = Path.of("build", "reports", "nether-column-probe.txt");
         try {
             Files.createDirectories(out.getParent());
             Files.writeString(out, report.toString());

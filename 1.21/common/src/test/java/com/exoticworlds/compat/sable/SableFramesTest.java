@@ -1,15 +1,26 @@
 package com.exoticworlds.compat.sable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.ForeignSpan;
+import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.world.WorldLoopBounds;
 
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 
+import net.minecraft.world.level.ChunkPos;
+
 class SableFramesTest {
     private static final int PLOTS_PER_SIDE = 1 << SubLevelContainer.DEFAULT_LOG_SIZE_LENGTH;
+    private static final int WORLD_WIDTH_CHUNKS = 101;
     private static final int LOG_PLOT_SIZE = SubLevelContainer.DEFAULT_LOG_PLOT_SIZE;
 
     @Test
@@ -18,6 +29,18 @@ class SableFramesTest {
 
         assertEquals(1_280_000, span.min(), "plot origin 10000 at 128 chunks per plot");
         assertEquals(1_296_384, span.max(), "128 plots of 128 chunks past that origin");
+    }
+
+    @Test
+    void aPlotChunkStaysInPlaceUnderTheFoldReadBeforeTheLevel() {
+        CarriedShape carried = new CarriedShape(null, ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_WIDTH_CHUNKS)),
+                ShapeOptions.DEFAULT);
+        ChunkPos plotChunk = new ChunkPos(1_280_064, 1_280_064);
+
+        assertNotEquals(plotChunk, carried.getFold().fold(plotChunk));
+        assertSame(plotChunk, carried.getFold()
+                .withForeignFrames(List.of(new SableFrames().getFrameBeforeLevel().orElseThrow()))
+                .fold(plotChunk));
     }
 
     @Test

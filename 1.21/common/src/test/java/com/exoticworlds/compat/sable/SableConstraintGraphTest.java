@@ -10,6 +10,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.DeckTransformation;
+
 import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
 import dev.ryanhcode.sable.api.physics.mass.MassData;
 
@@ -31,6 +33,65 @@ class SableConstraintGraphTest {
         public boolean isRemoved() {
             return this.isRemoved;
         }
+    }
+
+    private static final class Joint implements SableStaticJoint {
+        @Override
+        public SableStaticAnchor exotic_worlds$staticAnchor() {
+            return null;
+        }
+
+        @Override
+        public void exotic_worlds$anchorToWorld(SableStaticAnchor anchor, SableConstraintGraph graph) {
+        }
+
+        @Override
+        public void exotic_worlds$followLap(DeckTransformation lap) {
+        }
+
+        @Override
+        public void exotic_worlds$resendMotors() {
+        }
+    }
+
+    @Test
+    void aRemovedConstraintTakesItsWorldAnchorAlone() {
+        SableConstraintGraph graph = new SableConstraintGraph();
+        Body body = new Body();
+        Joint gone = new Joint();
+        Joint kept = new Joint();
+        graph.recordStatic(body, gone);
+        graph.recordStatic(body, kept);
+
+        graph.dropStatic(body, gone);
+        assertEquals(List.of(kept), graph.staticsOf(body));
+
+        graph.dropStatic(body, kept);
+        assertEquals(List.of(), graph.staticsOf(body));
+    }
+
+    @Test
+    void aRemovedBodyTakesItsWorldAnchors() {
+        SableConstraintGraph graph = new SableConstraintGraph();
+        Body gone = new Body();
+        Body kept = new Body();
+        graph.recordStatic(gone, new Joint());
+        graph.recordStatic(kept, new Joint());
+
+        graph.dropBody(gone);
+
+        assertEquals(List.of(), graph.staticsOf(gone));
+        assertEquals(1, graph.staticsOf(kept).size());
+    }
+
+    @Test
+    void aWorldAnchorJoinsNoGroup() {
+        SableConstraintGraph graph = new SableConstraintGraph();
+        Body body = new Body();
+        graph.recordStatic(body, new Joint());
+
+        assertTrue(graph.isAlone(body));
+        assertEquals(0, graph.getEdgeCount());
     }
 
     @Test

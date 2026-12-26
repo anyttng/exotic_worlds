@@ -41,13 +41,17 @@ public class MeshServiceMixin implements MeshServiceCopies {
 
     @Override
     public boolean exotic_worlds$tryJoin(long key, @Nullable CellHandle held, int references, long request,
-            float priority, boolean isFill) {
+            float priority, boolean isFirstMesh, long waitingSinceNanos, boolean isDrawnByGame) {
         CellFold fold = CellFoldHolder.getFold(coverage);
         if (!fold.isRepeating()) {
             return false;
         }
 
-        CopyBuilds.Member<CellHandle> member = new CopyBuilds.Member<>(key, request, priority, isFill, held, references);
+        long deadlineNanos = MeshQueueInvoker.exotic_worlds$getDeadlineNanos(MeshTask.carrying(key, held, references,
+                request, priority, isFirstMesh, waitingSinceNanos, isDrawnByGame));
+        CopyBuilds.Member<CellHandle> member = new CopyBuilds.Member<>(key, request,
+                new CopyBuilds.Place(priority > MeshTask.LOWEST_PRIORITY, isDrawnByGame, isFirstMesh, deadlineNanos),
+                held, references);
         if (exotic_worlds$copies.offer(fold.foldKey(key), member) != CopyBuilds.Offer.JOINED) {
             return false;
         }
@@ -56,11 +60,19 @@ public class MeshServiceMixin implements MeshServiceCopies {
         return true;
     }
 
+    @WrapOperation(method = "leadBuild",
+            at = @At(value = "INVOKE", target = EminusInjectionTargets.MESH_QUEUE_LEAD_TASK))
+    private void exotic_worlds$leadTheTaskOfTheCopies(MeshQueue queue, long key, long request,
+            Operation<Void> original) {
+        CopyBuilds.Lead lead = exotic_worlds$copies.lead(key, request);
+        original.call(queue, lead.key(), lead.request());
+    }
+
     @WrapOperation(method = "take", at = @At(value = "INVOKE", target = EminusInjectionTargets.MESH_QUEUE_POLL))
     private @Nullable MeshTask exotic_worlds$skipAbsorbedCopies(MeshQueue queue, Operation<@Nullable MeshTask> original) {
         MeshTask task = original.call(queue);
         while (task != null && exotic_worlds$copies.trySkip(task.request())) {
-            exotic_worlds$release(task.held(), task.references());
+            exotic_worlds$release(task.held(), task.referenceCount());
             task = original.call(queue);
         }
 

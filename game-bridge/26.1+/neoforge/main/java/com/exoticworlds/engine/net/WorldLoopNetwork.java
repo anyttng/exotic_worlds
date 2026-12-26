@@ -30,6 +30,10 @@ public final class WorldLoopNetwork {
                 PositionRowsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.declarePositionRows(payload)));
         registrar.playToClient(
+                ChunkSeatPayload.TYPE,
+                ChunkSeatPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.recordChunkSeat(payload)));
+        registrar.playToClient(
                 DimensionChoicesPayload.TYPE,
                 DimensionChoicesPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.openDimensionChoices(payload)));

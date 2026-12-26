@@ -1,9 +1,12 @@
 package com.exoticworlds.engine.seam;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.accessors.NavigationShifter;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -15,18 +18,30 @@ import net.minecraft.world.phys.Vec3;
 
 public final class SeamSnap {
     public static boolean trySnapIntoBounds(Entity entity) {
-        DeckTransformation lap = WorldLoopAttachments.getFold(entity.level()).foldTransformation(entity.position());
+        return trySnapIntoBounds(entity, null);
+    }
+
+    public static boolean trySnapIntoBounds(Entity entity, @Nullable SeamStep step) {
+        WorldFold fold = WorldLoopAttachments.getFold(entity.level());
+        Vec3 position = entity.position();
+        DeckTransformation nearest = fold.foldTransformation(position);
+        DeckTransformation lap = step == null ? nearest : step.foldTransformation(fold, position);
         if (lap.isIdentity()) {
             return false;
         }
 
-        withPassengers(entity, lap);
+        carryWithPassengers(entity, lap,
+                lap.equals(nearest) ? fold.fold(position) : lap.blockTransform().applyWithinCell(position));
         return true;
     }
 
     // mc/1.21: Create's carriage moves its riders by the carriage's own lap.
     public static void withPassengers(Entity entity, DeckTransformation lap) {
-        moveBody(entity, lap, lap.apply(entity.position()));
+        carryWithPassengers(entity, lap, lap.apply(entity.position()));
+    }
+
+    private static void carryWithPassengers(Entity entity, DeckTransformation lap, Vec3 to) {
+        moveBody(entity, lap, to);
         moveHistory(entity, lap);
         turnHeading(entity, lap.getOrientation());
         if (entity instanceof Mob mob) {

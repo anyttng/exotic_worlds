@@ -1,0 +1,25 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.railways.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.railways.RailwaysMixinPlugin",
+  "mixins": [
+    "CameraMovePacketMixin",
+    "ConductorEntityMixin",
+    "ConductorWhistleItemMixin",
+    "CurvedTrackHandcarPlacementPacketMixin",
+    "PacketSetAccessor",
+    "StationLimitPacketMixin",
+    "TrackCouplerBlockEntityMixin",
+    "TrackReplacePaverMixin",
+    "TrackSwitchMixin",
+    "VentBlockMixin"
+  ],
+  "client": [
+    "TrackSwitchDebugVisualizerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

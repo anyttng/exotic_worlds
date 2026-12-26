@@ -49,7 +49,7 @@ class TranslationContextHeldAreaTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static TranslationContext contextHoldingTheAntipode() {

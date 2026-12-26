@@ -1,16 +1,21 @@
 package com.exoticworlds.engine.net;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.accessors.ChunkResender;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.ClientPosition.BorderCenter;
+import com.exoticworlds.engine.seam.SeatChanges;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
@@ -134,7 +139,60 @@ public final class ClientAnchorSync {
             return;
         }
 
+        List<ChunkPos> reseated = dropBeforeCacheCenter(player, view, view);
         player.connection.send(new ClientboundSetChunkCacheCenterPacket(view.center().x, view.center().z));
+        resendAfterCacheCenter(player, reseated);
+    }
+
+    public static List<ChunkPos> dropBeforeCacheCenter(ServerPlayer player, ChunkTrackingView held,
+            ChunkTrackingView.Positioned next) {
+        ServerLevel level = player.serverLevel();
+        WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
+        ClientPosition clientPosition = ClientPosition.of(player);
+        if (fold == null || fold.isPreservingLocalIndices() || !clientPosition.isForDimension(level.dimension())) {
+            return List.of();
+        }
+
+        clientPosition.followCamera(player);
+        ChunkPos heldCenter = clientPosition.getHeldCacheCenter();
+        if (heldCenter == null) {
+            return List.of();
+        }
+
+        ChunkPos nextCenter = TranslationContext.nearestCopy(fold, clientPosition, next.center());
+        int heldDistanceChunks = held instanceof ChunkTrackingView.Positioned view
+                ? view.viewDistance()
+                : next.viewDistance();
+        SeatChanges changes = SeatChanges.between(clientPosition, fold,
+                new SeatChanges.Around(heldCenter, TranslationContext.viewReachChunks(heldDistanceChunks), held),
+                new SeatChanges.Around(nextCenter, TranslationContext.viewReachChunks(next.viewDistance()), next));
+        forgetLeaving(player, changes.leaving());
+        if (!changes.reseated().isEmpty()) {
+            resenderOf(level).exotic_worlds$dropChunks(player, changes.reseated());
+        }
+        return changes.reseated();
+    }
+
+    private static void forgetLeaving(ServerPlayer player, List<ChunkPos> leaving) {
+        if (!player.isAlive()) {
+            return;
+        }
+
+        for (ChunkPos chunk : leaving) {
+            if (!player.connection.chunkSender.isPending(ChunkPositions.pack(chunk))) {
+                player.connection.send(new ClientboundForgetLevelChunkPacket(chunk));
+            }
+        }
+    }
+
+    public static void resendAfterCacheCenter(ServerPlayer player, List<ChunkPos> reseated) {
+        if (!reseated.isEmpty()) {
+            resenderOf(player.serverLevel()).exotic_worlds$resendChunks(player, reseated);
+        }
+    }
+
+    private static ChunkResender resenderOf(ServerLevel level) {
+        return (ChunkResender) (Object) level.getChunkSource().chunkMap;
     }
 
     private ClientAnchorSync() {

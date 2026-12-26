@@ -58,7 +58,7 @@ public class NodeTableMixin implements CellFoldHolder, StoredKeyIndex {
 
     @Inject(method = "removeSubtree", at = @At("HEAD"))
     private void exotic_worlds$unindex(TreeNode node, Consumer<TreeNode> removed, CallbackInfo ci) {
-        long storedKey = exotic_worlds$fold.foldKey(node.key());
+        long storedKey = exotic_worlds$fold.foldKey(node.getKey());
         List<TreeNode> nodes = exotic_worlds$byStoredKey.get(storedKey);
         if (nodes != null && nodes.remove(node) && nodes.isEmpty()) {
             exotic_worlds$byStoredKey.remove(storedKey);
@@ -67,7 +67,7 @@ public class NodeTableMixin implements CellFoldHolder, StoredKeyIndex {
 
     @Unique
     private void exotic_worlds$index(TreeNode node) {
-        List<TreeNode> nodes = exotic_worlds$byStoredKey.computeIfAbsent(exotic_worlds$fold.foldKey(node.key()),
+        List<TreeNode> nodes = exotic_worlds$byStoredKey.computeIfAbsent(exotic_worlds$fold.foldKey(node.getKey()),
                 storedKey -> new ArrayList<>(1));
         if (!nodes.contains(node)) {
             nodes.add(node);

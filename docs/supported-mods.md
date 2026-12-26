@@ -38,9 +38,9 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [JourneyMap](https://modrinth.com/mod/journeymap) | All | NeoForge, Fabric | Supported | |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | All | NeoForge, Fabric | Supported | |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | All | NeoForge, Fabric | Supported | |
-| FTB Chunks x Xaero's Map Compat | 1.21.1 | NeoForge, Fabric | Supported | |
+| FTB Chunks x Xaero's Map Compat | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | FTB Chunks | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
-| JourneyMap Integration | 1.21.1 | NeoForge, Fabric | Supported | |
+| JourneyMap Integration | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [Simple Atlas](https://modrinth.com/mod/simple-atlas) | 26.1-26.2 | Fabric | Supported | Where the world's width is not a whole number of maps, maps across the world's edge overlap and no copies are drawn |
 | [Seed Viewer](https://modrinth.com/mod/seed-viewer) | 1.21.1-26.2 | NeoForge, Fabric | Supported | |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
@@ -61,6 +61,8 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [AstikorCarts Redux](https://modrinth.com/mod/astikorcarts-redux) | 1.21.1 | NeoForge | Supported | |
 | [Create Electro Energetics](https://modrinth.com/mod/create-electro-energetics) | 1.21.1 | NeoForge | Supported | |
 | Create Fly | 26.2+ | Fabric | Supported | |
+| Steam 'n' Rails | All | NeoForge, Fabric | Supported | |
+| [Create: Loconautics](https://modrinth.com/mod/loconautics) | 1.21.1 | NeoForge | No edge support | |
 
 ## Content and server side
 
@@ -68,7 +70,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | --- | --- | --- | --- | --- |
 | [AntiXray](https://modrinth.com/mod/anti-xray) | All | NeoForge, Fabric | No patch needed | |
 | [Polymer](https://modrinth.com/mod/polymer)-based mods, such as Lootr Polymer Patch | All | Fabric | Supported | |
-| [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1 | NeoForge, Fabric | Supported | |
+| [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [Cobblemon](https://modrinth.com/mod/cobblemon) | 1.21.1 | NeoForge, Fabric | Supported | |
 | [Ars Nouveau](https://modrinth.com/mod/ars-nouveau) | 1.21.1 | NeoForge | Supported | |
 | Vista | 1.21.1 | NeoForge, Fabric | Supported | |

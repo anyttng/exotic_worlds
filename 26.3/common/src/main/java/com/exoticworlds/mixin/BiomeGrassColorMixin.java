@@ -9,8 +9,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
-import com.exoticworlds.engine.noise.periodic.PeriodicSimplexSampler;
-import com.exoticworlds.engine.noise.periodic.SimplexSlot;
+import com.exoticworlds.engine.noise.SimplexSlot;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -51,8 +50,8 @@ public class BiomeGrassColorMixin {
             return original.call(modifier, x, z, baseColor);
         }
 
-        double groundValue = PeriodicSimplexSampler.sample(exotic_worlds$SWAMP_SLOT,
-                (SimplexNoise) Biome.BIOME_INFO_NOISE, fold, NoiseConstants.SWAMP_GRASS_SCALE, x, z);
+        double groundValue = exotic_worlds$SWAMP_SLOT.sample((SimplexNoise) Biome.BIOME_INFO_NOISE, fold,
+                NoiseConstants.SWAMP_GRASS_SCALE, x, z);
         return groundValue < exotic_worlds$SWAMP_DARK_THRESHOLD
                 ? exotic_worlds$SWAMP_DARK_GRASS
                 : exotic_worlds$SWAMP_LIGHT_GRASS;

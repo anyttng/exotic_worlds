@@ -53,7 +53,8 @@ public class ChunkStatusTasksMixin {
             PeriodicityCheck.verdictOf(context.level());
         }
 
-        try (GenerationFoldContext.Context.FoldScope _ = GenerationFoldContext.getContext().withFold(fold)) {
+        try (GenerationFoldContext.Context.FoldScope _ =
+                GenerationFoldContext.getContext().withFold(fold, chunk.getPos())) {
             return original.call(context, step, chunks, chunk);
         }
     }

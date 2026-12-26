@@ -13,9 +13,9 @@ import net.minecraft.world.level.ChunkPos;
 public class WorldGenRegionWriteZoneMixin {
     @WrapMethod(method = "isWithinWriteZone(II)Z")
     private boolean exotic_worlds$writeZoneThroughTheSeam(int chunkX, int chunkZ, Operation<Boolean> original) {
-        ChunkPos nearest = ((RegionReachSource) this).exotic_worlds$nearestPastTheReach(chunkX, chunkZ);
-        return nearest == null
+        ChunkPos named = ((RegionReachSource) this).exotic_worlds$getRestatedName(chunkX, chunkZ);
+        return named == null
                 ? original.call(chunkX, chunkZ)
-                : original.call(nearest.x(), nearest.z());
+                : original.call(named.x(), named.z());
     }
 }

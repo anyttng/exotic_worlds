@@ -1,9 +1,14 @@
 package com.exoticworlds.core.world;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
+import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -15,9 +20,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror mirror) {
+public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror mirror) implements ShapeModel {
     private static final String SKEW_CHUNKS_KEY = "skew_chunks";
     private static final String MIRROR_KEY = "mirror";
+
+    private static final int WIRE_ID = 0;
+
+    private static final String REVERSED_LOCAL_INDICES = "its seam reverses the local indices inside a chunk";
 
     public static final int NO_SKEW = 0;
 
@@ -78,6 +87,9 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
             ByteBufCodecs.VAR_INT, FlatShape::skewChunks,
             ByteBufCodecs.optional(Mirror.STREAM_CODEC), FlatShape::optionalMirror,
             (bounds, skewChunks, mirror) -> new FlatShape(bounds, skewChunks, mirror.orElse(null)));
+
+    public static final ShapeKind<FlatShape> KIND = new ShapeKind<>(FlatShape.class, WIRE_ID, ShapeKind.UNKEYED,
+            CODEC, STREAM_CODEC, List.of(WorldLoopFold.class, DeckGroupFold.class));
 
     private record Raw(WorldLoopBounds bounds, int skewChunks, Optional<Mirror> mirror) {
         private DataResult<FlatShape> toShape() {
@@ -153,6 +165,47 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
         }
 
         return latticeTorus(bounds.scaledDown(scale), skewChunks / scale);
+    }
+
+    @Override
+    public ShapeKind<FlatShape> getKind() {
+        return KIND;
+    }
+
+    @Override
+    public WorldFold createFold(ShapeOptions options) {
+        verifyFoldable().getOrThrow(IllegalArgumentException::new);
+
+        return isDecomposedPerAxis()
+                ? new WorldLoopFold(bounds, options)
+                : new DeckGroupFold(this, options);
+    }
+
+    @Override
+    public DataResult<ShapeModel> verifyFoldable() {
+        return isPreservingLocalIndices()
+                ? DataResult.success(this)
+                : DataResult.error(() -> "The wrap engine has no fold for " + getIdentification() + " yet: "
+                        + REVERSED_LOCAL_INDICES);
+    }
+
+    @Override
+    public DataResult<ShapeModel> verifyGeneratable() {
+        return narrowAxis(bounds.x(), Direction.Axis.X)
+                .or(() -> narrowAxis(bounds.z(), Direction.Axis.Z))
+                .<DataResult<ShapeModel>>map(reason -> DataResult.error(() -> reason))
+                .orElseGet(() -> DataResult.success(this));
+    }
+
+    private static Optional<String> narrowAxis(AxisBounds bounds, Direction.Axis axis) {
+        if (!(bounds instanceof AxisBounds.Looped looped)
+                || looped.getWidthChunks() >= WorldLoopSizes.MIN_WIDTH_CHUNKS) {
+            return Optional.empty();
+        }
+
+        return Optional.of("A world looping " + WorldLoopSizes.describe(looped.getWidthChunks()) + " on its "
+                + axis.getName() + " axis is under the " + WorldLoopSizes.describe(WorldLoopSizes.MIN_WIDTH_CHUNKS)
+                + " chunk generation needs, and would crash while generating");
     }
 
     public Identification getIdentification() {

@@ -87,6 +87,6 @@ class ZonePacketRewriterTest {
         mirror.rebase(PLAYER_X, PLAYER_Z, Level.OVERWORLD, null, PER_AXIS);
         return new TranslationContext(PER_AXIS, mirror, capacity -> {
             throw new UnsupportedOperationException();
-        }, Level.OVERWORLD, VIEW_DISTANCE, VIEW_DISTANCE, entityId -> null, entityId -> null, () -> {});
+        }, Level.OVERWORLD, VIEW_DISTANCE, VIEW_DISTANCE, entityId -> null, entityId -> null, () -> {}, false);
     }
 }

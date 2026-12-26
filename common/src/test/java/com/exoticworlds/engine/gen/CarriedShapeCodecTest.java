@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
@@ -15,12 +16,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
+import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.FlatShape.Identification;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
@@ -51,6 +53,11 @@ class CarriedShapeCodecTest {
     private static final String MIRRORED_WRAPPING =
             "{\"x\":{\"min_chunk\":-16,\"max_chunk\":16},\"z\":{\"min_chunk\":-16,\"max_chunk\":16},"
                     + "\"mirror\":{\"axis\":\"z\",\"line_chunk\":-7}}";
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
 
     @Test
     void theShapeFieldCarriesEveryShapeTheEngineCanFold() {
@@ -88,7 +95,7 @@ class CarriedShapeCodecTest {
         FlatShape klein = ShapeFixtures.mirrored(SQUARE, Direction.Axis.Z, -7);
 
         assertEquals(
-                WorldFolds.verifyFoldable(klein).error().orElseThrow().message(),
+                klein.verifyFoldable().error().orElseThrow().message(),
                 readError("{\"x\":{\"min_chunk\":-16,\"max_chunk\":16},\"z\":{\"min_chunk\":-16,\"max_chunk\":16},"
                         + "\"mirror\":{\"axis\":\"z\",\"line_chunk\":-7}}"));
     }
@@ -222,7 +229,7 @@ class CarriedShapeCodecTest {
     }
 
     private static String readError(String json) {
-        DataResult<FlatShape> result =
+        DataResult<ShapeModel> result =
                 CarriedShape.SHAPE_CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
         assertTrue(result.isError(), result.toString());
         return result.error().orElseThrow().message();

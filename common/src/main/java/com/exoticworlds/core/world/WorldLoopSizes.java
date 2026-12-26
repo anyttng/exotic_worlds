@@ -13,6 +13,8 @@ public final class WorldLoopSizes {
     public static final int MIN_WIDTH_CHUNKS = MIN_RADIUS_CHUNKS * 2;
     public static final int MAX_WIDTH_CHUNKS = MAX_RADIUS_CHUNKS * 2;
 
+    public static final int MAX_CUBOID_EDGE_CHUNKS = MAX_WIDTH_CHUNKS / 4;
+
     public static final int DEFAULT_WIDTH_CHUNKS = 32;
 
     public static final int ENDLESS_AXIS_WIDTH = 0;

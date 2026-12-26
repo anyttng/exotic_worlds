@@ -316,6 +316,7 @@ dependencies {
     // jar lists the config nowhere, so the mixin is compiled and never loaded here.
     compileOnly "maven.modrinth:astikorcarts-redux:${astikorcarts_version}"
     compileOnly "maven.modrinth:create-electro-energetics:${electroenergetics_version}"
+    compileOnly "maven.modrinth:create-steam-n-rails-1.21.1:${railways_version}"
     // Biolith rides modCompileOnly as the FABRIC flavor, as the Xaero jars do: the placement class the mixin extends
     // names game types, and only the remapped jar spells them the way this workspace does.
     modCompileOnly "maven.modrinth:biolith:${biolith_fabric_version}"
@@ -397,8 +398,10 @@ test {
         // The scans are measurements, not the gate: test leaves them out, -Pscans runs nothing else.
         if (project.hasProperty('scans')) {
             includeTestsMatching 'com.exoticworlds.scan.*'
+            includeTestsMatching '*Scan'
         } else {
             excludeTestsMatching 'com.exoticworlds.scan.*'
+            excludeTestsMatching '*Scan'
         }
     }
     if (project.hasProperty('scans')) {

@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.seam.SeamSteering;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -27,7 +28,9 @@ public class BeePollinateGoalMixin {
 
     @ModifyReturnValue(method = "findNearbyFlower", at = @At("RETURN"))
     private Optional<BlockPos> exotic_worlds$foundFlowerCanonical(Optional<BlockPos> found) {
-        return found.map(WorldLoopAttachments.getFold(this.bee.level())::fold);
+        WorldFold fold = WorldLoopAttachments.getFold(this.bee.level());
+        Vec3 scanOrigin = Vec3.atCenterOf(this.bee.blockPosition());
+        return found.map(flower -> fold.foldFrom(scanOrigin, flower));
     }
 
     @ModifyExpressionValue(

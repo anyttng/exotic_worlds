@@ -5,7 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Objects;
+
+import com.eminus.client.session.ClientSession;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class LapClipTest {
     private static final String QUADS = """
@@ -71,6 +81,30 @@ class LapClipTest {
     @Test
     void aFrameOfNeitherNameIsLeftAlone() {
         assertEquals(UNKNOWN_QUADS, LapClip.rewrite("eminus", "core/far_quads", UNKNOWN_QUADS));
+    }
+
+    @Test
+    void aBodyInAnIncludeIsCalledFromTheClippedEntryPoint() {
+        String include = "#include <eminus:core/far_pack.fsh.glsl>";
+        String rewritten = LapClip.rewrite("eminus", "core/far_pack", "uniform sampler2D EminusAtlas;\n" + include);
+        List<String> lines = rewritten.lines().toList();
+        int body = lines.indexOf(include);
+        assertEquals("#define eminus_fragment toroidal_unclipped_eminus_fragment", lines.get(body - 1), rewritten);
+        assertEquals("#undef eminus_fragment", lines.get(body + 1), rewritten);
+        assertEquals("EminusFragment eminus_fragment() {", lines.get(body + 2), rewritten);
+        assertEquals("    return toroidal_unclipped_eminus_fragment();", lines.get(lines.size() - 2), rewritten);
+        assertTrue(lines.indexOf("        discard;") > body + 2, rewritten);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"core/far_quads", "core/far_pack"})
+    void theShadersOfTheEminusBuildTheSuiteCarriesTakeTheClip(String shader) throws IOException {
+        String source;
+        try (InputStream file = ClientSession.class.getResourceAsStream("/assets/eminus/shaders/" + shader + ".fsh")) {
+            source = new String(Objects.requireNonNull(file, shader).readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        assertTrue(LapClip.rewrite("eminus", shader, source).contains("if (toroidal_outside_lap("), shader);
     }
 
     @Test

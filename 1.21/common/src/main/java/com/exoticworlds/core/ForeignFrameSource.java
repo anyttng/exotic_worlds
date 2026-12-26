@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 public interface ForeignFrameSource {
     Optional<ForeignFrame> frameOf(Level level);
 
+    Optional<ForeignFrame> getFrameBeforeLevel();
+
     default Vec3 seatInWorld(@Nullable Level level, Vec3 stored) {
         return stored;
     }

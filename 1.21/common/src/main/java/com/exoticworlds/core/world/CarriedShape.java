@@ -6,7 +6,6 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -19,23 +18,23 @@ public final class CarriedShape {
     public static final String ID_KEY = "id";
     public static final String NO_KEY_PREFIX = "";
 
-    public static final Codec<FlatShape> SHAPE_CODEC = FlatShape.CODEC
-            .validate(WorldFolds::verifyFoldable)
-            .validate(WorldFolds::verifyGeneratable);
+    public static final Codec<ShapeModel> SHAPE_CODEC = ShapeModel.CODEC
+            .validate(ShapeModel::verifyFoldable)
+            .validate(ShapeModel::verifyGeneratable);
 
     public static final Codec<CarriedShape> CODEC = mapCodec(NO_KEY_PREFIX).codec();
 
     private final @Nullable ResourceLocation shapeId;
-    private final FlatShape shape;
+    private final ShapeModel shape;
     private final ShapeOptions options;
     private final WorldFold fold;
 
-    public CarriedShape(@Nullable ResourceLocation shapeId, FlatShape shape, ShapeOptions options) {
+    public CarriedShape(@Nullable ResourceLocation shapeId, ShapeModel shape, ShapeOptions options) {
         this.shapeId = shapeId;
         this.shape = shape;
         this.options = options;
-        this.fold = WorldFolds.of(shape, options);
-        WorldFolds.verifyGeneratable(shape).getOrThrow(IllegalArgumentException::new);
+        this.fold = shape.createFold(options);
+        shape.verifyGeneratable().getOrThrow(IllegalArgumentException::new);
     }
 
     public static MapCodec<CarriedShape> mapCodec(String keyPrefix) {
@@ -43,7 +42,7 @@ public final class CarriedShape {
                 ResourceLocation.CODEC.optionalFieldOf(keyPrefix + ID_KEY).forGetter(CarriedShape::getShapeId),
                 SHAPE_CODEC.fieldOf(keyPrefix + WRAPPING_KEY).forGetter(CarriedShape::getShape),
                 ShapeOptions.mapCodec(keyPrefix).forGetter(CarriedShape::getOptions)
-        ).apply(instance, (Optional<ResourceLocation> shapeId, FlatShape shape, ShapeOptions options) ->
+        ).apply(instance, (Optional<ResourceLocation> shapeId, ShapeModel shape, ShapeOptions options) ->
                 new CarriedShape(shapeId.orElse(null), shape, options)));
     }
 
@@ -52,10 +51,14 @@ public final class CarriedShape {
     }
 
     public Optional<ResourceLocation> findShapeId() {
-        return this.shapeId != null ? Optional.of(this.shapeId) : LegacyShapeIds.recognize(this.shape);
+        if (this.shapeId != null) {
+            return Optional.of(this.shapeId);
+        }
+
+        return LegacyShapeIds.recognize(this.shape);
     }
 
-    public FlatShape getShape() {
+    public ShapeModel getShape() {
         return this.shape;
     }
 
@@ -67,7 +70,7 @@ public final class CarriedShape {
         return this.fold;
     }
 
-    public CarriedShape withShape(FlatShape shape) {
+    public CarriedShape withShape(ShapeModel shape) {
         return new CarriedShape(this.shapeId, shape, this.options);
     }
 

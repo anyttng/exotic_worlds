@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -184,7 +183,7 @@ public final class FtbChunksFold {
             return 0;
         }
 
-        return MapCopies.getCurrent() == MapCopies.SINGLE
+        return MapCopies.of(fold) == MapCopies.SINGLE
                 ? FullscreenZoomFloor.ftbChunksCoverZoom(fold, windowWidthPixels, windowHeightPixels)
                 : FullscreenZoomFloor.ftbChunksZoom(fold);
     }
@@ -403,44 +402,6 @@ public final class FtbChunksFold {
 
     private static int regionOf(int chunk) {
         return Math.floorDiv(chunk, REGION_CHUNKS);
-    }
-
-    public static ChunkPos nearestChunk(ChunkPos ref, ChunkPos chunk) {
-        return nearestChunk(ClientFolds.getCurrent(), ref, chunk);
-    }
-
-    static ChunkPos nearestChunk(@Nullable WorldFold fold, ChunkPos ref, ChunkPos chunk) {
-        if (fold == null) {
-            return chunk;
-        }
-
-        BlockPos origin = chunk.getWorldPosition();
-        BlockPos nearest = fold.nearestCopy(ref.getWorldPosition(), origin);
-        return nearest == origin ? chunk : new ChunkPos(nearest);
-    }
-
-    public static Set<XZ> canonicalRegions(int regionX, int regionZ) {
-        return canonicalRegions(ClientFolds.getCurrent(), regionX, regionZ);
-    }
-
-    static Set<XZ> canonicalRegions(@Nullable WorldFold fold, int regionX, int regionZ) {
-        int minX = regionX * REGION_BLOCKS;
-        int minZ = regionZ * REGION_BLOCKS;
-        Set<XZ> regions = new LinkedHashSet<>();
-        for (WorldCopies.Piece piece : WorldCopies.pieces(fold, minX, minZ, minX + REGION_BLOCKS,
-                minZ + REGION_BLOCKS)) {
-            for (int x = regionOfBlock(piece.minX()); x <= regionOfBlock(piece.maxX() - 1); x++) {
-                for (int z = regionOfBlock(piece.minZ()); z <= regionOfBlock(piece.maxZ() - 1); z++) {
-                    regions.add(XZ.of(x, z));
-                }
-            }
-        }
-
-        return regions;
-    }
-
-    private static int regionOfBlock(int block) {
-        return Math.floorDiv(block, REGION_BLOCKS);
     }
 
     private FtbChunksFold() {

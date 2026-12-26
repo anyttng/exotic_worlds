@@ -32,7 +32,7 @@ class BandingLatticeTest {
     @Test
     void aBlockAndItsCopyOneLapOnReadOneRegion() {
         WorldFold fold = torus();
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lap = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             for (double compression : new double[] {ClimateScaleCompression.NO_COMPRESSION, COMPACT_FACTOR}) {
@@ -79,7 +79,7 @@ class BandingLatticeTest {
     @Test
     void aRegionIsNeverLargerThanFreeTerraForgedsAndShrinksWithCompactBiomes() {
         WorldFold fold = torus();
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lap = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             double plain = lap / BandingLattice.x(frame, ClimateScaleCompression.NO_COMPRESSION, lap - 1, 0,
@@ -111,7 +111,7 @@ class BandingLatticeTest {
     void anOpenAxisShrinksByTheLoopingAxisFactorOnACylinder() {
         for (Direction.Axis loop : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
             WorldFold fold = cylinder(loop);
-            int lap = fold.getBlockDomain(loop).domainLength;
+            int lap = fold.getBlockLattice().getAxis(loop).domainLength;
             try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
                 RtfLap.Frame frame = RtfLap.getFrame();
                 double regionsPerBlock = (double) frame.cells(loop, 1.0 / REGION_BLOCKS) / lap;

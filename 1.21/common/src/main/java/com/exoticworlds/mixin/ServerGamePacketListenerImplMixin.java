@@ -13,6 +13,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.SeamMove;
+import com.exoticworlds.engine.seam.SeamStep;
 import com.exoticworlds.engine.seam.SeamTeleport;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -143,17 +144,18 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     ordinal = 0))
     private double exotic_worlds$continuousX(double requestedX, Operation<Double> original,
             @Local(argsOnly = true) ServerboundMovePlayerPacket packet,
-            @Share("continuous") LocalRef<Vec3> continuous) {
+            @Share("continuous") LocalRef<SeamStep> continuous) {
         double clampedX = original.call(requestedX);
         WorldFold fold = WorldLoopAttachments.getWrappedFold(this.player.level());
         if (fold == null) {
             return clampedX;
         }
 
-        Vec3 seated = SeamMove.player(this.player, this, fold, new Vec3(clampedX,
-                packet.getY(this.player.getY()), original.call(packet.getZ(this.player.getZ()))));
-        continuous.set(seated);
-        return seated.x;
+        SeamStep step = SeamMove.player(this.player, this, fold, new Vec3(clampedX,
+                packet.getY(this.player.getY()), original.call(packet.getZ(this.player.getZ()))),
+                packet.hasPosition());
+        continuous.set(step);
+        return step == null ? clampedX : step.to().x;
     }
 
     @WrapOperation(
@@ -163,15 +165,16 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clampHorizontal(D)D",
                     ordinal = 1))
     private double exotic_worlds$continuousZ(double requestedZ, Operation<Double> original,
-            @Share("continuous") LocalRef<Vec3> continuous) {
+            @Share("continuous") LocalRef<SeamStep> continuous) {
         double clampedZ = original.call(requestedZ);
-        Vec3 seated = continuous.get();
-        return seated == null ? clampedZ : seated.z;
+        SeamStep step = continuous.get();
+        return step == null ? clampedZ : step.to().z;
     }
 
     @Inject(method = "handleMovePlayer", at = @At("RETURN"))
-    private void exotic_worlds$wrapIntoBounds(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        SeamMove.playerIntoBounds(this.player, this);
+    private void exotic_worlds$wrapIntoBounds(ServerboundMovePlayerPacket packet, CallbackInfo ci,
+            @Share("continuous") LocalRef<SeamStep> continuous) {
+        SeamMove.playerIntoBounds(this.player, this, continuous.get());
     }
 
     @WrapOperation(
@@ -182,17 +185,17 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     ordinal = 0))
     private double exotic_worlds$vehicleContinuousX(double clientX, Operation<Double> original,
             @Local(argsOnly = true) ServerboundMoveVehiclePacket packet,
-            @Share("vehicleContinuous") LocalRef<Vec3> continuous) {
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
         double clampedX = original.call(clientX);
         WorldFold fold = WorldLoopAttachments.getWrappedFold(this.player.level());
         if (fold == null) {
             return clampedX;
         }
 
-        Vec3 seated = SeamMove.vehicle(this.player, fold, clampedX, packet.getY(),
+        SeamStep step = SeamMove.vehicle(this.player, fold, clampedX, packet.getY(),
                 original.call(packet.getZ()));
-        continuous.set(seated);
-        return seated.x;
+        continuous.set(step);
+        return step.to().x;
     }
 
     @WrapOperation(
@@ -202,10 +205,10 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
                     target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clampHorizontal(D)D",
                     ordinal = 1))
     private double exotic_worlds$vehicleContinuousZ(double clientZ, Operation<Double> original,
-            @Share("vehicleContinuous") LocalRef<Vec3> continuous) {
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
         double clampedZ = original.call(clientZ);
-        Vec3 seated = continuous.get();
-        return seated == null ? clampedZ : seated.z;
+        SeamStep step = continuous.get();
+        return step == null ? clampedZ : step.to().z;
     }
 
     @ModifyExpressionValue(
@@ -240,7 +243,8 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
     }
 
     @Inject(method = "handleMoveVehicle", at = @At("RETURN"))
-    private void exotic_worlds$wrapVehicleIntoBounds(ServerboundMoveVehiclePacket packet, CallbackInfo ci) {
-        SeamMove.vehicleIntoBounds(this.player, this);
+    private void exotic_worlds$wrapVehicleIntoBounds(ServerboundMoveVehiclePacket packet, CallbackInfo ci,
+            @Share("vehicleContinuous") LocalRef<SeamStep> continuous) {
+        SeamMove.vehicleIntoBounds(this.player, this, continuous.get());
     }
 }

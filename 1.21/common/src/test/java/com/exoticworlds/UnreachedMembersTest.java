@@ -60,6 +60,7 @@ class UnreachedMembersTest {
     private static final Pattern MEMBER_NAME = Pattern.compile("(\\w+)\\s*\\(");
 
     private static final Set<String> READ_BY_TESTS = Set.of(
+            "engine.mechanics.ShapeMechanics.of",
             "compat.distanthorizons.DhProbes.getFoldedKeyLines",
             "compat.distanthorizons.DhProbes.getUnchangedKeys",
             "compat.distanthorizons.DhProbes.resetKeyGates",
@@ -74,7 +75,8 @@ class UnreachedMembersTest {
             "compat.gate.ModPresence.scanClasses",
             "compat.gate.ModPresence.optional",
             "core.fold.FoldOrientation.getStateMirror",
-            "core.fold.FoldOrientation.getStateRotation");
+            "core.fold.FoldOrientation.getStateRotation",
+            "core.fold.cuboid.CuboidFace.boxPoint");
     private static final Set<String> MAIN_FORM_FOR_SHARED_TESTS = Set.of(
             "core.feature.ShapeFeatures.registeredAt",
             "core.fold.deck.DeckGroupFold.<init>",

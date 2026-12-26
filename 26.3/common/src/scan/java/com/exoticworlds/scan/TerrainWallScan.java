@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.Noises;
@@ -185,8 +184,8 @@ class TerrainWallScan {
     @Test
     void readsWhatTheFoldAppliesToEachOctaveOfEveryClimateField() {
         WorldFold fold = torusOfWidth(WIDTH_BLOCKS);
-        WrapDomain xDomain = fold.getBlockDomain(Direction.Axis.X);
-        WrapDomain zDomain = fold.getBlockDomain(Direction.Axis.Z);
+        WrapDomain xDomain = fold.getBlockLattice().getX();
+        WrapDomain zDomain = fold.getBlockLattice().getZ();
 
         StringBuilder report = new StringBuilder();
         report.append("Octave table - what the fold applies to every octave of the router's climate fields on a ")

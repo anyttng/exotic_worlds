@@ -25,7 +25,7 @@ public class CellMergerMixin implements CellFoldHolder {
         exotic_worlds$fold = fold;
     }
 
-    @WrapMethod(method = "mergeLevel")
+    @WrapMethod(method = "tryMergeLevel")
     private boolean exotic_worlds$mergeEveryLapCopy(SectionPyramid pyramid, int level, int blockX, int blockY, int blockZ,
             Operation<Boolean> original) {
         CellFold fold = exotic_worlds$fold;

@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 @Mixin(ColumnCoverage.class)
 public class ColumnCoverageHoldsMixin {
-    @WrapOperation(method = "holds", at = @At(value = "INVOKE", target = EminusInjectionTargets.COVERAGE_PACK))
+    @WrapOperation(method = "isHolding", at = @At(value = "INVOKE", target = EminusInjectionTargets.COVERAGE_PACK))
     private long exotic_worlds$packFoldedHeldChunk(int chunkX, int chunkZ, Operation<Long> original) {
         CellFold fold = CellFoldHolder.getFold((Object) this);
         return original.call(fold.foldChunkX(chunkX, chunkZ), fold.foldChunkZ(chunkZ));

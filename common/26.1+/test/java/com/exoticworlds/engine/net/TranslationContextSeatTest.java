@@ -43,7 +43,7 @@ class TranslationContextSeatTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     @Test
