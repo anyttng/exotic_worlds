@@ -12,7 +12,6 @@ import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
@@ -92,16 +91,6 @@ public final class DeckGroupFold implements PeriodicFold {
     }
 
     @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        return perAxisDomain(this.blocks, axis);
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        return perAxisDomain(this.chunks, axis);
-    }
-
-    @Override
     public boolean isOver(Vec3 pos) {
         return this.blocks.x.isOver(pos.x) || this.blocks.z.isOver(pos.z);
     }
@@ -124,18 +113,6 @@ public final class DeckGroupFold implements PeriodicFold {
     @Override
     public int getMaxViewDistanceChunks() {
         return this.shape.bounds().getMaxViewDistanceChunks();
-    }
-
-    private WrapDomain perAxisDomain(DeckGroupLattice lattice, Direction.Axis axis) {
-        if (!isDecomposedPerAxis()) {
-            throw new IllegalStateException(this.shape.getIdentification() + " does not decompose per axis");
-        }
-
-        return switch (axis) {
-            case X -> lattice.x;
-            case Z -> lattice.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
     }
 
     @Override

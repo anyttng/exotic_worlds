@@ -58,7 +58,7 @@ class RtfLapTest {
     @Test
     void aLatticeClosesOnWholeCellsPerLap() {
         WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             int cells = frame.cells(Direction.Axis.X, CONTINENT_FREQUENCY);
@@ -126,7 +126,7 @@ class RtfLapTest {
     @Test
     void aScaleCarriesTheLapIntoTheScaledUnits() {
         WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(fold);
                 RtfLap.Frame.Scope _ = RtfLap.getFrame().scale(0.5, 0.25)) {
             assertEquals(lapBlocks * 0.5, RtfLap.getFrame().lap(Direction.Axis.X));
@@ -139,7 +139,7 @@ class RtfLapTest {
     @Test
     void aPointIsSeatedOnTheCopyNearestItsAnchor() {
         WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             assertEquals(100.0 + lapBlocks, frame.seatX(100.0, 0.0, lapBlocks - 50.0, 0.0));

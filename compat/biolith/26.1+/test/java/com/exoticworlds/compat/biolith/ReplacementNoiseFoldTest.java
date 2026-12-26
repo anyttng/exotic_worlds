@@ -20,7 +20,6 @@ import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
@@ -259,8 +258,8 @@ class ReplacementNoiseFoldTest {
 
     private static Spread spread(WorldFold worldFold, Field field) {
         double[] values = new double[SAMPLES_PER_AXIS * SAMPLES_PER_AXIS];
-        int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
-        int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+        int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
+        int minQuart = worldFold.getBlockLattice().getX().lowerBound / 4;
         int index = 0;
         for (int xStep = 0; xStep < SAMPLES_PER_AXIS; xStep++) {
             for (int zStep = 0; zStep < SAMPLES_PER_AXIS; zStep++) {
@@ -273,8 +272,8 @@ class ReplacementNoiseFoldTest {
     }
 
     private static double belowMedian(WorldFold worldFold, Field field) {
-        int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
-        int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+        int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
+        int minQuart = worldFold.getBlockLattice().getX().lowerBound / 4;
         int below = 0;
         for (int xStep = 0; xStep < SAMPLES_PER_AXIS; xStep++) {
             for (int zStep = 0; zStep < SAMPLES_PER_AXIS; zStep++) {
@@ -289,8 +288,8 @@ class ReplacementNoiseFoldTest {
     }
 
     private static double crossingsPerQuart(WorldFold worldFold, Line line, int samples, int strideQuarts) {
-        int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
-        int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+        int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
+        int minQuart = worldFold.getBlockLattice().getX().lowerBound / 4;
         Random random = new Random(WORLD_SEED);
         long crossed = 0L;
         for (int index = 0; index < REGION_LINES; index++) {
@@ -317,8 +316,8 @@ class ReplacementNoiseFoldTest {
     }
 
     private static double[] columnDeviations(WorldFold worldFold, Column column) {
-        int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
-        int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+        int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
+        int minQuart = worldFold.getBlockLattice().getX().lowerBound / 4;
         double[] deviations = new double[COLUMNS_PER_AXIS * COLUMNS_PER_AXIS];
         double[] values = new double[NETHER_HEIGHT_QUARTS];
         int index = 0;
@@ -346,7 +345,7 @@ class ReplacementNoiseFoldTest {
         void repeatsOneLapAway() {
             for (WorldFold worldFold : new WorldFold[] {TINY, HUGE, CYLINDER}) {
                 ReplacementNoiseFold fold = fold();
-                int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
+                int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
                 Random random = new Random(WORLD_SEED);
                 for (int sample = 0; sample < PERIODICITY_SAMPLES; sample++) {
                     int quartX = random.nextInt(-lapQuarts, lapQuarts);
@@ -355,7 +354,7 @@ class ReplacementNoiseFoldTest {
                             folded(fold, worldFold, quartX + lapQuarts, quartZ),
                             "X lap at quart " + quartX + ", " + quartZ);
 
-                    if (worldFold.getBlockDomain(Direction.Axis.Z).isLooped()) {
+                    if (worldFold.getBlockLattice().getZ().isLooped()) {
                         assertEquals(folded(fold, worldFold, quartX, quartZ),
                                 folded(fold, worldFold, quartX, quartZ + lapQuarts),
                                 "Z lap at quart " + quartX + ", " + quartZ);
@@ -395,8 +394,8 @@ class ReplacementNoiseFoldTest {
         }
 
         private static long lapCrossings(WorldFold worldFold, Field field) {
-            int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
-            int minQuart = worldFold.getBlockDomain(Direction.Axis.X).lowerBound / 4;
+            int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
+            int minQuart = worldFold.getBlockLattice().getX().lowerBound / 4;
             Random random = new Random(WORLD_SEED);
             long crossed = 0L;
             for (int line = 0; line < LAP_LINES; line++) {
@@ -506,7 +505,7 @@ class ReplacementNoiseFoldTest {
         void repeatsOneLapAway() {
             for (WorldFold worldFold : new WorldFold[] {NETHER_SCALED, HUGE}) {
                 ReplacementNoiseFold fold = netherFold();
-                int lapQuarts = worldFold.getBlockDomain(Direction.Axis.X).domainLength / 4;
+                int lapQuarts = worldFold.getBlockLattice().getX().domainLength / 4;
                 Random random = new Random(WORLD_SEED);
                 for (int sample = 0; sample < PERIODICITY_SAMPLES; sample++) {
                     int quartX = random.nextInt(-lapQuarts, lapQuarts);

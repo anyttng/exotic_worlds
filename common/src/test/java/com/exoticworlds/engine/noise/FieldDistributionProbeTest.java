@@ -27,8 +27,6 @@ import org.junit.jupiter.api.Test;
 
 
 
-import net.minecraft.core.Direction;
-
 // Measurement harness and regression gate of the floating-terrain fix: compares the value distribution of the
 // biome-parameter fields between vanilla sampling and the periodic fold, on the standard 32-chunk (512-block) world,
 // at quart (4-block) resolution. Five variants per field: vanilla with the domain warp, vanilla without it, the
@@ -175,7 +173,7 @@ class FieldDistributionProbeTest {
             }
             double octaveScale = XZ_SCALE * Math.pow(2.0, params.firstOctave() + i);
             double trueCells = WORLD_BLOCKS * octaveScale;
-            long period = PeriodicNoiseSampler.period(WORLD.getBlockDomain(Direction.Axis.X), octaveScale,
+            long period = PeriodicNoiseSampler.period(WORLD.getBlockLattice().getX(), octaveScale,
                     LapFloor.of(WORLD));
             report.append(String.format("  oct %d amp %.1f: true %.2f cells/lap -> period %d%s%n",
                     params.firstOctave() + i, params.amplitudes()[i], trueCells, period,

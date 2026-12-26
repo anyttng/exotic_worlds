@@ -96,7 +96,7 @@ class LapNoiseTest {
     private static void assertRepeatsOnLoopingAxes(WorldFold fold) {
         OpenSimplexStandIn noise = new OpenSimplexStandIn(SEED);
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-            WrapDomain domain = fold.getBlockDomain(axis);
+            WrapDomain domain = fold.getBlockLattice().getAxis(axis);
             if (!domain.isLooped()) {
                 continue;
             }

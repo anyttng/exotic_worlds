@@ -10,8 +10,6 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 
-import net.minecraft.core.Direction;
-
 class RiverReachTest {
     private static final int NARROW_CHUNKS = 256;
 
@@ -49,14 +47,14 @@ class RiverReachTest {
     void aRootStopsItsCarveWidthShortOfHalfTheNarrowestLap() {
         WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-NARROW_CHUNKS, NARROW_CHUNKS,
                 -HALF_NARROW_CHUNKS, HALF_NARROW_CHUNKS)));
-        int lapZ = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+        int lapZ = fold.getBlockLattice().getZ().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             assertEquals(lapZ / 2.0F - CARVE_BLOCKS, REACH.clamp(RtfLap.getFrame(), Float.MAX_VALUE),
                     "the narrower lap caps a root on every direction");
         }
 
         WorldFold cylinder = cylinder(NARROW_CHUNKS);
-        int lapX = cylinder.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapX = cylinder.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(cylinder)) {
             assertEquals(lapX / 2.0F - CARVE_BLOCKS, REACH.clamp(RtfLap.getFrame(), Float.MAX_VALUE),
                     "a cylinder caps a root by its looping lap alone");

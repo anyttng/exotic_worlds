@@ -2,7 +2,7 @@ package com.exoticworlds.bridge.v1.seam;
 
 import java.util.OptionalDouble;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.seam.circumnavigation.SeamTravel;
 
@@ -16,8 +16,8 @@ public final class SeamBridge {
             return OptionalDouble.empty();
         }
 
-        WorldFold fold = WorldLoopAttachments.getWrappedFold(player.level());
-        if (fold == null || fold.getCuboidAtlas() != null || !fold.getBounds().isLooped(axis)) {
+        PeriodicFold fold = PeriodicFold.of(WorldLoopAttachments.getWrappedFold(player.level()));
+        if (fold == null || !fold.isLooped(axis)) {
             return OptionalDouble.empty();
         }
 

@@ -11,6 +11,7 @@ import com.exoticworlds.api.v2.geometry.WorldGeometryV2;
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
 
@@ -31,14 +32,14 @@ final class WorldGeometryView implements WorldGeometryV2 {
     public LoopSpansV2 getSpans() {
         LoopSpansV2 stated = this.spans;
         if (stated == null) {
-            stated = spansOf(this.fold);
+            stated = spansOf(PeriodicFold.require(this.fold));
             this.spans = stated;
         }
 
         return stated;
     }
 
-    private static LoopSpansV2 spansOf(WorldFold fold) {
+    private static LoopSpansV2 spansOf(PeriodicFold fold) {
         return ShapeSpansAdapter.loopSpans(FlatShape.latticeTorus(fold.getBounds(), fold.getChunkLattice().getSkew()));
     }
 

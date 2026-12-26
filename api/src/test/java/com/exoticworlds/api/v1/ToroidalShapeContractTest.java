@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.api.v1.ToroidalShape.Orientation;
 import com.exoticworlds.api.v1.ToroidalShape.Oriented;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -67,6 +68,10 @@ class ToroidalShapeContractTest {
                 new DeckGroupFold(FlatShape.latticeTorus(BOTH, LATTICE_SKEW_CHUNKS), ShapeOptions.DEFAULT));
     }
 
+    private static ToroidalShape cuboid() {
+        return TestShapes.of(WorldFolds.of(new CuboidShape(16, 16, 16)));
+    }
+
     @Nested
     class TheTorusIsUnchanged {
         @Test
@@ -95,30 +100,77 @@ class ToroidalShapeContractTest {
         }
 
         @Test
-        void theOldPerAxisMembersStillAnswer() {
+        void theSpansReadTheBounds() {
             ToroidalShape shape = torus();
-            assertEquals(LOWER, shape.foldBlock(Direction.Axis.X, LOWER + WIDTH), "the per-axis block fold moved");
-            assertEquals(MIN_CHUNK, shape.foldChunk(Direction.Axis.Z, MAX_CHUNK), "the per-axis chunk fold moved");
-            assertEquals(5.5, shape.foldCoord(Direction.Axis.Y, 5.5), "y stopped passing through");
-            assertEquals(1.5, shape.nearestCoord(Direction.Axis.Y, 900.0, 1.5), "y stopped passing through");
+            for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
+                assertTheSpansOf(shape, axis);
+            }
+        }
+    }
+
+    private static void assertTheSpansOf(ToroidalShape shape, Direction.Axis axis) {
+        assertTrue(shape.loops(axis), "the axis stopped looping");
+        assertEquals(MIN_CHUNK, shape.minChunk(axis), "the first chunk moved");
+        assertEquals(MAX_CHUNK, shape.maxChunk(axis), "the last chunk moved");
+        assertEquals(MAX_CHUNK - MIN_CHUNK, shape.widthChunks(axis), "the width in chunks moved");
+        assertEquals(LOWER, shape.minBlock(axis), "the first block moved");
+        assertEquals(UPPER, shape.maxBlock(axis), "the last block moved");
+        assertEquals(WIDTH, shape.widthBlocks(axis), "the width in blocks moved");
+    }
+
+    @Nested
+    class TheCylinderIsUnchanged {
+        @Test
+        void onlyTheLoopedAxisHasSpans() {
+            ToroidalShape shape = cylinder();
+            assertTrue(shape.decomposesPerAxis(), "the cylinder stopped decomposing per axis");
+            assertTheSpansOf(shape, Direction.Axis.X);
+            assertFalse(shape.loops(Direction.Axis.Z), "the open axis loops");
+            assertThrows(IllegalArgumentException.class, () -> shape.minChunk(Direction.Axis.Z),
+                    "the open axis reported an extent");
         }
     }
 
     @Nested
-    class ACoupledShapeClosesThePerAxisDoor {
+    class ACuboidHasNoPeriod {
         @Test
-        void theSkewedLatticeAndTheBottleRefuseThePerAxisMembers() {
+        void theSpansRefuse() {
+            ToroidalShape shape = cuboid();
+            Direction.Axis axis = Direction.Axis.X;
+            assertFalse(shape.decomposesPerAxis(), "a cuboid claims to decompose per axis");
+            assertFalse(shape.loops(Direction.Axis.Y), "y loops on a cuboid");
+            assertThrows(IllegalStateException.class, () -> shape.loops(axis));
+            assertThrows(IllegalStateException.class, () -> shape.minChunk(axis));
+            assertThrows(IllegalStateException.class, () -> shape.maxChunk(axis));
+            assertThrows(IllegalStateException.class, () -> shape.widthChunks(axis));
+            assertThrows(IllegalStateException.class, () -> shape.minBlock(axis));
+            assertThrows(IllegalStateException.class, () -> shape.maxBlock(axis));
+            assertThrows(IllegalStateException.class, () -> shape.widthBlocks(axis));
+        }
+    }
+
+    @Nested
+    @SuppressWarnings("deprecation")
+    class TheBrokenPerAxisFolds {
+        @Test
+        void theyHandTheCoordinateBackOnEveryShape() {
+            for (ToroidalShape shape : List.of(torus(), cylinder(), latticeTorus(), klein(), cuboid())) {
+                for (Direction.Axis axis : Direction.Axis.values()) {
+                    assertEquals(900.5, shape.foldCoord(axis, 900.5), "the coordinate fold moved something");
+                    assertEquals(900, shape.foldBlock(axis, 900), "the block fold moved something");
+                    assertEquals(90, shape.foldChunk(axis, 90), "the chunk fold moved something");
+                    assertEquals(900.5, shape.nearestCoord(axis, 0.0, 900.5), "the nearest copy moved something");
+                }
+            }
+        }
+    }
+
+    @Nested
+    class ACoupledShape {
+        @Test
+        void theSkewedLatticeAndTheBottleDoNotDecompose() {
             for (ToroidalShape shape : new ToroidalShape[] {latticeTorus(), klein(), mobius()}) {
                 assertFalse(shape.decomposesPerAxis(), "a coupled shape claims to decompose per axis");
-                assertThrows(IllegalStateException.class, () -> shape.foldBlock(Direction.Axis.X, 900),
-                        "the per-axis block fold answered on a coupled shape");
-                assertThrows(IllegalStateException.class, () -> shape.foldChunk(Direction.Axis.Z, 90),
-                        "the per-axis chunk fold answered on a coupled shape");
-                assertThrows(IllegalStateException.class, () -> shape.foldCoord(Direction.Axis.X, 900.0),
-                        "the per-axis coordinate fold answered on a coupled shape");
-                assertThrows(IllegalStateException.class,
-                        () -> shape.nearestCoord(Direction.Axis.Z, 0.0, 900.0),
-                        "the per-axis nearest coordinate answered on a coupled shape");
             }
         }
 
@@ -132,11 +184,8 @@ class ToroidalShapeContractTest {
         }
 
         @Test
-        void yStillPassesThroughEvenThere() {
-            ToroidalShape shape = klein();
-            assertEquals(5.5, shape.foldCoord(Direction.Axis.Y, 5.5), "y stopped passing through on a bottle");
-            assertEquals(7, shape.foldBlock(Direction.Axis.Y, 7), "y stopped passing through on a bottle");
-            assertFalse(shape.loops(Direction.Axis.Y), "y loops on a bottle");
+        void yDoesNotLoopThereEither() {
+            assertFalse(klein().loops(Direction.Axis.Y), "y loops on a bottle");
         }
 
         @Test

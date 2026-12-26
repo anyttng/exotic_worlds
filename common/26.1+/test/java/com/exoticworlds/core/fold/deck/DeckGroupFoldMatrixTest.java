@@ -1287,24 +1287,15 @@ class DeckGroupFoldMatrixTest {
         }
 
         @Test
-        void thePerAxisViewIsOpenOnlyWhereTheShapeDecomposes() {
+        void onlyAShapeThatDecomposesSaysSo() {
             for (Case testCase : decomposableCases()) {
-                DeckGroupFold fold = testCase.fold();
-                assertTrue(fold.isDecomposedPerAxis(), testCase.name() + ": should decompose per axis");
-                assertSame(fold.getBlockDomain(Direction.Axis.X), fold.getBlockDomain(Direction.Axis.X),
-                        testCase.name() + ": the per-axis view is not stable");
-                assertThrows(IllegalArgumentException.class, () -> fold.getBlockDomain(Direction.Axis.Y),
-                        testCase.name() + ": the contract answered for Y");
+                assertTrue(testCase.fold().isDecomposedPerAxis(), testCase.name() + ": should decompose per axis");
             }
 
             for (Case testCase : List.of(LATTICE_TORUS, MOBIUS, MOBIUS_X, KLEIN_CENTERED, KLEIN_OFFSET,
                     KLEIN_X_CENTERED, KLEIN_X_OFFSET)) {
-                DeckGroupFold fold = testCase.fold();
-                assertFalse(fold.isDecomposedPerAxis(), testCase.name() + ": should not decompose per axis");
-                assertThrows(IllegalStateException.class, () -> fold.getBlockDomain(Direction.Axis.X),
-                        testCase.name() + ": the per-axis view was open on a shape that does not decompose");
-                assertThrows(IllegalStateException.class, () -> fold.getChunkDomain(Direction.Axis.Z),
-                        testCase.name() + ": the per-axis chunk view was open");
+                assertFalse(testCase.fold().isDecomposedPerAxis(),
+                        testCase.name() + ": should not decompose per axis");
             }
         }
     }

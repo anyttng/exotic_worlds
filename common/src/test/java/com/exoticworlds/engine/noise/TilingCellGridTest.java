@@ -142,7 +142,7 @@ class TilingCellGridTest {
         @Test
         void theVanillaCellWidthIsNotPeriodicOnEighteenChunks() {
             WorldFold fold = torus(18);
-            WrapDomain domain = fold.getBlockDomain(Direction.Axis.X);
+            WrapDomain domain = fold.getBlockLattice().getX();
             int widthBlocks = domain.domainLength;
             boolean differs = false;
 
@@ -156,7 +156,7 @@ class TilingCellGridTest {
         private void assertPeriodic(int widthChunks, int vanillaCellWidthBlocks) {
             WorldFold fold = torus(widthChunks);
             TilingCellGrid grid = TilingCellGrid.of(fold, vanillaCellWidthBlocks);
-            WrapDomain domain = fold.getBlockDomain(Direction.Axis.X);
+            WrapDomain domain = fold.getBlockLattice().getX();
             int widthBlocks = domain.domainLength;
 
             for (int x = domain.lowerBound - widthBlocks; x < domain.upperBound + widthBlocks; x += PERIODICITY_STEP) {

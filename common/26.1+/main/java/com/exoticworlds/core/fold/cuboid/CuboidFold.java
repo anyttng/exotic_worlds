@@ -12,7 +12,6 @@ import com.exoticworlds.core.fold.OutlinedFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -404,16 +403,6 @@ public final class CuboidFold implements OutlinedFold {
     @Override
     public FoldSlot getSlot() {
         return this.slot;
-    }
-
-    @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        throw noPeriod();
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        throw noPeriod();
     }
 
     @Override

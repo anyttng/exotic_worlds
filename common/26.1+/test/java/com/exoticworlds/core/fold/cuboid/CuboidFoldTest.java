@@ -359,12 +359,9 @@ class CuboidFoldTest {
         assertSame(atlas, fold.getCuboidAtlas());
         assertSame(ShapeOptions.DEFAULT, fold.getOptions());
         assertTrue(fold.isWrapped());
-        assertFalse(fold.isDecomposedPerAxis());
         assertFalse(fold.isPreservingLocalIndices());
         assertThrows(IllegalStateException.class, fold::getBounds);
         assertThrows(IllegalStateException.class, fold::getBlockLattice);
         assertThrows(IllegalStateException.class, fold::getChunkLattice);
-        assertThrows(IllegalStateException.class, () -> fold.getBlockDomain(Direction.Axis.X));
-        assertThrows(IllegalStateException.class, () -> fold.getChunkDomain(Direction.Axis.Z));
     }
 }

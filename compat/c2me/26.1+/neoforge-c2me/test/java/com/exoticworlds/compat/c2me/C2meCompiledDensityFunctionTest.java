@@ -19,7 +19,6 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 class C2meCompiledDensityFunctionTest {
@@ -87,14 +86,14 @@ class C2meCompiledDensityFunctionTest {
     @Test
     void theCompiledEndIslandFunctionRepeatsOneWorldWidthAwayAcrossTheSeam() {
         DensityFunction compiled = C2meCompiledFunctions.compileFolded("toroidal_end_islands", END_ISLANDS, TORUS);
-        WrapDomain xDomain = TORUS.getBlockDomain(Direction.Axis.X);
+        WrapDomain xDomain = TORUS.getBlockLattice().getX();
         Random random = new Random(SEED);
         int hits = 0;
 
         for (int i = 0; i < SEAM_SAMPLES; i++) {
             int x = acrossTheSeam(random, xDomain);
             int y = blockY(random);
-            int z = blockIn(random, TORUS.getBlockDomain(Direction.Axis.Z));
+            int z = blockIn(random, TORUS.getBlockLattice().getZ());
             DensityFunction.FunctionContext at = new DensityFunction.SinglePointContext(x, y, z);
             DensityFunction.FunctionContext lap = new DensityFunction.SinglePointContext(x + xDomain.domainLength, y, z);
             double vanilla = GenerationFoldContext.withFold(TORUS, () -> END_ISLANDS.compute(at));

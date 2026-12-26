@@ -113,16 +113,6 @@ public final class DeckGroupFold implements PeriodicFold {
     }
 
     @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        return perAxisDomain(this.blocks, axis);
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        return perAxisDomain(this.chunks, axis);
-    }
-
-    @Override
     public boolean isOver(Vec3 pos) {
         return this.blocks.isOver(pos.x, pos.z);
     }
@@ -145,14 +135,6 @@ public final class DeckGroupFold implements PeriodicFold {
     @Override
     public int getMaxViewDistanceChunks() {
         return this.shape.bounds().getMaxViewDistanceChunks();
-    }
-
-    private WrapDomain perAxisDomain(DeckGroupLattice lattice, Direction.Axis axis) {
-        if (!isDecomposedPerAxis()) {
-            throw new IllegalStateException(this.shape.getIdentification() + " does not decompose per axis");
-        }
-
-        return axisDomain(lattice, axis);
     }
 
     private static WrapDomain axisDomain(DeckGroupLattice lattice, Direction.Axis axis) {

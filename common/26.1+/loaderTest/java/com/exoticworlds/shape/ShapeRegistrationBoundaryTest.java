@@ -33,7 +33,6 @@ import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.Direction;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -222,7 +221,7 @@ class ShapeRegistrationBoundaryTest {
         assertEquals(0, buffer.readableBytes());
 
         assertTrue(WorldFolds.of(CYLINDER).isWrapped());
-        assertTrue(WorldFolds.of(CYLINDER).getChunkDomain(Direction.Axis.X).isOver(64));
-        assertTrue(!WorldFolds.of(CYLINDER).getChunkDomain(Direction.Axis.Z).isOver(1_000_000));
+        assertTrue(WorldFolds.of(CYLINDER).getChunkLattice().getX().isOver(64));
+        assertTrue(!WorldFolds.of(CYLINDER).getChunkLattice().getZ().isOver(1_000_000));
     }
 }

@@ -78,7 +78,17 @@ class PeriodicFoldTest {
 
     @Test
     void aCuboidHasNoPeriod() {
-        assertNull(PeriodicFold.of(WorldFolds.of(new CuboidShape(16, 16, 16))));
+        WorldFold fold = WorldFolds.of(new CuboidShape(16, 16, 16));
+
+        assertNull(PeriodicFold.of(fold));
+        assertThrows(IllegalStateException.class, () -> PeriodicFold.require(fold));
+    }
+
+    @Test
+    void aRequiredPeriodIsTheFoldItself() {
+        WorldFold fold = WorldFolds.of(ShapeFixtures.torus(BOUNDS));
+
+        assertSame(fold, PeriodicFold.require(fold));
     }
 
     @Test

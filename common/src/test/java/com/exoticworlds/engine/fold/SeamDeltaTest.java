@@ -15,7 +15,6 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 class SeamDeltaTest {
@@ -38,9 +37,9 @@ class SeamDeltaTest {
 
             Vec3 folded = SeamDelta.fold(TORUS, delta);
 
-            assertEquals(TORUS.getBlockDomain(Direction.Axis.X).unwrapAround(0.0, delta.x), folded.x);
+            assertEquals(TORUS.getBlockLattice().getX().unwrapAround(0.0, delta.x), folded.x);
             assertEquals(delta.y, folded.y);
-            assertEquals(TORUS.getBlockDomain(Direction.Axis.Z).unwrapAround(0.0, delta.z), folded.z);
+            assertEquals(TORUS.getBlockLattice().getZ().unwrapAround(0.0, delta.z), folded.z);
         }
     }
 

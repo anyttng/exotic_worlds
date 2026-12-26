@@ -12,7 +12,6 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WrapDomain;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 
 class BlendedNoiseOverflowTest {
@@ -32,8 +31,8 @@ class BlendedNoiseOverflowTest {
         BlendedNoise noise = BlendedNoise.createUnseeded(params.xzScale(), params.yScale(), params.xzFactor(),
                 params.yFactor(), params.smear());
         BlendedNoiseFixture.Replica replica = BlendedNoiseFixture.Replica.of(SEED);
-        WrapDomain xDomain = WIDE.getBlockDomain(Direction.Axis.X);
-        WrapDomain zDomain = WIDE.getBlockDomain(Direction.Axis.Z);
+        WrapDomain xDomain = WIDE.getBlockLattice().getX();
+        WrapDomain zDomain = WIDE.getBlockLattice().getZ();
         Random random = new Random(SEED);
         for (int i = 0; i < SAMPLES; i++) {
             int x = blockIn(random, xDomain);

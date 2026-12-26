@@ -56,16 +56,19 @@ class IdentityFastPathTest {
     private static final int COPY_REACH_LAPS = 3;
     private static final int WIDE_REGION_LAPS = 3;
 
-    private static final List<WorldFold> DECK_GROUP = List.of(
+    private static final List<PeriodicFold> DECK_GROUP = List.of(
             new DeckGroupFold(ShapeFixtures.torus(SQUARE), ShapeOptions.DEFAULT),
             new DeckGroupFold(FlatShape.latticeTorus(SQUARE, SKEW_CHUNKS), ShapeOptions.DEFAULT),
             new DeckGroupFold(ShapeFixtures.mirrored(X_ONLY_BOUNDS, Direction.Axis.Z, 0), ShapeOptions.DEFAULT),
             new DeckGroupFold(ShapeFixtures.mirrored(SQUARE, Direction.Axis.Z, MIRROR_LINE_CHUNK),
                     ShapeOptions.DEFAULT));
 
-    private static final List<WorldFold> FOLDS = Stream.concat(PER_AXIS.stream(), DECK_GROUP.stream()).toList();
+    private static final List<PeriodicFold> UNCOUPLED = PER_AXIS.stream().map(PeriodicFold::require).toList();
 
-    private static final List<WorldFold> DECOMPOSABLE = FOLDS.stream().filter(WorldFold::isDecomposedPerAxis).toList();
+    private static final List<PeriodicFold> FOLDS = Stream.concat(UNCOUPLED.stream(), DECK_GROUP.stream()).toList();
+
+    private static final List<PeriodicFold> DECOMPOSABLE = FOLDS.stream()
+            .filter(PeriodicFold::isDecomposedPerAxis).toList();
 
     @Test
     void blockFoldKeepsItsValueAndReturnsAnInBoundsArgumentUntouched() {
@@ -360,7 +363,7 @@ class IdentityFastPathTest {
 
     @Test
     void foldAcrossSeamReturnsARegionSpanningNoSeamUntouched() {
-        forEach(PER_AXIS, (fold, random) -> {
+        forEach(UNCOUPLED, (fold, random) -> {
             BoundingBox region = sampleRegion(random, fold);
             BoundingBox folded = SeamSpans.foldAcrossSeam(fold, region);
 
@@ -370,9 +373,9 @@ class IdentityFastPathTest {
 
     @Test
     void dimensionMappingReturnsAPositionThatMapsOntoItselfUntouched() {
-        forEach(PER_AXIS, (fold, random) -> {
+        forEach(UNCOUPLED, (fold, random) -> {
             Vec3 inside = insideVec(random, fold);
-            WorldFold destination = PER_AXIS.get(random.nextInt(PER_AXIS.size()));
+            PeriodicFold destination = UNCOUPLED.get(random.nextInt(UNCOUPLED.size()));
             Vec3 position = sampleVec(random, fold);
             double declaredScale = random.nextBoolean() ? 1.0 : NETHER_SCALE;
 
@@ -473,11 +476,11 @@ class IdentityFastPathTest {
         assertEquals(expected.maxZ, actual.maxZ, SHIFT_TOLERANCE, message);
     }
 
-    private static <T> void assertUntouched(T argument, T result, WorldFold fold) {
+    private static <T> void assertUntouched(T argument, T result, PeriodicFold fold) {
         assertUntouched(argument, result, false, fold);
     }
 
-    private static <T> void assertUntouched(T argument, T result, boolean mustBeUnmoved, WorldFold fold) {
+    private static <T> void assertUntouched(T argument, T result, boolean mustBeUnmoved, PeriodicFold fold) {
         if (mustBeUnmoved || result.equals(argument)) {
             assertSame(argument, result, () -> "an unmoved " + argument + " must come back as itself " + in(fold));
         }
@@ -507,11 +510,11 @@ class IdentityFastPathTest {
     }
 
     private interface Case {
-        void check(WorldFold fold, Random random);
+        void check(PeriodicFold fold, Random random);
     }
 
-    private static void forEach(List<WorldFold> folds, Case body) {
-        for (WorldFold fold : folds) {
+    private static void forEach(List<PeriodicFold> folds, Case body) {
+        for (PeriodicFold fold : folds) {
             Random random = new Random(SEED);
             for (int sample = 0; sample < SAMPLES; sample++) {
                 body.check(fold, random);
@@ -559,42 +562,42 @@ class IdentityFastPathTest {
         return WORLD_FLOOR + random.nextInt(WORLD_HEIGHT_BLOCKS);
     }
 
-    private static BlockPos sampleBlockPos(Random random, WorldFold fold) {
+    private static BlockPos sampleBlockPos(Random random, PeriodicFold fold) {
         return new BlockPos(sampleBlockCoord(random, fold.getBounds().x()), sampleY(random),
                 sampleBlockCoord(random, fold.getBounds().z()));
     }
 
-    private static BlockPos insideBlockPos(Random random, WorldFold fold) {
+    private static BlockPos insideBlockPos(Random random, PeriodicFold fold) {
         return new BlockPos(insideBlockCoord(random, fold.getBounds().x()), sampleY(random),
                 insideBlockCoord(random, fold.getBounds().z()));
     }
 
-    private static ChunkPos sampleChunkPos(Random random, WorldFold fold) {
+    private static ChunkPos sampleChunkPos(Random random, PeriodicFold fold) {
         return new ChunkPos(sampleChunkCoord(random, fold.getBounds().x()), sampleChunkCoord(random, fold.getBounds().z()));
     }
 
-    private static ChunkPos insideChunkPos(Random random, WorldFold fold) {
+    private static ChunkPos insideChunkPos(Random random, PeriodicFold fold) {
         return new ChunkPos(insideChunkCoord(random, fold.getBounds().x()), insideChunkCoord(random, fold.getBounds().z()));
     }
 
-    private static SectionPos sampleSectionPos(Random random, WorldFold fold) {
+    private static SectionPos sampleSectionPos(Random random, PeriodicFold fold) {
         return SectionPos.of(sampleChunkCoord(random, fold.getBounds().x()),
                 SECTION_FLOOR + random.nextInt(SECTION_COUNT), sampleChunkCoord(random, fold.getBounds().z()));
     }
 
-    private static Vec3 sampleVec(Random random, WorldFold fold) {
+    private static Vec3 sampleVec(Random random, PeriodicFold fold) {
         return new Vec3(sampleBlockCoord(random, fold.getBounds().x()) + random.nextDouble(),
                 sampleY(random) + random.nextDouble(),
                 sampleBlockCoord(random, fold.getBounds().z()) + random.nextDouble());
     }
 
-    private static Vec3 insideVec(Random random, WorldFold fold) {
+    private static Vec3 insideVec(Random random, PeriodicFold fold) {
         return new Vec3(insideBlockCoord(random, fold.getBounds().x()) + random.nextDouble(),
                 sampleY(random) + random.nextDouble(),
                 insideBlockCoord(random, fold.getBounds().z()) + random.nextDouble());
     }
 
-    private static AABB sampleBox(Random random, WorldFold fold) {
+    private static AABB sampleBox(Random random, PeriodicFold fold) {
         double minX = sampleBlockCoord(random, fold.getBounds().x()) + random.nextDouble();
         double minZ = sampleBlockCoord(random, fold.getBounds().z()) + random.nextDouble();
         double minY = sampleY(random);
@@ -603,7 +606,7 @@ class IdentityFastPathTest {
                 minZ + random.nextDouble() * 24.0);
     }
 
-    private static BoundingBox sampleRegion(Random random, WorldFold fold) {
+    private static BoundingBox sampleRegion(Random random, PeriodicFold fold) {
         int minX = sampleBlockCoord(random, fold.getBounds().x());
         int minZ = sampleBlockCoord(random, fold.getBounds().z());
         int minY = sampleY(random);
@@ -637,7 +640,7 @@ class IdentityFastPathTest {
                 : UNBOUNDED_REGION_REACH_BLOCKS) + 1);
     }
 
-    private static BoundingBox wideRegion(Random random, WorldFold fold) {
+    private static BoundingBox wideRegion(Random random, PeriodicFold fold) {
         int minX = sampleBlockCoord(random, fold.getBounds().x());
         int minZ = sampleBlockCoord(random, fold.getBounds().z());
         int minY = sampleY(random);
@@ -652,7 +655,7 @@ class IdentityFastPathTest {
                 : regionSpanBlocks(random, axis);
     }
 
-    private static BoundingBox insideRegion(Random random, WorldFold fold) {
+    private static BoundingBox insideRegion(Random random, PeriodicFold fold) {
         int minX = insideBlockCoord(random, fold.getBounds().x());
         int minZ = insideBlockCoord(random, fold.getBounds().z());
         int minY = sampleY(random);
@@ -661,23 +664,23 @@ class IdentityFastPathTest {
                 minZ + insideSpanBlocks(random, fold.getBounds().z(), minZ));
     }
 
-    private static WrapDomain blockX(WorldFold fold) {
-        return fold.getBlockDomain(Direction.Axis.X);
+    private static WrapDomain blockX(PeriodicFold fold) {
+        return fold.getBlockLattice().getX();
     }
 
-    private static WrapDomain blockZ(WorldFold fold) {
-        return fold.getBlockDomain(Direction.Axis.Z);
+    private static WrapDomain blockZ(PeriodicFold fold) {
+        return fold.getBlockLattice().getZ();
     }
 
-    private static WrapDomain chunkX(WorldFold fold) {
-        return fold.getChunkDomain(Direction.Axis.X);
+    private static WrapDomain chunkX(PeriodicFold fold) {
+        return fold.getChunkLattice().getX();
     }
 
-    private static WrapDomain chunkZ(WorldFold fold) {
-        return fold.getChunkDomain(Direction.Axis.Z);
+    private static WrapDomain chunkZ(PeriodicFold fold) {
+        return fold.getChunkLattice().getZ();
     }
 
-    private static String in(WorldFold fold) {
+    private static String in(PeriodicFold fold) {
         return "in " + fold;
     }
 }

@@ -18,7 +18,6 @@ import java.util.Random;
 import com.ishland.c2me.opts.dfc.common.gen.jvm.AbstractCompiledDensityFunction;
 import com.ishland.c2me.opts.dfc.common.gen.jvm.BytecodeGen;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -36,9 +35,9 @@ final class C2meCompiledFunctions {
             int[] zs = new int[count];
 
             for (int i = 0; i < count; i++) {
-                xs[i] = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                xs[i] = blockIn(random, fold.getBlockLattice().getX());
                 ys[i] = blockY(random);
-                zs[i] = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                zs[i] = blockIn(random, fold.getBlockLattice().getZ());
             }
 
             return new Points(xs, ys, zs);

@@ -76,7 +76,7 @@ class HexLapMapTest {
     void aCylinderRepeatsOnItsLoopedAxisAndKeepsTheOtherOpen() {
         WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 256)));
         HexLapMap<Integer> map = map(cylinder, DEFAULT_SCALE);
-        int lapBlocks = cylinder.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapBlocks = cylinder.getBlockLattice().getX().domainLength;
         Set<Integer> seen = new HashSet<>();
         for (int z = -16384; z < 16384; z += 97) {
             for (int x = -2 * lapBlocks; x < 2 * lapBlocks; x += 101) {

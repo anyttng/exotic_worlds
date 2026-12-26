@@ -125,7 +125,7 @@ class WorldFoldsTest {
     void noopIsTheRectanglesFold() {
         assertFalse(WorldFolds.NOOP.isWrapped());
         assertEquals(WorldLoopBounds.UNBOUNDED, WorldFolds.NOOP.getBounds());
-        assertTrue(WorldFolds.NOOP.isDecomposedPerAxis());
+        assertTrue(PeriodicFold.require(WorldFolds.NOOP).isDecomposedPerAxis());
     }
 
     @Test
@@ -143,7 +143,7 @@ class WorldFoldsTest {
 
         assertTrue(fold instanceof DeckGroupFold, fold.getClass().getName());
         assertEquals(SKEWED.bounds(), fold.getBounds());
-        assertFalse(fold.isDecomposedPerAxis());
+        assertFalse(PeriodicFold.require(fold).isDecomposedPerAxis());
         assertEquals(SKEWED.skewChunks(), fold.getChunkLattice().getSkew());
         assertTrue(fold.getOptions().get(OPTION));
     }

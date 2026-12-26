@@ -80,30 +80,33 @@ public interface ToroidalShape {
     int widthBlocks(Direction.Axis axis);
 
     /**
-     * One block-unit coordinate folded into the world. Identity on a non-looping axis.
+     * Answers {@code coord} as it was given, on every axis.
      *
-     * @throws IllegalStateException if this shape does not {@linkplain #decomposesPerAxis() decompose per axis}
-     *         — where the axes are coupled one of them cannot be folded without the other, and the
-     *         whole-position folds are the only correct route
+     * @deprecated one axis is no longer folded alone, use {@link #fold(Vec3)}.
      */
+    @Deprecated
+    @Broken("One axis is no longer folded alone, so the coordinate comes back as it was given."
+            + " Fold the whole position with api.v2.geometry.WorldGeometryV2.fold.")
     double foldCoord(Direction.Axis axis, double coord);
 
     /**
-     * One block-unit coordinate folded into the world. Identity on a non-looping axis.
+     * Answers {@code coord} as it was given, on every axis.
      *
-     * @throws IllegalStateException if this shape does not {@linkplain #decomposesPerAxis() decompose per axis}
-     *         — where the axes are coupled one of them cannot be folded without the other, and the
-     *         whole-position folds are the only correct route
+     * @deprecated one axis is no longer folded alone, use {@link #fold(BlockPos)}.
      */
+    @Deprecated
+    @Broken("One axis is no longer folded alone, so the coordinate comes back as it was given."
+            + " Fold the whole position with api.v2.geometry.WorldGeometryV2.fold.")
     int foldBlock(Direction.Axis axis, int coord);
 
     /**
-     * One chunk-unit coordinate folded into the world. Identity on a non-looping axis.
+     * Answers {@code chunk} as it was given, on every axis.
      *
-     * @throws IllegalStateException if this shape does not {@linkplain #decomposesPerAxis() decompose per axis}
-     *         — where the axes are coupled one of them cannot be folded without the other, and the
-     *         whole-position folds are the only correct route
+     * @deprecated one axis is no longer folded alone, use {@link #fold(ChunkPos)}.
      */
+    @Deprecated
+    @Broken("One axis is no longer folded alone, so the coordinate comes back as it was given."
+            + " Fold the whole position with api.v2.geometry.WorldGeometryV2.fold.")
     int foldChunk(Direction.Axis axis, int chunk);
 
     /**
@@ -132,12 +135,13 @@ public interface ToroidalShape {
     Vec3 nearestCopy(Vec3 ref, Vec3 target);
 
     /**
-     * {@link #nearestCopy(Vec3, Vec3)} for one block-unit coordinate. Identity on a non-looping axis.
+     * Answers {@code coord} as it was given, on every axis.
      *
-     * @throws IllegalStateException if this shape does not {@linkplain #decomposesPerAxis() decompose per axis}
-     *         — where the axes are coupled one of them cannot be folded without the other, and the
-     *         whole-position folds are the only correct route
+     * @deprecated one axis is no longer folded alone, use {@link #nearestCopy(Vec3, Vec3)}.
      */
+    @Deprecated
+    @Broken("One axis is no longer folded alone, so the coordinate comes back as it was given."
+            + " Take the whole position with api.v2.geometry.WorldGeometryV2.nearestCopy.")
     double nearestCoord(Direction.Axis axis, double ref, double coord);
 
     /** {@link #nearestCopy(Vec3, Vec3)} on the block grid. */
@@ -215,8 +219,7 @@ public interface ToroidalShape {
 
     /**
      * Whether this shape's horizontal axes fold independently of one another. {@code false} where crossing a seam
-     * on one axis moves or flips the other, and there the per-axis members throw: only the whole-position folds
-     * answer correctly.
+     * on one axis moves or flips the other, and there the per-axis spans bound the canonical rectangle, not a period.
      */
     boolean decomposesPerAxis();
 

@@ -78,7 +78,7 @@ class FoldedPlacementCountsTest {
     }
 
     private static int lapBlocks(WorldFold fold, Direction.Axis axis) {
-        return fold.getBlockDomain(axis).domainLength;
+        return fold.getBlockLattice().getAxis(axis).domainLength;
     }
 
     @Nested
@@ -90,8 +90,8 @@ class FoldedPlacementCountsTest {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.X);
                 for (double factor : NOISE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                        int z = lineCoord(random, fold.getBlockDomain(Direction.Axis.Z), i);
+                        int x = blockInDomain(random, fold.getBlockLattice().getX());
+                        int z = lineCoord(random, fold.getBlockLattice().getZ(), i);
 
                         assertEquals(count(fold, x, z, factor), count(fold, x + periodBlocks, z, factor),
                                 () -> "count(" + x + ", " + z + ") vs one X lap in " + fold
@@ -108,8 +108,8 @@ class FoldedPlacementCountsTest {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double factor : NOISE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = lineCoord(random, fold.getBlockDomain(Direction.Axis.X), i);
-                        int z = blockInDomain(random, fold.getBlockDomain(Direction.Axis.Z));
+                        int x = lineCoord(random, fold.getBlockLattice().getX(), i);
+                        int z = blockInDomain(random, fold.getBlockLattice().getZ());
 
                         assertEquals(count(fold, x, z, factor), count(fold, x, z + periodBlocks, factor),
                                 () -> "count(" + x + ", " + z + ") vs one Z lap in " + fold
@@ -127,8 +127,8 @@ class FoldedPlacementCountsTest {
                 int zPeriodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double factor : NOISE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                        int z = blockInDomain(random, fold.getBlockDomain(Direction.Axis.Z));
+                        int x = blockInDomain(random, fold.getBlockLattice().getX());
+                        int z = blockInDomain(random, fold.getBlockLattice().getZ());
 
                         assertEquals(count(fold, x, z, factor), count(fold, x + xPeriodBlocks, z + zPeriodBlocks, factor),
                                 () -> "count(" + x + ", " + z + ") vs the corner lap in " + fold
@@ -146,10 +146,10 @@ class FoldedPlacementCountsTest {
             for (WorldFold fold : WRAPPED_X) {
                 TranslationLattice lattice = fold.getBlockLattice();
                 int xPeriodBlocks = lapBlocks(fold, Direction.Axis.X);
-                int zPeriodBlocks = fold.getBlockDomain(Direction.Axis.Z).isLooped() ? lapBlocks(fold, Direction.Axis.Z) : 0;
+                int zPeriodBlocks = fold.getBlockLattice().getZ().isLooped() ? lapBlocks(fold, Direction.Axis.Z) : 0;
                 for (int i = 0; i < LINE_SAMPLES; i++) {
-                    int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                    int z = lineCoord(random, fold.getBlockDomain(Direction.Axis.Z), i);
+                    int x = blockInDomain(random, fold.getBlockLattice().getX());
+                    int z = lineCoord(random, fold.getBlockLattice().getZ(), i);
                     for (int[] block : new int[][] {{x, z}, {x + xPeriodBlocks, z}, {x, z + zPeriodBlocks}}) {
                         int expected = vanilla.count(RandomSource.create(SEED),
                                 new BlockPos(lattice.foldX(block[0], block[1]), 0, lattice.foldZ(block[1])));
@@ -176,8 +176,8 @@ class FoldedPlacementCountsTest {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.X);
                 for (double level : NOISE_LEVELS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                        int z = lineCoord(random, fold.getBlockDomain(Direction.Axis.Z), i);
+                        int x = blockInDomain(random, fold.getBlockLattice().getX());
+                        int z = lineCoord(random, fold.getBlockLattice().getZ(), i);
 
                         assertEquals(count(fold, x, z, level), count(fold, x + periodBlocks, z, level),
                                 () -> "count(" + x + ", " + z + ") vs one X lap in " + fold
@@ -194,8 +194,8 @@ class FoldedPlacementCountsTest {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double level : NOISE_LEVELS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = lineCoord(random, fold.getBlockDomain(Direction.Axis.X), i);
-                        int z = blockInDomain(random, fold.getBlockDomain(Direction.Axis.Z));
+                        int x = lineCoord(random, fold.getBlockLattice().getX(), i);
+                        int z = blockInDomain(random, fold.getBlockLattice().getZ());
 
                         assertEquals(count(fold, x, z, level), count(fold, x, z + periodBlocks, level),
                                 () -> "count(" + x + ", " + z + ") vs one Z lap in " + fold
@@ -213,8 +213,8 @@ class FoldedPlacementCountsTest {
                 int zPeriodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double level : NOISE_LEVELS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                        int z = blockInDomain(random, fold.getBlockDomain(Direction.Axis.Z));
+                        int x = blockInDomain(random, fold.getBlockLattice().getX());
+                        int z = blockInDomain(random, fold.getBlockLattice().getZ());
 
                         assertEquals(count(fold, x, z, level), count(fold, x + xPeriodBlocks, z + zPeriodBlocks, level),
                                 () -> "count(" + x + ", " + z + ") vs the corner lap in " + fold
@@ -234,7 +234,7 @@ class FoldedPlacementCountsTest {
         @Test
         void reproducesVanillaOnAnUnboundedFold() {
             Random random = new Random(SEED);
-            WrapDomain unbounded = WorldFolds.NOOP.getBlockDomain(Direction.Axis.X);
+            WrapDomain unbounded = WorldFolds.NOOP.getBlockLattice().getX();
             for (double factor : NOISE_FACTORS) {
                 NoiseBasedCountPlacement vanilla = NoiseBasedCountPlacement.of(BAMBOO_RATIO, factor, BAMBOO_OFFSET);
                 for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -252,7 +252,7 @@ class FoldedPlacementCountsTest {
         @Test
         void reproducesVanillaThresholdOnAnUnboundedFold() {
             Random random = new Random(SEED);
-            WrapDomain unbounded = WorldFolds.NOOP.getBlockDomain(Direction.Axis.X);
+            WrapDomain unbounded = WorldFolds.NOOP.getBlockLattice().getX();
             for (double level : NOISE_LEVELS) {
                 NoiseThresholdCountPlacement vanilla =
                         NoiseThresholdCountPlacement.of(level, GRASS_BELOW, GRASS_ABOVE);
@@ -277,8 +277,8 @@ class FoldedPlacementCountsTest {
             for (WorldFold fold : WRAPPED_X) {
                 for (double factor : UNFOLDABLE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        int x = blockInDomain(random, fold.getBlockDomain(Direction.Axis.X));
-                        int z = lineCoord(random, fold.getBlockDomain(Direction.Axis.Z), i);
+                        int x = blockInDomain(random, fold.getBlockLattice().getX());
+                        int z = lineCoord(random, fold.getBlockLattice().getZ(), i);
 
                         assertDoesNotThrow(
                                 () -> FoldedPlacementCounts.noiseBased(new SimplexSlot(), fold, x, z, factor,

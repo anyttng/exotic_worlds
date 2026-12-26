@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.SurfaceSystem;
 
@@ -43,11 +42,11 @@ class SurfaceSeedPeriodicityTest {
     void surfaceDepthAgreesOneWorldWidthApartInX() {
         for (WorldFold fold : WORLDS) {
             SurfaceSystem surface = surfaceFor(fold);
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+            int widthBlocks = fold.getBlockLattice().getX().domainLength;
             Random random = new Random(SEED);
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int x = blockIn(random, fold.getBlockLattice().getX());
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 assertEquals(depthBlocks(surface, fold, x, z), depthBlocks(surface, fold, x + widthBlocks, z),
                         "surface depth in " + fold + " at x=" + x + " vs x=" + (x + widthBlocks) + ", z=" + z);
             }
@@ -58,11 +57,11 @@ class SurfaceSeedPeriodicityTest {
     void surfaceDepthAgreesOneWorldWidthApartInZ() {
         for (WorldFold fold : WORLDS) {
             SurfaceSystem surface = surfaceFor(fold);
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             Random random = new Random(SEED);
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int x = blockIn(random, fold.getBlockLattice().getX());
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 assertEquals(depthBlocks(surface, fold, x, z), depthBlocks(surface, fold, x, z + widthBlocks),
                         "surface depth in " + fold + " at z=" + z + " vs z=" + (z + widthBlocks) + ", x=" + x);
             }
@@ -76,8 +75,8 @@ class SurfaceSeedPeriodicityTest {
             Random random = new Random(SEED);
             Set<Integer> depths = new HashSet<>();
             for (int i = 0; i < SAMPLES; i++) {
-                depths.add(depthBlocks(surface, fold, blockIn(random, fold.getBlockDomain(Direction.Axis.X)),
-                        blockIn(random, fold.getBlockDomain(Direction.Axis.Z))));
+                depths.add(depthBlocks(surface, fold, blockIn(random, fold.getBlockLattice().getX()),
+                        blockIn(random, fold.getBlockLattice().getZ())));
             }
 
             assertTrue(depths.size() >= MIN_DISTINCT_DEPTHS,

@@ -277,11 +277,11 @@ class RtfClimateCompressionTest {
             RtfLap.Frame frame = RtfLap.getFrame();
             try (RtfLap.Frame.Scope lap = frame.bind(fold)) {
                 for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-                    if (fold.getBlockDomain(axis).isLooped()) {
+                    if (fold.getBlockLattice().getAxis(axis).isLooped()) {
                         for (double factor : new double[] {COMPRESSION, FRACTIONAL_COMPRESSION}) {
                             assertJoinedAt(module, frame, fold, axis, 0, factor);
-                            assertJoinedAt(module, frame, fold, axis, fold.getBlockDomain(axis).lowerBound
-                                    + fold.getBlockDomain(axis).domainLength, factor);
+                            assertJoinedAt(module, frame, fold, axis, fold.getBlockLattice().getAxis(axis).lowerBound
+                                    + fold.getBlockLattice().getAxis(axis).domainLength, factor);
                         }
                     }
                 }
@@ -334,8 +334,8 @@ class RtfClimateCompressionTest {
     void theJoinBreaksWhereAFractionalFactorLeavesTheLapUncompressed() {
         ClimateModule module = defaultModule(MODULE_SEED);
         WorldFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
-        int span = fold.getBlockDomain(Direction.Axis.Z).domainLength;
-        int crossMin = fold.getBlockDomain(Direction.Axis.Z).lowerBound;
+        int span = fold.getBlockLattice().getZ().domainLength;
+        int crossMin = fold.getBlockLattice().getZ().lowerBound;
         RtfLap.Frame frame = RtfLap.getFrame();
         float[] edge = new float[2 * STRIP + 1];
         int jumps = 0;
@@ -471,7 +471,7 @@ class RtfClimateCompressionTest {
     }
 
     private static double lapBlocks(WorldFold fold, Direction.Axis axis) {
-        return fold.getBlockDomain(axis).domainLength;
+        return fold.getBlockLattice().getAxis(axis).domainLength;
     }
 
     private static ClimateModule defaultModule(int seed) {

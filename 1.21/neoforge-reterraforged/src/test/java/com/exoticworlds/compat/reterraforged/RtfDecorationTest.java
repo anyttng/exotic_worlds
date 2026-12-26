@@ -83,8 +83,8 @@ class RtfDecorationTest {
     @Test
     void aWarpedNoiseReadsTheSameBitsOneLapOn() {
         WorldFold fold = torus(WIDE_CHUNKS);
-        int min = fold.getBlockDomain(Direction.Axis.X).lowerBound;
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int min = fold.getBlockLattice().getX().lowerBound;
+        int lap = fold.getBlockLattice().getX().domainLength;
         GenerationFoldContext.runWithFold(fold, () -> {
             for (int x = min; x < min + lap; x += lap / WARP_SAMPLES) {
                 assertEquals(WARPED.compute(x, min, 0), WARPED.compute(x + lap, min, 0), "at " + x);
@@ -158,16 +158,16 @@ class RtfDecorationTest {
         int jumps = 0;
         boolean isVarying = false;
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-            if (!fold.getBlockDomain(axis).isLooped()) {
+            if (!fold.getBlockLattice().getAxis(axis).isLooped()) {
                 continue;
             }
 
             Direction.Axis crossAxis = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-            int min = fold.getBlockDomain(axis).lowerBound;
-            int span = fold.getBlockDomain(axis).domainLength;
-            boolean isCrossLooped = fold.getBlockDomain(crossAxis).isLooped();
-            int crossMin = isCrossLooped ? fold.getBlockDomain(crossAxis).lowerBound : -span / 2;
-            int crossSpan = isCrossLooped ? fold.getBlockDomain(crossAxis).domainLength : span;
+            int min = fold.getBlockLattice().getAxis(axis).lowerBound;
+            int span = fold.getBlockLattice().getAxis(axis).domainLength;
+            boolean isCrossLooped = fold.getBlockLattice().getAxis(crossAxis).isLooped();
+            int crossMin = isCrossLooped ? fold.getBlockLattice().getAxis(crossAxis).lowerBound : -span / 2;
+            int crossSpan = isCrossLooped ? fold.getBlockLattice().getAxis(crossAxis).domainLength : span;
             double[] values = new double[2 * STRIP + 1];
             for (int line = 0; line < LINES; line++) {
                 int cross = crossMin + line * crossSpan / LINES;

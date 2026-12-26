@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.TranslationLattice;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -86,12 +85,12 @@ class ShiftedNoisePeriodicityTest {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
             TranslationLattice lattice = fold.getBlockLattice();
-            int xWidthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
-            int zWidthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
+            int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                int x = blockIn(random, fold.getBlockLattice().getX());
                 int y = blockY(random);
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 for (int[] block : new int[][] {{x, z}, {x + xWidthBlocks, z}, {x, z + zWidthBlocks}}) {
                     double expected = function.compute(new DensityFunction.SinglePointContext(
                             lattice.foldX(block[0], block[1]), y, lattice.foldZ(block[1])));
@@ -107,11 +106,11 @@ class ShiftedNoisePeriodicityTest {
     void warpedNoiseAgreesOneWorldWidthApartInX() {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+            int widthBlocks = fold.getBlockLattice().getX().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                int x = blockIn(random, fold.getBlockLattice().getX());
                 int y = blockY(random);
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 assertEquals(sample(WARPED, fold, x, y, z), sample(WARPED, fold, x + widthBlocks, y, z),
                         at(fold, "x", x, x + widthBlocks, y, z));
             }
@@ -122,11 +121,11 @@ class ShiftedNoisePeriodicityTest {
     void warpedNoiseAgreesOneWorldWidthApartInZ() {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
-            int widthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                int x = blockIn(random, fold.getBlockLattice().getX());
                 int y = blockY(random);
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 assertEquals(sample(WARPED, fold, x, y, z), sample(WARPED, fold, x, y, z + widthBlocks),
                         at(fold, "z", z, z + widthBlocks, x, y));
             }
@@ -138,9 +137,9 @@ class ShiftedNoisePeriodicityTest {
         Random random = new Random(SEED);
         int moved = 0;
         for (int i = 0; i < SAMPLES; i++) {
-            int x = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.X));
+            int x = blockIn(random, SQUARE.getBlockLattice().getX());
             int y = blockY(random);
-            int z = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.Z));
+            int z = blockIn(random, SQUARE.getBlockLattice().getZ());
             if (sample(WARPED, SQUARE, x, y, z) != sample(UNWARPED, SQUARE, x, y, z)) {
                 moved++;
             }

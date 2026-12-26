@@ -407,24 +407,6 @@ public final class WorldLoopFold implements PeriodicFold {
     }
 
     @Override
-    public WrapDomain getBlockDomain(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> coords.x;
-            case Z -> coords.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
-    }
-
-    @Override
-    public WrapDomain getChunkDomain(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> chunks.x;
-            case Z -> chunks.z;
-            case Y -> throw new IllegalArgumentException("The fold contract carries no Y axis");
-        };
-    }
-
-    @Override
     public TranslationLattice getBlockLattice() {
         return this.blockLattice;
     }

@@ -7,6 +7,7 @@ import com.exoticworlds.api.v1.SeamShift;
 import com.exoticworlds.api.v1.ToroidalShape;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
 
@@ -25,57 +26,58 @@ final class ToroidalShapeView implements ToroidalShape {
 
     @Override
     public boolean loops(Direction.Axis axis) {
-        return this.fold.isLooped(axis);
+        return axis != Direction.Axis.Y && PeriodicFold.require(this.fold).isLooped(axis);
     }
 
     @Override
     public int minChunk(Direction.Axis axis) {
-        return this.fold.getMinChunk(axis);
+        return PeriodicFold.require(this.fold).getMinChunk(axis);
     }
 
     @Override
     public int maxChunk(Direction.Axis axis) {
-        return this.fold.getMinChunk(axis) + this.fold.getWidthChunks(axis);
+        PeriodicFold periodic = PeriodicFold.require(this.fold);
+        return periodic.getMinChunk(axis) + periodic.getWidthChunks(axis);
     }
 
     @Override
     public int widthChunks(Direction.Axis axis) {
-        return this.fold.getWidthChunks(axis);
+        return PeriodicFold.require(this.fold).getWidthChunks(axis);
     }
 
     @Override
     public int minBlock(Direction.Axis axis) {
-        return this.fold.getMinBlock(axis);
+        return PeriodicFold.require(this.fold).getMinBlock(axis);
     }
 
     @Override
     public int maxBlock(Direction.Axis axis) {
-        return this.fold.getMaxBlock(axis);
+        return PeriodicFold.require(this.fold).getMaxBlock(axis);
     }
 
     @Override
     public int widthBlocks(Direction.Axis axis) {
-        return this.fold.getWidthBlocks(axis);
+        return PeriodicFold.require(this.fold).getWidthBlocks(axis);
     }
 
     @Override
     public double foldCoord(Direction.Axis axis, double coord) {
-        return axis == Direction.Axis.Y ? coord : this.fold.getBlockDomain(axis).wrap(coord);
+        return coord;
     }
 
     @Override
     public int foldBlock(Direction.Axis axis, int coord) {
-        return axis == Direction.Axis.Y ? coord : this.fold.getBlockDomain(axis).wrap(coord);
+        return coord;
     }
 
     @Override
     public int foldChunk(Direction.Axis axis, int chunk) {
-        return axis == Direction.Axis.Y ? chunk : this.fold.getChunkDomain(axis).wrap(chunk);
+        return chunk;
     }
 
     @Override
     public double nearestCoord(Direction.Axis axis, double ref, double coord) {
-        return axis == Direction.Axis.Y ? coord : this.fold.getBlockDomain(axis).unwrapAround(ref, coord);
+        return coord;
     }
 
     @Override
@@ -152,7 +154,8 @@ final class ToroidalShapeView implements ToroidalShape {
 
     @Override
     public boolean decomposesPerAxis() {
-        return this.fold.isDecomposedPerAxis();
+        PeriodicFold periodic = PeriodicFold.of(this.fold);
+        return periodic != null && periodic.isDecomposedPerAxis();
     }
 
     @Override

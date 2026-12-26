@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.biome.Biome;
 
 class FoldedBiomeInfoTest {
@@ -26,11 +25,11 @@ class FoldedBiomeInfoTest {
         Random random = new Random(SEED);
         for (WorldFold fold : WORLDS) {
             TranslationLattice lattice = fold.getBlockLattice();
-            int xWidthBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
-            int zWidthBlocks = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
+            int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int x = blockIn(random, fold.getBlockLattice().getX());
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 for (int[] block : new int[][] {{x, z}, {x + xWidthBlocks, z}, {x, z + zWidthBlocks}}) {
                     double expected = Biome.BIOME_INFO_NOISE.getValue(
                             lattice.foldX(block[0], block[1]) / UNCARRIED_FACTOR,

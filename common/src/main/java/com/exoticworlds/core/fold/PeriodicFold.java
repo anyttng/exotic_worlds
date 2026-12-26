@@ -15,6 +15,14 @@ public interface PeriodicFold extends WorldFold {
         return fold instanceof PeriodicFold periodic ? periodic : null;
     }
 
+    static PeriodicFold require(WorldFold fold) {
+        if (fold instanceof PeriodicFold periodic) {
+            return periodic;
+        }
+
+        throw new IllegalStateException("The world's shape has no period");
+    }
+
     @Override
     WorldLoopBounds getBounds();
 

@@ -42,10 +42,6 @@ public interface WorldFold {
 
     FoldSlot getSlot();
 
-    WrapDomain getBlockDomain(Direction.Axis axis);
-
-    WrapDomain getChunkDomain(Direction.Axis axis);
-
     default boolean isLooped(Direction.Axis axis) {
         return axis != Direction.Axis.Y && getBounds().getAxis(axis) instanceof AxisBounds.Looped;
     }
