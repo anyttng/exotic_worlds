@@ -4,7 +4,6 @@ import java.util.Collection;
 
 import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.ftbchunks.FtbChunksCopies;
-import com.exoticworlds.compat.ftbchunks.FtbChunksFold;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,7 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 
 public final class JmiFold {
     public static ChunkPos foldChunk(ChunkPos chunk) {
-        return FtbChunksFold.foldedChunkPos(chunk);
+        return ClientFolds.fold(ClientFolds.getCurrent(), chunk);
     }
 
     public static ChunkPos seatNearPlayer(ChunkPos folded) {

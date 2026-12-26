@@ -107,6 +107,9 @@ config="exotic_worlds.compat.ftbchunks.mixins.json"
 config="exotic_worlds.compat.ftbxaerocompat.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.jmi.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.c2me.mixins.json"
 
 [[mixins]]

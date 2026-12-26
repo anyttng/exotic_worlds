@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.jmi.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.jmi.JmiMixinPlugin",
+  "client": [
+    "ClaimedChunkInfoSlotMixin",
+    "ClaimingModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

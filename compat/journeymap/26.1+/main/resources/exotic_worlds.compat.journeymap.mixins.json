@@ -11,6 +11,7 @@
     "CaveRendererMixin",
     "CmdChatPositionMixin",
     "ClientWaypointImplMixin",
+    "DisplayableMixin",
     "DrawEntityStepMixin",
     "DrawImageStepMixin",
     "DrawMarkerStepMixin",

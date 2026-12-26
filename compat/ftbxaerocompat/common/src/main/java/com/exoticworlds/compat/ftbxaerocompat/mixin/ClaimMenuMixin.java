@@ -24,8 +24,7 @@ import xaero.map.gui.dropdown.rightclick.RightClickOption;
 @Mixin(targets = "dev.satherov.ftbxaerocompat.ClaimMenu", remap = false)
 public abstract class ClaimMenuMixin {
     @ModifyExpressionValue(method = "addRightClickOptions",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/LocalPlayer;chunkPosition()Lnet/minecraft/world/level/ChunkPos;"),
+            at = @At(value = "INVOKE", target = FtbChunksInjectionTargets.LOCAL_PLAYER_CHUNK_POSITION),
             require = 2)
     private static ChunkPos exotic_worlds$anchorPlayerToSelection(ChunkPos player, GuiMap screen,
             ArrayList<RightClickOption> options, MapTileSelection selection, MapProcessor processor) {

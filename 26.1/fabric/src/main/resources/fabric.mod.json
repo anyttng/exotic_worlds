@@ -31,6 +31,7 @@
     "exotic_worlds.compat.xaero.mixins.json",
     "exotic_worlds.compat.ftbchunks.mixins.json",
     "exotic_worlds.compat.ftbxaerocompat.mixins.json",
+    "exotic_worlds.compat.jmi.mixins.json",
     "exotic_worlds.compat.c2me.mixins.json",
     "exotic_worlds.compat.distanthorizons.mixins.json",
     "exotic_worlds.compat.terrablender.mixins.json",
