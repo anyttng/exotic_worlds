@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.OutlinedFold;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
@@ -110,9 +111,9 @@ class CuboidAtlasTest {
             long a = (long) box[0] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
             long b = (long) box[1] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
             long c = (long) box[2] * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
-            List<CuboidAtlas.Segment> outline = atlas.outline();
+            List<OutlinedFold.Segment> outline = atlas.outline();
             long lengthBlocks = 0;
-            for (CuboidAtlas.Segment segment : outline) {
+            for (OutlinedFold.Segment segment : outline) {
                 lengthBlocks += segment.toX() - segment.fromX() + segment.toZ() - segment.fromZ();
             }
 

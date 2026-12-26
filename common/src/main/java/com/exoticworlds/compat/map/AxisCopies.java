@@ -2,6 +2,7 @@ package com.exoticworlds.compat.map;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 
@@ -17,15 +18,17 @@ public final class AxisCopies {
     }
 
     public static AxisCopies of(@Nullable WorldFold fold, Direction.Axis axis) {
-        return fold != null && isLooped(fold, axis) ? looped(fold.getMinBlock(axis), fold.getWidthBlocks(axis)) : UNBOUNDED;
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        return periodic != null && periodic.isLooped(axis)
+                ? looped(periodic.getMinBlock(axis), periodic.getWidthBlocks(axis))
+                : UNBOUNDED;
     }
 
     public static AxisCopies ofChunks(@Nullable WorldFold fold, Direction.Axis axis) {
-        return fold != null && isLooped(fold, axis) ? looped(fold.getMinChunk(axis), fold.getWidthChunks(axis)) : UNBOUNDED;
-    }
-
-    private static boolean isLooped(WorldFold fold, Direction.Axis axis) {
-        return !WorldCopies.isDrawnOnce(fold) && fold.isLooped(axis);
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        return periodic != null && periodic.isLooped(axis)
+                ? looped(periodic.getMinChunk(axis), periodic.getWidthChunks(axis))
+                : UNBOUNDED;
     }
 
     public static AxisCopies looped(int min, int width) {

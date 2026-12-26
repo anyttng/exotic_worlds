@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.TranslationLattice;
@@ -72,6 +73,22 @@ class LapNoiseTest {
                     assertEquals(volume, LapNoise.eval(noise, fold, (x + lattice.getSkew()) * scale, SURFACE_Y * scale,
                             (z + widthZ) * scale, scale, scale), TOLERANCE, where + " one Z lap on in three dimensions");
                 }
+            }
+        }
+    }
+
+    @Test
+    void aCuboidReadsTheNoiseOfAWorldThatDoesNotLoop() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        OpenSimplexStandIn noise = new OpenSimplexStandIn(SEED);
+        for (double scale : CONDITION_SCALES) {
+            for (int block = -200; block < 200; block += BLOCK_STEP) {
+                double x = block * scale;
+                double z = -2 * block * scale;
+                assertEquals(LapNoise.eval(noise, WorldFolds.NOOP, x, z, scale, scale),
+                        LapNoise.eval(noise, cuboid, x, z, scale, scale));
+                assertEquals(LapNoise.eval(noise, WorldFolds.NOOP, x, SURFACE_Y * scale, z, scale, scale),
+                        LapNoise.eval(noise, cuboid, x, SURFACE_Y * scale, z, scale, scale));
             }
         }
     }

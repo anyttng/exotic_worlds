@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.CoordinateConstants;
+import com.exoticworlds.core.fold.OutlinedFold.Segment;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
@@ -63,9 +64,6 @@ public record CuboidAtlas(List<CuboidFace> faces, List<CuboidEdge> edges, List<C
                 minChunkX * CoordinateConstants.CHUNK_WIDTH_BLOCKS,
                 minChunkZ * CoordinateConstants.CHUNK_WIDTH_BLOCKS);
         return new CuboidAtlas(facesOf(layout), edgesOf(layout), verticesOf(layout));
-    }
-
-    public record Segment(int fromX, int fromZ, int toX, int toZ) {
     }
 
     public @Nullable CuboidFace faceAt(int blockX, int blockZ) {

@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.lod;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.Direction;
@@ -9,18 +10,25 @@ public record AlignedPeriod(long xBlocks, long zBlocks, long xShiftBlocks) {
     private static final int INVERSE_NEWTON_STEPS = 5;
 
     public static AlignedPeriod of(WorldFold fold, int skewBlocks, int alignExponent) {
-        long x = fold.isLooped(Direction.Axis.X) ? blocks(fold.getWidthBlocks(Direction.Axis.X), alignExponent) : NO_PERIOD;
-        if (!fold.isLooped(Direction.Axis.Z)) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return new AlignedPeriod(NO_PERIOD, NO_PERIOD, 0L);
+        }
+
+        long x = periodic.isLooped(Direction.Axis.X)
+                ? blocks(periodic.getWidthBlocks(Direction.Axis.X), alignExponent)
+                : NO_PERIOD;
+        if (!periodic.isLooped(Direction.Axis.Z)) {
             return new AlignedPeriod(x, NO_PERIOD, 0L);
         }
 
-        int widthZ = fold.getWidthBlocks(Direction.Axis.Z);
+        int widthZ = periodic.getWidthBlocks(Direction.Axis.Z);
         int lapsExponent = alignExponent - Math.min(alignExponent, Integer.numberOfTrailingZeros(widthZ));
         if (skewBlocks == 0) {
             return new AlignedPeriod(x, ((long) widthZ) << lapsExponent, 0L);
         }
 
-        int widthX = fold.getWidthBlocks(Direction.Axis.X);
+        int widthX = periodic.getWidthBlocks(Direction.Axis.X);
         int alignX = Math.min(alignExponent, Integer.numberOfTrailingZeros(widthX));
         lapsExponent = Math.max(lapsExponent, alignX - Integer.numberOfTrailingZeros(skewBlocks));
         long rowShiftBlocks = ((long) skewBlocks) << lapsExponent;
@@ -33,32 +41,39 @@ public record AlignedPeriod(long xBlocks, long zBlocks, long xShiftBlocks) {
     }
 
     public long foldX(WorldFold fold, long blockX, long blockZ) {
-        long x = blockX;
-        if (xShiftBlocks != 0L) {
-            x -= Math.floorDiv(blockZ - fold.getMinBlock(Direction.Axis.Z), zBlocks) * xShiftBlocks;
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return blockX;
         }
 
-        if (fold.isLooped(Direction.Axis.X)) {
-            x -= Math.floorDiv(x - fold.getMinBlock(Direction.Axis.X), xBlocks) * xBlocks;
+        long x = blockX;
+        if (xShiftBlocks != 0L) {
+            x -= Math.floorDiv(blockZ - periodic.getMinBlock(Direction.Axis.Z), zBlocks) * xShiftBlocks;
+        }
+
+        if (periodic.isLooped(Direction.Axis.X)) {
+            x -= Math.floorDiv(x - periodic.getMinBlock(Direction.Axis.X), xBlocks) * xBlocks;
         }
 
         return x;
     }
 
     public long foldZ(WorldFold fold, long blockZ) {
-        if (!fold.isLooped(Direction.Axis.Z)) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null || !periodic.isLooped(Direction.Axis.Z)) {
             return blockZ;
         }
 
-        return blockZ - Math.floorDiv(blockZ - fold.getMinBlock(Direction.Axis.Z), zBlocks) * zBlocks;
+        return blockZ - Math.floorDiv(blockZ - periodic.getMinBlock(Direction.Axis.Z), zBlocks) * zBlocks;
     }
 
     public int laps(WorldFold fold, Direction.Axis axis) {
-        if (!fold.isLooped(axis)) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null || !periodic.isLooped(axis)) {
             return 1;
         }
 
-        return (int) ((axis == Direction.Axis.X ? xBlocks : zBlocks) / fold.getWidthBlocks(axis));
+        return (int) ((axis == Direction.Axis.X ? xBlocks : zBlocks) / periodic.getWidthBlocks(axis));
     }
 
     private static long shift(int widthX, int alignExponent, long rowShiftBlocks, long periodX) {

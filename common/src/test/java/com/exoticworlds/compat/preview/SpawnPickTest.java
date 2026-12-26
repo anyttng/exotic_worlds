@@ -31,6 +31,12 @@ class SpawnPickTest {
     }
 
     @Test
+    void aPickOnACuboidsNetKeepsItsChunk() {
+        assertEquals(new SpawnPoint(6, 2), SpawnPick.at(MapFolds.cuboid(2, 3, 2), new BlockPos(100, 0, 40)),
+                "block 100, 40 stands on the net, inside chunk 6, 2");
+    }
+
+    @Test
     void thePinStandsOnThePickedChunksCenter() {
         assertEquals(new BlockPos(56, 0, -72), SpawnPick.pinOf(new SpawnPoint(3, -5)), "the center of chunk 3, -5");
     }

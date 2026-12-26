@@ -6,9 +6,10 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.OutlinedFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.world.ChunkPositions;
 
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
@@ -52,9 +53,9 @@ public final class WorldCopies {
             return List.of();
         }
 
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        if (atlas != null) {
-            return outlineInside(atlas, minX, minZ, maxX, maxZ);
+        if (isDrawnOnce(fold)) {
+            OutlinedFold outlined = OutlinedFold.of(fold);
+            return outlined == null ? List.of() : outlineInside(outlined, minX, minZ, maxX, maxZ);
         }
 
         AxisCopies x = AxisCopies.of(fold, Direction.Axis.X);
@@ -78,12 +79,12 @@ public final class WorldCopies {
     }
 
     public static boolean isDrawnOnce(@Nullable WorldFold fold) {
-        return fold != null && fold.getCuboidAtlas() != null;
+        return fold != null && PeriodicFold.of(fold) == null;
     }
 
-    private static List<Edge> outlineInside(CuboidAtlas atlas, int minX, int minZ, int maxX, int maxZ) {
+    private static List<Edge> outlineInside(OutlinedFold fold, int minX, int minZ, int maxX, int maxZ) {
         List<Edge> edges = new ArrayList<>();
-        for (CuboidAtlas.Segment side : atlas.outline()) {
+        for (OutlinedFold.Segment side : fold.getOutline()) {
             boolean isVertical = side.fromX() == side.toX();
             int at = isVertical ? side.fromX() : side.fromZ();
             int from = isVertical ? Math.max(minZ, side.fromZ()) : Math.max(minX, side.fromX());

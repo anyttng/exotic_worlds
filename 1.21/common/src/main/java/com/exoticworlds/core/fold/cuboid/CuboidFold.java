@@ -9,6 +9,7 @@ import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
+import com.exoticworlds.core.fold.OutlinedFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class CuboidFold implements WorldFold {
+public final class CuboidFold implements OutlinedFold {
     static final int WEST = 0;
     static final int EAST = 1;
     static final int NORTH = 2;
@@ -450,6 +451,11 @@ public final class CuboidFold implements WorldFold {
     @Override
     public CuboidAtlas getCuboidAtlas() {
         return this.atlas;
+    }
+
+    @Override
+    public List<Segment> getOutline() {
+        return this.atlas.outline();
     }
 
     @Override
