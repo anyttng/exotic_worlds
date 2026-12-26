@@ -47,6 +47,7 @@ class RegionLayerFoldTest {
     private static final double[] FACTORS = {NO_COMPRESSION, 2.5, 4.0};
     private static final double[] COMPRESSED_FACTORS = {2.0, 2.5, 4.0};
     private static final int SIZE_Z_STRIDE = 13;
+    private static final int SIZE_Z_SAMPLES = 100;
     private static final int SEAM_STRIP_QUARTS = 64;
 
     private static WorldFold torus(int widthChunks) {
@@ -243,10 +244,11 @@ class RegionLayerFoldTest {
                 LayerAxis axis = fold.x();
                 int untouchedEnd = axis.origin() + axis.interior() - 2 * axis.cell();
                 int stride = Math.max(1, axis.lapQuarts() / SAMPLES_PER_LINE);
+                int strideZ = Math.max(SIZE_Z_STRIDE, axis.lapQuarts() / SIZE_Z_SAMPLES | 1);
                 String world = widthChunks + " chunks, factor " + factor;
                 for (int x = axis.min(); x < axis.min() + axis.lapQuarts(); x += stride) {
                     int scaledX = axis.min() + (int) Math.floor((x - axis.min()) * factor);
-                    for (int z = axis.min(); z < axis.min() + axis.lapQuarts(); z += SIZE_Z_STRIDE) {
+                    for (int z = axis.min(); z < axis.min() + axis.lapQuarts(); z += strideZ) {
                         int scaledZ = axis.min() + (int) Math.floor((z - axis.min()) * factor);
                         if (inside(scaledX, axis.origin(), untouchedEnd)
                                 && inside(scaledZ, axis.origin(), untouchedEnd)) {

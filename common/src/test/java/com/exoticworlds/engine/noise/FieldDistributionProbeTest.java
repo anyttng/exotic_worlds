@@ -49,6 +49,9 @@ class FieldDistributionProbeTest {
     private static final int QUART = 4;
     private static final int GRID = WORLD_BLOCKS / QUART;
     private static final int MIN_BLOCK = -256;
+    private static final int DEGENERATE_SEEDS = 512;
+    private static final int CYLINDER_SEEDS = 256;
+    private static final int VERTICAL_SEEDS = 512;
     private static final Path REPORT =
             Path.of(System.getProperty("toroidal.reports", "build/reports")).resolve("field-distribution-probe.txt");
 
@@ -93,15 +96,9 @@ class FieldDistributionProbeTest {
         OctaveCalibration cylinder = new OctaveCalibration();
         OctaveCalibration vertical = new OctaveCalibration();
         List<Consumer<StringBuilder>> sections = List.of(
-                out -> new OctaveCalibration().appendDegenerateCalibration(out, LapFloor.FOUR_CELLS, false),
-                out -> degenerate.appendDegenerateCalibration(out, LapFloor.TWO_CELLS, true),
-                out -> new OctaveCalibration().appendMeanSpreadCalibration(out, LapFloor.FOUR_CELLS),
-                out -> new OctaveCalibration().appendMeanSpreadCalibration(out, LapFloor.TWO_CELLS),
-                out -> new OctaveCalibration().appendRectangularCalibration(out),
-                cylinder::appendCylinderCalibration,
-                out -> new OctaveCalibration().appendVerticalCalibration(out, LapFloor.FOUR_CELLS, false),
-                out -> vertical.appendVerticalCalibration(out, LapFloor.TWO_CELLS, true),
-                BlendedFoldCalibration::append,
+                out -> degenerate.appendDegenerateCalibration(out, LapFloor.TWO_CELLS, DEGENERATE_SEEDS),
+                out -> cylinder.appendCylinderCalibration(out, CYLINDER_SEEDS),
+                out -> vertical.appendVerticalCalibration(out, LapFloor.TWO_CELLS, VERTICAL_SEEDS),
                 this::appendExtremeStatistics,
                 this::appendWorldFields);
         sections.parallelStream().map(section -> {

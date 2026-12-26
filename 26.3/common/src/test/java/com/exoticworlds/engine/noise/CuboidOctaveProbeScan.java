@@ -24,7 +24,7 @@ import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
 
 import net.minecraft.world.level.levelgen.synth.NoiseStack;
 
-class CuboidOctaveProbeTest {
+class CuboidOctaveProbeScan {
     private static final double[] CELLS_PER_EDGE = {
             0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875, 1.0, 1.125, 1.25, 1.375, 1.4375
     };
@@ -43,7 +43,8 @@ class CuboidOctaveProbeTest {
     private static final long WINDOW_SEED = 0x0153EL;
     private static final double WINDOW_SPAN_BLOCKS = 1.0E6;
     private static final Path REPORT =
-            Path.of(System.getProperty("toroidal.reports", "build/reports")).resolve("cuboid-octave-probe.txt");
+            Path.of(System.getProperty("toroidal.reports", "build/reports")).resolve("scan")
+                    .resolve("cuboid-octave-probe.txt");
 
     private enum Group {
         WORLD("whole surface"),

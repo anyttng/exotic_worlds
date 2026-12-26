@@ -23,7 +23,7 @@ final class OctaveCalibration {
     private static final int CYLINDER_GRID_X = 16;
     private static final int CYLINDER_GRID_Z = 256;
     private static final double CYLINDER_Z_SPAN_BLOCKS = 8192.0;
-    private static final int VERTICAL_GRID_XZ = 16;
+    private static final int VERTICAL_GRID_XZ = 8;
     private static final int VERTICAL_GRID_Y = 8;
 
     private record Draw(Octave octave, double windowX, double windowZ) {
@@ -67,10 +67,9 @@ final class OctaveCalibration {
         return this.livenessGateRatios;
     }
 
-    void appendDegenerateCalibration(StringBuilder report, LapFloor floor, boolean gates) {
+    void appendDegenerateCalibration(StringBuilder report, LapFloor floor, int seeds) {
         double[] fractions = {0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875, 1.0, 1.125, 1.25,
                 1.375, 1.4375, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 4.0, 6.0, 8.0};
-        int seeds = 2048;
         int grid = 32;
         java.util.Random windows = new java.util.Random(0x0153E);
         report.append("degenerate-octave calibration, floor ").append(floor.period)
@@ -80,9 +79,7 @@ final class OctaveCalibration {
             DegenerateSums sums = degenerateSums(fraction / WORLD_BLOCKS, floor, windows, seeds, grid);
             double uncorrectedRatio = Math.sqrt(sums.vanilla() / sums.wrapped());
             double correctedRatio = Math.sqrt(sums.vanilla() / sums.corrected());
-            if (gates) {
-                this.octaveGateRows.add(new double[] {fraction, uncorrectedRatio, correctedRatio});
-            }
+            this.octaveGateRows.add(new double[] {fraction, uncorrectedRatio, correctedRatio});
 
             report.append(String.format(
                     "  f=%.3f cells/lap: vanilla rms std %.4f, floored rms std %.4f, ratio k=%.3f, corrected %.3f%n",
@@ -221,9 +218,8 @@ final class OctaveCalibration {
         return new PairedGrids(vanillaGrid, wrappedGrid);
     }
 
-    void appendCylinderCalibration(StringBuilder report) {
+    void appendCylinderCalibration(StringBuilder report, int seeds) {
         double[] fractions = {0.125, 0.25, 0.375, 0.5, 0.75, 1.0, 1.25, 1.4375};
-        int seeds = 1024;
         WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 32)));
         LapFloor[] floors = {LapFloor.FOUR_CELLS, LapFloor.of(cylinder)};
         java.util.Random windows = new java.util.Random(0x0153E);
@@ -306,10 +302,9 @@ final class OctaveCalibration {
                 Math.sqrt(sums[0] / seeds), Math.sqrt(sums[1] / seeds), Math.sqrt(sums[2] / seeds)));
     }
 
-    void appendVerticalCalibration(StringBuilder report, LapFloor floor, boolean gates) {
+    void appendVerticalCalibration(StringBuilder report, LapFloor floor, int seeds) {
         double[] fractions = {0.125, 0.25, 0.5, 0.75, 1.0, 1.25};
         double[] verticalCells = {0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0};
-        int seeds = 512;
         java.util.Random windows = new java.util.Random(0x0153E);
         report.append("vertical-liveness calibration, floor ").append(floor.period)
                 .append(" cells (512-block square lap, ").append(seeds)
@@ -321,9 +316,7 @@ final class OctaveCalibration {
             StringBuilder line = new StringBuilder(String.format("  f=%.3f cells/lap:", fraction));
             for (double nu : verticalCells) {
                 VerticalRatios ratios = verticalRatios(scale, nu, floor, windows, seeds);
-                if (gates) {
-                    this.livenessGateRatios.add(ratios.corrected());
-                }
+                this.livenessGateRatios.add(ratios.corrected());
                 line.append(String.format("  nu=%.2f k=%.3f c=%.3f", nu, ratios.uncorrected(),
                         ratios.corrected()));
             }

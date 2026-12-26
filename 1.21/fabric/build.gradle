@@ -398,8 +398,10 @@ test {
         // The scans are measurements, not the gate: test leaves them out, -Pscans runs nothing else.
         if (project.hasProperty('scans')) {
             includeTestsMatching 'com.exoticworlds.scan.*'
+            includeTestsMatching '*Scan'
         } else {
             excludeTestsMatching 'com.exoticworlds.scan.*'
+            excludeTestsMatching '*Scan'
         }
     }
     if (project.hasProperty('scans')) {

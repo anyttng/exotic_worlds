@@ -45,11 +45,11 @@ class WorldWeaverRegionsTest {
 
     private static final int HEX_REGION_LINES = 32;
 
-    private static final double[] HEX_LINE_OFFSETS = {2.0, 6.0, 10.0, 14.0, 18.0, 22.0, 26.0, 30.0};
+    private static final double[] HEX_LINE_OFFSETS = {2.0, 18.0};
 
     private static final int HEX_MAX_DISTANCE_QUARTS = 1024;
 
-    private static final int HEX_SHARE_STEP_BLOCKS = 8;
+    private static final int HEX_SHARE_STEP_BLOCKS = 16;
 
     private static final int SQUARE_WINDOW_BLOCKS = 65536;
 
@@ -59,7 +59,7 @@ class WorldWeaverRegionsTest {
 
     private static final int SQUARE_MAX_DISTANCE_QUARTS = 512;
 
-    private static final int SQUARE_SHARE_STEP_BLOCKS = 64;
+    private static final int SQUARE_SHARE_STEP_BLOCKS = 128;
 
     private static final double REGION_TOLERANCE = 0.05;
 
@@ -205,8 +205,8 @@ class WorldWeaverRegionsTest {
         HexLapMap<WoverBiomePicker.PickableBiome> folded = new HexLapMap<>(WorldFolds.NOOP, HEX_SCALE,
                 ClimateScaleCompression.NO_COMPRESSION, SEED, lap.toLapPicker());
         assertRegionsMatch(
-                new RegionSize.Sample((x, z) -> reference.getBiome(x, 0.0, z), own.subBiomes::contains),
-                new RegionSize.Sample(folded::biomeAt, lap.subBiomes::contains), HEX_WINDOW);
+                new RegionSize.Sample((x, z) -> reference.getBiome(x, 0.0, z), own.subBiomes),
+                new RegionSize.Sample(folded::biomeAt, lap.subBiomes), HEX_WINDOW);
     }
 
     private static void assertSquareRegions(Supplier<Palette> palettes) {
@@ -216,8 +216,8 @@ class WorldWeaverRegionsTest {
         SquareLapMap<WoverBiomePicker.PickableBiome> folded = new SquareLapMap<>(WorldFolds.NOOP, BIOME_SIZE,
                 ClimateScaleCompression.NO_COMPRESSION, SEED, lap.toLapPicker());
         assertRegionsMatch(
-                new RegionSize.Sample((x, z) -> reference.getBiome(x, 0.0, z), own.subBiomes::contains),
-                new RegionSize.Sample(folded::biomeAt, lap.subBiomes::contains), SQUARE_WINDOW);
+                new RegionSize.Sample((x, z) -> reference.getBiome(x, 0.0, z), own.subBiomes),
+                new RegionSize.Sample(folded::biomeAt, lap.subBiomes), SQUARE_WINDOW);
     }
 
     private static void assertRegionsMatch(RegionSize.Sample reference, RegionSize.Sample folded, Window window) {

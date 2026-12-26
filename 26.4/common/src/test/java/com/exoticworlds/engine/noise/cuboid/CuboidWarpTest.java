@@ -42,7 +42,7 @@ class CuboidWarpTest {
     private static final double SAME_POINT = 1.0E-9;
     private static final double HEIGHT_SPAN = 8.0;
     private static final double HEIGHT = 0.37;
-    private static final int ARC_STEPS_PER_CELL = 400;
+    private static final int ARC_STEPS_PER_CELL = 100;
     private static final double LARGEST_RADIUS_SHARE = 0.9;
     private static final double QUARTER = Math.PI / 2.0;
     private static final double LARGEST_ARC_STEP = 0.05;

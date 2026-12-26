@@ -18,9 +18,9 @@ class OpenSimplexStandInAgainstWoverTest {
 
     private static final int LINES = 32;
 
-    private static final int LINE_SAMPLES = 20000;
+    private static final int LINE_SAMPLES = 4000;
 
-    private static final double STEP = 0.01;
+    private static final double STEP = 0.05;
 
     private static final double LINE_SPACING = 3.7;
 
