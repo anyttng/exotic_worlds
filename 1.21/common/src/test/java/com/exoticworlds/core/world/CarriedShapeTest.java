@@ -10,12 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
@@ -43,6 +44,11 @@ class CarriedShapeTest {
     private static final List<String> PREFIXES = List.of(NO_PREFIX, STAMP_PREFIX);
 
     private static final ResourceLocation SHAPE_ID = ResourceLocation.fromNamespaceAndPath("example_mod", "band");
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
 
     @Test
     void everyPrefixCarriesTheShapeAndTheChosenOptionsBackUnchanged() {
@@ -138,7 +144,7 @@ class CarriedShapeTest {
         IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
                 () -> new CarriedShape(null, narrow, ShapeOptions.DEFAULT));
 
-        assertEquals(WorldFolds.verifyGeneratable(narrow).error().orElseThrow().message(), refused.getMessage());
+        assertEquals(narrow.verifyGeneratable().error().orElseThrow().message(), refused.getMessage());
     }
 
     @Test

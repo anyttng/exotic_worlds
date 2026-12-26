@@ -17,6 +17,7 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.world.ShapeKinds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
@@ -62,7 +63,7 @@ class ShapeMechanicsTest {
 
     @Test
     void everyFoldClassHasItsMechanicsRegistered() {
-        assertDoesNotThrow(() -> ShapeMechanicsRegistry.requireRegistered(WorldFolds.TYPES));
+        assertDoesNotThrow(() -> ShapeMechanicsRegistry.requireRegistered(ShapeKinds.getFoldTypes()));
     }
 
     @Test

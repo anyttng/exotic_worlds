@@ -49,7 +49,7 @@ class ClientPositionTest {
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
     private static final ForeignSpan PLOT_BLOCKS = PLOT_CHUNKS.scaled(CoordinateConstants.CHUNK_WIDTH_BLOCKS);
     private static final WorldFold FRAMED =
-            WorldFolds.of(TORUS_SHAPE, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+            WorldFolds.of(TORUS_SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final double PLOT_X = 20_481_032.0;
     private static final double PLOT_Z = 20_481_032.0;
     private static final double PLOT_Y = 128.0;

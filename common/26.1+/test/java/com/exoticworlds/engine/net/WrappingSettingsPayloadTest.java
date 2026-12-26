@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -42,6 +44,11 @@ class WrappingSettingsPayloadTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(), REGISTRIES);
+    }
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
     }
 
     @Test

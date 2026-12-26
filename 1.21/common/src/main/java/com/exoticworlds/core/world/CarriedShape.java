@@ -6,7 +6,6 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -20,8 +19,8 @@ public final class CarriedShape {
     public static final String NO_KEY_PREFIX = "";
 
     public static final Codec<ShapeModel> SHAPE_CODEC = ShapeModel.CODEC
-            .validate(WorldFolds::verifyFoldable)
-            .validate(WorldFolds::verifyGeneratable);
+            .validate(ShapeModel::verifyFoldable)
+            .validate(ShapeModel::verifyGeneratable);
 
     public static final Codec<CarriedShape> CODEC = mapCodec(NO_KEY_PREFIX).codec();
 
@@ -34,8 +33,8 @@ public final class CarriedShape {
         this.shapeId = shapeId;
         this.shape = shape;
         this.options = options;
-        this.fold = WorldFolds.of(shape, options);
-        WorldFolds.verifyGeneratable(shape).getOrThrow(IllegalArgumentException::new);
+        this.fold = shape.createFold(options);
+        shape.verifyGeneratable().getOrThrow(IllegalArgumentException::new);
     }
 
     public static MapCodec<CarriedShape> mapCodec(String keyPrefix) {
@@ -56,7 +55,7 @@ public final class CarriedShape {
             return Optional.of(this.shapeId);
         }
 
-        return this.shape instanceof FlatShape flat ? LegacyShapeIds.recognize(flat) : Optional.empty();
+        return LegacyShapeIds.recognize(this.shape);
     }
 
     public ShapeModel getShape() {

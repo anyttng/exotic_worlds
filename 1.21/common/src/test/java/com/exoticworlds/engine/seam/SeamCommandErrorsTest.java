@@ -54,8 +54,8 @@ class SeamCommandErrorsTest {
             ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, -32, 32)));
 
     private static final WorldFold FRAMED = WorldFolds.of(
-            ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, -32, 32)),
-            List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+            ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, -32, 32)))
+            .withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
 
     private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-32, 32), AxisBounds.Unbounded.INSTANCE)));

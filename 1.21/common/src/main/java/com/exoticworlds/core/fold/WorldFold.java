@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
@@ -41,6 +42,8 @@ public interface WorldFold {
     ShapeOptions getOptions();
 
     FoldSlot getSlot();
+
+    WorldFold withForeignFrames(List<ForeignFrame> foreignFrames);
 
     WrapDomain getBlockDomain(Direction.Axis axis);
 

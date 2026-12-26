@@ -33,7 +33,7 @@ class CurrentRayTest {
 
     private static final FlatShape SHAPE = ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_CHUNKS));
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
-    private static final WorldFold FRAMED = WorldFolds.of(SHAPE, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+    private static final WorldFold FRAMED = WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final WorldFold BARE = WorldFolds.of(SHAPE);
     private static final WorldFold CUBOID = CuboidFixtures.cuboidFold(CuboidAtlas.of(16, 16, 16, 0, 0));
 

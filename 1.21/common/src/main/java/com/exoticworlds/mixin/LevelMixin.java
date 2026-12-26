@@ -224,7 +224,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
     @Unique
     private static WorldFold exotic_worlds$generatorFold(ServerLevel level) {
         CarriedShape carried = GeneratorShapes.getCarriedShape(level.getChunkSource().getGenerator());
-        return carried == null ? WorldFolds.NOOP : WorldFolds.of(carried, ForeignFrames.of(level));
+        return carried == null ? WorldFolds.NOOP : carried.getFold().withForeignFrames(ForeignFrames.of(level));
     }
 
     // Whether rain falls on a block is the same temperature field the ice is placed from, asked outside any

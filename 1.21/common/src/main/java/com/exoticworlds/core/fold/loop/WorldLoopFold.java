@@ -13,6 +13,7 @@ import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -393,6 +394,11 @@ public final class WorldLoopFold implements PeriodicFold {
     @Override
     public ShapeOptions getOptions() {
         return this.options;
+    }
+
+    @Override
+    public WorldFold withForeignFrames(List<ForeignFrame> foreignFrames) {
+        return foreignFrames.isEmpty() ? this : new WorldLoopFold(this.bounds, foreignFrames, this.options);
     }
 
     @Override

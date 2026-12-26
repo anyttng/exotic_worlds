@@ -58,6 +58,7 @@ public final class WorldShapeReport {
                 case null -> new Line(false, unwrappedLine(server, level, overworldShape));
                 case FlatShape flat -> wrappedLine(server, level, flat);
                 case CuboidShape cuboid -> cuboidLine(server, level, cuboid);
+                default -> throw unreported(shape);
             });
         }
 
@@ -116,7 +117,12 @@ public final class WorldShapeReport {
             case null -> "neither it nor the overworld carries a shape";
             case FlatShape flat -> underivedReason(server, level, flat);
             case CuboidShape cuboid -> "the overworld's cuboid derives no shape for another dimension";
+            default -> throw unreported(overworldShape);
         };
+    }
+
+    private static IllegalStateException unreported(ShapeModel shape) {
+        return new IllegalStateException("The world shape report has no line for " + shape);
     }
 
     private static DimensionTable.@Nullable Entry getTableEntry(MinecraftServer server, ServerLevel level) {

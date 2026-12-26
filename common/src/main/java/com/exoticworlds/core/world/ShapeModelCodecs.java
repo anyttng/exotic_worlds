@@ -7,55 +7,55 @@ import com.mojang.serialization.DynamicOps;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
+import io.netty.handler.codec.EncoderException;
 import net.minecraft.network.codec.StreamCodec;
 
 final class ShapeModelCodecs {
-    private static final int FLAT_ID = 0;
-    private static final int CUBOID_ID = 1;
-
-    static final Codec<ShapeModel> CODEC = new ByKey();
+    static final Codec<ShapeModel> CODEC = new ByKind();
 
     static final StreamCodec<ByteBuf, ShapeModel> STREAM_CODEC = StreamCodec.of(
             ShapeModelCodecs::write,
             ShapeModelCodecs::read);
 
     private static void write(ByteBuf buffer, ShapeModel shape) {
-        switch (shape) {
-            case FlatShape flat -> {
-                buffer.writeByte(FLAT_ID);
-                FlatShape.STREAM_CODEC.encode(buffer, flat);
-            }
-            case CuboidShape cuboid -> {
-                buffer.writeByte(CUBOID_ID);
-                CuboidShape.STREAM_CODEC.encode(buffer, cuboid);
-            }
+        ShapeKind<?> kind = shape.getKind();
+        if (!ShapeKinds.isRegistered(kind)) {
+            throw new EncoderException(unregistered(shape));
         }
+
+        buffer.writeByte(kind.wireId());
+        kind.write(buffer, shape);
     }
 
     private static ShapeModel read(ByteBuf buffer) {
         int id = buffer.readByte();
-        return switch (id) {
-            case FLAT_ID -> FlatShape.STREAM_CODEC.decode(buffer);
-            case CUBOID_ID -> CuboidShape.STREAM_CODEC.decode(buffer);
-            default -> throw new DecoderException("Not a shape model id: " + id);
-        };
+        ShapeKind<?> kind = ShapeKinds.ofWireId(id);
+        if (kind == null) {
+            throw new DecoderException("Not a shape model id: " + id);
+        }
+
+        return kind.read(buffer);
     }
 
-    private record ByKey() implements Codec<ShapeModel> {
+    private static String unregistered(ShapeModel shape) {
+        return "The kind of " + shape + " is not registered, so nothing could read it back";
+    }
+
+    private record ByKind() implements Codec<ShapeModel> {
         @Override
         public <T> DataResult<T> encode(ShapeModel input, DynamicOps<T> ops, T prefix) {
-            return switch (input) {
-                case FlatShape flat -> FlatShape.CODEC.encode(flat, ops, prefix);
-                case CuboidShape cuboid -> CuboidShape.CODEC.encode(cuboid, ops, prefix);
-            };
+            ShapeKind<?> kind = input.getKind();
+            return ShapeKinds.isRegistered(kind)
+                    ? kind.encode(input, ops, prefix)
+                    : DataResult.error(() -> unregistered(input));
         }
 
         @Override
         public <T> DataResult<Pair<ShapeModel, T>> decode(DynamicOps<T> ops, T input) {
-            boolean cuboid = ops.getMap(input).result().map(map -> map.get(CuboidShape.KEY) != null).orElse(false);
-            return cuboid
-                    ? CuboidShape.CODEC.decode(ops, input).map(read -> read.<ShapeModel>mapFirst(shape -> shape))
-                    : FlatShape.CODEC.decode(ops, input).map(read -> read.<ShapeModel>mapFirst(shape -> shape));
+            ShapeKind<?> kind = ShapeKinds.ofSaved(ops, input);
+            return kind != null
+                    ? kind.decode(ops, input)
+                    : DataResult.error(() -> "No registered shape kind reads " + input);
         }
     }
 

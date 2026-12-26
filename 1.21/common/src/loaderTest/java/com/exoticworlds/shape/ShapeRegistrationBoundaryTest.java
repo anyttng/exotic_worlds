@@ -75,6 +75,7 @@ class ShapeRegistrationBoundaryTest {
     static void registerTheShapeThroughThePublicSeamsAlone() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        StartupRegistrations.options();
         registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         worldgen = VanillaRegistries.createLookup();
         cylinder = WorldShape.of(

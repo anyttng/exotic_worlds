@@ -5,12 +5,14 @@ import java.util.Optional;
 
 import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.registry.RegistrationBoundary;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeKinds;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.engine.mechanics.ShapeMechanicsRegistry;
 import com.exoticworlds.shape.cuboid.Cuboid;
 import com.exoticworlds.shape.cuboid.CuboidMechanics;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 public final class ShapeSetup {
 
     public static void registerAll(boolean isClient) {
+        registerKinds();
         LegacyShapeIds.register(ShapeSetup::recognizeLegacy);
         registerMechanics();
         registerFeatures();
@@ -49,12 +52,17 @@ public final class ShapeSetup {
         registerLayout(isClient);
     }
 
+    private static void registerKinds() {
+        ShapeKinds.register(FlatShape.KIND);
+        ShapeKinds.register(CuboidShape.KIND);
+    }
+
     private static void registerMechanics() {
         ShapeMechanicsRegistry.register(WorldLoopFold.class, FlatMechanics::new);
         ShapeMechanicsRegistry.register(DeckGroupFold.class, FlatMechanics::new);
         ShapeMechanicsRegistry.register(CuboidFold.class, CuboidMechanics::new);
         RegistrationBoundary.STARTUP.atFirstClose(
-                () -> ShapeMechanicsRegistry.requireRegistered(WorldFolds.TYPES));
+                () -> ShapeMechanicsRegistry.requireRegistered(ShapeKinds.getFoldTypes()));
     }
 
     private static void registerFeatures() {
@@ -103,7 +111,11 @@ public final class ShapeSetup {
         AttachedFeatures.attach(DeclaredShapes.CUBOID, FloatingCrumbs.FEATURE, DimensionScope.ALL);
     }
 
-    private static Optional<ResourceLocation> recognizeLegacy(FlatShape spans) {
+    private static Optional<ResourceLocation> recognizeLegacy(ShapeModel spans) {
+        if (!(spans instanceof FlatShape)) {
+            return Optional.empty();
+        }
+
         return DeclaredShapes.getAll().stream()
                 .filter(shape -> shape.optionsFor(spans).isPresent())
                 .map(DimensionShape::getId)

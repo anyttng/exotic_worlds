@@ -49,7 +49,7 @@ public final class WorldLoopAttachments {
     private static @Nullable WorldFold getWrappedFoldBeforeLevel(MinecraftServer server, ResourceKey<Level> dimension) {
         CarriedShape carried = GeneratorShapes.getCarriedShape(
                 RegistryReads.getRegistry(server.registryAccess(), Registries.LEVEL_STEM), dimension);
-        return carried == null ? null : WorldFolds.of(carried, ForeignFrames.getFramesBeforeLevel());
+        return carried == null ? null : carried.getFold().withForeignFrames(ForeignFrames.getFramesBeforeLevel());
     }
 
     public static WorldFold getClientBoundsFold(Level level) {

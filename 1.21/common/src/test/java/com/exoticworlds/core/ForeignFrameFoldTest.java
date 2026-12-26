@@ -42,13 +42,13 @@ class ForeignFrameFoldTest {
 
     private static final FlatShape SHAPE = ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_CHUNKS));
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
-    private static final WorldFold FRAMED = WorldFolds.of(SHAPE, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+    private static final WorldFold FRAMED = WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final WorldFold BARE = WorldFolds.of(SHAPE);
     private static final int LATTICE_SKEW_CHUNKS = 7;
     private static final FlatShape LATTICE_SHAPE =
             FlatShape.latticeTorus(WorldLoopBounds.ofWidth(WORLD_CHUNKS), LATTICE_SKEW_CHUNKS);
     private static final WorldFold LATTICE =
-            WorldFolds.of(LATTICE_SHAPE, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+            WorldFolds.of(LATTICE_SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final WorldFold BARE_LATTICE = WorldFolds.of(LATTICE_SHAPE);
 
     private static final ChunkPos PLOT_CHUNK_POS = new ChunkPos(PLOT_CHUNK, PLOT_CHUNK);
@@ -178,8 +178,8 @@ class ForeignFrameFoldTest {
     void aFramedFoldHandsBackTheWorldsOptions() {
         ShapeOptions options = ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.OFF);
         List<ForeignFrame> frames = List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS));
-        assertSame(options, WorldFolds.of(SHAPE, frames, options).getOptions());
-        assertSame(options, WorldFolds.of(LATTICE_SHAPE, frames, options).getOptions());
+        assertSame(options, WorldFolds.of(SHAPE, options).withForeignFrames(frames).getOptions());
+        assertSame(options, WorldFolds.of(LATTICE_SHAPE, options).withForeignFrames(frames).getOptions());
     }
 
     @Test

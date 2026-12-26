@@ -13,12 +13,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -44,6 +46,11 @@ class DatapackTemplatesJsonTest {
     private static final int VANILLA_DIMENSIONS = 3;
 
     private static final String TEST_OPTION_PREFIX = "example_";
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
 
     @Test
     void theTorusTemplateLoopsBothAxesAndStatesEveryWorldOption() throws IOException {

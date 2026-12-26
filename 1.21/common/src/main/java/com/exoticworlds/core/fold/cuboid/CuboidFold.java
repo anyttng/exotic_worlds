@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
@@ -399,6 +400,11 @@ public final class CuboidFold implements WorldFold {
     @Override
     public ShapeOptions getOptions() {
         return this.options;
+    }
+
+    @Override
+    public WorldFold withForeignFrames(List<ForeignFrame> foreignFrames) {
+        return this;
     }
 
     @Override
