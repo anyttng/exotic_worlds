@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.lod.AlignedPeriod;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.ThreadScope;
 
 import net.minecraft.core.Direction;
@@ -18,7 +18,7 @@ public final class DhRowCopies {
     private static final ThreadScope<ChunkPos> PENDING_COPY = new ThreadScope<>();
 
     public static List<ChunkPos> copiesOf(DhLattice lattice, int chunkX, int chunkZ) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         AlignedPeriod period = DhFold.period(lattice, DhKeys.LEAF);
         int lapsX = period.laps(fold, Direction.Axis.X);
         int lapsZ = period.laps(fold, Direction.Axis.Z);

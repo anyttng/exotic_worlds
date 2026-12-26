@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 
@@ -40,7 +40,7 @@ public final class DhSeamSql {
         return isMatched ? sql.replace(PLAIN_DISTANCE, lattice.seamDistance()) : sql;
     }
 
-    static String seamDistance(WorldFold fold, int skewBlocks) {
+    static String seamDistance(PeriodicFold fold, int skewBlocks) {
         if (skewBlocks != 0) {
             return latticeDistance(fold, skewBlocks);
         }
@@ -49,7 +49,7 @@ public final class DhSeamSql {
                 + axisDistance(fold, Direction.Axis.Z, CORNER_Z + " - " + TARGET_Z);
     }
 
-    private static String latticeDistance(WorldFold fold, int skewBlocks) {
+    private static String latticeDistance(PeriodicFold fold, int skewBlocks) {
         int widthZ = fold.getWidthBlocks(Direction.Axis.Z);
         String deltaX = "(" + CORNER_X + " - " + TARGET_X + ")";
         String deltaZ = "(" + CORNER_Z + " - " + TARGET_Z + ")";
@@ -66,7 +66,7 @@ public final class DhSeamSql {
         return "min(" + String.join(", ", rows) + ")";
     }
 
-    private static String axisDistance(WorldFold fold, Direction.Axis axis, String delta) {
+    private static String axisDistance(PeriodicFold fold, Direction.Axis axis, String delta) {
         if (!fold.isLooped(axis)) {
             return "abs(" + delta + ")";
         }

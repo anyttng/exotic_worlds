@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -51,5 +52,10 @@ class DhLatticeMemoTest {
     @Test
     void noFoldGivesNoLattice() {
         assertNull(new DhLatticeMemo().latticeOf(null));
+    }
+
+    @Test
+    void aCuboidHasNoPeriodAndGivesNoLattice() {
+        assertNull(new DhLatticeMemo().latticeOf(MapFolds.cuboid(2, 3, 2)));
     }
 }

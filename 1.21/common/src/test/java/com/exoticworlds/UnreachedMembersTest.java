@@ -83,7 +83,6 @@ class UnreachedMembersTest {
             "core.fold.loop.WorldLoopFold.<init>",
             "engine.net.TranslationContext.toClientRelative");
     private static final Set<String> READ_BY_HARNESS = Set.of(
-            "compat.distanthorizons.DhFold.periodSections",
             "compat.gate.ModPresenceGatePlugin.getGates",
             "core.fold.TranslationLattice.nearestZLaps",
             "compat.sable.SableConstraintGraph.getEdgeCount",

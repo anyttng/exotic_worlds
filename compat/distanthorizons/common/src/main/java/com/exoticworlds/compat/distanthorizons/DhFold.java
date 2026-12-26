@@ -2,7 +2,7 @@ package com.exoticworlds.compat.distanthorizons;
 
 import com.exoticworlds.compat.lod.AlignedPeriod;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -15,14 +15,6 @@ public final class DhFold {
 
     public static int sectionWidthBlocks(byte detailLevel) {
         return 1 << detailLevel;
-    }
-
-    public static long periodBlocks(WorldFold fold, Direction.Axis axis, byte detailLevel) {
-        return AlignedPeriod.blocks(fold.getWidthBlocks(axis), detailLevel);
-    }
-
-    public static int periodSections(WorldFold fold, Direction.Axis axis, byte detailLevel) {
-        return (int) (periodBlocks(fold, axis, detailLevel) / sectionWidthBlocks(detailLevel));
     }
 
     public static AlignedPeriod period(DhLattice lattice, byte detailLevel) {
@@ -68,7 +60,7 @@ public final class DhFold {
                         foldSectionZ(lattice, detailLevel, sectionZ));
     }
 
-    private static boolean isSpanInside(WorldFold fold, Direction.Axis axis, byte detailLevel, int foldedSection) {
+    private static boolean isSpanInside(PeriodicFold fold, Direction.Axis axis, byte detailLevel, int foldedSection) {
         if (!fold.isLooped(axis)) {
             return true;
         }
@@ -79,7 +71,7 @@ public final class DhFold {
 
     public static boolean isContainingACopy(DhLattice lattice, byte detailLevel, int sectionX, int sectionZ,
             byte copyDetailLevel, int copySectionX, int copySectionZ) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         long widthBlocks = sectionWidthBlocks(detailLevel);
         long cornerX = (long) sectionX * widthBlocks;
         long cornerZ = (long) sectionZ * widthBlocks;
@@ -104,7 +96,7 @@ public final class DhFold {
         return false;
     }
 
-    private static boolean isCopyXInside(WorldFold fold, AlignedPeriod period, long cornerX, long widthBlocks,
+    private static boolean isCopyXInside(PeriodicFold fold, AlignedPeriod period, long cornerX, long widthBlocks,
             long copyX) {
         if (fold.isLooped(Direction.Axis.X)) {
             copyX += Math.ceilDiv(cornerX - copyX, period.xBlocks()) * period.xBlocks();
@@ -126,7 +118,7 @@ public final class DhFold {
     }
 
     public static byte snapDetailLevel(DhLattice lattice, byte leafDetailLevel) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         int narrowest = Integer.MAX_VALUE;
         for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
             if (fold.isLooped(axis)) {
@@ -145,7 +137,7 @@ public final class DhFold {
 
     public static Section nearestSection(DhLattice lattice, byte snapLevel, byte detailLevel, int refBlockX,
             int refBlockZ, int sectionX, int sectionZ) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         AlignedPeriod period = period(lattice, detailLevel);
         int widthBlocks = sectionWidthBlocks(detailLevel);
         long x = sectionX;
@@ -172,7 +164,7 @@ public final class DhFold {
 
     public static boolean isNearestSection(DhLattice lattice, Direction.Axis axis, byte snapLevel,
             byte detailLevel, int refBlock, int section) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         if (!fold.isLooped(axis)) {
             return true;
         }
@@ -189,7 +181,7 @@ public final class DhFold {
 
     public static boolean isOverlappingNearestWindow(DhLattice lattice, Direction.Axis axis, byte snapLevel,
             byte detailLevel, int refBlock, int section) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         if (!fold.isLooped(axis)) {
             return true;
         }
@@ -222,7 +214,7 @@ public final class DhFold {
     }
 
     public static long seamChebyshevDistanceBlocks(DhLattice lattice, long fromX, long fromZ, long toX, long toZ) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         long deltaX = toX - fromX;
         long deltaZ = toZ - fromZ;
         if (!fold.isLooped(Direction.Axis.Z)) {
@@ -242,7 +234,7 @@ public final class DhFold {
         return nearest;
     }
 
-    static long rowsThatCanWin(WorldFold fold, int skewBlocks) {
+    static long rowsThatCanWin(PeriodicFold fold, int skewBlocks) {
         if (skewBlocks == 0) {
             return 0L;
         }
@@ -250,7 +242,7 @@ public final class DhFold {
         return Math.ceilDiv(fold.getWidthBlocks(Direction.Axis.X), 2L * fold.getWidthBlocks(Direction.Axis.Z));
     }
 
-    private static long axisDistanceBlocks(WorldFold fold, long deltaX) {
+    private static long axisDistanceBlocks(PeriodicFold fold, long deltaX) {
         if (!fold.isLooped(Direction.Axis.X)) {
             return Math.abs(deltaX);
         }
@@ -262,7 +254,7 @@ public final class DhFold {
 
     public static boolean isOverlappingNearestLap(DhLattice lattice, Direction.Axis axis, int refBlock, int minBlock,
             int widthBlocks) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         if (!fold.isLooped(axis)) {
             return true;
         }
