@@ -339,6 +339,7 @@ dependencies {
     compileOnly "maven.modrinth:vista_tv:${vista_version}"
     compileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
     compileOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    compileOnly "maven.modrinth:mapstitch:${mapstitch_version}"
     compileOnly "maven.modrinth:immersive-overlays:${immersive_overlays_version}"
     compileOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
     compileOnly files(configurations.naturalTemperatureFabric)
@@ -441,7 +442,9 @@ dependencies {
     testCompileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
     testRuntimeOnly "maven.modrinth:mapfrontiers:${mapfrontiers_version}"
     testCompileOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    testCompileOnly "maven.modrinth:mapstitch:${mapstitch_version}"
     testRuntimeOnly "maven.modrinth:map-atlases-forge:${map_atlases_version}"
+    testRuntimeOnly "maven.modrinth:mapstitch:${mapstitch_version}"
     testRuntimeOnly "maven.modrinth:immersive-overlays:${immersive_overlays_version}"
     testRuntimeOnly "maven.modrinth:natural-temperature:${natural_temperature_version}"
     testRuntimeOnly "maven.modrinth:tectonic:${tectonic_version}"

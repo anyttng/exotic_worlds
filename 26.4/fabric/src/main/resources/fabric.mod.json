@@ -42,6 +42,7 @@
     "exotic_worlds.compat.sodium.mixins.json",
     "exotic_worlds.compat.lithium.mixins.json",
     "exotic_worlds.compat.eminus.mixins.json",
+    "exotic_worlds.compat.mapstitch.mixins.json",
     "exotic_worlds.compat.immersiveoverlays.mixins.json",
     "exotic_worlds.compat.lithostitched.mixins.json",
     "exotic_worlds.compat.adlods.mixins.json"

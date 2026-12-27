@@ -1,0 +1,5 @@
+dependencies {
+    compileOnly "maven.modrinth:mapstitch:${mapstitch_version}"
+    testCompileOnly "maven.modrinth:mapstitch:${mapstitch_version}"
+    testRuntimeOnly "maven.modrinth:mapstitch:${mapstitch_version}"
+}
