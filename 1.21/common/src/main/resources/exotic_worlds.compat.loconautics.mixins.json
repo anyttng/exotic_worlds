@@ -60,7 +60,8 @@
     "WheelSupportsMixin"
   ],
   "client": [
-    "BogeyRailPointsMixin"
+    "BogeyRailPointsMixin",
+    "SignalEdgePreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 1
