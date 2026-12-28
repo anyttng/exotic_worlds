@@ -245,9 +245,6 @@ public final class InjectionTargets {
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
 
-    public static final String SERVER_GAME_PACKET_LISTENER_SEND =
-            "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V";
-
     public static final String SERVER_LEVEL_UNCACHED_BIOME = "getUncachedNoiseBiome";
 
     public static final String SERVER_PLAYER_GET_X = "Lnet/minecraft/server/level/ServerPlayer;getX()D";

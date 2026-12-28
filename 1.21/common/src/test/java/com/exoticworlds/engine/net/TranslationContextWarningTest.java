@@ -171,7 +171,7 @@ class TranslationContextWarningTest {
     }
 
     private static org.apache.logging.log4j.core.Logger logger() {
-        return ((LoggerContext) LogManager.getContext(false)).getLogger(TranslationContext.class.getName());
+        return ((LoggerContext) LogManager.getContext(false)).getLogger(TranslationWarnings.class.getName());
     }
 
     private static final class CapturingAppender extends AbstractAppender {
@@ -184,7 +184,7 @@ class TranslationContextWarningTest {
 
         @Override
         public void append(LogEvent event) {
-            if (event.getLoggerName().equals(TranslationContext.class.getName())) {
+            if (event.getLoggerName().equals(TranslationWarnings.class.getName())) {
                 warnings.add(event.getMessage().getFormattedMessage());
             }
         }

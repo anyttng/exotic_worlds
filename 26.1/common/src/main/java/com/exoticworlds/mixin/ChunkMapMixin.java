@@ -27,7 +27,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.gen.SeamDriveRequest;
-import com.exoticworlds.engine.net.ClientAnchorSync;
+import com.exoticworlds.engine.net.SeatSync;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -43,7 +43,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.GenerationChunkHolder;
@@ -51,7 +50,6 @@ import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.TicketStorage;
@@ -134,17 +132,15 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         }
     }
 
-    @WrapOperation(
+    @Inject(
             method = "applyChunkTrackingView",
-            at = @At(value = "INVOKE", target = InjectionTargets.SERVER_GAME_PACKET_LISTENER_SEND))
-    private void exotic_worlds$reseatAroundCacheCenter(ServerGamePacketListenerImpl connection, Packet<?> packet,
-            Operation<Void> original, @Local(argsOnly = true) ServerPlayer player,
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/level/ServerPlayer;getChunkTrackingView()Lnet/minecraft/server/level/ChunkTrackingView;",
+                    ordinal = 0))
+    private void exotic_worlds$reseatBeforeCacheCenter(CallbackInfo ci, @Local(argsOnly = true) ServerPlayer player,
             @Local(argsOnly = true) ChunkTrackingView next) {
-        List<ChunkPos> reseated = next instanceof ChunkTrackingView.Positioned to
-                ? ClientAnchorSync.dropBeforeCacheCenter(player, player.getChunkTrackingView(), to)
-                : List.of();
-        original.call(connection, packet);
-        ClientAnchorSync.resendAfterCacheCenter(player, reseated);
+        SeatSync.reseat(player, next);
     }
 
     @Override

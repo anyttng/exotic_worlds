@@ -123,7 +123,7 @@ final class ClientboundPacketRewriters {
 
     static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
         ChunkPos serverPos = new ChunkPos(packet.getX(), packet.getZ());
-        DeckTransformation move = context.toClientMove(serverPos, ChunkTraffic.CHUNK_DATA);
+        DeckTransformation move = context.toClientChunkMove(packet, serverPos, ChunkTraffic.CHUNK_DATA);
         ChunkPos clientPos = move.apply(serverPos);
         FoldOrientation orientation = move.getOrientation();
         Packet<?> seated = turnedChunk(packet, clientPos, orientation, context);
@@ -179,7 +179,7 @@ final class ClientboundPacketRewriters {
     }
 
     static Packet<?> forgetChunk(ClientboundForgetLevelChunkPacket packet, TranslationContext context) {
-        List<ChunkPos> candidates = context.forgetCandidates(packet.pos());
+        List<ChunkPos> candidates = context.forgetSeats(packet, packet.pos());
         if (candidates.size() == 1) {
             return new ClientboundForgetLevelChunkPacket(candidates.getFirst());
         }
@@ -563,6 +563,7 @@ final class ClientboundPacketRewriters {
 
     static ClientboundChunksBiomesPacket chunkBiomes(ClientboundChunksBiomesPacket packet, TranslationContext context) {
         return new ClientboundChunksBiomesPacket(packet.chunkBiomeData().stream()
+                .filter(data -> context.isStanding(data.pos()))
                 .map(data -> chunkBiomeData(data, context))
                 .toList());
     }

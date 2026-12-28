@@ -347,6 +347,11 @@ public final class PacketTranslator {
         SeatPass seatPass = context.seatPass();
         seatPass.reset();
         Packet<?> held = once.apply(packet, context);
+        if (seatPass.isSeatless()) {
+            seatPass.reset();
+            return new ClientboundBundlePacket(List.of());
+        }
+
         int seats = seatPass.getSeats();
         if (seats == SINGLE_SEAT) {
             return held;

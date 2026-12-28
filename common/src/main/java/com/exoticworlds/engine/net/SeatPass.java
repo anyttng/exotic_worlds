@@ -9,6 +9,8 @@ final class SeatPass {
 
     private int seats = ONE_SEAT;
 
+    private boolean isSeatless;
+
     int getAnswered() {
         return answered;
     }
@@ -25,7 +27,16 @@ final class SeatPass {
         seats = Math.max(seats, count);
     }
 
+    void sawNoSeat() {
+        isSeatless = true;
+    }
+
+    boolean isSeatless() {
+        return isSeatless;
+    }
+
     void reset() {
+        isSeatless = false;
         answered = VIEW_SEAT;
         seats = ONE_SEAT;
     }

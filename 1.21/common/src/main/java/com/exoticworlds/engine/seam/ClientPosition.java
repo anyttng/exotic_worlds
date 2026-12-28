@@ -66,12 +66,18 @@ public final class ClientPosition {
 
     private volatile @Nullable Vec3 heldStackAnchor;
 
+    private final ClientSeats seats = new ClientSeats();
+
     private final LogRateGate warnGate = new LogRateGate();
 
     private final LogRateGates translationWarnGates = new LogRateGates();
 
     public LogRateGates getTranslationWarnGates() {
         return translationWarnGates;
+    }
+
+    public ClientSeats getSeats() {
+        return this.seats;
     }
 
     public static ClientPosition of(ServerPlayer player) {
@@ -205,6 +211,7 @@ public final class ClientPosition {
         this.heldCacheCenter = null;
         this.heldAreas = List.of();
         this.heldStackAnchor = null;
+        this.seats.clear();
     }
 
     public @Nullable Vec3 getHeldStackAnchor() {
