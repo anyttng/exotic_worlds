@@ -43,6 +43,7 @@
     "SableTrainSpawnerMixin",
     "SeamRopeMixin",
     "StationChunkTicketsMixin",
+    "StationLandingMixin",
     "SteelCableBreakPacketMixin",
     "SteelCableItemMixin",
     "SteelCableStrandDriverMixin",
