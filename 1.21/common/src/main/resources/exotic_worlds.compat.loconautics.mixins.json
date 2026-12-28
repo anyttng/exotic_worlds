@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.exoticworlds.compat.loconautics.LoconauticsMixinPlugin",
   "mixins": [
+    "CreateTrainShadowMixin",
     "RailCarriageMixin",
     "SableTrainMixin",
     "SableTrainSpawnerMixin",
     "SubLevelSplitWatcherMixin",
+    "TrainStationsMixin",
     "WeldedBodiesMixin"
   ],
   "client": [
