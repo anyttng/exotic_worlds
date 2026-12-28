@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.wover;
 
+import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.core.fold.WorldFold;
 
 public final class HexLapMap<T> extends LapMap<T> {
@@ -34,6 +35,6 @@ public final class HexLapMap<T> extends LapMap<T> {
 
     private static LapGrid siteGrid(WorldFold fold, double scale) {
         double site = siteBlocks(scale);
-        return LapGrid.fit(fold.getBlockLattice(), site, site * ROW_HEIGHT, true);
+        return LapGrid.fit(LapLattice.ofBlocks(fold), site, site * ROW_HEIGHT, true);
     }
 }

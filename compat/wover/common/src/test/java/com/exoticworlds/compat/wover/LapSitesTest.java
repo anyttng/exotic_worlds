@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFolds;
 
 class LapSitesTest {
@@ -50,7 +51,8 @@ class LapSitesTest {
     }
 
     private static LapSites sites(double rowHeight, boolean areRowsShifted, double jitter) {
-        LapGrid grid = LapGrid.fit(WorldFolds.NOOP.getBlockLattice(), CELL_BLOCKS, CELL_BLOCKS * rowHeight, false);
+        LapGrid grid = LapGrid.fit(PeriodicFold.require(WorldFolds.NOOP).getBlockLattice(), CELL_BLOCKS,
+                CELL_BLOCKS * rowHeight, false);
         return new LapSites(grid, areRowsShifted, jitter, SEED);
     }
 
