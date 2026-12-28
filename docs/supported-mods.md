@@ -48,6 +48,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [Immersive Overlays](https://modrinth.com/mod/immersive-overlays) | All | NeoForge, Fabric | Supported | |
 | [Ultimate Map Atlases](https://modrinth.com/mod/ultimate_map_atlases) | 26.1+ | Fabric | Supported | |
 | [Map Atlases](https://modrinth.com/mod/map-atlases) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
+| [MapStitch](https://modrinth.com/mod/mapstitch) | All | NeoForge, Fabric | Supported | |
 
 ## Machines and vehicles
 
