@@ -7,11 +7,20 @@
   "mixins": [
     "CreateTrainShadowMixin",
     "RailCarriageMixin",
+    "RailEdgeSearchMixin",
+    "RailGlueMixin",
+    "RailSeamsMixin",
+    "SablePlotFrameMixin",
+    "SableRailHopMixin",
     "SableTrainMixin",
     "SableTrainSpawnerMixin",
     "SubLevelSplitWatcherMixin",
+    "TrackHostFrameMixin",
+    "TrackHostMotionMixin",
     "TrainStationsMixin",
-    "WeldedBodiesMixin"
+    "TurntableRegistryMixin",
+    "WeldedBodiesMixin",
+    "WheelSupportsMixin"
   ],
   "client": [
     "BogeyRailPointsMixin"

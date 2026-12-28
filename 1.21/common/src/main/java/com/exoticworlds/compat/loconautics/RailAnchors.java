@@ -42,6 +42,10 @@ public final class RailAnchors {
         return NearestCopy.toward(WorldLoopAttachments.getWrappedFoldOfReader(level), JomlVectors.read(anchor), point);
     }
 
+    public static Vector3dc nearestCopy(@Nullable Level level, Vector3dc anchor, Vector3dc point) {
+        return NearestCopy.toward(WorldLoopAttachments.getWrappedFoldOfReader(level), anchor, point);
+    }
+
     private static AnchoredRail asAnchored(RailCarriage rail) {
         return (AnchoredRail) (Object) rail;
     }

@@ -9,17 +9,23 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.create.CreateSeamFold;
 import com.exoticworlds.compat.loconautics.AnchoredRail;
 import com.exoticworlds.core.JomlVectors;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.level.CurrentServer;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.lycoris.loconautics.common.sable.SubLevelData;
 import com.lycoris.loconautics.trainphysics.portal.PortalFrame;
 import com.lycoris.loconautics.trainphysics.rail.RailCarriage;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.graph.TrackEdge;
+import com.simibubi.create.content.trains.graph.TrackNode;
 
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 
@@ -80,6 +86,12 @@ public abstract class RailCarriageMixin implements AnchoredRail {
 
         Vec3 anchor = exotic_worlds$getAnchor(level, point);
         return anchor == null ? position : fold.nearestCopy(anchor, position);
+    }
+
+    @WrapOperation(method = "nearer", at = @At(value = "INVOKE", target = InjectionTargets.VEC3_DISTANCE_TO_SQR))
+    private static double exotic_worlds$distanceFromNearestNode(Vec3 node, Vec3 to, Operation<Double> original,
+            @Local(argsOnly = true, ordinal = 0) TrackNode first) {
+        return original.call(CreateSeamFold.nearestCopy(first.getLocation().getDimension(), to, node), to);
     }
 
     @Unique

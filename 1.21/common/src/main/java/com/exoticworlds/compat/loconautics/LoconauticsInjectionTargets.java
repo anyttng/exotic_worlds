@@ -5,6 +5,10 @@ public final class LoconauticsInjectionTargets {
             "Ldev/ryanhcode/sable/companion/math/Pose3d;transformPositionInverse"
                     + "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String POSE_TRANSFORM_POSITION_INVERSE_INTO =
+            "Ldev/ryanhcode/sable/companion/math/Pose3d;transformPositionInverse"
+                    + "(Lorg/joml/Vector3dc;Lorg/joml/Vector3d;)Lorg/joml/Vector3d;";
+
     public static final String RAIL_CARRIAGE_AT =
             "Lcom/lycoris/loconautics/trainphysics/rail/RailCarriage;at"
                     + "(Lcom/simibubi/create/content/trains/graph/TrackGraphLocation;"
