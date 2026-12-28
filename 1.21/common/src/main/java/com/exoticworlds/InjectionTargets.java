@@ -39,6 +39,9 @@ public final class InjectionTargets {
     public static final String BLOCK_POS_CLOSER_TO_CENTER_THAN =
             "Lnet/minecraft/core/BlockPos;closerToCenterThan(Lnet/minecraft/core/Position;D)Z";
 
+    public static final String BLOCK_POS_CONTAINING =
+            "Lnet/minecraft/core/BlockPos;containing(Lnet/minecraft/core/Position;)Lnet/minecraft/core/BlockPos;";
+
     public static final String BLOCK_POS_DIST_MANHATTAN =
             "Lnet/minecraft/core/BlockPos;distManhattan(Lnet/minecraft/core/Vec3i;)I";
 
@@ -244,6 +247,9 @@ public final class InjectionTargets {
     public static final String RING_BELL_CREATE_LAMBDA = "*";
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
+
+    public static final String SERVER_LEVEL_GET_PLAYERS =
+            "Lnet/minecraft/server/level/ServerLevel;getPlayers(Ljava/util/function/Predicate;)Ljava/util/List;";
 
     public static final String SERVER_LEVEL_UNCACHED_BIOME = "getUncachedNoiseBiome";
 

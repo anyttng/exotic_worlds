@@ -1,6 +1,7 @@
 package com.exoticworlds.compat.sable.mixin;
 
 import java.nio.file.Files;
+import java.util.UUID;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,10 +13,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.exoticworlds.compat.sable.SableChunkKeys;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 
+import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunk;
 import dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap;
 import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelStorage;
@@ -73,6 +76,32 @@ public class SubLevelHoldingChunkMapMixin {
                 holdingChunk.markKeepLoaded();
             }
         }
+    }
+
+    @ModifyExpressionValue(method = "snatchAndLoad",
+            at = @At(value = "INVOKE",
+                    target = "Ldev/ryanhcode/sable/sublevel/storage/holding/GlobalSavedSubLevelPointer;chunkPos()"
+                            + "Lnet/minecraft/world/level/ChunkPos;"))
+    private ChunkPos exotic_worlds$snatchFromPhysicalChunk(ChunkPos pos,
+            @Local(argsOnly = true) UUID subLevelId) {
+        ChunkPos physical = SableChunkKeys.physical(this.level, pos);
+        return physical.equals(pos) || exotic_worlds$isFiledUnder(pos, subLevelId) ? pos : physical;
+    }
+
+    @Unique
+    private boolean exotic_worlds$isFiledUnder(ChunkPos pos, UUID subLevelId) {
+        SubLevelHoldingChunk holdingChunk = exotic_worlds$regionStored(pos) ? getOrLoadHoldingChunk(pos, false) : null;
+        if (holdingChunk == null) {
+            return false;
+        }
+
+        for (HoldingSubLevel held : holdingChunk.getLoadedHoldingSubLevels()) {
+            if (held.data().uuid().equals(subLevelId)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Unique

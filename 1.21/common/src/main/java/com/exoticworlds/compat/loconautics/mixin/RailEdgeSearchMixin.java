@@ -4,6 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.compat.create.CreateSeamFold;
+import com.exoticworlds.compat.loconautics.LoconauticsInjectionTargets;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -28,9 +29,7 @@ public abstract class RailEdgeSearchMixin {
 
     @ModifyExpressionValue(method = "nearestOnEdge",
             at = @At(value = "INVOKE",
-                    target = "Lcom/simibubi/create/content/trains/graph/TrackEdge;getPosition"
-                            + "(Lcom/simibubi/create/content/trains/graph/TrackGraph;D)"
-                            + "Lnet/minecraft/world/phys/Vec3;",
+                    target = LoconauticsInjectionTargets.TRACK_EDGE_GET_POSITION,
                     ordinal = 0))
     private static Vec3 exotic_worlds$samplePointNearSearch(Vec3 point,
             @Local(argsOnly = true, ordinal = 0) TrackNodeLocation first,

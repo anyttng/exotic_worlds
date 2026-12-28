@@ -15,6 +15,11 @@ public final class LoconauticsInjectionTargets {
                     + "Lnet/minecraft/world/phys/Vec3;DD)"
                     + "Lcom/lycoris/loconautics/trainphysics/rail/RailCarriage;";
 
+    public static final String TRACK_EDGE_GET_POSITION =
+            "Lcom/simibubi/create/content/trains/graph/TrackEdge;getPosition"
+                    + "(Lcom/simibubi/create/content/trains/graph/TrackGraph;D)"
+                    + "Lnet/minecraft/world/phys/Vec3;";
+
     private LoconauticsInjectionTargets() {
     }
 }
