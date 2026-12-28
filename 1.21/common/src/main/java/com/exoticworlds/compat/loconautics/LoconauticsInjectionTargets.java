@@ -1,0 +1,16 @@
+package com.exoticworlds.compat.loconautics;
+
+public final class LoconauticsInjectionTargets {
+    public static final String POSE_TRANSFORM_POSITION_INVERSE =
+            "Ldev/ryanhcode/sable/companion/math/Pose3d;transformPositionInverse"
+                    + "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String RAIL_CARRIAGE_AT =
+            "Lcom/lycoris/loconautics/trainphysics/rail/RailCarriage;at"
+                    + "(Lcom/simibubi/create/content/trains/graph/TrackGraphLocation;"
+                    + "Lnet/minecraft/world/phys/Vec3;DD)"
+                    + "Lcom/lycoris/loconautics/trainphysics/rail/RailCarriage;";
+
+    private LoconauticsInjectionTargets() {
+    }
+}

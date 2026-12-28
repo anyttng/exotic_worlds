@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.loconautics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.exoticworlds.compat.loconautics.LoconauticsMixinPlugin",
+  "mixins": [
+    "RailCarriageMixin",
+    "SableTrainMixin",
+    "SableTrainSpawnerMixin",
+    "SubLevelSplitWatcherMixin",
+    "WeldedBodiesMixin"
+  ],
+  "client": [
+    "BogeyRailPointsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

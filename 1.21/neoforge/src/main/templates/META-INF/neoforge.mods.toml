@@ -190,6 +190,9 @@ config="exotic_worlds.compat.electroenergetics.mixins.json"
 config="exotic_worlds.compat.railways.mixins.json"
 
 [[mixins]]
+config="exotic_worlds.compat.loconautics.mixins.json"
+
+[[mixins]]
 config="exotic_worlds.compat.mtchunkgeneration.mixins.json"
 
 [[mixins]]
