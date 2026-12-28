@@ -328,6 +328,8 @@ public final class InjectionTargets {
     public static final String VEC3_VECTOR_TO =
             "Lnet/minecraft/world/phys/Vec3;vectorTo(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String VECTOR3D_DISTANCE = "Lorg/joml/Vector3d;distance(Lorg/joml/Vector3dc;)D";
+
     public static final String VECTOR3D_SUB = "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;)Lorg/joml/Vector3d;";
 
     public static final String VECTOR3D_SUB_INTO =

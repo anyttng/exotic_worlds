@@ -45,7 +45,7 @@ public abstract class KnuckleConnectionManagerMixin {
     }
 
     @WrapOperation(method = "hingeGap",
-            at = @At(value = "INVOKE", target = "Lorg/joml/Vector3d;distance(Lorg/joml/Vector3dc;)D"))
+            at = @At(value = "INVOKE", target = InjectionTargets.VECTOR3D_DISTANCE))
     private static double exotic_worlds$hingeNearOtherHinge(Vector3d hingeA, Vector3dc hingeB,
             Operation<Double> original, @Local(argsOnly = true, ordinal = 0) ServerSubLevel body) {
         return original.call(hingeA, RailAnchors.nearestCopy(body.getLevel(), hingeA, hingeB));
