@@ -324,6 +324,9 @@ public final class InjectionTargets {
 
     public static final String VECTOR3D_SUB = "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;)Lorg/joml/Vector3d;";
 
+    public static final String VECTOR3D_SUB_INTO =
+            "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;Lorg/joml/Vector3d;)Lorg/joml/Vector3d;";
+
     public static final String WARDEN_SPAWN_TRACKER_GET_NEARBY_PLAYERS_LAMBDA = "*";
 
     public static final String WORLD_BORDER_GET_COLLISION_SHAPE =
