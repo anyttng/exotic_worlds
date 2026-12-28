@@ -5,6 +5,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.MapMaker;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -29,7 +30,9 @@ public final class RtfClimateCompression {
     private static final Map<WorldFold, Double> BY_FOLD = new MapMaker().weakKeys().makeMap();
 
     public static double factor(WorldFold fold, RtfClimateScales scales) {
-        return ForeignFieldCompression.ofField(fold, HORIZONTAL_SHARE, () -> fitted(fold, scales));
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        return periodic == null ? ClimateScaleCompression.NO_COMPRESSION
+                : ForeignFieldCompression.ofField(periodic, HORIZONTAL_SHARE, () -> fitted(periodic, scales));
     }
 
     public static double carry(WorldFold fold, RtfClimateScales scales) {
@@ -43,7 +46,7 @@ public final class RtfClimateCompression {
                 : BY_FOLD.getOrDefault(fold, ClimateScaleCompression.NO_COMPRESSION);
     }
 
-    static double fitted(WorldFold fold, RtfClimateScales scales) {
+    static double fitted(PeriodicFold fold, RtfClimateScales scales) {
         double fit = ClimateScaleCompression.NO_COMPRESSION;
         TranslationLattice lattice = fold.getBlockLattice();
         for (Direction.Axis axis : HORIZONTAL) {

@@ -14,6 +14,7 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -179,6 +180,15 @@ class RtfClimateCompressionTest {
 
         for (WorldFold fold : shapes(NARROW_CHUNKS, ClimateScale.custom(CUSTOM_FACTOR))) {
             assertEquals(CUSTOM_FACTOR, factorInRouterBuild(fold, DEFAULT_SCALES));
+        }
+    }
+
+    @Test
+    void aCuboidKeepsTheModsOwnClimateSize() {
+        for (ClimateScale scale : List.of(ClimateScale.AUTO, ClimateScale.custom(CUSTOM_FACTOR))) {
+            WorldFold cuboid = WorldFolds.of(new CuboidShape(NARROW_CHUNKS, NARROW_CHUNKS, NARROW_CHUNKS),
+                    ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), scale));
+            assertEquals(ClimateScaleCompression.NO_COMPRESSION, factorInRouterBuild(cuboid, DEFAULT_SCALES));
         }
     }
 

@@ -5,6 +5,7 @@ import java.lang.ref.WeakReference;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LapCells;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -128,7 +129,8 @@ public final class RtfLap {
         }
 
         private void seat(@Nullable WorldFold fold) {
-            TranslationLattice lattice = fold == null ? null : fold.getBlockLattice();
+            PeriodicFold periodic = PeriodicFold.of(fold);
+            TranslationLattice lattice = periodic == null ? null : periodic.getBlockLattice();
             this.xLap = lattice == null ? OPEN : lapOf(lattice.getX());
             this.zLap = lattice == null ? OPEN : lapOf(lattice.getZ());
             this.skew = lattice == null ? NO_SKEW : lattice.getSkew();

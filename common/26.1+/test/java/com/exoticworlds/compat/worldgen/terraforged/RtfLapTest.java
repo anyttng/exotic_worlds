@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
@@ -119,6 +120,21 @@ class RtfLapTest {
                 assertEquals((float) frequency, frame.snappedFrequency(axis, (float) frequency));
                 assertEquals(1.0, frame.cellRatio(axis, frequency));
                 assertEquals((float) frequency, frame.snappedAngular(axis, (float) frequency));
+            }
+        }
+    }
+
+    @Test
+    void aCuboidBindsNoLapAndKeepsTheModsOwnFrequency() {
+        try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(MapFolds.cuboid(4, 6, 5))) {
+            RtfLap.Frame frame = RtfLap.getFrame();
+            assertFalse(frame.isBound());
+            assertEquals(RtfLap.NO_SKEW, frame.getSkew());
+            for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
+                for (double frequency : FREQUENCIES) {
+                    assertEquals(RtfLap.NO_PERIOD, frame.cells(axis, frequency));
+                    assertEquals((float) frequency, frame.snappedFrequency(axis, (float) frequency));
+                }
             }
         }
     }
