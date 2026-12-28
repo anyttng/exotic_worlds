@@ -8,8 +8,10 @@
     "AtlasItemMixin"
   ],
   "client": [
+    "DetailTexturesMixin",
     "ExplorationMarkersAccessor",
     "HeldMapAccessor",
+    "MapPositionAccessor",
     "MinimapOverlayMixin",
     "MinimapViewMixin",
     "WorldMapScreenMixin"
