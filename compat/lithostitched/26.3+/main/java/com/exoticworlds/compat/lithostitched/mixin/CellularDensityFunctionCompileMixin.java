@@ -33,8 +33,10 @@ public class CellularDensityFunctionCompileMixin {
             return dimensions;
         }
 
-        return new CellularDensityFunction.GridDimensions(
-                CellLap.of(folded.fold(), dimensions.horizontal()).widthBlocks(), dimensions.vertical());
+        CellLap lap = CellLap.of(folded.fold(), dimensions.horizontal());
+        return lap == null
+                ? dimensions
+                : new CellularDensityFunction.GridDimensions(lap.widthBlocks(), dimensions.vertical());
     }
 
     @ModifyReturnValue(method = InjectionTargets.DENSITY_FUNCTION_COMPILE_SAMPLER, at = @At("RETURN"))
@@ -42,8 +44,11 @@ public class CellularDensityFunctionCompileMixin {
             @Local(argsOnly = true) DensityFunction.CompileContext context) {
         FoldedCompileContext folded = FoldedCompileContext.of(context);
         if (folded != null && sampler instanceof CellLapHolder holder) {
-            holder.exotic_worlds$setCellLap(CellLap.of(folded.fold(),
-                    ((CellularDensityFunction) (Object) this).gridDimensions().horizontal()));
+            CellLap lap = CellLap.of(folded.fold(),
+                    ((CellularDensityFunction) (Object) this).gridDimensions().horizontal());
+            if (lap != null) {
+                holder.exotic_worlds$setCellLap(lap);
+            }
         }
 
         return sampler;

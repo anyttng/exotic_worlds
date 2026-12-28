@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.compat.worldgen.LapFrame;
 import com.exoticworlds.compat.lithostitched.mixin.FastNoiseConfigAccessor;
 import com.exoticworlds.compat.lithostitched.mixin.FastNoiseLiteAccessor;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -78,9 +79,14 @@ public final class LapFastNoise implements Noise {
         return rotation == FNL.RotationType3D.None ? null : new Refusal(Reason.ROTATION, rotation.name());
     }
 
-    public static LapFastNoise of(FastNoiseConfig config, WorldFold fold, double xzScale) {
+    public static @Nullable LapFastNoise of(FastNoiseConfig config, WorldFold fold, double xzScale) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return null;
+        }
+
         FastNoiseLiteAccessor source = getSource(config);
-        TranslationLattice lattice = fold.getBlockLattice();
+        TranslationLattice lattice = periodic.getBlockLattice();
         FastNoiseLap lap = FastNoiseLap.of(
                 new FastNoiseLap.Laps(lapOf(lattice.getX()), lapOf(lattice.getZ()), xzScale),
                 new FastNoiseLap.Field(source.exotic_worlds$getSeed(), source.exotic_worlds$getFrequency(),
