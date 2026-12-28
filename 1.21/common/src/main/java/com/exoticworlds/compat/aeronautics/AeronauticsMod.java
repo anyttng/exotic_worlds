@@ -2,8 +2,8 @@ package com.exoticworlds.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
 import com.exoticworlds.compat.gate.ModPresence;
-import com.exoticworlds.compat.sable.SableBodyShift;
 import com.exoticworlds.compat.sable.SableMod;
+import com.exoticworlds.compat.sable.SableRopeFrame;
 
 public final class AeronauticsMod {
     private static final String AERONAUTICS_PACKAGE = "dev/eriksonn/aeronautics/";
@@ -17,7 +17,7 @@ public final class AeronauticsMod {
 
     public static void register() {
         if (SimulatedMod.isAdmitted() && SableMod.isAdmitted()) {
-            SableBodyShift.register(RopeSeamFrame::onGroupShifted);
+            SableRopeFrame.register(SimulatedRopes::getStrands);
         }
     }
 

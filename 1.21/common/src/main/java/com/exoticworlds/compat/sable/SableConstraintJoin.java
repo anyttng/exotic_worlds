@@ -41,7 +41,7 @@ public final class SableConstraintJoin {
                 return seatStaticAnchor(level, fold, bodyA == null, bodyA == null ? bodyB : bodyA, configuration);
             }
 
-            seatIntoOneFrame(level, fold, pipeline, bodyA, bodyB, configuration);
+            seatIntoOneFrame(level, fold, pipeline, bodyA, bodyB, anchorsOf(configuration));
             return configuration;
         });
     }
@@ -60,9 +60,8 @@ public final class SableConstraintJoin {
         return seated == staticAnchor ? configuration : withAnchor(configuration, isStaticFirst, seated);
     }
 
-    private static void seatIntoOneFrame(ServerLevel level, WorldFold fold, PhysicsPipeline pipeline,
-            PhysicsPipelineBody bodyA, PhysicsPipelineBody bodyB,
-            PhysicsConstraintConfiguration<?> configuration) {
+    static void seatIntoOneFrame(ServerLevel level, WorldFold fold, PhysicsPipeline pipeline,
+            PhysicsPipelineBody bodyA, PhysicsPipelineBody bodyB, Anchors anchors) {
         if (bodyA.isRemoved() || bodyB.isRemoved()) {
             return;
         }
@@ -72,7 +71,6 @@ public final class SableConstraintJoin {
             return;
         }
 
-        Anchors anchors = anchorsOf(configuration);
         Vec3 worldA = SableBodyPose.anchorInWorld(bodyA, anchors.first());
         Vec3 worldB = SableBodyPose.anchorInWorld(bodyB, anchors.second());
         if (worldA == null || worldB == null) {
