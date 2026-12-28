@@ -1,12 +1,15 @@
 package com.exoticworlds.compat.betterend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
@@ -57,8 +60,8 @@ class EndTerrainLapTest {
 
     @Test
     void anUnskewedEndKeepsTheFrameAndTheFoldPerAxis() {
-        EndTerrainLap lap = new EndTerrainLap(WorldFolds.of(ShapeFixtures.torus(BOUNDS)));
-        TranslationLattice lattice = WorldFolds.of(ShapeFixtures.torus(BOUNDS)).getBlockLattice();
+        EndTerrainLap lap = new EndTerrainLap(PeriodicFold.require(WorldFolds.of(ShapeFixtures.torus(BOUNDS))));
+        TranslationLattice lattice = PeriodicFold.require(WorldFolds.of(ShapeFixtures.torus(BOUNDS))).getBlockLattice();
         for (int x = 3 * lattice.getX().lowerBound; x < 3 * lattice.getX().upperBound; x += STEP) {
             for (int z = 3 * lattice.getZ().lowerBound; z < 3 * lattice.getZ().upperBound; z += STEP) {
                 assertEquals(x, lap.frameX(x, z), x + ", " + z);
@@ -70,16 +73,21 @@ class EndTerrainLapTest {
 
     @Test
     void aCylinderEndLeavesTheOpenAxisUnbounded() {
-        EndTerrainLap lap = new EndTerrainLap(
-                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, CYLINDER_CHUNKS))));
+        EndTerrainLap lap = new EndTerrainLap(PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, CYLINDER_CHUNKS)))));
         assertEquals(OpenSimplexStandIn.UNBOUNDED, lap.period(Direction.Axis.Z, 1.0));
     }
 
+    @Test
+    void aCuboidEndHasNoLap() {
+        assertNull(EndTerrainLap.of(MapFolds.cuboid(2, 3, 2)));
+    }
+
     private static EndTerrainLap skewed() {
-        return new EndTerrainLap(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)));
+        return new EndTerrainLap(PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS))));
     }
 
     private static TranslationLattice lattice() {
-        return WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)).getBlockLattice();
+        return PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS))).getBlockLattice();
     }
 }

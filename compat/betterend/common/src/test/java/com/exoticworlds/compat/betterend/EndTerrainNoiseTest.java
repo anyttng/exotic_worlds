@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.FlatShape;
@@ -32,8 +33,9 @@ class EndTerrainNoiseTest {
 
     @Test
     void onASkewedEndThePlaneReadsTheSameAlongBothLatticeVectors() {
-        EndTerrainLap lap = new EndTerrainLap(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)));
-        TranslationLattice lattice = WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)).getBlockLattice();
+        EndTerrainLap lap = new EndTerrainLap(PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS))));
+        TranslationLattice lattice = PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)))
+                .getBlockLattice();
         for (int unit : UNITS_BLOCKS) {
             for (double scale : SCALES) {
                 for (int x = lattice.getX().lowerBound; x < lattice.getX().upperBound; x += STEP_CELLS * unit) {
@@ -52,8 +54,9 @@ class EndTerrainNoiseTest {
 
     @Test
     void onASkewedEndTheVolumeReadsTheSameAlongBothLatticeVectors() {
-        EndTerrainLap lap = new EndTerrainLap(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)));
-        TranslationLattice lattice = WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)).getBlockLattice();
+        EndTerrainLap lap = new EndTerrainLap(PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS))));
+        TranslationLattice lattice = PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(BOUNDS, SKEW_CHUNKS)))
+                .getBlockLattice();
         for (double scale : SCALES) {
             for (int x = lattice.getX().lowerBound; x < lattice.getX().upperBound; x += STEP_CELLS) {
                 for (int z = lattice.getZ().lowerBound; z < lattice.getZ().upperBound; z += STEP_CELLS) {
@@ -70,8 +73,8 @@ class EndTerrainNoiseTest {
 
     @Test
     void anUnskewedEndPassesTheArgumentAsGivenWithTheLapAsPeriod() {
-        EndTerrainLap lap = new EndTerrainLap(WorldFolds.of(ShapeFixtures.torus(BOUNDS)));
-        TranslationLattice lattice = WorldFolds.of(ShapeFixtures.torus(BOUNDS)).getBlockLattice();
+        EndTerrainLap lap = new EndTerrainLap(PeriodicFold.require(WorldFolds.of(ShapeFixtures.torus(BOUNDS))));
+        TranslationLattice lattice = PeriodicFold.require(WorldFolds.of(ShapeFixtures.torus(BOUNDS))).getBlockLattice();
         for (int unit : UNITS_BLOCKS) {
             for (double scale : SCALES) {
                 double x = 3.0 * scale;

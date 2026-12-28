@@ -3,15 +3,16 @@ package com.exoticworlds.compat.terrablender;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.FoldCompression;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 
 import net.minecraft.core.QuartPos;
 
-public record RegionLayerFold(WorldFold fold, int topDepth, double factor, LayerAxis x, LayerAxis z,
+public record RegionLayerFold(PeriodicFold fold, int topDepth, double factor, LayerAxis x, LayerAxis z,
         TranslationLattice quarts) {
-    public static RegionLayerFold of(WorldFold fold, int topDepth, double factor) {
+    public static RegionLayerFold of(PeriodicFold fold, int topDepth, double factor) {
         TranslationLattice lattice = fold.getBlockLattice();
         return new RegionLayerFold(fold, topDepth, factor,
                 LayerAxis.of(lattice.getX(), topDepth, factor),
@@ -19,10 +20,15 @@ public record RegionLayerFold(WorldFold fold, int topDepth, double factor, Layer
                 lattice.scaledDownByBits(QuartPos.BITS));
     }
 
-    static RegionLayerFold resolve(@Nullable RegionLayerFold cached, WorldFold fold, int topDepth) {
-        return cached != null && cached.fold == fold && cached.topDepth == topDepth
+    static @Nullable RegionLayerFold resolve(@Nullable RegionLayerFold cached, WorldFold fold, int topDepth) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return null;
+        }
+
+        return cached != null && cached.fold == periodic && cached.topDepth == topDepth
                 ? cached
-                : of(fold, topDepth, FoldCompression.of(fold));
+                : of(periodic, topDepth, FoldCompression.of(periodic));
     }
 
     public int foldX(int depth, int coordX, int coordZ) {

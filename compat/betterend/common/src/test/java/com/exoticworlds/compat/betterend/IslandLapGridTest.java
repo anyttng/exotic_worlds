@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.LapFrame;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -29,8 +30,8 @@ class IslandLapGridTest {
     private static final IslandLapGrid GRID = new IslandLapGrid(IslandLapAxis.of(LAP_DOMAIN, DISTANCE_BLOCKS),
             IslandLapAxis.of(LAP_DOMAIN, DISTANCE_BLOCKS), new LapFrame(TranslationLattice.unskewed(LAP_DOMAIN, LAP_DOMAIN)));
 
-    private static final TranslationLattice SKEWED_LATTICE = WorldFolds.of(FlatShape.latticeTorus(
-            ShapeFixtures.loopedBounds(-LAP_CHUNKS / 2, LAP_CHUNKS / 2, -LAP_CHUNKS / 2, LAP_CHUNKS / 2), SKEW_CHUNKS))
+    private static final TranslationLattice SKEWED_LATTICE = PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(
+            ShapeFixtures.loopedBounds(-LAP_CHUNKS / 2, LAP_CHUNKS / 2, -LAP_CHUNKS / 2, LAP_CHUNKS / 2), SKEW_CHUNKS)))
             .getBlockLattice();
 
     private static final IslandLapGrid SKEWED = new IslandLapGrid(IslandLapAxis.of(SKEWED_LATTICE.getX(), DISTANCE_BLOCKS),

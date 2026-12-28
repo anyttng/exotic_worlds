@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -80,6 +81,14 @@ class ExoticWorldsGeometryTest {
             assertEquals(WIDTH_BLOCKS, geometry.periodX(), "x period");
             assertEquals(0, geometry.periodZ(), "the open z axis got a period");
             assertTrue(geometry.hasWrappedAxes(), "the cylinder reads as flat");
+        }
+
+        @Test
+        void theCuboidHasNoPeriodAndNoWrappedAxis() {
+            ExoticWorldsGeometry geometry = new ExoticWorldsGeometry(MapFolds.cuboid(2, 3, 2));
+            assertEquals(0, geometry.periodX(), "x period");
+            assertEquals(0, geometry.periodZ(), "z period");
+            assertFalse(geometry.hasWrappedAxes(), "the cuboid reads as wrapped per axis");
         }
     }
 
