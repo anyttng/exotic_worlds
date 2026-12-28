@@ -63,7 +63,7 @@ Exotic Worlds ships for Minecraft 26.3, 26.2, 26.1.2 and 1.21.1, on NeoForge and
 | [Create Electro Energetics](https://modrinth.com/mod/create-electro-energetics) | 1.21.1 | NeoForge | Supported | |
 | Create Fly | 26.2+ | Fabric | Supported | |
 | Steam 'n' Rails | All | NeoForge, Fabric | Supported | |
-| [Create: Loconautics](https://modrinth.com/mod/loconautics) | 1.21.1 | NeoForge | No edge support | |
+| [Create: Loconautics](https://modrinth.com/mod/loconautics) | 1.21.1 | NeoForge | Supported | |
 
 ## Content and server side
 
