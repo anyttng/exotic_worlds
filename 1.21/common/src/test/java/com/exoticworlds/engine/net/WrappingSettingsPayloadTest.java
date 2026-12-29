@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -66,12 +67,13 @@ class WrappingSettingsPayloadTest {
         for (ResourceKey<Level> dimension : DIMENSIONS) {
             for (ShapeModel shape : shapes) {
                 RegistryFriendlyByteBuf buffer = buffer();
-                WrappingSettingsPayload.STREAM_CODEC.encode(buffer, new WrappingSettingsPayload(dimension, shape));
+                WrappingSettingsPayload.STREAM_CODEC.encode(buffer,
+                        new WrappingSettingsPayload(dimension, Optional.of(shape)));
 
                 WrappingSettingsPayload decoded = WrappingSettingsPayload.STREAM_CODEC.decode(buffer);
                 String label = dimension + " " + shape;
                 assertEquals(dimension, decoded.dimension(), label);
-                assertEquals(shape, decoded.shape(), label);
+                assertEquals(Optional.of(shape), decoded.shape(), label);
                 assertEquals(0, buffer.readableBytes(), label);
             }
         }
@@ -80,6 +82,7 @@ class WrappingSettingsPayloadTest {
     @Test
     void anUnmirroredShapeLaysDownItsDimensionThenItsExactBytes() {
         assertWire(Level.OVERWORLD, ShapeFixtures.cylinder(X_ONLY), new byte[] {
+                0x01,
                 0x00,
                 0x01, (byte) 0xF0, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, 0x0F, 0x10,
                 0x00,
@@ -90,6 +93,7 @@ class WrappingSettingsPayloadTest {
     @Test
     void aMirroredShapeLaysDownItsDimensionThenItsExactBytes() {
         assertWire(Level.NETHER, ShapeFixtures.mirrored(Z_ONLY, Direction.Axis.X, 3), new byte[] {
+                0x01,
                 0x00,
                 0x00,
                 0x01, (byte) 0xF0, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, 0x0F, 0x10,
@@ -99,19 +103,19 @@ class WrappingSettingsPayloadTest {
 
     @Test
     void aCuboidLaysDownItsDimensionThenItsKindAndThreeSizes() {
-        assertWire(Level.OVERWORLD, new CuboidShape(16, 24, 40), new byte[] {0x01, 0x10, 0x18, 0x28});
+        assertWire(Level.OVERWORLD, new CuboidShape(16, 24, 40), new byte[] {0x01, 0x01, 0x10, 0x18, 0x28});
     }
 
     @Test
-    void anUnwrappedShapeIsFiveBytesAfterItsDimension() {
-        RegistryFriendlyByteBuf buffer = buffer();
-        WrappingSettingsPayload.STREAM_CODEC.encode(buffer,
-                new WrappingSettingsPayload(Level.OVERWORLD, FlatShape.rectangle()));
-
-        assertEquals(dimensionWire(Level.OVERWORLD).length + 5, buffer.readableBytes());
+    void anUnwrappedDimensionIsOneEmptyMarkAfterItsName() {
+        assertWire(Level.OVERWORLD, Optional.empty(), new byte[] {0x00});
     }
 
     private static void assertWire(ResourceKey<Level> dimension, ShapeModel shape, byte[] shapeWire) {
+        assertWire(dimension, Optional.of(shape), shapeWire);
+    }
+
+    private static void assertWire(ResourceKey<Level> dimension, Optional<ShapeModel> shape, byte[] shapeWire) {
         byte[] dimensionWire = dimensionWire(dimension);
         byte[] wire = new byte[dimensionWire.length + shapeWire.length];
         System.arraycopy(dimensionWire, 0, wire, 0, dimensionWire.length);

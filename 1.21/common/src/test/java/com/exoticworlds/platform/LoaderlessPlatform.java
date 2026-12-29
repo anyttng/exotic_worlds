@@ -43,7 +43,7 @@ public final class LoaderlessPlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, ShapeModel shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
         throw new UnsupportedOperationException(NO_LOADER);
     }
 

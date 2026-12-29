@@ -61,7 +61,7 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, ShapeModel shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
         if (player.connection.hasChannel(WrappingSettingsPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, new WrappingSettingsPayload(dimension, shape));
         }

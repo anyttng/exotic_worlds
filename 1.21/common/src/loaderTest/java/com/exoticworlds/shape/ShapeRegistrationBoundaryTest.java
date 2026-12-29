@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -208,8 +209,9 @@ class ShapeRegistrationBoundaryTest {
                 stored.toString());
 
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
-        WrappingSettingsPayload.STREAM_CODEC.encode(buffer, new WrappingSettingsPayload(Level.OVERWORLD, CYLINDER));
-        assertEquals(CYLINDER, WrappingSettingsPayload.STREAM_CODEC.decode(buffer).shape());
+        WrappingSettingsPayload.STREAM_CODEC.encode(buffer,
+                new WrappingSettingsPayload(Level.OVERWORLD, Optional.of(CYLINDER)));
+        assertEquals(Optional.of(CYLINDER), WrappingSettingsPayload.STREAM_CODEC.decode(buffer).shape());
         assertEquals(0, buffer.readableBytes());
 
         assertTrue(WorldFolds.of(CYLINDER).isWrapped());

@@ -27,7 +27,7 @@ public interface Platform {
 
     String loaderVersion();
 
-    void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, ShapeModel shape);
+    void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape);
 
     void sendPositionRows(ServerPlayer player, PositionRowsPayload rows);
 

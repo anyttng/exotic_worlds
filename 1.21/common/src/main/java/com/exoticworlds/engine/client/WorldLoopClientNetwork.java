@@ -1,5 +1,6 @@
 package com.exoticworlds.engine.client;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.exoticworlds.accessors.ClientBoundsHolder;
@@ -23,8 +24,8 @@ public final class WorldLoopClientNetwork {
     private static volatile Consumer<DimensionChoicesPayload> dimensionChoicesOpener = choices -> {
     };
 
-    public static void setDimensionShape(ResourceKey<Level> dimension, ShapeModel shape) {
-        WorldFold fold = WorldFolds.of(shape);
+    public static void setDimensionShape(ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
+        WorldFold fold = shape.map(WorldFolds::of).orElse(WorldFolds.NOOP);
         PublishedShapes.publish(dimension, fold);
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && level.dimension() == dimension) {

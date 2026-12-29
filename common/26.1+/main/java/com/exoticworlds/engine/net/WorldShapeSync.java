@@ -1,7 +1,8 @@
 package com.exoticworlds.engine.net;
 
+import java.util.Optional;
+
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
@@ -58,7 +59,7 @@ public final class WorldShapeSync {
 
     public static void sendToAll(ServerLevel level) {
         CarriedShape carried = GeneratorShapes.getCarriedShape(level);
-        ShapeModel shape = carried == null ? FlatShape.rectangle() : carried.getShape();
+        Optional<ShapeModel> shape = Optional.ofNullable(carried).map(CarriedShape::getShape);
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             Platforms.get().sendWorldShape(player, level.dimension(), shape);
         }
@@ -71,7 +72,7 @@ public final class WorldShapeSync {
     private static void send(ServerPlayer player, ServerLevel level) {
         CarriedShape carried = GeneratorShapes.getCarriedShape(level);
         if (carried != null) {
-            Platforms.get().sendWorldShape(player, level.dimension(), carried.getShape());
+            Platforms.get().sendWorldShape(player, level.dimension(), Optional.of(carried.getShape()));
         }
     }
 
