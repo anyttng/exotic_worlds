@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
@@ -19,6 +20,8 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.CanonicalCellSampler;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
+import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -76,6 +79,11 @@ class CanonicalCellSamplerCuboidTest {
                 return LIVE_NOISE;
             }
         });
+    }
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
     }
 
     @Test

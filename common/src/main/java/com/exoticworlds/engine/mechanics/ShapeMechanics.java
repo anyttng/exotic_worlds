@@ -3,6 +3,7 @@ package com.exoticworlds.engine.mechanics;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.noise.AquiferCellGrid;
 
 public interface ShapeMechanics {
     static ShapeMechanics of(WorldFold fold) {
@@ -12,4 +13,6 @@ public interface ShapeMechanics {
     ShapeNoise getNoise();
 
     Optional<NoiseScaleSpan> getNoiseScaleSpan();
+
+    AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks);
 }

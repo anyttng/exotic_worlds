@@ -6,8 +6,10 @@ import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
+import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
+import com.exoticworlds.shape.flat.noise.TilingCellGrid;
 
 public record FlatMechanics(PeriodicFold fold, ShapeNoise noise) implements ShapeMechanics {
     public FlatMechanics(PeriodicFold fold) {
@@ -22,5 +24,10 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise) implements Shap
     @Override
     public Optional<NoiseScaleSpan> getNoiseScaleSpan() {
         return LapScaleSpan.of(this.fold);
+    }
+
+    @Override
+    public AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks) {
+        return TilingCellGrid.of(this.fold.getBlockLattice(), vanillaCellWidthBlocks);
     }
 }

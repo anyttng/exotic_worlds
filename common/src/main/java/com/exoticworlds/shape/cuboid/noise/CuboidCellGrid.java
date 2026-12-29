@@ -1,13 +1,15 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+import com.exoticworlds.engine.noise.AquiferCellWidth;
 import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.TilingCellGrid;
+import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
+import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
 
 public record CuboidCellGrid(CuboidAtlas atlas, int aCellWidth, int bCellWidth, int cCellWidth,
         CuboidAskingFace asking) implements AquiferCellGrid {
@@ -15,9 +17,9 @@ public record CuboidCellGrid(CuboidAtlas atlas, int aCellWidth, int bCellWidth, 
         int[] widths = new int[CuboidLattice.AXES];
         for (CuboidFace face : atlas.faces()) {
             widths[CuboidLattice.axisOf(face.alongX())] =
-                    TilingCellGrid.tilingWidthBlocks(face.widthBlocks(), vanillaCellWidth);
+                    AquiferCellWidth.closestDividing(face.widthBlocks(), vanillaCellWidth);
             widths[CuboidLattice.axisOf(face.alongZ())] =
-                    TilingCellGrid.tilingWidthBlocks(face.depthBlocks(), vanillaCellWidth);
+                    AquiferCellWidth.closestDividing(face.depthBlocks(), vanillaCellWidth);
         }
 
         return new CuboidCellGrid(atlas, widths[CuboidLattice.A_AXIS], widths[CuboidLattice.B_AXIS],

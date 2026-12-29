@@ -17,6 +17,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.AquiferCells;
 import com.exoticworlds.engine.noise.NoiseConstants;
+import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;

@@ -7,10 +7,10 @@ import com.exoticworlds.engine.noise.BoxDivisors;
 
 @SuppressWarnings("ArrayRecordComponent")
 public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Face[] faces) {
-    static final int AXES = 3;
-    static final int A_AXIS = 0;
-    static final int B_AXIS = 1;
-    static final int C_AXIS = 2;
+    public static final int AXES = 3;
+    public static final int A_AXIS = 0;
+    public static final int B_AXIS = 1;
+    public static final int C_AXIS = 2;
 
     public record Face(int xCells, int zCells, double xRatio, double zRatio, BoxVector origin, BoxVector alongX,
             BoxVector alongZ, int xSign, int zSign, double xAcross, double zAcross) {
@@ -76,7 +76,7 @@ public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYSc
         };
     }
 
-    static int axisOf(BoxVector direction) {
+    public static int axisOf(BoxVector direction) {
         if (direction.a() != 0) {
             return A_AXIS;
         }

@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.noise;
 
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
@@ -18,9 +20,9 @@ public record AquiferCells(AquiferCellGrid levelGrid, DensitySampler level, Aqui
     };
 
     public static AquiferCells compile(FoldedCompileContext context, Aquifer.Config config) {
-        AquiferCellGrid levelGrid = AquiferCellGrid.of(context.fold(),
-                NoiseConstants.AQUIFER_FLUID_LEVEL_CELL_WIDTH_BLOCKS);
-        AquiferCellGrid typeGrid = AquiferCellGrid.of(context.fold(), NoiseConstants.AQUIFER_FLUID_TYPE_CELL_WIDTH_BLOCKS);
+        ShapeMechanics mechanics = ShapeMechanics.of(context.fold());
+        AquiferCellGrid levelGrid = mechanics.createAquiferCellGrid(NoiseConstants.AQUIFER_FLUID_LEVEL_CELL_WIDTH_BLOCKS);
+        AquiferCellGrid typeGrid = mechanics.createAquiferCellGrid(NoiseConstants.AQUIFER_FLUID_TYPE_CELL_WIDTH_BLOCKS);
         return new AquiferCells(
                 levelGrid, compileOnGrid(context, levelGrid, config.fluidLevelSpreadNoise()),
                 typeGrid, compileOnGrid(context, typeGrid, config.lavaNoise()));

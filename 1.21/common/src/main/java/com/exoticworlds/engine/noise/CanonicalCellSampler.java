@@ -3,6 +3,7 @@ package com.exoticworlds.engine.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -32,7 +33,7 @@ public final class CanonicalCellSampler {
         WorldFold fold = generation.getFold();
         Held held = this.held;
         if (held == null || held.fold() != fold) {
-            held = new Held(fold, AquiferCellGrid.of(fold, this.vanillaCellWidthBlocks));
+            held = new Held(fold, ShapeMechanics.of(fold).createAquiferCellGrid(this.vanillaCellWidthBlocks));
             this.held = held;
         }
 
