@@ -1,0 +1,9 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = "${mod_id}_bundle"
+
+def sharedVersion = new Properties()
+new File(settingsDir, '../version.properties').withInputStream { sharedVersion.load(it) }
+gradle.beforeProject { project -> sharedVersion.each { key, value -> project.ext.set(key, value) } }
