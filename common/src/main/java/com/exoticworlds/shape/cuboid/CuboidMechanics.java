@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
+import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
@@ -13,13 +14,14 @@ import com.exoticworlds.shape.cuboid.border.CuboidBorder;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
+import com.exoticworlds.shape.cuboid.seam.BandLapMeter;
 import com.exoticworlds.shape.cuboid.structure.SplitSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
 
-public record CuboidMechanics(CuboidFold fold, ShapeNoise noise) implements ShapeMechanics {
+public record CuboidMechanics(CuboidFold fold, ShapeNoise noise, LapMeter lapMeter) implements ShapeMechanics {
     public CuboidMechanics(CuboidFold fold) {
-        this(fold, new CuboidNoise(fold));
+        this(fold, new CuboidNoise(fold), new BandLapMeter(fold));
     }
 
     @Override
@@ -45,5 +47,10 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise) implements Shap
     @Override
     public SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ) {
         return new CuboidBorder(this.fold, minX, maxX, minZ, maxZ);
+    }
+
+    @Override
+    public LapMeter getLapMeter() {
+        return this.lapMeter;
     }
 }

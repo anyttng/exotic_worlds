@@ -22,5 +22,7 @@ public interface ShapeMechanics {
 
     SectorCells createSectorCells(int spacingChunks, ChunkPos center);
 
+    LapMeter getLapMeter();
+
     SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ);
 }

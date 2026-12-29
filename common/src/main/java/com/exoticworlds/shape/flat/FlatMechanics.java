@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
+import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
@@ -13,13 +14,14 @@ import com.exoticworlds.shape.flat.border.LatticeBorder;
 import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
 import com.exoticworlds.shape.flat.noise.TilingCellGrid;
+import com.exoticworlds.shape.flat.seam.LatticeLapMeter;
 import com.exoticworlds.shape.flat.structure.LatticeSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
 
-public record FlatMechanics(PeriodicFold fold, ShapeNoise noise) implements ShapeMechanics {
+public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMeter) implements ShapeMechanics {
     public FlatMechanics(PeriodicFold fold) {
-        this(fold, new FlatNoise(fold));
+        this(fold, new FlatNoise(fold), new LatticeLapMeter(fold));
     }
 
     @Override
@@ -45,5 +47,10 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise) implements Shap
     @Override
     public SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ) {
         return new LatticeBorder(this.fold.getBlockLattice(), minX, maxX, minZ, maxZ);
+    }
+
+    @Override
+    public LapMeter getLapMeter() {
+        return this.lapMeter;
     }
 }

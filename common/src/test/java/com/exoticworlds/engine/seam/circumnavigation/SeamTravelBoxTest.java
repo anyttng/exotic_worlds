@@ -3,12 +3,14 @@ package com.exoticworlds.engine.seam.circumnavigation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.mojang.serialization.Codec;
@@ -19,14 +21,22 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.engine.seam.circumnavigation.BoxBands.Band;
+import com.exoticworlds.shape.StartupRegistrations;
 
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 class SeamTravelBoxTest {
+    private static final String AROUND_A = "around_a";
+    private static final String AROUND_B = "around_b";
+    private static final String AROUND_C = "around_c";
+    private static final String OVERWORLD_KEY = "minecraft:overworld";
+    private static final String LAP_X = "x";
+    private static final String LAP_Z = "z";
     private static final CuboidAtlas ATLAS =
             CuboidAtlas.of(3, 5, 2, CuboidFixtures.MIN_CHUNK_X, CuboidFixtures.MIN_CHUNK_Z);
     private static final WorldFold FOLD = CuboidFixtures.cuboidFold(ATLAS);
@@ -73,19 +83,24 @@ class SeamTravelBoxTest {
         }
     }
 
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
+
     static Stream<Arguments> bands() {
         return Stream.of(
-                Arguments.of(CuboidFace.Side.WEST, EAST, Band.AROUND_B, LAP_AROUND_B_BLOCKS),
-                Arguments.of(CuboidFace.Side.WEST, WEST, Band.AROUND_B, LAP_AROUND_B_BLOCKS),
-                Arguments.of(CuboidFace.Side.FRONT, SOUTH, Band.AROUND_A, LAP_AROUND_A_BLOCKS),
-                Arguments.of(CuboidFace.Side.FRONT, NORTH, Band.AROUND_A, LAP_AROUND_A_BLOCKS),
-                Arguments.of(CuboidFace.Side.WEST, SOUTH, Band.AROUND_C, LAP_AROUND_C_BLOCKS),
-                Arguments.of(CuboidFace.Side.WEST, NORTH, Band.AROUND_C, LAP_AROUND_C_BLOCKS));
+                Arguments.of(CuboidFace.Side.WEST, EAST, AROUND_B, LAP_AROUND_B_BLOCKS),
+                Arguments.of(CuboidFace.Side.WEST, WEST, AROUND_B, LAP_AROUND_B_BLOCKS),
+                Arguments.of(CuboidFace.Side.FRONT, SOUTH, AROUND_A, LAP_AROUND_A_BLOCKS),
+                Arguments.of(CuboidFace.Side.FRONT, NORTH, AROUND_A, LAP_AROUND_A_BLOCKS),
+                Arguments.of(CuboidFace.Side.WEST, SOUTH, AROUND_C, LAP_AROUND_C_BLOCKS),
+                Arguments.of(CuboidFace.Side.WEST, NORTH, AROUND_C, LAP_AROUND_C_BLOCKS));
     }
 
     @ParameterizedTest
     @MethodSource("bands")
-    void aStraightWalkAroundOneBandClosesOneLapOnItsLength(CuboidFace.Side start, Vec3 heading, Band band,
+    void aStraightWalkAroundOneBandClosesOneLapOnItsLength(CuboidFace.Side start, Vec3 heading, String band,
             int lapBlocks) {
         Walker walker = new Walker(centerOf(start), heading);
 
@@ -95,9 +110,8 @@ class SeamTravelBoxTest {
 
         SeamTravel.Step closing = walker.step();
 
-        assertEquals(Set.of(band), closing.closedBands());
-        assertEquals(Set.of(), closing.closed());
-        assertEquals(0.0, walker.travel.getBandsIn(Level.OVERWORLD).on(band), TOLERANCE);
+        assertEquals(Set.of(band), closing.closed());
+        assertEquals(0.0, walker.travel.getProgressIn(Level.OVERWORLD).getBlocks(band), TOLERANCE);
     }
 
     @Test
@@ -125,7 +139,7 @@ class SeamTravelBoxTest {
         for (int block = 0; block < PARTIAL_BAND_BLOCKS; block++) {
             walker.step();
         }
-        double beforeCap = walker.travel.getBandsIn(Level.OVERWORLD).aroundB();
+        double beforeCap = walker.travel.getProgressIn(Level.OVERWORLD).getBlocks(AROUND_B);
 
         walker.turn(NORTH);
         for (int block = 0; block < NORTH_ONTO_TOP_BLOCKS; block++) {
@@ -137,7 +151,7 @@ class SeamTravelBoxTest {
         }
 
         assertEquals(PARTIAL_BAND_BLOCKS, beforeCap, TOLERANCE);
-        assertEquals(0.0, walker.travel.getBandsIn(Level.OVERWORLD).aroundB(), TOLERANCE);
+        assertEquals(0.0, walker.travel.getProgressIn(Level.OVERWORLD).getBlocks(AROUND_B), TOLERANCE);
     }
 
     @Test
@@ -154,8 +168,33 @@ class SeamTravelBoxTest {
         Tag encoded = codec.encodeStart(NbtOps.INSTANCE, walker.travel).getOrThrow();
         SeamTravel decoded = codec.parse(NbtOps.INSTANCE, encoded).getOrThrow();
 
-        assertEquals(-PARTIAL_BAND_BLOCKS, decoded.getBandsIn(Level.OVERWORLD).aroundA(), TOLERANCE);
-        assertEquals(40.0, decoded.getProgressIn(Level.NETHER).x(), TOLERANCE);
+        assertEquals(-PARTIAL_BAND_BLOCKS, decoded.getProgressIn(Level.OVERWORLD).getBlocks(AROUND_A), TOLERANCE);
+        assertEquals(40.0, decoded.getProgressIn(Level.NETHER).getBlocks(LAP_X), TOLERANCE);
+    }
+
+    static Stream<Arguments> storedLaps() {
+        return Stream.of(
+                Arguments.of(WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(32))),
+                        Map.of(LAP_X, 1.0, LAP_Z, 0.0)),
+                Arguments.of(WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 32))),
+                        Map.of(LAP_X, 1.0, LAP_Z, 0.0)),
+                Arguments.of(FOLD, Map.of(AROUND_A, 0.0, AROUND_B, 1.0, AROUND_C, 0.0)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("storedLaps")
+    void everyShapeStoresItsLapsUnderTheKeysOfOlderSaves(WorldFold fold, Map<String, Double> laps) {
+        SeamTravel travel = new SeamTravel();
+        Vec3 start = centerOf(CuboidFace.Side.FRONT);
+        travel.advance(fold, Level.OVERWORLD, start);
+        travel.advance(fold, Level.OVERWORLD, start.add(EAST));
+
+        CompoundTag stored = new CompoundTag();
+        laps.forEach(stored::putDouble);
+        CompoundTag expected = new CompoundTag();
+        expected.put(OVERWORLD_KEY, stored);
+
+        assertEquals(expected, SeamTravel.CODEC.encodeStart(NbtOps.INSTANCE, travel).getOrThrow());
     }
 
     private static Vec3 centerOf(CuboidFace.Side side) {
