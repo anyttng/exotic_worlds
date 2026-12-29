@@ -66,6 +66,11 @@ class ShapeKindsTest {
         public @Nullable ShapeModel deriveDimension(DerivedDimension dimension) {
             return null;
         }
+
+        @Override
+        public List<Integer> getNetherScales() {
+            return List.of();
+        }
     }
 
     @BeforeAll

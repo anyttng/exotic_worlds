@@ -9,14 +9,14 @@ import org.jspecify.annotations.Nullable;
 import com.ascendiacore.gui.base.component.GuiComponent;
 import com.ascendiacore.gui.theme.Theme;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 
 import net.minecraft.client.gui.screens.Screen;
 
 public interface FeaturePanel<T> {
     @Nullable T getValue();
 
-    @Nullable FlatShape getSpans();
+    @Nullable ShapeModel getSpans();
 
     @Nullable Screen getCreationScreen();
 

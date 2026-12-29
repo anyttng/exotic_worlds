@@ -1,5 +1,7 @@
 package com.exoticworlds.core.world;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
@@ -28,4 +30,6 @@ public interface ShapeModel {
     boolean canDeriveDimensions();
 
     @Nullable ShapeModel deriveDimension(DerivedDimension dimension);
+
+    List<Integer> getNetherScales();
 }

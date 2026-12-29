@@ -3,7 +3,6 @@ package com.exoticworlds.shape.layout;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 
 import net.minecraft.resources.Identifier;
@@ -16,8 +15,8 @@ public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @N
                     + " and the spans " + spans);
         }
 
-        if (spans instanceof FlatShape flat && flat.mirror() != null) {
-            throw new IllegalArgumentException("A dimension layout holds no mirrored shape: " + spans);
+        if (spans != null && spans.verifyFoldable().isError()) {
+            throw new IllegalArgumentException("A dimension layout holds no shape without a fold: " + spans);
         }
     }
 
@@ -30,9 +29,8 @@ public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @N
     }
 
     public static DimensionLayout shaped(Identifier shape, @Nullable ShapeModel spans, ShapeOptions options) {
-        boolean isLooping = spans != null
-                && !(spans instanceof FlatShape flat && flat.getIdentification() == FlatShape.Identification.RECTANGLE);
-        return new DimensionLayout(DimensionMode.SHAPED, shape, isLooping ? spans : null, options);
+        return new DimensionLayout(DimensionMode.SHAPED, shape, spans != null && spans.isWrapped() ? spans : null,
+                options);
     }
 
     public DimensionLayout withOptions(ShapeOptions chosen) {

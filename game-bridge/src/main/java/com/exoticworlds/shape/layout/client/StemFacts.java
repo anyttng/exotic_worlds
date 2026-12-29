@@ -6,8 +6,8 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeDerivations;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.shape.layout.DimensionLayout;
 
@@ -25,8 +25,8 @@ public record StemFacts(Map<ResourceKey<LevelStem>, Double> coordinateScales,
         endTerrainStems = Set.copyOf(endTerrainStems);
     }
 
-    @Nullable FlatShape modDimension(ResourceKey<LevelStem> dimension, DimensionLayout overworld) {
-        return ShapeDerivations.derive(overworld.shape(), overworld.spans(), new DerivedDimension(dimension,
+    @Nullable ShapeModel modDimension(ResourceKey<LevelStem> dimension, DimensionLayout overworld) {
+        return ShapeDerivations.deriveShape(overworld.shape(), overworld.spans(), new DerivedDimension(dimension,
                 this.terrainOf(dimension).isEndTerrain(), this.getCoordinateScale(LevelStem.OVERWORLD),
                 this.getCoordinateScale(dimension)));
     }

@@ -4,11 +4,11 @@ import java.util.function.BiFunction;
 
 import com.ascendiacore.gui.widget.label.Label;
 import com.ascendiacore.gui.widget.label.model.LabelRole;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 
 import net.minecraft.network.chat.Component;
 
-public record LineView<T>(BiFunction<T, FlatShape, Component> line) implements FeatureView<T> {
+public record LineView<T>(BiFunction<T, ShapeModel, Component> line) implements FeatureView<T> {
     @Override
     public void extendPanel(FeaturePanel<T> panel) {
         Label label = new Label(panel.getFill(), LabelRole.MUTED, Component.empty());
@@ -19,7 +19,7 @@ public record LineView<T>(BiFunction<T, FlatShape, Component> line) implements F
 
     private Component text(FeaturePanel<T> panel) {
         T value = panel.getValue();
-        FlatShape spans = panel.getSpans();
+        ShapeModel spans = panel.getSpans();
         return value == null || spans == null ? Component.empty() : this.line.apply(value, spans);
     }
 }

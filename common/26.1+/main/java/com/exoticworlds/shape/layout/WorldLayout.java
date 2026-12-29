@@ -1,12 +1,12 @@
 package com.exoticworlds.shape.layout;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
 import com.exoticworlds.core.world.ShapeDerivations;
 import com.exoticworlds.core.world.ShapeModel;
@@ -78,15 +78,17 @@ public record WorldLayout(DimensionLayout overworld, DimensionLayout nether, Dim
         return this.end.mode() == DimensionMode.FROM_OVERWORLD ? derivedEnd(this.overworld) : this.end.spans();
     }
 
-    public static @Nullable FlatShape derivedNether(DimensionLayout overworld, int netherScale) {
-        return !(overworld.spans() instanceof FlatShape spans)
+    public static @Nullable ShapeModel derivedNether(DimensionLayout overworld, int netherScale) {
+        ShapeModel spans = overworld.spans();
+        List<Integer> scales = spans == null ? List.of() : spans.getNetherScales();
+        return scales.isEmpty()
                 ? null
-                : ShapeDerivations.derive(overworld.shape(), spans, DerivedDimension.ofKey(LevelStem.NETHER,
-                        UNSCALED, NetherScales.normalize(netherScale, NetherScales.allowedFor(spans))));
+                : ShapeDerivations.deriveShape(overworld.shape(), spans, DerivedDimension.ofKey(LevelStem.NETHER,
+                        UNSCALED, NetherScales.normalize(netherScale, scales)));
     }
 
-    public static @Nullable FlatShape derivedEnd(DimensionLayout overworld) {
-        return ShapeDerivations.derive(overworld.shape(), overworld.spans(),
+    public static @Nullable ShapeModel derivedEnd(DimensionLayout overworld) {
+        return ShapeDerivations.deriveShape(overworld.shape(), overworld.spans(),
                 DerivedDimension.ofKey(LevelStem.END, UNSCALED, UNSCALED));
     }
 

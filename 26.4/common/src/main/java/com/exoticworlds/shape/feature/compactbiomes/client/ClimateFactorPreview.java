@@ -4,7 +4,7 @@ import java.util.OptionalDouble;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.gen.DensityNoises;
@@ -24,7 +24,7 @@ final class ClimateFactorPreview {
 
     private static final boolean IS_CLIMATE_FIELD = true;
 
-    static OptionalDouble temperatureFactor(Screen parent, ShapeOptions options, FlatShape spans) {
+    static OptionalDouble temperatureFactor(Screen parent, ShapeOptions options, ShapeModel spans) {
         NoiseFunction temperature = temperatureNoise(parent);
         if (temperature == null) {
             return OptionalDouble.empty();

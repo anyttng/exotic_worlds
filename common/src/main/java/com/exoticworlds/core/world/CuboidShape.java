@@ -81,6 +81,11 @@ public record CuboidShape(int aChunks, int bChunks, int cChunks) implements Shap
         return null;
     }
 
+    @Override
+    public List<Integer> getNetherScales() {
+        return List.of();
+    }
+
     private static Optional<String> narrowEdge(int edgeChunks, String key) {
         if (edgeChunks >= WorldLoopSizes.MIN_WIDTH_CHUNKS) {
             return Optional.empty();

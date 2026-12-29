@@ -1,6 +1,7 @@
 package com.exoticworlds.shape.layout;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -8,9 +9,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.LegacyShapeIds;
 import com.exoticworlds.core.world.NetherScales;
 import com.exoticworlds.core.world.ShapeModel;
@@ -75,33 +74,30 @@ public final class LayoutDimensions {
     private static WorldLayout derived(DimensionLayout overworld, DimensionLayout nether, DimensionLayout end,
             Map<ResourceKey<LevelStem>, DimensionLayout> modDimensions) {
         ShapeModel spans = overworld.spans();
-        if (spans instanceof CuboidShape) {
-            return new WorldLayout(overworld, underCuboid(nether), underCuboid(end), modDimensions,
-                    NetherScales.DEFAULT);
-        }
-
         if (spans == null) {
             return new WorldLayout(overworld, nether, end, modDimensions, NetherScales.DEFAULT);
         }
 
-        Integer netherScale = netherScaleOf(overworld, nether.spans());
-        FlatShape derivedEnd = WorldLayout.derivedEnd(overworld);
+        if (!spans.canDeriveDimensions()) {
+            return new WorldLayout(overworld, fromOverworldIfNormal(nether), fromOverworldIfNormal(end), modDimensions,
+                    NetherScales.DEFAULT);
+        }
+
+        Integer netherScale = netherScaleOf(overworld, spans.getNetherScales(), nether.spans());
+        ShapeModel derivedEnd = WorldLayout.derivedEnd(overworld);
         return new WorldLayout(overworld,
                 netherScale == null ? nether : DimensionLayout.fromOverworld(nether.options()),
                 derivedEnd != null && Objects.equals(derivedEnd, end.spans()) ?DimensionLayout.fromOverworld(end.options()) : end,
                 modDimensions, netherScale == null ? NetherScales.DEFAULT : netherScale);
     }
 
-    private static DimensionLayout underCuboid(DimensionLayout read) {
+    private static DimensionLayout fromOverworldIfNormal(DimensionLayout read) {
         return read.mode() == DimensionMode.NORMAL ? DimensionLayout.fromOverworld(read.options()) : read;
     }
 
-    private static @Nullable Integer netherScaleOf(DimensionLayout overworld, @Nullable ShapeModel nether) {
-        if (!(overworld.spans() instanceof FlatShape spans)) {
-            return null;
-        }
-
-        for (int scale : NetherScales.allowedFor(spans)) {
+    private static @Nullable Integer netherScaleOf(DimensionLayout overworld, List<Integer> scales,
+            @Nullable ShapeModel nether) {
+        for (int scale : scales) {
             if (Objects.equals(WorldLayout.derivedNether(overworld, scale), nether)) {
                 return scale;
             }
@@ -117,7 +113,7 @@ public final class LayoutDimensions {
         }
 
         ShapeModel spans = carried.getShape();
-        return spans instanceof FlatShape flat && flat.mirror() != null
+        return spans.verifyFoldable().isError()
                 ? null
                 : layoutOf(spans, carried.getShapeId(), carried.getOptions());
     }
@@ -147,7 +143,7 @@ public final class LayoutDimensions {
         }
 
         ShapeModel shape = carried.getShape();
-        if (shape instanceof FlatShape flat && flat.mirror() != null) {
+        if (shape.verifyFoldable().isError()) {
             return null;
         }
 
@@ -156,7 +152,7 @@ public final class LayoutDimensions {
 
     private static DimensionLayout layoutOf(ShapeModel spans, Optional<Identifier> stored, ShapeOptions options) {
         return stored.filter(id -> DeclaredShapes.of(id) != null)
-                .or(() -> spans instanceof FlatShape flat ? LegacyShapeIds.recognize(flat) : Optional.empty())
+                .or(() -> LegacyShapeIds.recognize(spans))
                 .map(id -> DimensionLayout.shaped(id, spans, options))
                 .orElseGet(() -> DimensionLayout.normal(options));
     }

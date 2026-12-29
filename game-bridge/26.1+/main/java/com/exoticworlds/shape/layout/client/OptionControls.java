@@ -25,7 +25,6 @@ import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.option.DimensionOption;
@@ -129,21 +128,17 @@ final class OptionControls {
         }
 
         @Override
-        public @Nullable FlatShape getSpans() {
+        public @Nullable ShapeModel getSpans() {
             if (this.isResolvingSpans) {
-                return flatOf(OptionControls.this.spans.get());
+                return OptionControls.this.spans.get();
             }
 
             this.isResolvingSpans = true;
             try {
-                return flatOf(OptionControls.this.spans.get());
+                return OptionControls.this.spans.get();
             } finally {
                 this.isResolvingSpans = false;
             }
-        }
-
-        private static @Nullable FlatShape flatOf(@Nullable ShapeModel spans) {
-            return spans instanceof FlatShape flat ? flat : null;
         }
 
         @Override

@@ -20,7 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror mirror) implements ShapeModel {
+public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror mirror) implements PeriodicShape {
     private static final String SKEW_CHUNKS_KEY = "skew_chunks";
     private static final String MIRROR_KEY = "mirror";
 
@@ -199,7 +199,7 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
 
     @Override
     public boolean isWrapped() {
-        return bounds.isLooped(Direction.Axis.X) || bounds.isLooped(Direction.Axis.Z);
+        return isLooped(Direction.Axis.X) || isLooped(Direction.Axis.Z);
     }
 
     @Override
@@ -210,6 +210,21 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
     @Override
     public @Nullable ShapeModel deriveDimension(DerivedDimension dimension) {
         return LegacyDerivation.derive(this, dimension.overworldScale(), dimension.coordinateScale());
+    }
+
+    @Override
+    public List<Integer> getNetherScales() {
+        return canDeriveDimensions() ? NetherScales.allowedFor(this) : List.of();
+    }
+
+    @Override
+    public boolean isLooped(Direction.Axis axis) {
+        return bounds.isLooped(axis);
+    }
+
+    @Override
+    public int getWidthChunks(Direction.Axis axis) {
+        return bounds.getWidthChunks(axis);
     }
 
     private static Optional<String> narrowAxis(AxisBounds bounds, Direction.Axis axis) {

@@ -19,8 +19,8 @@ import com.ascendiacore.gui.widget.heading.Heading;
 import com.ascendiacore.gui.widget.label.Label;
 import com.ascendiacore.gui.widget.label.model.LabelRole;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
+import com.exoticworlds.core.world.PeriodicShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopSizes;
@@ -190,14 +190,14 @@ final class DimensionPage {
 
     private Component getSizeError() {
         DimensionShape shape = this.chosen.get().shape();
-        ShapeModel resolved = shape == null ? null : this.getShapeSpans(shape);
-        if (!(resolved instanceof FlatShape spans)) {
+        PeriodicShape spans = shape == null ? null : PeriodicShape.of(this.getShapeSpans(shape));
+        if (spans == null) {
             return Component.empty();
         }
 
         for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
-            if (spans.bounds().isLooped(axis) && !this.isAllowed(spans.bounds().getWidthChunks(axis))) {
-                return SettingsLines.shapeSizeError(spans.bounds().getWidthChunks(axis),
+            if (spans.isLooped(axis) && !this.isAllowed(spans.getWidthChunks(axis))) {
+                return SettingsLines.shapeSizeError(spans.getWidthChunks(axis),
                         WorldLoopSizes.getMinWidthChunks(this.facts.terrainOf(this.offer.dimension())));
             }
         }
@@ -211,9 +211,9 @@ final class DimensionPage {
     }
 
     private List<Integer> getNetherScales() {
-        return this.overworld.get().spans() instanceof FlatShape spans
-                ? NetherScales.allowedFor(spans)
-                : List.of(this.netherScale.get());
+        ShapeModel spans = this.overworld.get().spans();
+        List<Integer> scales = spans == null ? List.of() : spans.getNetherScales();
+        return scales.isEmpty() ? List.of(this.netherScale.get()) : scales;
     }
 
     private @Nullable ShapeModel getResolvedSpans() {
