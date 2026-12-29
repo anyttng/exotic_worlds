@@ -3,11 +3,13 @@ package com.exoticworlds.shape.cuboid;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
+import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+import com.exoticworlds.shape.cuboid.border.CuboidBorder;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
@@ -38,5 +40,10 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise) implements Shap
     @Override
     public SectorCells createSectorCells(int spacingChunks, ChunkPos center) {
         return new SplitSectorCells(this.fold, spacingChunks, center);
+    }
+
+    @Override
+    public SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ) {
+        return new CuboidBorder(this.fold, minX, maxX, minZ, maxZ);
     }
 }

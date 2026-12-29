@@ -1,17 +1,36 @@
-package com.exoticworlds.engine.fold;
+package com.exoticworlds.shape.flat.border;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.engine.fold.BorderWalls;
+import com.exoticworlds.engine.fold.SeamBorder;
+import com.exoticworlds.engine.fold.WorldBorders;
 import com.google.common.math.IntMath;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-public record LatticeBorder(TranslationLattice lattice, double minX, double maxX, double minZ, double maxZ)
-        implements SeamBorder {
+public final class LatticeBorder implements SeamBorder {
+    private final TranslationLattice lattice;
+    private final double minX;
+    private final double maxX;
+    private final double minZ;
+    private final double maxZ;
+    private volatile @Nullable VoxelShape wall;
+
+    public LatticeBorder(TranslationLattice lattice, double minX, double maxX, double minZ, double maxZ) {
+        this.lattice = lattice;
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minZ = minZ;
+        this.maxZ = maxZ;
+    }
+
     @Override
     public boolean isInside(double x, double z, double marginBlocks) {
         WrapDomain xDomain = this.lattice.getX();
@@ -72,6 +91,37 @@ public record LatticeBorder(TranslationLattice lattice, double minX, double maxX
                 clampToBox(this.lattice.getZ(), getSpanZ(), box.z, getHalfZ(), z));
     }
 
+    @Override
+    public VoxelShape getWall() {
+        VoxelShape present = this.wall;
+        if (present == null) {
+            present = buildWall();
+            this.wall = present;
+        }
+
+        return present;
+    }
+
+    @Override
+    public VoxelShape orientWall(VoxelShape wall, double x, double z) {
+        return wall;
+    }
+
+    private VoxelShape buildWall() {
+        AABB box = new AABB(this.minX, 0.0, this.minZ, this.maxX, 0.0, this.maxZ);
+        VoxelShape built = Shapes.INFINITY;
+        for (int xLaps : neighborLaps(this.lattice.getX())) {
+            for (int zLaps : neighborLaps(this.lattice.getZ())) {
+                built = BorderWalls.cut(built, BorderWalls.toWholeBlocks(box.move(
+                        (double) xLaps * this.lattice.getX().domainLength + (double) zLaps * this.lattice.getSkew(),
+                        0.0,
+                        (double) zLaps * this.lattice.getZ().domainLength)));
+            }
+        }
+
+        return built;
+    }
+
     private Vec3 nearestBoxCenter(double x, double z) {
         WrapDomain xDomain = this.lattice.getX();
         WrapDomain zDomain = this.lattice.getZ();
@@ -93,20 +143,6 @@ public record LatticeBorder(TranslationLattice lattice, double minX, double maxX
         }
 
         return new Vec3(boxX, 0.0, boxZ);
-    }
-
-    public List<Vec3> getWallShifts() {
-        List<Vec3> shifts = new ArrayList<>(9);
-        for (int xLaps : neighborLaps(this.lattice.getX())) {
-            for (int zLaps : neighborLaps(this.lattice.getZ())) {
-                shifts.add(new Vec3(
-                        (double) xLaps * this.lattice.getX().domainLength + (double) zLaps * this.lattice.getSkew(),
-                        0.0,
-                        (double) zLaps * this.lattice.getZ().domainLength));
-            }
-        }
-
-        return shifts;
     }
 
     private boolean isSomeSkewInside(int widthBlocks, double dx, double marginBlocks) {

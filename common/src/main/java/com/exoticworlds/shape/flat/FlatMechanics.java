@@ -3,11 +3,13 @@ package com.exoticworlds.shape.flat;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+import com.exoticworlds.shape.flat.border.LatticeBorder;
 import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
 import com.exoticworlds.shape.flat.noise.TilingCellGrid;
@@ -38,5 +40,10 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise) implements Shap
     @Override
     public SectorCells createSectorCells(int spacingChunks, ChunkPos center) {
         return new LatticeSectorCells(this.fold.getChunkLattice(), spacingChunks, center);
+    }
+
+    @Override
+    public SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ) {
+        return new LatticeBorder(this.fold.getBlockLattice(), minX, maxX, minZ, maxZ);
     }
 }

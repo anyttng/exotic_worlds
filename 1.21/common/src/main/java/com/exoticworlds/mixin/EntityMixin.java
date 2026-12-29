@@ -11,10 +11,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.accessors.BorderWallOrienter;
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.CuboidBorder;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.seam.SeamAim;
 import com.exoticworlds.engine.seam.SeamSteering;
@@ -151,8 +151,7 @@ public class EntityMixin implements FoldSource {
             at = @At(value = "INVOKE", target = InjectionTargets.WORLD_BORDER_GET_COLLISION_SHAPE))
     private static VoxelShape exotic_worlds$borderWallInColliderFrame(WorldBorder border, Operation<VoxelShape> original,
             @Local(argsOnly = true) Entity source) {
-        CuboidBorder cuboid = CuboidBorder.of(border);
-        return cuboid == null ? original.call(border) : cuboid.wallAround(source.getX(), source.getZ());
+        return ((BorderWallOrienter) border).exotic_worlds$orientWall(original.call(border), source.getX(), source.getZ());
     }
 
     @ModifyReturnValue(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At("RETURN"))

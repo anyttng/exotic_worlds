@@ -4,7 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.InjectionTargets;
-import com.exoticworlds.engine.fold.CuboidBorder;
+import com.exoticworlds.accessors.BorderWallOrienter;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -22,7 +22,6 @@ public interface CollisionGetterMixin {
             at = @At(value = "INVOKE", target = InjectionTargets.WORLD_BORDER_GET_COLLISION_SHAPE))
     private static VoxelShape exotic_worlds$borderWallInColliderFrame(WorldBorder border, Operation<VoxelShape> original,
             @Local(argsOnly = true) Entity source) {
-        CuboidBorder cuboid = CuboidBorder.of(border);
-        return cuboid == null ? original.call(border) : cuboid.wallAround(source.getX(), source.getZ());
+        return ((BorderWallOrienter) border).exotic_worlds$orientWall(original.call(border), source.getX(), source.getZ());
     }
 }

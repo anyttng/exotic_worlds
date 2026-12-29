@@ -3,6 +3,7 @@ package com.exoticworlds.engine.mechanics;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 
@@ -20,4 +21,6 @@ public interface ShapeMechanics {
     AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks);
 
     SectorCells createSectorCells(int spacingChunks, ChunkPos center);
+
+    SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ);
 }

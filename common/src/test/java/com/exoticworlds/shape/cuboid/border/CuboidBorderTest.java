@@ -1,8 +1,12 @@
-package com.exoticworlds.engine.fold;
+package com.exoticworlds.shape.cuboid.border;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +16,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.fold.WorldBorders;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.border.WorldBorder;
@@ -31,12 +36,14 @@ class CuboidBorderTest {
     private static final double CENTER_ALONG = TOP.depthBlocks() / 2.0;
     private static final double CENTER_X = TOP.minBlockX() + CENTER_PAST_EDGE;
     private static final double CENTER_Z = TOP.minBlockZ() + CENTER_ALONG;
-    private static final CuboidBorder BORDER = (CuboidBorder) SeamBorder.of(FOLD,
+    private static final CuboidBorder BORDER = new CuboidBorder(FOLD,
             CENTER_X - HALF, CENTER_X + HALF, CENTER_Z - HALF, CENTER_Z + HALF);
     private static final double[] OUTWARDS = {0.5, 4.5, 10.5, 15.5, 16.5, 20.5, 31.5};
     private static final double[] ALONGS = {-30.5, -23.5, -0.5, 0.5, 23.5, 24.5};
     private static final int WALL_REACH = 30;
     private static final double COLLIDER_DEPTH = 2.0;
+    private static final int SURFACE_STEP = 8;
+    private static final int SURFACE_WALLS = 8;
     private static final double PROBE = 0.01;
     private static final double TOLERANCE = 1.0E-4;
 
@@ -55,11 +62,6 @@ class CuboidBorderTest {
 
     private static Vec3 unfolded(double outward, double along) {
         return new Vec3(TOP.minBlockX() - outward, 0.0, CENTER_Z + along);
-    }
-
-    @Test
-    void aCuboidFoldGetsTheCuboidForm() {
-        assertInstanceOf(CuboidBorder.class, SeamBorder.of(FOLD, -HALF, HALF, -HALF, HALF));
     }
 
     @Test
@@ -107,8 +109,8 @@ class CuboidBorderTest {
     void theWallEnclosesTheSameBlocksFromBothFacesOfTheTurnedEdge() {
         Vec3 onTop = new Vec3(TOP.minBlockX() + COLLIDER_DEPTH, 0.0, CENTER_Z);
         Vec3 onWestSide = onWest(COLLIDER_DEPTH, 0.0);
-        VoxelShape fromTop = BORDER.wallAround(onTop.x, onTop.z);
-        VoxelShape fromWest = BORDER.wallAround(onWestSide.x, onWestSide.z);
+        VoxelShape fromTop = BORDER.orientWall(BORDER.getWall(), onTop.x, onTop.z);
+        VoxelShape fromWest = BORDER.orientWall(BORDER.getWall(), onWestSide.x, onWestSide.z);
         int walled = 0;
         for (int dx = -WALL_REACH; dx < WALL_REACH; dx++) {
             for (int dz = -WALL_REACH; dz < WALL_REACH; dz++) {
@@ -124,9 +126,34 @@ class CuboidBorderTest {
     }
 
     @Test
+    void aFaceIsAnsweredWithTheWallsAlreadyBuilt() {
+        VoxelShape shared = BORDER.getWall();
+        Vec3 first = onWest(COLLIDER_DEPTH, 0.0);
+        Vec3 second = onWest(COLLIDER_DEPTH + 1.0, 1.0);
+
+        assertSame(shared, BORDER.getWall());
+        assertSame(BORDER.orientWall(shared, first.x, first.z), BORDER.orientWall(shared, second.x, second.z));
+        assertSame(shared, BORDER.orientWall(shared, CENTER_X, CENTER_Z));
+    }
+
+    @Test
+    void theWholeSurfaceSharesEightWalls() {
+        Set<VoxelShape> walls = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (CuboidFace face : ATLAS.faces()) {
+            for (int x = 0; x < face.widthBlocks(); x += SURFACE_STEP) {
+                for (int z = 0; z < face.depthBlocks(); z += SURFACE_STEP) {
+                    walls.add(BORDER.orientWall(BORDER.getWall(), face.minBlockX() + x + 0.5, face.minBlockZ() + z + 0.5));
+                }
+            }
+        }
+
+        assertEquals(SURFACE_WALLS, walls.size());
+    }
+
+    @Test
     void aBorderWiderThanTheBoxHoldsEveryFaceInside() {
         double max = WorldBorder.MAX_CENTER_COORDINATE;
-        SeamBorder whole = SeamBorder.of(FOLD, -max, max, -max, max);
+        CuboidBorder whole = new CuboidBorder(FOLD, -max, max, -max, max);
         for (CuboidFace face : ATLAS.faces()) {
             double x = face.minBlockX() + face.widthBlocks() / 2.0;
             double z = face.minBlockZ() + face.depthBlocks() / 2.0;
