@@ -3,14 +3,11 @@ package com.exoticworlds.engine.noise.check;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 
@@ -19,7 +16,9 @@ import com.exoticworlds.accessors.PeriodicityMark;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.engine.fold.FoldedQuart;
+import com.exoticworlds.engine.mechanics.SeamPassage;
+import com.exoticworlds.engine.mechanics.SeamPoint;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.mojang.logging.LogUtils;
 
@@ -40,9 +39,6 @@ public final class PeriodicityCheck {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final int DENSITY_COLUMN_STEP = 8;
-
-    private static final String LIST_SEPARATOR = ",";
-    private static final String FACE_SEPARATOR = "-";
 
     public static SeamVerdict verdictOf(ServerLevel level) {
         return cached(((PeriodicityMark) level).exotic_worlds$getSeamVerdict(), () -> check(level));
@@ -104,9 +100,9 @@ public final class PeriodicityCheck {
         PeriodicityProbe probe = probeOf(level, generator, WorldLoopAttachments.getFold(level));
         Map<String, SeamVerdict.Break> breaks = new LinkedHashMap<>();
         int brokenSamples = 0;
-        for (SeamPassage passage : probe.passages()) {
-            Map<SeamField, List<SeamCauseSearch.Point>> broken = new LinkedHashMap<>();
-            for (SeamCauseSearch.Point surface : passage.samples()) {
+        for (SeamPassage passage : probe.passages().getAll()) {
+            Map<SeamField, List<SeamPoint>> broken = new LinkedHashMap<>();
+            for (SeamPoint surface : passage.samples()) {
                 if (trySampleBroken(probe, passage, surface, broken)) {
                     brokenSamples++;
                 }
@@ -137,23 +133,22 @@ public final class PeriodicityCheck {
     }
 
     private static PeriodicityProbe probeOf(ServerLevel level, ChunkGenerator generator, WorldFold fold) {
-        return PeriodicityProbe.of(level, generator, level.getChunkSource().randomState(), fold, SeamPassage.of(fold));
+        return PeriodicityProbe.of(level, generator, level.getChunkSource().randomState(), fold,
+                ShapeMechanics.of(fold).createSeamPassages());
     }
 
     private static int readTwins(PeriodicityProbe probe, NoiseBasedChunkGenerator generator,
             Map<String, SeamVerdict.Break> first) {
         int read = 0;
         for (LapTwinChunks.Inputs inputs : twinInputsOf(probe, generator)) {
-            for (int z : SeamCauseSearch.Lap.SAMPLE_Z) {
-                for (int x : SeamCauseSearch.Lap.SAMPLE_X) {
-                    LapTwinChunks.Reading reading = LapTwinChunks.read(inputs,
-                            ChunkPos.containing(new BlockPos(x, 0, z)));
-                    for (SeamVerdict.Break found : reading.breaks()) {
-                        first.putIfAbsent(found.field(), found);
-                    }
-
-                    read += reading.isRead() ? 1 : 0;
+            for (SeamPoint sample : inputs.passage().samples()) {
+                LapTwinChunks.Reading reading = LapTwinChunks.read(inputs,
+                        ChunkPos.containing(new BlockPos(sample.x(), 0, sample.z())));
+                for (SeamVerdict.Break found : reading.breaks()) {
+                    first.putIfAbsent(found.field(), found);
                 }
+
+                read += reading.isRead() ? 1 : 0;
             }
         }
 
@@ -164,23 +159,24 @@ public final class PeriodicityCheck {
         BiomeManager biomeManager = new BiomeManager(probe::getNoiseBiome,
                 BiomeManager.obfuscateSeed(probe.level().getSeed()));
         ((BiomeZoomOwner) biomeManager).exotic_worlds$setOwner(probe.level());
-        return lapsOf(probe).stream()
-                .map(lap -> new LapTwinChunks.Inputs(probe.level(), generator, probe.randomState(), biomeManager,
-                        probe.fold(), lap))
+        return probe.passages().getAll().stream()
+                .filter(SeamPassage::hasChunkTwin)
+                .map(passage -> new LapTwinChunks.Inputs(probe.level(), generator, probe.randomState(), biomeManager,
+                        probe.fold(), passage))
                 .toList();
     }
 
-    private static boolean trySampleBroken(PeriodicityProbe probe, SeamPassage passage, SeamCauseSearch.Point surface,
-            Map<SeamField, List<SeamCauseSearch.Point>> broken) {
+    private static boolean trySampleBroken(PeriodicityProbe probe, SeamPassage passage, SeamPoint surface,
+            Map<SeamField, List<SeamPoint>> broken) {
         boolean isColumnBroken = tryCollectColumn(probe, passage, surface, broken);
         boolean isClimateBroken = tryCollectClimate(probe, passage, surface, broken);
         boolean isBiomeBroken = tryCollectBiome(probe, passage, surface, broken);
         return isColumnBroken || isClimateBroken || isBiomeBroken;
     }
 
-    private static boolean tryCollectColumn(PeriodicityProbe probe, SeamPassage passage, SeamCauseSearch.Point surface,
-            Map<SeamField, List<SeamCauseSearch.Point>> broken) {
-        OptionalInt brokenY = passage.edge() == null
+    private static boolean tryCollectColumn(PeriodicityProbe probe, SeamPassage passage, SeamPoint surface,
+            Map<SeamField, List<SeamPoint>> broken) {
+        OptionalInt brokenY = passage.hasChunkTwin()
                 ? blockColumnBreak(probe, passage, surface)
                 : densityColumnBreak(probe, passage, surface);
         if (brokenY.isEmpty()) {
@@ -188,12 +184,12 @@ public final class PeriodicityCheck {
         }
 
         broken.computeIfAbsent(SeamField.COLUMN, _ -> new ArrayList<>())
-                .add(new SeamCauseSearch.Point(surface.x(), brokenY.getAsInt(), surface.z()));
+                .add(new SeamPoint(surface.x(), brokenY.getAsInt(), surface.z()));
         return true;
     }
 
-    private static OptionalInt blockColumnBreak(PeriodicityProbe probe, SeamPassage passage, SeamCauseSearch.Point surface) {
-        SeamCauseSearch.Point away = passage.away(surface);
+    private static OptionalInt blockColumnBreak(PeriodicityProbe probe, SeamPassage passage, SeamPoint surface) {
+        SeamPoint away = passage.away(surface);
         var here = probe.generator()
                 .getBaseColumn(surface.x(), surface.z(), probe.level(), probe.randomState());
         var there = probe.generator()
@@ -209,11 +205,11 @@ public final class PeriodicityCheck {
     }
 
     private static OptionalInt densityColumnBreak(PeriodicityProbe probe, SeamPassage passage,
-            SeamCauseSearch.Point surface) {
-        Predicate<SeamCauseSearch.Point> isDifferent = probe.densityDifference(passage);
+            SeamPoint surface) {
+        Predicate<SeamPoint> isDifferent = probe.densityDifference(passage);
         LevelHeightAccessor height = probe.level();
         for (int y = height.getMinY(); y <= height.getMaxY(); y += DENSITY_COLUMN_STEP) {
-            if (isDifferent.test(new SeamCauseSearch.Point(surface.x(), y, surface.z()))) {
+            if (isDifferent.test(new SeamPoint(surface.x(), y, surface.z()))) {
                 return OptionalInt.of(y);
             }
         }
@@ -221,8 +217,8 @@ public final class PeriodicityCheck {
         return OptionalInt.empty();
     }
 
-    private static boolean tryCollectClimate(PeriodicityProbe probe, SeamPassage passage, SeamCauseSearch.Point surface,
-            Map<SeamField, List<SeamCauseSearch.Point>> broken) {
+    private static boolean tryCollectClimate(PeriodicityProbe probe, SeamPassage passage, SeamPoint surface,
+            Map<SeamField, List<SeamPoint>> broken) {
         List<SeamField> fields = climateBreaks(probe.sampler(), probe.fold(), passage, surface);
         for (SeamField field : fields) {
             broken.computeIfAbsent(field, _ -> new ArrayList<>()).add(blockOf(quartOf(surface)));
@@ -232,10 +228,10 @@ public final class PeriodicityCheck {
     }
 
     static List<SeamField> climateBreaks(Climate.Sampler sampler, WorldFold fold, SeamPassage passage,
-            SeamCauseSearch.Point surface) {
-        SeamCauseSearch.Point away = passage.away(surface);
-        SeamCauseSearch.Point quart = quartOf(surface);
-        SeamCauseSearch.Point quartAway = quartOf(away);
+            SeamPoint surface) {
+        SeamPoint away = passage.away(surface);
+        SeamPoint quart = quartOf(surface);
+        SeamPoint quartAway = quartOf(away);
         Climate.TargetPoint here = GenerationFoldContext.withFold(fold, () -> passage.reading(surface,
                 () -> ClimateTargets.at(sampler, quart.x(), quart.y(), quart.z())));
         Climate.TargetPoint there = GenerationFoldContext.withFold(fold, () -> passage.reading(away,
@@ -250,8 +246,8 @@ public final class PeriodicityCheck {
         return fields;
     }
 
-    private static boolean tryCollectBiome(PeriodicityProbe probe, SeamPassage passage, SeamCauseSearch.Point surface,
-            Map<SeamField, List<SeamCauseSearch.Point>> broken) {
+    private static boolean tryCollectBiome(PeriodicityProbe probe, SeamPassage passage, SeamPoint surface,
+            Map<SeamField, List<SeamPoint>> broken) {
         if (!biomeBreaks(probe::getNoiseBiome, probe.fold(), passage, surface)) {
             return false;
         }
@@ -261,12 +257,10 @@ public final class PeriodicityCheck {
     }
 
     static boolean biomeBreaks(NoiseBiomes biomes, WorldFold fold, SeamPassage passage,
-            SeamCauseSearch.Point surface) {
-        SeamCauseSearch.Point quart = quartOf(surface);
-        SeamCauseSearch.Point quartAway = passage.edge() == null
-                ? quartOf(passage.away(surface))
-                : foldedQuart(fold, quart);
-        SeamCauseSearch.Point blockAway = blockOf(quartAway);
+            SeamPoint surface) {
+        SeamPoint quart = quartOf(surface);
+        SeamPoint quartAway = passage.awayQuart(quart);
+        SeamPoint blockAway = blockOf(quartAway);
         Holder<Biome> here = GenerationFoldContext.withFold(fold, () -> passage.reading(surface,
                 () -> biomes.getNoiseBiome(quart.x(), quart.y(), quart.z())));
         Holder<Biome> there = GenerationFoldContext.withFold(fold, () -> passage.reading(blockAway,
@@ -274,73 +268,32 @@ public final class PeriodicityCheck {
         return !here.equals(there);
     }
 
-    private static SeamCauseSearch.Point foldedQuart(WorldFold fold, SeamCauseSearch.Point quart) {
-        long folded = FoldedQuart.fold(fold, quart.x(), quart.y(), quart.z());
-        return new SeamCauseSearch.Point(FoldedQuart.x(folded), quart.y(), FoldedQuart.z(folded));
-    }
-
-    private static SeamCauseSearch.Point quartOf(SeamCauseSearch.Point block) {
-        return new SeamCauseSearch.Point(QuartPos.fromBlock(block.x()), QuartPos.fromBlock(block.y()),
+    private static SeamPoint quartOf(SeamPoint block) {
+        return new SeamPoint(QuartPos.fromBlock(block.x()), QuartPos.fromBlock(block.y()),
                 QuartPos.fromBlock(block.z()));
     }
 
-    private static SeamCauseSearch.Point blockOf(SeamCauseSearch.Point quart) {
-        return new SeamCauseSearch.Point(QuartPos.toBlock(quart.x()), QuartPos.toBlock(quart.y()),
+    private static SeamPoint blockOf(SeamPoint quart) {
+        return new SeamPoint(QuartPos.toBlock(quart.x()), QuartPos.toBlock(quart.y()),
                 QuartPos.toBlock(quart.z()));
     }
 
     private static void report(String levelName, PeriodicityProbe probe, SeamVerdict verdict, int brokenSamples) {
-        if (probe.fold().getCuboidAtlas() != null) {
-            reportEdges(levelName, probe, verdict, brokenSamples);
-            return;
-        }
-
-        String axisName = lapsOf(probe).stream()
-                .map(lap -> lap.axis().getName().toUpperCase(Locale.ROOT))
-                .collect(Collectors.joining(LIST_SEPARATOR));
-        String widthBlocks = lapsOf(probe).stream()
-                .map(lap -> Integer.toString(lap.getWidthBlocks()))
-                .collect(Collectors.joining(LIST_SEPARATOR));
         int samples = samplesOf(probe);
         if (!verdict.isBroken()) {
-            LOGGER.info("[ew/world-loop] periodicity_ok level={} axis={} width_blocks={} samples={}",
-                    levelName, axisName, widthBlocks, samples);
+            LOGGER.info("[ew/world-loop] periodicity_ok level={} {} samples={}",
+                    levelName, probe.passages().describe(), samples);
             return;
         }
 
-        LOGGER.warn(
-                "[ew/world-loop] periodicity_broken level={} axis={} width_blocks={} fields={} causes={} broken_samples={} samples={}",
-                levelName, axisName, widthBlocks, verdict.getFields(), verdict.getCauses(), brokenSamples, samples);
-    }
-
-    private static void reportEdges(String levelName, PeriodicityProbe probe, SeamVerdict verdict, int brokenSamples) {
-        int edges = probe.passages().size();
-        if (!verdict.isBroken()) {
-            LOGGER.info("[ew/world-loop] periodicity_ok level={} edges={} samples={}",
-                    levelName, edges, samplesOf(probe));
-            return;
-        }
-
-        String brokenEdges = verdict.breaks().stream()
-                .map(SeamVerdict.Break::edge)
-                .filter(Objects::nonNull)
-                .map(edge -> edge.first() + FACE_SEPARATOR + edge.second())
-                .distinct()
-                .collect(Collectors.joining(LIST_SEPARATOR));
-        LOGGER.warn(
-                "[ew/world-loop] periodicity_broken level={} edges={} broken_edges={} fields={} causes={} broken_samples={} samples={}",
-                levelName, edges, brokenEdges, verdict.getFields(), verdict.getCauses(), brokenSamples, samplesOf(probe));
-    }
-
-    private static List<SeamCauseSearch.Lap> lapsOf(PeriodicityProbe probe) {
-        return probe.passages().stream()
-                .filter(SeamCauseSearch.Lap.class::isInstance)
-                .map(SeamCauseSearch.Lap.class::cast)
-                .toList();
+        List<SeamPassage> broken = verdict.breaks().stream().map(SeamVerdict.Break::passage).toList();
+        LOGGER.warn("[ew/world-loop] periodicity_broken level={} {} fields={} causes={} broken_samples={} samples={}",
+                levelName, probe.passages().describeBroken(broken), verdict.getFields(), verdict.getCauses(), brokenSamples,
+                samples);
     }
 
     private static int samplesOf(PeriodicityProbe probe) {
-        return probe.passages().stream().mapToInt(passage -> passage.samples().size()).sum();
+        return probe.passages().getAll().stream().mapToInt(passage -> passage.samples().size()).sum();
     }
 
     private PeriodicityCheck() {

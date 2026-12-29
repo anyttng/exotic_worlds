@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.SeamPassage;
+import com.exoticworlds.engine.mechanics.SeamPassages;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -17,9 +20,9 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 record PeriodicityProbe(ServerLevel level, ChunkGenerator generator, RandomState randomState,
-        Climate.Sampler sampler, BiomeResolver biomes, WorldFold fold, List<SeamPassage> passages) {
+        Climate.Sampler sampler, BiomeResolver biomes, WorldFold fold, SeamPassages passages) {
     static PeriodicityProbe of(ServerLevel level, ChunkGenerator generator, RandomState randomState, WorldFold fold,
-            List<SeamPassage> passages) {
+            SeamPassages passages) {
         Climate.Sampler sampler = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
         return new PeriodicityProbe(level, generator, randomState, sampler,
                 generator.getBiomeSource().createResolver(sampler), fold, passages);
@@ -29,12 +32,12 @@ record PeriodicityProbe(ServerLevel level, ChunkGenerator generator, RandomState
         return this.biomes.getNoiseBiome(quartX, quartY, quartZ);
     }
 
-    List<SeamVerdict.Break> causesOf(Map<SeamField, List<SeamCauseSearch.Point>> broken, SeamPassage passage) {
+    List<SeamVerdict.Break> causesOf(Map<SeamField, List<SeamPoint>> broken, SeamPassage passage) {
         return SeamCauseSearch.causesOf(broken, passage, this.randomState, this.generator.getBiomeSource());
     }
 
-    Predicate<SeamCauseSearch.Point> densityDifference(SeamPassage passage) {
+    Predicate<SeamPoint> densityDifference(SeamPassage passage) {
         DensitySampler density = this.randomState.getSampler(this.randomState.router.finalDensity());
-        return point -> passage.isDifferentAt(density, point);
+        return point -> SeamCauseSearch.isDifferentAcross(passage, density, point);
     }
 }

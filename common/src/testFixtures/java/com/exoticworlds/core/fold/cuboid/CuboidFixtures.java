@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 
@@ -92,7 +91,7 @@ public final class CuboidFixtures {
         };
     }
 
-    public static WorldFold cuboidFold(CuboidAtlas atlas) {
+    public static CuboidFold cuboidFold(CuboidAtlas atlas) {
         return new CuboidFold(atlas, ShapeOptions.DEFAULT);
     }
 

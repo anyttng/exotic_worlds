@@ -4,20 +4,19 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.accessors.InterpretedDensity;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
+import com.exoticworlds.engine.mechanics.SeamPassage;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.DensityChildren;
+import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.mixin.BiomeSourceAccessor;
 
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -41,70 +40,10 @@ final class SeamCauseSearch {
             .map(Class::getName)
             .toList();
 
-    record Point(int x, int y, int z) {
-    }
-
-    record Lap(Direction.Axis axis, int shiftX, int shiftZ) implements SeamPassage {
-        static final int[] SAMPLE_X = {0, 100, 255};
-        static final int[] SAMPLE_Z = {0, 137, -211};
-
-        private static final int SAMPLE_Y = 64;
-
-        private static final List<Point> SAMPLES = samplesOf();
-
-        private static List<Point> samplesOf() {
-            List<Point> samples = new ArrayList<>();
-            for (int z : SAMPLE_Z) {
-                for (int x : SAMPLE_X) {
-                    samples.add(new Point(x, SAMPLE_Y, z));
-                }
-            }
-
-            return List.copyOf(samples);
-        }
-
-        static List<Lap> of(TranslationLattice lattice) {
-            List<Lap> laps = new ArrayList<>();
-            if (lattice.getX().isLooped()) {
-                laps.add(new Lap(Direction.Axis.X, lattice.getX().domainLength, 0));
-            }
-
-            if (lattice.getZ().isLooped()) {
-                laps.add(new Lap(Direction.Axis.Z, lattice.getSkew(), lattice.getZ().domainLength));
-            }
-
-            return laps;
-        }
-
-        @Override
-        public List<Point> samples() {
-            return SAMPLES;
-        }
-
-        @Override
-        public Point away(Point point) {
-            return new Point(point.x() + this.shiftX, point.y(), point.z() + this.shiftZ);
-        }
-
-        @Override
-        public <T> T reading(Point at, Supplier<T> read) {
-            return read.get();
-        }
-
-        @Override
-        public @Nullable CuboidEdge edge() {
-            return null;
-        }
-
-        int getWidthBlocks() {
-            return this.axis == Direction.Axis.X ? this.shiftX : this.shiftZ;
-        }
-    }
-
     private record Found(DensityFunction node, @Nullable Identifier holder) {
     }
 
-    static List<SeamVerdict.Break> causesOf(Map<SeamField, List<Point>> broken, SeamPassage passage,
+    static List<SeamVerdict.Break> causesOf(Map<SeamField, List<SeamPoint>> broken, SeamPassage passage,
             RandomState state, WorldFold fold, BiomeSource biomes) {
         SeamField brokenClimate = broken.keySet().stream().filter(SeamField::isClimate).findFirst().orElse(null);
         List<SeamVerdict.Break> breaks = new ArrayList<>();
@@ -119,14 +58,25 @@ final class SeamCauseSearch {
                 cause = biomeSourceCause(biomes);
             }
 
-            breaks.add(new SeamVerdict.Break(field.getId(), cause, passage.edge()));
+            breaks.add(new SeamVerdict.Break(field.getId(), cause, passage));
         });
         return breaks;
     }
 
-    static SeamCause densityCause(DensityFunction root, List<Point> points, SeamPassage passage,
+    static SeamCause densityCause(DensityFunction root, List<SeamPoint> points, SeamPassage passage,
             WorldFold fold) {
         return new Search(fold, passage, points).causeUnder(root);
+    }
+
+    static boolean isDifferentAcross(SeamPassage passage, DensityFunction node, WorldFold fold, SeamPoint point) {
+        double here = computed(passage, node, fold, point);
+        double there = computed(passage, node, fold, passage.away(point));
+        return Double.doubleToLongBits(here) != Double.doubleToLongBits(there);
+    }
+
+    private static double computed(SeamPassage passage, DensityFunction node, WorldFold fold, SeamPoint at) {
+        DensityFunction.FunctionContext context = new DensityFunction.SinglePointContext(at.x(), at.y(), at.z());
+        return GenerationFoldContext.withFold(fold, () -> passage.reading(at, () -> node.compute(context)));
     }
 
     static SeamCause.Generator generatorCause(ChunkGenerator generator) {
@@ -146,10 +96,10 @@ final class SeamCauseSearch {
     private static final class Search {
         private final WorldFold fold;
         private final SeamPassage passage;
-        private final List<Point> points;
+        private final List<SeamPoint> points;
         private final IdentityHashMap<DensityFunction, Boolean> breaks = new IdentityHashMap<>();
 
-        Search(WorldFold fold, SeamPassage passage, List<Point> points) {
+        Search(WorldFold fold, SeamPassage passage, List<SeamPoint> points) {
             this.fold = fold;
             this.passage = passage;
             this.points = points;
@@ -177,8 +127,8 @@ final class SeamCauseSearch {
         }
 
         private boolean isBreakingAcross(DensityFunction node) {
-            for (Point point : this.points) {
-                if (this.passage.isDifferentAt(node, this.fold, point)) {
+            for (SeamPoint point : this.points) {
+                if (isDifferentAcross(this.passage, node, this.fold, point)) {
                     return true;
                 }
             }

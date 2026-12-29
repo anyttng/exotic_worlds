@@ -7,6 +7,7 @@ import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
+import com.exoticworlds.engine.mechanics.SeamPassages;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
@@ -14,6 +15,7 @@ import com.exoticworlds.shape.flat.border.LatticeBorder;
 import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
 import com.exoticworlds.shape.flat.noise.TilingCellGrid;
+import com.exoticworlds.shape.flat.seam.LapPassages;
 import com.exoticworlds.shape.flat.seam.LatticeLapMeter;
 import com.exoticworlds.shape.flat.structure.LatticeSectorCells;
 
@@ -52,5 +54,10 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public LapMeter getLapMeter() {
         return this.lapMeter;
+    }
+
+    @Override
+    public SeamPassages createSeamPassages() {
+        return LapPassages.of(this.fold.getBlockLattice());
     }
 }

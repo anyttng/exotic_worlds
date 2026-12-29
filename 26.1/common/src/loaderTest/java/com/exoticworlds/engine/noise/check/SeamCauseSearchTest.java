@@ -22,13 +22,18 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.InterpretedDensity;
+import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
+import com.exoticworlds.shape.cuboid.seam.EdgePassage;
+import com.exoticworlds.shape.cuboid.seam.EdgePassages;
+import com.exoticworlds.shape.flat.seam.LapPassage;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
@@ -49,14 +54,14 @@ class SeamCauseSearchTest {
     private static final double RAW_X_SCALE = 1024.0;
     private static final int SKEW_CHUNKS = 5;
     private static final int SKEW_BLOCKS = SectionPos.sectionToBlockCoord(SKEW_CHUNKS);
-    private static final SeamCauseSearch.Lap LAP = new SeamCauseSearch.Lap(Direction.Axis.X, WIDTH_BLOCKS, 0);
-    private static final SeamCauseSearch.Lap Z_LAP = new SeamCauseSearch.Lap(Direction.Axis.Z, 0, WIDTH_BLOCKS);
-    private static final SeamCauseSearch.Lap SKEWED_Z_LAP =
-            new SeamCauseSearch.Lap(Direction.Axis.Z, SKEW_BLOCKS, WIDTH_BLOCKS);
-    private static final List<SeamCauseSearch.Point> POINTS = List.of(
-            new SeamCauseSearch.Point(0, 64, 0),
-            new SeamCauseSearch.Point(100, 64, 137),
-            new SeamCauseSearch.Point(255, 64, -211));
+    private static final LapPassage LAP = new LapPassage(Direction.Axis.X, WIDTH_BLOCKS, 0);
+    private static final LapPassage Z_LAP = new LapPassage(Direction.Axis.Z, 0, WIDTH_BLOCKS);
+    private static final LapPassage SKEWED_Z_LAP =
+            new LapPassage(Direction.Axis.Z, SKEW_BLOCKS, WIDTH_BLOCKS);
+    private static final List<SeamPoint> POINTS = List.of(
+            new SeamPoint(0, 64, 0),
+            new SeamPoint(100, 64, 137),
+            new SeamPoint(255, 64, -211));
     private static final int QUART_BLOCKS = QuartPos.toBlock(1);
     private static final int CUBOID_EDGE_CHUNKS = 16;
     private static final CuboidAtlas CUBOID = CuboidAtlas.of(CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS,
@@ -155,21 +160,6 @@ class SeamCauseSearchTest {
     }
 
     @Test
-    void aTorusHasALapOnEachAxis() {
-        assertEquals(List.of(LAP, Z_LAP), SeamCauseSearch.Lap.of(torusOfWidth(WIDTH_BLOCKS).getBlockLattice()));
-    }
-
-    @Test
-    void aCylinderHasItsOneLap() {
-        assertEquals(List.of(LAP), SeamCauseSearch.Lap.of(cylinderOfWidth(WIDTH_BLOCKS).getBlockLattice()));
-    }
-
-    @Test
-    void theZLapOfASkewedTorusMovesXByTheSkew() {
-        assertEquals(List.of(LAP, SKEWED_Z_LAP), SeamCauseSearch.Lap.of(skewedTorus().getBlockLattice()));
-    }
-
-    @Test
     void aNodeThatReadsTheRawXHasNoCauseOnTheZLap() {
         RandomState state = overworld();
         DensityFunction root = DensityFunctions.add(state.router().erosion(), new RawX());
@@ -198,13 +188,13 @@ class SeamCauseSearchTest {
 
     @Test
     void aBrokenBiomeFollowsTheFirstBrokenClimateField() {
-        Map<SeamField, List<SeamCauseSearch.Point>> broken = new LinkedHashMap<>();
+        Map<SeamField, List<SeamPoint>> broken = new LinkedHashMap<>();
         broken.put(SeamField.EROSION, POINTS);
         broken.put(SeamField.BIOME, POINTS);
 
         List<SeamVerdict.Break> breaks = SeamCauseSearch.causesOf(broken, LAP, overworld(), FOLD, overworldBiomes());
 
-        assertEquals(new SeamVerdict.Break(SeamField.BIOME.getId(), new SeamCause.Follows(SeamField.EROSION.getId())),
+        assertEquals(new SeamVerdict.Break(SeamField.BIOME.getId(), new SeamCause.Follows(SeamField.EROSION.getId()), LAP),
                 breaks.get(1));
     }
 
@@ -214,15 +204,15 @@ class SeamCauseSearchTest {
                 overworld(), FOLD, overworldBiomes());
 
         assertEquals(List.of(new SeamVerdict.Break(SeamField.BIOME.getId(),
-                new SeamCause.Biomes(MULTI_NOISE.toString(), Identifier.DEFAULT_NAMESPACE))), breaks);
+                new SeamCause.Biomes(MULTI_NOISE.toString(), Identifier.DEFAULT_NAMESPACE), LAP)), breaks);
     }
 
     @Test
     void theOverworldRouterReadsTheSameFromBothFacesOfEveryEdge() {
-        WorldFold fold = cuboidFold(CUBOID);
+        CuboidFold fold = cuboidFold(CUBOID);
         RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
 
-        for (SeamPassage passage : SeamPassage.of(fold)) {
+        for (EdgePassage passage : EdgePassages.of(fold).edges()) {
             for (SeamField field : SeamField.values()) {
                 DensityFunction root = field.getDensity(state.router());
                 if (root != null) {
@@ -236,12 +226,12 @@ class SeamCauseSearchTest {
 
     @Test
     void theClimateReadsTheSameFromBothFacesOfEveryEdge() {
-        WorldFold fold = cuboidFold(CUBOID);
+        CuboidFold fold = cuboidFold(CUBOID);
         RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
         Climate.Sampler sampler = state.sampler();
 
-        for (SeamPassage passage : SeamPassage.of(fold)) {
-            for (SeamCauseSearch.Point sample : passage.samples()) {
+        for (EdgePassage passage : EdgePassages.of(fold).edges()) {
+            for (SeamPoint sample : passage.samples()) {
                 assertEquals(List.of(), PeriodicityCheck.climateBreaks(sampler, fold, passage, sample),
                         sample + " across " + passage.edge());
             }
@@ -250,13 +240,13 @@ class SeamCauseSearchTest {
 
     @Test
     void theBiomeReadsTheSameFromBothFacesAlongEveryEdge() {
-        WorldFold fold = cuboidFold(CUBOID);
+        CuboidFold fold = cuboidFold(CUBOID);
         RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
         BiomeSource biomes = overworldBiomes();
 
-        for (EdgePassage passage : EdgePassage.of(fold, CUBOID)) {
+        for (EdgePassage passage : EdgePassages.of(fold).edges()) {
             for (int along = QUART_BLOCKS; along < passage.lengthBlocks(); along += QUART_BLOCKS) {
-                SeamCauseSearch.Point sample = passage.pointAt(along);
+                SeamPoint sample = passage.pointAt(along);
 
                 assertFalse(PeriodicityCheck.biomeBreaks(
                         (quartX, quartY, quartZ) -> biomes.getNoiseBiome(quartX, quartY, quartZ, state.sampler()),
@@ -268,18 +258,18 @@ class SeamCauseSearchTest {
 
     @Test
     void aNodeThatReadsTheRawCoordinateBreaksOnAnEdgeAndTheBreakNamesIt() {
-        WorldFold fold = cuboidFold(CUBOID);
+        CuboidFold fold = cuboidFold(CUBOID);
         RandomState state = randomState(settingsOf(NoiseGeneratorSettings.OVERWORLD), fold, SEED_BASE);
         DensityFunction root = DensityFunctions.add(state.router().erosion(), new RawX());
 
-        for (SeamPassage passage : SeamPassage.of(fold)) {
+        for (EdgePassage passage : EdgePassages.of(fold).edges()) {
             SeamCause.Node node = assertInstanceOf(SeamCause.Node.class,
                     SeamCauseSearch.densityCause(root, passage.samples(), passage, fold));
             List<SeamVerdict.Break> breaks = SeamCauseSearch.causesOf(
                     Map.of(SeamField.EROSION, passage.samples()), passage, state, fold, overworldBiomes());
 
             assertEquals(RawX.class.getName(), node.type());
-            assertEquals(passage.edge(), breaks.getFirst().edge());
+            assertEquals(passage, breaks.getFirst().passage());
         }
     }
 

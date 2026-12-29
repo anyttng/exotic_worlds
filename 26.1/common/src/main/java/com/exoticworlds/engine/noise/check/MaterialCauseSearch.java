@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.ExoticWorlds;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -30,10 +31,10 @@ final class MaterialCauseSearch {
 
     static final class Recorder implements SurfaceRules.RuleSource {
         private final SurfaceRules.RuleSource root;
-        private final SeamCauseSearch.Point target;
+        private final SeamPoint target;
         private final IdentityHashMap<Object, Object> answers = new IdentityHashMap<>();
 
-        Recorder(SurfaceRules.RuleSource root, SeamCauseSearch.Point target) {
+        Recorder(SurfaceRules.RuleSource root, SeamPoint target) {
             this.root = root;
             this.target = target;
         }

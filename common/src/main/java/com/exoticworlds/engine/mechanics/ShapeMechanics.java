@@ -24,5 +24,7 @@ public interface ShapeMechanics {
 
     LapMeter getLapMeter();
 
+    SeamPassages createSeamPassages();
+
     SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ);
 }

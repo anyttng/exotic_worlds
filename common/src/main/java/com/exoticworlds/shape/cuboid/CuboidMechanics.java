@@ -7,6 +7,7 @@ import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
+import com.exoticworlds.engine.mechanics.SeamPassages;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
@@ -15,6 +16,7 @@ import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
 import com.exoticworlds.shape.cuboid.seam.BandLapMeter;
+import com.exoticworlds.shape.cuboid.seam.EdgePassages;
 import com.exoticworlds.shape.cuboid.structure.SplitSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
@@ -52,5 +54,10 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public LapMeter getLapMeter() {
         return this.lapMeter;
+    }
+
+    @Override
+    public SeamPassages createSeamPassages() {
+        return EdgePassages.of(this.fold);
     }
 }

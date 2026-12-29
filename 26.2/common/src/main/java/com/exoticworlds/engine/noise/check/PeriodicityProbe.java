@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.SeamPassage;
+import com.exoticworlds.engine.mechanics.SeamPassages;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -15,9 +18,9 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.RandomState;
 
 record PeriodicityProbe(ServerLevel level, ChunkGenerator generator, RandomState randomState,
-        Climate.Sampler sampler, WorldFold fold, List<SeamPassage> passages) {
+        Climate.Sampler sampler, WorldFold fold, SeamPassages passages) {
     static PeriodicityProbe of(ServerLevel level, ChunkGenerator generator, RandomState randomState, WorldFold fold,
-            List<SeamPassage> passages) {
+            SeamPassages passages) {
         return new PeriodicityProbe(level, generator, randomState, randomState.sampler(), fold, passages);
     }
 
@@ -25,12 +28,12 @@ record PeriodicityProbe(ServerLevel level, ChunkGenerator generator, RandomState
         return this.generator.getBiomeSource().getNoiseBiome(quartX, quartY, quartZ, this.sampler);
     }
 
-    List<SeamVerdict.Break> causesOf(Map<SeamField, List<SeamCauseSearch.Point>> broken, SeamPassage passage) {
+    List<SeamVerdict.Break> causesOf(Map<SeamField, List<SeamPoint>> broken, SeamPassage passage) {
         return SeamCauseSearch.causesOf(broken, passage, this.randomState, this.fold, this.generator.getBiomeSource());
     }
 
-    Predicate<SeamCauseSearch.Point> densityDifference(SeamPassage passage) {
+    Predicate<SeamPoint> densityDifference(SeamPassage passage) {
         DensityFunction density = this.randomState.router().finalDensity();
-        return point -> passage.isDifferentAt(density, this.fold, point);
+        return point -> SeamCauseSearch.isDifferentAcross(passage, density, this.fold, point);
     }
 }
