@@ -1,19 +1,20 @@
-package com.exoticworlds.engine.gen.structure;
+package com.exoticworlds.shape.flat.structure;
 
 import java.util.List;
 
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.engine.gen.structure.SectorCells;
 
 import net.minecraft.world.level.ChunkPos;
 
-final class LatticeSectorCells implements SectorCells {
+public final class LatticeSectorCells implements SectorCells {
     private final int spacing;
     private final int skewChunks;
     private final SectorGridAxis xCells;
     private final SectorGridAxis zCells;
 
-    LatticeSectorCells(TranslationLattice lattice, int spacing, ChunkPos center) {
+    public LatticeSectorCells(TranslationLattice lattice, int spacing, ChunkPos center) {
         this.spacing = spacing;
         this.skewChunks = lattice.getSkew();
         this.xCells = SectorGridAxis.of(lattice.getX(), spacing, ChunkPositions.getX(center));

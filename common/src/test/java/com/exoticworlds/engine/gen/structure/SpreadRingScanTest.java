@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -19,12 +20,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+import com.exoticworlds.shape.StartupRegistrations;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
@@ -48,14 +53,22 @@ class SpreadRingScanTest {
             CUBOID_EDGE_CHUNKS, CuboidFixtures.MIN_CHUNK_X, CuboidFixtures.MIN_CHUNK_Z);
     private static final WorldFold CUBOID_FOLD = CuboidFixtures.cuboidFold(CUBOID);
 
+    private static final int CYLINDER_SCAN_RADIUS = 20;
+    private static final int CYLINDER_CENTER_Z = 100;
+    private static final WorldFold CYLINDER_FOLD = WorldFolds.of(ShapeFixtures.cylinder(
+            new WorldLoopBounds(new AxisBounds.Looped(-32, 32), AxisBounds.Unbounded.INSTANCE)));
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
+
     private static SpreadRingScan scanAround(ChunkPos center) {
         return SpreadRingScan.of(FOLD, AddedStructureStarts.NONE, PLACEMENT, SEED, center);
     }
 
     private static int offsetCap(ChunkPos center) {
-        TranslationLattice lattice = FOLD.getChunkLattice();
-        return Math.max(SectorGridAxis.of(lattice.getX(), SPACING_CHUNKS, ChunkPositions.getX(center)).getOffsetCap(),
-                SectorGridAxis.of(lattice.getZ(), SPACING_CHUNKS, ChunkPositions.getZ(center)).getOffsetCap());
+        return ShapeMechanics.of(FOLD).createSectorCells(SPACING_CHUNKS, center).getOffsetCap();
     }
 
     @ParameterizedTest
@@ -93,11 +106,27 @@ class SpreadRingScanTest {
     }
 
     @Test
+    void aCylinderWrapsItsLoopedAxisAndKeepsReadingAlongTheOpenOne() {
+        SpreadRingScan scan = SpreadRingScan.of(CYLINDER_FOLD, AddedStructureStarts.NONE, PLACEMENT, SEED,
+                new ChunkPos(CENTER_X, CYLINDER_CENTER_Z));
+        for (int z = -CYLINDER_SCAN_RADIUS; z <= CYLINDER_SCAN_RADIUS; z++) {
+            int chunkZ = CYLINDER_CENTER_Z + z * SPACING_CHUNKS;
+            assertEquals(PLACEMENT.getPotentialStructureChunk(SEED, CENTER_X, chunkZ),
+                    scan.cell(0, z, chunk -> chunk, added -> null), "cell 0, " + z);
+            assertEquals(PLACEMENT.getPotentialStructureChunk(SEED, -32, chunkZ),
+                    scan.cell(3, z, chunk -> chunk, added -> null), "cell 3, " + z);
+        }
+
+        assertNull(scan.cell(5, 0, chunk -> chunk, added -> null));
+    }
+
+    @Test
     void aCellPastTheTopFacesWestEdgeReadsTheWestFace() {
         CuboidFace top = CuboidFixtures.face(CUBOID, CuboidFace.Side.TOP);
         ChunkPos center = new ChunkPos(SectionPos.blockToSectionCoord(top.minBlockX()),
                 SectionPos.blockToSectionCoord(top.minBlockZ() + top.depthBlocks() / 2));
-        List<SectorCells.Read> reads = new SplitSectorCells(CUBOID_FOLD, SPACING_CHUNKS, center).reads(-1, 0);
+        List<SectorCells.Read> reads = ShapeMechanics.of(CUBOID_FOLD)
+                .createSectorCells(SPACING_CHUNKS, center).reads(-1, 0);
 
         Set<CuboidFace.Side> faces = new HashSet<>();
         for (SectorCells.Read read : reads) {

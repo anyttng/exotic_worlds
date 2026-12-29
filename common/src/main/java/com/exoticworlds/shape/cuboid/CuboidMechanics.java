@@ -3,6 +3,7 @@ package com.exoticworlds.shape.cuboid;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
+import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
@@ -10,6 +11,9 @@ import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
+import com.exoticworlds.shape.cuboid.structure.SplitSectorCells;
+
+import net.minecraft.world.level.ChunkPos;
 
 public record CuboidMechanics(CuboidFold fold, ShapeNoise noise) implements ShapeMechanics {
     public CuboidMechanics(CuboidFold fold) {
@@ -29,5 +33,10 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise) implements Shap
     @Override
     public AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks) {
         return CuboidCellGrid.of(this.fold.getCuboidAtlas(), vanillaCellWidthBlocks);
+    }
+
+    @Override
+    public SectorCells createSectorCells(int spacingChunks, ChunkPos center) {
+        return new SplitSectorCells(this.fold, spacingChunks, center);
     }
 }

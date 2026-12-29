@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.AddedStart;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -25,9 +26,7 @@ public final class SpreadRingScan {
         this.added = added;
         this.placement = placement;
         this.seed = seed;
-        this.cells = fold.getCuboidAtlas() != null
-                ? new SplitSectorCells(fold, placement.spacing(), center)
-                : new LatticeSectorCells(fold.getChunkLattice(), placement.spacing(), center);
+        this.cells = ShapeMechanics.of(fold).createSectorCells(placement.spacing(), center);
     }
 
     public static SpreadRingScan of(WorldFold fold, AddedStructureStarts added,

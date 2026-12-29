@@ -1,8 +1,8 @@
-package com.exoticworlds.engine.gen.structure;
+package com.exoticworlds.shape.flat.structure;
 
 import com.exoticworlds.core.fold.WrapDomain;
 
-public final class SectorGridAxis {
+final class SectorGridAxis {
     private final WrapDomain domain;
     private final int spacingChunks;
     private final int originChunk;
@@ -32,15 +32,15 @@ public final class SectorGridAxis {
         }
     }
 
-    public static SectorGridAxis of(WrapDomain chunkDomain, int spacingChunks, int originChunk) {
+    static SectorGridAxis of(WrapDomain chunkDomain, int spacingChunks, int originChunk) {
         return new SectorGridAxis(chunkDomain, spacingChunks, originChunk);
     }
 
-    public int getOffsetCap() {
+    int getOffsetCap() {
         return offsetCap;
     }
 
-    public int probeChunk(int offset) {
+    int probeChunk(int offset) {
         if (!isClosed) {
             return originChunk + spacingChunks * offset;
         }
@@ -49,11 +49,11 @@ public final class SectorGridAxis {
         return Math.max(cell * spacingChunks, domain.lowerBound);
     }
 
-    public int lapsCrossed(int offset) {
+    int lapsCrossed(int offset) {
         return isClosed ? Math.floorDiv(originGrid + offset - gridMin, gridCount) : 0;
     }
 
-    public int probeChunkShifted(int offset, int shiftChunks) {
+    int probeChunkShifted(int offset, int shiftChunks) {
         int probe = probeChunk(offset);
         if (shiftChunks == 0 || !isClosed) {
             return probe;

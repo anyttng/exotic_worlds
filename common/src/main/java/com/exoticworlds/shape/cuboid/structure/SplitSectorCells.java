@@ -1,16 +1,17 @@
-package com.exoticworlds.engine.gen.structure;
+package com.exoticworlds.shape.cuboid.structure;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.engine.gen.structure.SectorCells;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-final class SplitSectorCells implements SectorCells {
+public final class SplitSectorCells implements SectorCells {
     private static final int FLAT_Y = 0;
 
     private final WorldFold fold;
@@ -19,7 +20,7 @@ final class SplitSectorCells implements SectorCells {
     private final int centerCellZ;
     private final int offsetCap;
 
-    SplitSectorCells(WorldFold fold, int spacing, ChunkPos center) {
+    public SplitSectorCells(WorldFold fold, int spacing, ChunkPos center) {
         this.fold = fold;
         this.spacing = spacing;
         this.centerCellX = Math.floorDiv(ChunkPositions.getX(center), spacing);

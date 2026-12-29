@@ -3,7 +3,10 @@ package com.exoticworlds.engine.mechanics;
 import java.util.Optional;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+
+import net.minecraft.world.level.ChunkPos;
 
 public interface ShapeMechanics {
     static ShapeMechanics of(WorldFold fold) {
@@ -15,4 +18,6 @@ public interface ShapeMechanics {
     Optional<NoiseScaleSpan> getNoiseScaleSpan();
 
     AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks);
+
+    SectorCells createSectorCells(int spacingChunks, ChunkPos center);
 }

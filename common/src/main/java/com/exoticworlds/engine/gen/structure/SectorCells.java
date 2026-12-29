@@ -6,9 +6,9 @@ import com.exoticworlds.core.world.ChunkPositions;
 
 import net.minecraft.world.level.ChunkPos;
 
-sealed interface SectorCells permits LatticeSectorCells, SplitSectorCells {
+public interface SectorCells {
     record Read(int cellX, int cellZ, int minChunkX, int minChunkZ, int maxChunkX, int maxChunkZ) {
-        static Read whole(int cellX, int cellZ) {
+        public static Read whole(int cellX, int cellZ) {
             return new Read(cellX, cellZ, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
         }
 

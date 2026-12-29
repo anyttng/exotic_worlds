@@ -19,15 +19,17 @@ import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.StructurePick;
 import com.exoticworlds.core.gen.StructureStartSet;
+import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.mixin.StructureCheckAccessor;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
@@ -115,6 +117,33 @@ public final class AddedStructureStarts {
         return new AddedStructureStarts(byChunk, byPlacement);
     }
 
+    static List<ChunkPos> pickedChunks(WorldFold fold, RandomSpreadStructurePlacement spread, long seed) {
+        AxisExtent xExtent = fold.getExtentBlocks(Direction.Axis.X);
+        AxisExtent zExtent = fold.getExtentBlocks(Direction.Axis.Z);
+        if (xExtent == null || zExtent == null) {
+            throw new IllegalStateException("Picks are enumerated only where the world ends on both horizontal axes");
+        }
+
+        int spacingChunks = spread.spacing();
+        List<ChunkPos> picked = new ArrayList<>();
+        for (int cellX = cellOf(xExtent.minBlock(), spacingChunks);
+                cellX <= cellOf(xExtent.maxBlock(), spacingChunks); cellX++) {
+            for (int cellZ = cellOf(zExtent.minBlock(), spacingChunks);
+                    cellZ <= cellOf(zExtent.maxBlock(), spacingChunks); cellZ++) {
+                ChunkPos chunk = spread.getPotentialStructureChunk(seed, cellX * spacingChunks, cellZ * spacingChunks);
+                if (!fold.isOver(chunk)) {
+                    picked.add(chunk);
+                }
+            }
+        }
+
+        return picked;
+    }
+
+    private static int cellOf(int block, int spacingChunks) {
+        return Math.floorDiv(SectionPos.blockToSectionCoord(block), spacingChunks);
+    }
+
     private static final class SetView implements StructureStartSet {
         private final ChunkGeneratorStructureState state;
         private final StructureCheck check;
@@ -169,29 +198,14 @@ public final class AddedStructureStarts {
         }
 
         private List<StructurePick> enumeratePicks() {
-            WrapDomain xDomain = this.fold.getChunkLattice().getX();
-            WrapDomain zDomain = this.fold.getChunkLattice().getZ();
-            if (!xDomain.isLooped() || !zDomain.isLooped()) {
-                throw new IllegalStateException("Picks are enumerated only where both horizontal axes loop");
-            }
-
             if (!(this.set.value().placement() instanceof RandomSpreadStructurePlacement spread)) {
                 return List.of();
             }
 
-            int spacingChunks = spread.spacing();
             long seed = this.state.getLevelSeed();
             List<StructurePick> found = new ArrayList<>();
-            for (int cellX = Math.floorDiv(xDomain.lowerBound, spacingChunks);
-                    cellX <= Math.floorDiv(xDomain.upperBound - 1, spacingChunks); cellX++) {
-                for (int cellZ = Math.floorDiv(zDomain.lowerBound, spacingChunks);
-                        cellZ <= Math.floorDiv(zDomain.upperBound - 1, spacingChunks); cellZ++) {
-                    ChunkPos chunk = spread.getPotentialStructureChunk(seed, cellX * spacingChunks, cellZ * spacingChunks);
-                    if (this.fold.isOver(chunk) || !spread.isStructureChunk(this.state,
-                            ChunkPositions.getX(chunk), ChunkPositions.getZ(chunk))) {
-                        continue;
-                    }
-
+            for (ChunkPos chunk : pickedChunks(this.fold, spread, seed)) {
+                if (spread.isStructureChunk(this.state, ChunkPositions.getX(chunk), ChunkPositions.getZ(chunk))) {
                     found.add(new StructurePick(chunk, selected(seed, chunk)));
                 }
             }
