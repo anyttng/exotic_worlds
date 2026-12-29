@@ -21,7 +21,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.PeriodicEndIslands;
+import com.exoticworlds.engine.noise.EndIslandHeights;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -38,10 +38,10 @@ class CuboidEndIslandsTest {
     private static final int WINDOW_CHUNKS = 13;
     private static final int LARGEST_RING_TILES = 24;
 
-    private static final double NO_ISLAND_DENSITY = PeriodicEndIslands.density(PeriodicEndIslands.MIN_HEIGHT_VALUE);
+    private static final double NO_ISLAND_DENSITY = EndIslandHeights.density(EndIslandHeights.MIN_HEIGHT_VALUE);
     private static final float LARGEST_ISLAND_SIZE = 22.0F;
     private static final double LARGEST_TILE_STEP =
-            PeriodicEndIslands.density(LARGEST_ISLAND_SIZE) - PeriodicEndIslands.density(0.0F) + 1.0E-4;
+            EndIslandHeights.density(LARGEST_ISLAND_SIZE) - EndIslandHeights.density(0.0F) + 1.0E-4;
 
     private static final CuboidAtlas ATLAS = CuboidAtlas.of(16, 24, 40, CLEAR_OF_THE_MAIN_ISLAND_CHUNK,
             CLEAR_OF_THE_MAIN_ISLAND_CHUNK);
@@ -56,8 +56,8 @@ class CuboidEndIslandsTest {
     private static final float MAIN_ISLAND_HEIGHT_PER_SECTION = 8.0F;
     private static final int SECTIONS_ONE_STEP_CROSSES = 3;
     private static final double LARGEST_MAIN_ISLAND_STEP =
-            PeriodicEndIslands.density(SECTIONS_ONE_STEP_CROSSES * MAIN_ISLAND_HEIGHT_PER_SECTION)
-                    - PeriodicEndIslands.density(0.0F) + 1.0E-4;
+            EndIslandHeights.density(SECTIONS_ONE_STEP_CROSSES * MAIN_ISLAND_HEIGHT_PER_SECTION)
+                    - EndIslandHeights.density(0.0F) + 1.0E-4;
 
     private record Islands(DensityFunction function, WorldFold fold) {
         static Islands on(CuboidAtlas atlas) {

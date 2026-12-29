@@ -6,15 +6,15 @@ import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.engine.noise.PeriodicEndIslands;
+import com.exoticworlds.engine.noise.EndIslandHeights;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 public final class CuboidEndIslands {
-    private static final int REACH = PeriodicEndIslands.ISLAND_SEARCH_REACH_CHUNKS;
-    private static final int SECTION_WIDTH = PeriodicEndIslands.SUB_SECTION_WIDTH_BLOCKS;
+    private static final int REACH = EndIslandHeights.SEARCH_REACH_CHUNKS;
+    private static final int SECTION_WIDTH = EndIslandHeights.SECTION_WIDTH_BLOCKS;
     private static final double SECTION_CENTER = SECTION_WIDTH / 2.0;
     private static final double CHUNK_CENTER = CoordinateConstants.CHUNK_WIDTH_BLOCKS / 2.0;
 
@@ -55,7 +55,7 @@ public final class CuboidEndIslands {
         double sectionZ = Math.floorDiv(blockZ, SECTION_WIDTH) * SECTION_WIDTH + SECTION_CENTER;
         int chunkX = Math.floorDiv(blockX, CoordinateConstants.CHUNK_WIDTH_BLOCKS);
         int chunkZ = Math.floorDiv(blockZ, CoordinateConstants.CHUNK_WIDTH_BLOCKS);
-        float height = PeriodicEndIslands.MIN_HEIGHT_VALUE;
+        float height = EndIslandHeights.MIN_HEIGHT_VALUE;
 
         for (int xo = -REACH; xo <= REACH; xo++) {
             for (int zo = -REACH; zo <= REACH; zo++) {
@@ -96,18 +96,18 @@ public final class CuboidEndIslands {
         }
 
         if (exitSide(face, cellX, cellZ, alongXFirst) != NO_SIDE) {
-            return PeriodicEndIslands.MIN_HEIGHT_VALUE;
+            return EndIslandHeights.MIN_HEIGHT_VALUE;
         }
 
         int chunkX = Math.floorDiv(Mth.floor(cellX), CoordinateConstants.CHUNK_WIDTH_BLOCKS);
         int chunkZ = Math.floorDiv(Mth.floor(cellZ), CoordinateConstants.CHUNK_WIDTH_BLOCKS);
-        if (!PeriodicEndIslands.isHostingIsland(islandNoise, chunkX, chunkZ)) {
-            return PeriodicEndIslands.MIN_HEIGHT_VALUE;
+        if (!EndIslandHeights.isHostingIsland(islandNoise, chunkX, chunkZ)) {
+            return EndIslandHeights.MIN_HEIGHT_VALUE;
         }
 
         double anchorX = chunkX * CoordinateConstants.CHUNK_WIDTH_BLOCKS + SECTION_CENTER;
         double anchorZ = chunkZ * CoordinateConstants.CHUNK_WIDTH_BLOCKS + SECTION_CENTER;
-        return PeriodicEndIslands.islandHeightValue(chunkX, chunkZ, (float) ((sectionX - anchorX) / SECTION_WIDTH),
+        return EndIslandHeights.islandHeightValue(chunkX, chunkZ, (float) ((sectionX - anchorX) / SECTION_WIDTH),
                 (float) ((sectionZ - anchorZ) / SECTION_WIDTH));
     }
 

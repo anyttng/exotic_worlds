@@ -113,7 +113,7 @@ class PeriodicEndIslandsTest {
                 int z = random.nextInt(UNBOUNDED_SPAN_BLOCKS);
                 float height = PeriodicEndIslands.heightValue(ISLAND_NOISE, WorldFolds.NOOP, x, z);
                 assertEquals(vanilla.compute(new DensityFunction.SinglePointContext(x, 0, z)),
-                        PeriodicEndIslands.density(height), () -> "at (" + x + ", " + z + ")");
+                        EndIslandHeights.density(height), () -> "at (" + x + ", " + z + ")");
                 hits += height > NO_ISLAND_HEIGHT ? 1 : 0;
             }
 

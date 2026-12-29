@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.engine.noise.EndIslandHeights;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.PeriodicEndIslands;
@@ -37,11 +38,11 @@ public class DensityFunctionsEndIslandMixin {
         WorldFold fold = generation.getFold();
         CuboidAtlas atlas = fold.getCuboidAtlas();
         if (atlas != null) {
-            return PeriodicEndIslands.density(PeriodicEndIslands.cuboidHeightValue(this.islandNoise, fold,
+            return EndIslandHeights.density(PeriodicEndIslands.cuboidHeightValue(this.islandNoise, fold,
                     this.exotic_worlds$cuboidIslands.getIslands(fold, atlas), context.blockX(), context.blockZ()));
         }
 
-        return PeriodicEndIslands.density(PeriodicEndIslands.heightValue(this.islandNoise, fold,
+        return EndIslandHeights.density(PeriodicEndIslands.heightValue(this.islandNoise, fold,
                 context.blockX(), context.blockZ()));
     }
 }

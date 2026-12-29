@@ -9,7 +9,6 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
-import com.exoticworlds.engine.noise.cuboid.CuboidEndIslands;
 import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
 import com.exoticworlds.engine.noise.cuboid.CuboidWarp;
 
@@ -231,15 +230,7 @@ public final class FoldedSamplers {
         RandomSource islandRandom = context.vanilla().createEndIslandRandom();
         islandRandom.consumeCount(END_ISLAND_RANDOM_SKIP);
         SimplexNoise islandNoise = new SimplexNoise(islandRandom, true);
-        WorldFold fold = context.fold();
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        if (atlas != null) {
-            CuboidEndIslands islands = CuboidEndIslands.of(atlas);
-            return new EndIslandSampler((blockX, blockZ) -> islands.outerHeightValue(islandNoise, blockX, blockZ));
-        }
-
-        return new EndIslandSampler(
-                (blockX, blockZ) -> PeriodicEndIslands.outerHeightValue(islandNoise, fold, blockX, blockZ));
+        return new EndIslandSampler(getShapeNoise(context).createEndIslandField(islandNoise));
     }
 
     public static DensitySampler distanceToPoint(FoldedCompileContext context, Vec3i point, DistanceMetric metric) {
@@ -408,12 +399,7 @@ public final class FoldedSamplers {
         }
     }
 
-    @FunctionalInterface
-    private interface OuterIslands {
-        float heightValue(int blockX, int blockZ);
-    }
-
-    private record EndIslandSampler(OuterIslands islands) implements DensitySampler {
+    private record EndIslandSampler(EndIslandField islands) implements DensitySampler {
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer outputBuffer, DensityVolume volume) {
             for (int z = 0; z < volume.sizeZ(); z++) {
@@ -427,7 +413,7 @@ public final class FoldedSamplers {
 
         @Override
         public float sampleValue(SamplerContext context, int blockX, int blockY, int blockZ) {
-            return PeriodicEndIslands.density(this.islands.heightValue(blockX, blockZ));
+            return (float) EndIslandHeights.density(this.islands.outerHeightValue(blockX, blockZ));
         }
     }
 

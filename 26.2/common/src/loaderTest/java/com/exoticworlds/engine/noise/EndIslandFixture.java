@@ -25,7 +25,7 @@ public final class EndIslandFixture {
 
     public static final DensityFunction END_ISLANDS = DensityFunctions.endIslands(DensityFunctionFixture.SEED);
 
-    public static final double NO_ISLAND_DENSITY = PeriodicEndIslands.density(NO_ISLAND_HEIGHT);
+    public static final double NO_ISLAND_DENSITY = EndIslandHeights.density(NO_ISLAND_HEIGHT);
 
     public static int acrossTheSeam(Random random, WrapDomain domain) {
         return domain.lowerBound - SWEEP_REACH_BLOCKS + random.nextInt(2 * SWEEP_REACH_BLOCKS);

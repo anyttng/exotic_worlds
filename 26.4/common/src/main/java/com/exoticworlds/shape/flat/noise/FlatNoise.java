@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.CompiledOctaves;
+import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.SimplexField;
 
@@ -27,5 +28,10 @@ public record FlatNoise(WorldFold fold) implements ShapeNoise {
     @Override
     public SimplexField createSimplexField(double scale, SimplexNoise noise) {
         return SimplexLattice.of(this.fold, scale);
+    }
+
+    @Override
+    public EndIslandField createEndIslandField(SimplexNoise islandNoise) {
+        return new PeriodicEndIslands(this.fold.getChunkLattice(), islandNoise);
     }
 }

@@ -1,4 +1,4 @@
-package com.exoticworlds.engine.noise;
+package com.exoticworlds.shape.flat.noise;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +20,11 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.engine.noise.EndIslandHeights;
+import com.exoticworlds.engine.noise.FoldedCompileContext;
+import com.exoticworlds.engine.noise.FoldedSamplers;
+import com.exoticworlds.engine.noise.NoiseRouterFields;
+import com.exoticworlds.engine.noise.NoiseScaleLadder;
 
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.Direction;
@@ -27,13 +32,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DistanceMetric;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.densityfunction.generator.EndIslandFunction;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
@@ -77,6 +83,16 @@ class PeriodicEndIslandsTest {
         public RandomSource createEndIslandRandom() {
             return new LegacyRandomSource(SEED);
         }
+
+        @Override
+        public Upscaler.Cache upscalerCache() {
+            throw new UnsupportedOperationException(ONLY_THE_END_ISLAND_RANDOM);
+        }
+
+        @Override
+        public VerticalAnchor.Context verticalAnchors() {
+            throw new UnsupportedOperationException(ONLY_THE_END_ISLAND_RANDOM);
+        }
     };
 
     private static SimplexNoise islandNoise() {
@@ -95,8 +111,8 @@ class PeriodicEndIslandsTest {
                 for (int i = 0; i < SAMPLES; i++) {
                     int x = clearOfSeam(random, fold.getBlockLattice().getX());
                     int z = clearOfSeam(random, fold.getBlockLattice().getZ());
-                    float folded = PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, fold, x, z);
-                    assertEquals(PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, WorldFolds.NOOP, x, z), folded,
+                    float folded = outerHeight(fold, x, z);
+                    assertEquals(outerHeight(WorldFolds.NOOP, x, z), folded,
                             () -> "at (" + x + ", " + z + ") in " + fold);
                     hits += folded > NO_ISLAND_HEIGHT ? 1 : 0;
                 }
@@ -142,9 +158,9 @@ class PeriodicEndIslandsTest {
             for (int i = 0; i < SAMPLES; i++) {
                 int x = random.nextInt(UNBOUNDED_SPAN_BLOCKS);
                 int z = random.nextInt(UNBOUNDED_SPAN_BLOCKS);
-                float height = PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, WorldFolds.NOOP, x, z);
+                float height = outerHeight(WorldFolds.NOOP, x, z);
                 assertEquals(vanilla.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z),
-                        PeriodicEndIslands.density(height), () -> "at (" + x + ", " + z + ")");
+                        (float) EndIslandHeights.density(height), () -> "at (" + x + ", " + z + ")");
                 hits += height > NO_ISLAND_HEIGHT ? 1 : 0;
             }
 
@@ -172,9 +188,9 @@ class PeriodicEndIslandsTest {
             for (int i = 0; i < SAMPLES; i++) {
                 int x = LATTICE.getX().lowerBound - SWEEP_REACH_BLOCKS + random.nextInt(2 * SWEEP_REACH_BLOCKS);
                 int z = LATTICE.getZ().lowerBound - SWEEP_REACH_BLOCKS + random.nextInt(2 * SWEEP_REACH_BLOCKS);
-                float base = PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, SKEWED, x, z);
+                float base = outerHeight(SKEWED, x, z);
                 for (int[] copy : COPIES) {
-                    assertEquals(base, PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, SKEWED, x + copy[0],
+                    assertEquals(base, outerHeight(SKEWED, x + copy[0],
                             z + copy[1]), () -> "outer islands at (" + x + ", " + z + ") vs its copy " + copy[0]
                                     + ", " + copy[1]);
                 }
@@ -203,6 +219,34 @@ class PeriodicEndIslandsTest {
                                     + ", " + copy[1]);
                 }
             }
+        }
+    }
+
+    @Nested
+    class GoldenValues {
+        private static final long FNV_OFFSET = 0xCBF29CE484222325L;
+        private static final long FNV_PRIME = 0x100000001B3L;
+
+        @Test
+        void outerIslandsKeepTheirValuesOnEveryFlatShape() {
+            long hash = FNV_OFFSET;
+            for (WorldFold fold : List.of(TORUS, CYLINDER, SkewedLattice.SKEWED)) {
+                DensitySampler islands = FoldedSamplers.endIslands(new FoldedCompileContext(SEEDED, fold, LevelStem.END,
+                        List.of(), new NoiseOffsets(), NoiseScaleLadder.NONE, NoiseRouterFields.NONE));
+                Random random = new Random(SEED);
+                int hits = 0;
+                for (int i = 0; i < SAMPLES; i++) {
+                    int x = anyBlock(random, fold.getBlockLattice().getX());
+                    int z = anyBlock(random, fold.getBlockLattice().getZ());
+                    float density = islands.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z);
+                    hash = (hash ^ Float.floatToRawIntBits(density)) * FNV_PRIME;
+                    hits += density > (float) EndIslandHeights.density(NO_ISLAND_HEIGHT) ? 1 : 0;
+                }
+
+                assertStoodOnIslands(hits, "in " + fold);
+            }
+
+            assertEquals(0x70197C4FE16BC2A9L, hash);
         }
     }
 
@@ -245,8 +289,12 @@ class PeriodicEndIslandsTest {
 
     private static float height(WorldFold fold, Direction.Axis axis, int along, int across) {
         return axis == Direction.Axis.X
-                ? PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, fold, along, across)
-                : PeriodicEndIslands.outerHeightValue(ISLAND_NOISE, fold, across, along);
+                ? outerHeight(fold, along, across)
+                : outerHeight(fold, across, along);
+    }
+
+    private static float outerHeight(WorldFold fold, int blockX, int blockZ) {
+        return new PeriodicEndIslands(fold.getChunkLattice(), ISLAND_NOISE).outerHeightValue(blockX, blockZ);
     }
 
     private static float mainIslandHeight(WorldFold fold, Direction.Axis axis, int along, int across) {
@@ -257,7 +305,7 @@ class PeriodicEndIslandsTest {
         float blocks = axis == Direction.Axis.X
                 ? distance.sampleValue(SamplerContext.EMPTY_UNCACHED, along, 0, across)
                 : distance.sampleValue(SamplerContext.EMPTY_UNCACHED, across, 0, along);
-        return Mth.clamp(MAIN_ISLAND_PEAK_HEIGHT - blocks, NO_ISLAND_HEIGHT, MAX_HEIGHT_VALUE);
+        return Math.clamp(MAIN_ISLAND_PEAK_HEIGHT - blocks, NO_ISLAND_HEIGHT, MAX_HEIGHT_VALUE);
     }
 
     private static int clearOfSeam(Random random, WrapDomain domain) {

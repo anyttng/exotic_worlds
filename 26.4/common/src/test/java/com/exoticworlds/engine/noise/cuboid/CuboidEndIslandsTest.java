@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,12 +20,13 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.engine.noise.EndIslandHeights;
 import com.exoticworlds.engine.noise.FoldedCompileContext;
 import com.exoticworlds.engine.noise.FoldedSamplers;
 import com.exoticworlds.engine.noise.NoiseRouterFields;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
-import com.exoticworlds.engine.noise.PeriodicEndIslands;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -39,11 +41,9 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 class CuboidEndIslandsTest {
     private static final long SEED = 0x0153EL;
-    private static final int ISLAND_NOISE_SKIP = 17292;
     private static final String ONLY_THE_END_ISLAND_RANDOM = "the End islands draw only the End island random";
 
     private static final int CLEAR_OF_THE_MAIN_ISLAND_CHUNK = 100;
@@ -52,11 +52,14 @@ class CuboidEndIslandsTest {
     private static final int CHUNK_BLOCKS = 16;
     private static final int WINDOW_CHUNKS = 13;
     private static final int LARGEST_RING_TILES = 24;
+    private static final int POINTS_PER_FACE = 128;
+    private static final long FNV_OFFSET = 0xCBF29CE484222325L;
+    private static final long FNV_PRIME = 0x100000001B3L;
 
-    private static final float NO_ISLAND_DENSITY = PeriodicEndIslands.density(-100.0F);
+    private static final float NO_ISLAND_DENSITY = (float) EndIslandHeights.density(-100.0F);
     private static final float LARGEST_ISLAND_SIZE = 22.0F;
     private static final float LARGEST_TILE_STEP =
-            PeriodicEndIslands.density(LARGEST_ISLAND_SIZE) - PeriodicEndIslands.density(0.0F) + 1.0E-4F;
+            (float) (EndIslandHeights.density(LARGEST_ISLAND_SIZE) - EndIslandHeights.density(0.0F)) + 1.0E-4F;
 
     private static final CuboidAtlas ATLAS = CuboidAtlas.of(16, 24, 40, CLEAR_OF_THE_MAIN_ISLAND_CHUNK,
             CLEAR_OF_THE_MAIN_ISLAND_CHUNK);
@@ -92,13 +95,37 @@ class CuboidEndIslandsTest {
     };
 
     private static DensitySampler islands(CuboidAtlas atlas) {
+        return islands(cuboidFold(atlas));
+    }
+
+    private static DensitySampler islands(WorldFold fold) {
         return FoldedSamplers.endIslands(
-                new FoldedCompileContext(SEEDED, cuboidFold(atlas), LevelStem.END, List.of(), new NoiseOffsets(),
+                new FoldedCompileContext(SEEDED, fold, LevelStem.END, List.of(), new NoiseOffsets(),
                         NoiseScaleLadder.NONE, NoiseRouterFields.NONE));
     }
 
     private static float density(DensitySampler islands, double[] flat) {
         return islands.sampleValue(SamplerContext.EMPTY_UNCACHED, Mth.floor(flat[0]), 0, Mth.floor(flat[1]));
+    }
+
+    @Test
+    void theIslandsKeepTheirValuesOnEveryFace() {
+        DensitySampler islands = islands(ATLAS);
+        Random random = new Random(SEED);
+        long hash = FNV_OFFSET;
+        int hits = 0;
+        for (CuboidFace face : ATLAS.faces()) {
+            for (int i = 0; i < POINTS_PER_FACE; i++) {
+                float density = islands.sampleValue(SamplerContext.EMPTY_UNCACHED,
+                        face.minBlockX() + random.nextInt(face.widthBlocks()), 0,
+                        face.minBlockZ() + random.nextInt(face.depthBlocks()));
+                hash = (hash ^ Float.floatToRawIntBits(density)) * FNV_PRIME;
+                hits += density > NO_ISLAND_DENSITY ? 1 : 0;
+            }
+        }
+
+        assertTrue(hits > 0, "no sample stood on an island, so the hash read the void");
+        assertEquals(0x80C5BEF7C0E8BEF9L, hash);
     }
 
     @Test
@@ -199,7 +226,7 @@ class CuboidEndIslandsTest {
     @Test
     void aColumnWhoseWindowStaysInsideItsFaceReadsLikeNoFold() {
         DensitySampler islands = islands(WIDE_ATLAS);
-        SimplexNoise islandNoise = islandNoise();
+        DensitySampler unfolded = islands(WorldFolds.NOOP);
         int hits = 0;
         for (CuboidFace face : WIDE_ATLAS.faces()) {
             int clear = WINDOW_CHUNKS * CHUNK_BLOCKS;
@@ -207,8 +234,7 @@ class CuboidEndIslandsTest {
                 for (int localZ = clear; localZ < face.depthBlocks() - clear; localZ += TILE_BLOCKS) {
                     int blockX = face.blockX(localX);
                     int blockZ = face.blockZ(localZ);
-                    float plain = PeriodicEndIslands.density(
-                            PeriodicEndIslands.outerHeightValue(islandNoise, WorldFolds.NOOP, blockX, blockZ));
+                    float plain = unfolded.sampleValue(SamplerContext.EMPTY_UNCACHED, blockX, 0, blockZ);
                     assertEquals(plain, islands.sampleValue(SamplerContext.EMPTY_UNCACHED, blockX, 0, blockZ),
                             () -> "at (" + blockX + ", " + blockZ + ") on " + face.side());
                     hits += plain > NO_ISLAND_DENSITY ? 1 : 0;
@@ -217,12 +243,6 @@ class CuboidEndIslandsTest {
         }
 
         assertStoodOnIslands(hits, "inside a face");
-    }
-
-    private static SimplexNoise islandNoise() {
-        RandomSource random = new LegacyRandomSource(SEED);
-        random.consumeCount(ISLAND_NOISE_SKIP);
-        return new SimplexNoise(random, true);
     }
 
     private static void assertStoodOnIslands(int hits, String where) {
