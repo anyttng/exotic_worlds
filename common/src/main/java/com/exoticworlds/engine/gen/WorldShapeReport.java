@@ -84,13 +84,20 @@ public final class WorldShapeReport {
     }
 
     private static String unwrappedReason(MinecraftServer server, ServerLevel level, @Nullable CarriedShape overworld) {
-        if (getTableEntry(server, level) != null) {
+        return unwrappedReason(getTableEntry(server, level), overworld,
+                new DerivedDimension(getStem(level), isEndTerrain(level),
+                        server.overworld().dimensionType().coordinateScale(), level.dimensionType().coordinateScale()));
+    }
+
+    static String unwrappedReason(DimensionTable.@Nullable Entry entry, @Nullable CarriedShape overworld,
+            DerivedDimension dimension) {
+        if (entry != null && !entry.isFromOverworld()) {
             return "the overworld's dimension table leaves it unwrapped";
         }
 
         return overworld == null
                 ? "neither it nor the overworld carries a shape"
-                : underivedReason(server, level, overworld);
+                : underivedReason(overworld, dimension);
     }
 
     private static DimensionTable.@Nullable Entry getTableEntry(MinecraftServer server, ServerLevel level) {
@@ -98,9 +105,7 @@ public final class WorldShapeReport {
                 .getEntry(getStem(level));
     }
 
-    private static String underivedReason(MinecraftServer server, ServerLevel level, CarriedShape overworld) {
-        DerivedDimension dimension = new DerivedDimension(getStem(level), isEndTerrain(level),
-                server.overworld().dimensionType().coordinateScale(), level.dimensionType().coordinateScale());
+    private static String underivedReason(CarriedShape overworld, DerivedDimension dimension) {
         ShapeModel derived = overworld.deriveShape(dimension);
         return derived == null
                 ? overworld.getShape().getReport().describeUnderived(dimension)

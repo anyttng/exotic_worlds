@@ -2,9 +2,14 @@ package com.exoticworlds.engine.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.StemTerrain;
@@ -16,6 +21,7 @@ class WorldShapeReportTest {
     private static final String SEAM_TERRAIN = ", stamped, terrain not periodic";
     private static final StemTerrain NETHER = StemTerrain.ofKey(LevelStem.NETHER);
     private static final StemTerrain END = StemTerrain.ofKey(LevelStem.END);
+    private static final DerivedDimension SCALED_DIMENSION = DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0);
 
     @Test
     void aTorusNamesItsSizeThenItsTerrainThenItsNetherScale() {
@@ -48,6 +54,32 @@ class WorldShapeReportTest {
                 + " c=40 chunks (640 blocks)" + SEAM_TERRAIN, cuboid, NETHER, cuboid);
         assertText(false, "identification=CUBOID a=16 chunks (256 blocks) b=24 chunks (384 blocks)"
                 + " c=40 chunks (640 blocks)" + SEAM_TERRAIN, cuboid, END, cuboid);
+    }
+
+    @Test
+    void aFromOverworldEntryGivesTheReasonOfTheDerivation() {
+        assertUnwrapped("the overworld's cuboid derives no shape for another dimension",
+                DimensionTable.Entry.FROM_OVERWORLD, new CuboidShape(32, 32, 32));
+        assertUnwrapped("coordinate scale 8.0 derives no whole-chunk width in range or whole-chunk skew from the"
+                        + " overworld's width 100 chunks (1600 blocks)",
+                DimensionTable.Entry.FROM_OVERWORLD, ShapeFixtures.torus(100));
+    }
+
+    @Test
+    void aFromOverworldEntryUnderAnUnshapedOverworldNamesNoTable() {
+        assertUnwrapped("neither it nor the overworld carries a shape", DimensionTable.Entry.FROM_OVERWORLD, null);
+    }
+
+    @Test
+    void anUnwrappedEntryNamesTheTable() {
+        assertUnwrapped("the overworld's dimension table leaves it unwrapped",
+                DimensionTable.Entry.UNWRAPPED, ShapeFixtures.torus(32));
+    }
+
+    private static void assertUnwrapped(String reason, DimensionTable.Entry entry, @Nullable ShapeModel overworld) {
+        CarriedShape carried = overworld == null ? null : new CarriedShape(null, overworld, ShapeOptions.DEFAULT);
+
+        assertEquals(reason, WorldShapeReport.unwrappedReason(entry, carried, SCALED_DIMENSION));
     }
 
     private static void assertText(boolean isBroken, String text, ShapeModel shape, StemTerrain dimension,
