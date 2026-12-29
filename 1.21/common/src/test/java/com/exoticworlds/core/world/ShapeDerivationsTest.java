@@ -94,6 +94,20 @@ class ShapeDerivationsTest {
     }
 
     @Test
+    void aCuboidOverworldDerivesNothing() {
+        assertNull(ShapeDerivations.deriveShape(DeclaredShapes.CUBOID, new CuboidShape(16, 24, 40),
+                DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
+    }
+
+    @Test
+    void aMirroredOverworldDerivesNothing() {
+        FlatShape mirrored = ShapeFixtures.mirrored(WorldLoopBounds.ofWidth(Direction.Axis.Z, 64), Direction.Axis.X, 0);
+
+        assertNull(ShapeDerivations.deriveShape(DeclaredShapes.CYLINDER, mirrored,
+                DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
+    }
+
+    @Test
     void anOverworldThatLoopsNoAxisDerivesNothing() {
         assertNull(ShapeDerivations.derive(DeclaredShapes.TORUS, FlatShape.rectangle(),
                 DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));

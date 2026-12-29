@@ -1,13 +1,15 @@
-package com.exoticworlds.shape.dimension;
+package com.exoticworlds.shape.flat;
 
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.dimension.ShapeLogic;
 
 import net.minecraft.core.Direction;
 
@@ -26,20 +28,20 @@ public abstract class LoopLogic implements ShapeLogic {
     protected abstract ShapeOptions withWidth(int widthChunks, ShapeOptions options);
 
     @Override
-    public @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension) {
-        if (!dimension.isEndTerrain()) {
+    public @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension) {
+        if (!dimension.isEndTerrain() || !(overworld instanceof FlatShape flat)) {
             return ShapeLogic.super.derive(overworld, dimension);
         }
 
-        boolean isXLooped = overworld.bounds().isLooped(Direction.Axis.X);
-        boolean isZLooped = overworld.bounds().isLooped(Direction.Axis.Z);
+        boolean isXLooped = flat.bounds().isLooped(Direction.Axis.X);
+        boolean isZLooped = flat.bounds().isLooped(Direction.Axis.Z);
         if (isXLooped && isZLooped) {
             return FlatShape.unskewed(WorldLoopBounds.ofWidths(
-                    endWidthChunks(overworld, Direction.Axis.X), endWidthChunks(overworld, Direction.Axis.Z)));
+                    endWidthChunks(flat, Direction.Axis.X), endWidthChunks(flat, Direction.Axis.Z)));
         }
 
         Direction.Axis looped = isXLooped ? Direction.Axis.X : Direction.Axis.Z;
-        return FlatShape.unskewed(WorldLoopBounds.ofWidth(looped, endWidthChunks(overworld, looped)));
+        return FlatShape.unskewed(WorldLoopBounds.ofWidth(looped, endWidthChunks(flat, looped)));
     }
 
     private static int endWidthChunks(FlatShape overworld, Direction.Axis axis) {

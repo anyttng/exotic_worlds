@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.option.DimensionOption;
@@ -69,7 +68,7 @@ public abstract class AbstractDimensionShape implements DimensionShape {
     }
 
     @Override
-    public final @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension) {
+    public final @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension) {
         return this.logic.derive(overworld, dimension);
     }
 }

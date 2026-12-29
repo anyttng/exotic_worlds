@@ -3,6 +3,8 @@ package com.exoticworlds.core.world;
 import java.util.List;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
@@ -62,6 +64,21 @@ public record CuboidShape(int aChunks, int bChunks, int cChunks) implements Shap
                 .or(() -> narrowEdge(this.cChunks, C_CHUNKS_KEY))
                 .<DataResult<ShapeModel>>map(reason -> DataResult.error(() -> reason))
                 .orElseGet(() -> DataResult.success(this));
+    }
+
+    @Override
+    public boolean isWrapped() {
+        return true;
+    }
+
+    @Override
+    public boolean canDeriveDimensions() {
+        return false;
+    }
+
+    @Override
+    public @Nullable ShapeModel deriveDimension(DerivedDimension dimension) {
+        return null;
     }
 
     private static Optional<String> narrowEdge(int edgeChunks, String key) {

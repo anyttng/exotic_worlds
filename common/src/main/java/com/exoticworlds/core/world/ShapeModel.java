@@ -1,5 +1,7 @@
 package com.exoticworlds.core.world;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.mojang.serialization.Codec;
@@ -20,4 +22,10 @@ public interface ShapeModel {
     DataResult<ShapeModel> verifyFoldable();
 
     DataResult<ShapeModel> verifyGeneratable();
+
+    boolean isWrapped();
+
+    boolean canDeriveDimensions();
+
+    @Nullable ShapeModel deriveDimension(DerivedDimension dimension);
 }

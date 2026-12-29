@@ -197,6 +197,21 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
                 .orElseGet(() -> DataResult.success(this));
     }
 
+    @Override
+    public boolean isWrapped() {
+        return bounds.isLooped(Direction.Axis.X) || bounds.isLooped(Direction.Axis.Z);
+    }
+
+    @Override
+    public boolean canDeriveDimensions() {
+        return mirror == null && isWrapped();
+    }
+
+    @Override
+    public @Nullable ShapeModel deriveDimension(DerivedDimension dimension) {
+        return LegacyDerivation.derive(this, dimension.overworldScale(), dimension.coordinateScale());
+    }
+
     private static Optional<String> narrowAxis(AxisBounds bounds, Direction.Axis axis) {
         if (!(bounds instanceof AxisBounds.Looped looped)
                 || looped.getWidthChunks() >= WorldLoopSizes.MIN_WIDTH_CHUNKS) {

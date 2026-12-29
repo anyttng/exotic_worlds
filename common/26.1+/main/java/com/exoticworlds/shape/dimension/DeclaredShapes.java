@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.feature.ShapeFeatures;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.registry.NamespaceOrder;
 import com.exoticworlds.core.registry.StartupRegistry;
@@ -56,9 +55,7 @@ public final class DeclaredShapes {
 
     public static @Nullable ShapeModel resolve(DimensionShape shape, DimensionContext context) {
         ShapeModel resolved = shape.spans(context);
-        return resolved instanceof FlatShape flat && flat.getIdentification() == FlatShape.Identification.RECTANGLE
-                ? null
-                : resolved;
+        return resolved.isWrapped() ? resolved : null;
     }
 
     public static void warnOfUnknownShapes() {

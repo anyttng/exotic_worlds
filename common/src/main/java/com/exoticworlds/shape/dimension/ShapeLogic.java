@@ -6,8 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.LegacyDerivation;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 
@@ -33,7 +31,7 @@ public interface ShapeLogic {
         return Optional.empty();
     }
 
-    default @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension) {
-        return LegacyDerivation.derive(overworld, dimension.overworldScale(), dimension.coordinateScale());
+    default @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension) {
+        return overworld.deriveDimension(dimension);
     }
 }

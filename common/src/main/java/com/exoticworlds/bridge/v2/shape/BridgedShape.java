@@ -13,6 +13,7 @@ import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.LegacyDerivation;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.dimension.AbstractDimensionShape;
 import com.exoticworlds.shape.dimension.DimensionContext;
@@ -64,8 +65,12 @@ final class BridgedShape extends AbstractDimensionShape {
         }
 
         @Override
-        public @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension) {
-            LoopSpansV2 derived = this.shape.derivedSpans(new Derived(overworld, dimension));
+        public @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension) {
+            if (!(overworld instanceof FlatShape flat)) {
+                return ShapeLogic.super.derive(overworld, dimension);
+            }
+
+            LoopSpansV2 derived = this.shape.derivedSpans(new Derived(flat, dimension));
             return derived == null ? null : ShapeSpansAdapter.flatShape(derived);
         }
     }

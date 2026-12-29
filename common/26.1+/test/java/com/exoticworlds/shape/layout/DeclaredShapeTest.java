@@ -2,6 +2,7 @@ package com.exoticworlds.shape.layout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
+import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
@@ -25,6 +27,7 @@ import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.cuboid.Cuboid;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.DimensionShape;
@@ -83,6 +86,12 @@ class DeclaredShapeTest {
         assertEquals(DimensionMode.SHAPED, layout.mode());
         assertNull(layout.spans());
         assertEquals(BAND.getId(), layout.shape());
+    }
+
+    @Test
+    void aCuboidResolvesToItsOwnShape() {
+        assertInstanceOf(CuboidShape.class,
+                DeclaredShapes.resolve(Cuboid.SHAPE, context(LevelStem.OVERWORLD, PLAIN, null)));
     }
 
     @Test

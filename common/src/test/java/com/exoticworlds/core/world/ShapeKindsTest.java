@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +50,21 @@ class ShapeKindsTest {
         @Override
         public DataResult<ShapeModel> verifyGeneratable() {
             return DataResult.success(this);
+        }
+
+        @Override
+        public boolean isWrapped() {
+            return false;
+        }
+
+        @Override
+        public boolean canDeriveDimensions() {
+            return false;
+        }
+
+        @Override
+        public @Nullable ShapeModel deriveDimension(DerivedDimension dimension) {
+            return null;
         }
     }
 

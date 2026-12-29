@@ -7,7 +7,7 @@ import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.shape.dimension.DimensionContext;
-import com.exoticworlds.shape.dimension.LoopLogic;
+import com.exoticworlds.shape.flat.LoopLogic;
 
 import net.minecraft.core.Direction;
 
