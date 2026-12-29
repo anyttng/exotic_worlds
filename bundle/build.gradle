@@ -150,9 +150,10 @@ def splitLines = tasks.register('splitLines') {
         def isLoaderFile = { path ->
             (path.startsWith('META-INF/') && !path.endsWith('.jar')) || path.endsWith('.accesswidener') || path in ['fabric.mod.json', 'logo.png']
         }
+        def isPackFile = { path -> path.startsWith('resourcepacks/') }
         def first = contents.values().first()
         def common = first.findAll { path, bytes ->
-            !isLoaderFile(path) && contents.values().every { it[path] != null && Arrays.equals(it[path], bytes) }
+            !isLoaderFile(path) && !isPackFile(path) && contents.values().every { it[path] != null && Arrays.equals(it[path], bytes) }
         }
 
         def write = { name, entries ->
