@@ -7,6 +7,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.core.fold.cuboid.CuboidFace;
+import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -18,7 +21,7 @@ import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.noise.periodic.LapFloor;
 import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
 import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
-import com.exoticworlds.engine.noise.periodic.SimplexLattice;
+import com.exoticworlds.shape.flat.noise.SimplexLattice;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 class SamplerGoldenValuesTest {
     private static final long SEED = 0x0153EL;
     private static final int POINTS = 512;
+    private static final int POINTS_PER_FACE = 32;
     private static final long FNV_OFFSET = 0xCBF29CE484222325L;
     private static final long FNV_PRIME = 0x100000001B3L;
 
@@ -118,6 +122,27 @@ class SamplerGoldenValuesTest {
         }
 
         assertEquals(0x1105DD9E6B3F7F94L, hash);
+    }
+
+    @Test
+    void simplexOnACuboidKeepsItsValues() {
+        long hash = FNV_OFFSET;
+        Random random = new Random(SEED);
+        for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
+            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+            for (double scale : SIMPLEX_SCALES) {
+                SimplexSlot slot = new SimplexSlot();
+                for (CuboidFace face : atlas.faces()) {
+                    for (int i = 0; i < POINTS_PER_FACE; i++) {
+                        double x = face.minBlockX() + random.nextDouble() * face.widthBlocks();
+                        double z = face.minBlockZ() + random.nextDouble() * face.depthBlocks();
+                        hash = mix(hash, Float.floatToRawIntBits(slot.sample(SIMPLEX, fold, scale, x, z)));
+                    }
+                }
+            }
+        }
+
+        assertEquals(0xAB8C5D7CEB8339E9L, hash);
     }
 
     @Test

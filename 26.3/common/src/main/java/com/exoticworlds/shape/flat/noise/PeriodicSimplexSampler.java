@@ -1,6 +1,7 @@
-package com.exoticworlds.engine.noise.periodic;
+package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.engine.noise.PerlinMath;
+import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.util.Mth;
 

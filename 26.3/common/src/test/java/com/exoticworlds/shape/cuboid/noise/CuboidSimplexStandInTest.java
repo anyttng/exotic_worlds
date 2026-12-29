@@ -1,4 +1,4 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.atlases;
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.carried;
@@ -24,6 +24,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.SimplexSlot;
+import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;

@@ -6,13 +6,13 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.engine.noise.BoxDivisors;
 
 @SuppressWarnings("ArrayRecordComponent")
-record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Face[] faces) {
+public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Face[] faces) {
     static final int AXES = 3;
     static final int A_AXIS = 0;
     static final int B_AXIS = 1;
     static final int C_AXIS = 2;
 
-    record Face(int xCells, int zCells, double xRatio, double zRatio, BoxVector origin, BoxVector alongX,
+    public record Face(int xCells, int zCells, double xRatio, double zRatio, BoxVector origin, BoxVector alongX,
             BoxVector alongZ, int xSign, int zSign, double xAcross, double zAcross) {
         private static Face of(CuboidFace face, int[] cells) {
             int xAxis = axisOf(face.alongX());
@@ -32,7 +32,7 @@ record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Fa
         }
     }
 
-    static CuboidLattice of(byte[] permutations, double yOffset, double fudgeYScale, CuboidAtlas atlas,
+    public static CuboidLattice of(byte[] permutations, double yOffset, double fudgeYScale, CuboidAtlas atlas,
             double scale) {
         return of(permutations, yOffset, fudgeYScale, atlas, scale, BoxDivisors.UNDIVIDED);
     }
@@ -60,7 +60,7 @@ record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Fa
         return cells;
     }
 
-    static int cellsAlong(int blocks, double scale) {
+    public static int cellsAlong(int blocks, double scale) {
         return (int) Math.max(1L, Math.round(blocks * scale));
     }
 

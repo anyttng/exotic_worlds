@@ -1,8 +1,8 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
@@ -28,8 +28,8 @@ public final class FoldedPlacementCounts {
             return (float) field.sample(noise, x, z);
         }
 
-        TranslationLattice translations = fold.getBlockLattice();
-        return noise.get(translations.foldX(x, z) / divisor, translations.foldZ(z) / divisor);
+        BlockPos folded = fold.fold(new BlockPos(x, 0, z));
+        return noise.get(folded.getX() / divisor, folded.getZ() / divisor);
     }
 
     private FoldedPlacementCounts() {

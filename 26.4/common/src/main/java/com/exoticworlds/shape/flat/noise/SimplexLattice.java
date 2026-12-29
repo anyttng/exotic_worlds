@@ -1,9 +1,11 @@
-package com.exoticworlds.engine.noise.periodic;
+package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.SimplexField;
+import com.exoticworlds.engine.noise.periodic.LapFloor;
+import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 

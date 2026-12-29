@@ -11,9 +11,7 @@ import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.cuboid.CuboidEndIslands;
 import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
-import com.exoticworlds.engine.noise.cuboid.CuboidSimplexStandIn;
 import com.exoticworlds.engine.noise.cuboid.CuboidWarp;
-import com.exoticworlds.engine.noise.periodic.SimplexLattice;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -163,13 +161,6 @@ public final class FoldedSamplers {
 
         return new ShiftedNoiseSampler(context.fold(), octaves, stack, xzScale, vanillaXzScale, yScale,
                 offset, warpDivisor, shiftXSampler, shiftYSampler, shiftZSampler);
-    }
-
-    public static SimplexField simplexField(WorldFold fold, double scale, SimplexNoise noise) {
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        return atlas != null
-                ? CuboidSimplexStandIn.of(fold, atlas, scale, noise)
-                : SimplexLattice.of(fold, scale);
     }
 
     private static ShapeNoise getShapeNoise(FoldedCompileContext context) {

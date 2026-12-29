@@ -427,7 +427,7 @@ public final class PeriodicNoiseSampler {
         return rounded < 2L ? floor.period : rounded;
     }
 
-    static double ratio(WrapDomain domain, long period) {
+    public static double ratio(WrapDomain domain, long period) {
         return isClosed(period) ? (double) period / domain.domainLength : 0.0;
     }
 
@@ -441,7 +441,7 @@ public final class PeriodicNoiseSampler {
                 : folded(domain, period, ratio, coord);
     }
 
-    static double foldAndScaleSimplex(WrapDomain domain, long period, double scale, double ratio, double coord) {
+    public static double foldAndScaleSimplex(WrapDomain domain, long period, double scale, double ratio, double coord) {
         return period == UNBOUNDED_PERIOD ? coord * scale : folded(domain, period, ratio, coord);
     }
 
@@ -490,7 +490,7 @@ public final class PeriodicNoiseSampler {
         return Mth.lerp3(xAlpha, yAlpha, zAlpha, d000, d100, d010, d110, d001, d101, d011, d111);
     }
 
-    static boolean isClosed(long period) {
+    public static boolean isClosed(long period) {
         return period > UNBOUNDED_PERIOD;
     }
 

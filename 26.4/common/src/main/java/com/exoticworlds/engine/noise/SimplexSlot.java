@@ -3,6 +3,8 @@ package com.exoticworlds.engine.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+import com.exoticworlds.engine.mechanics.ShapeNoise;
 
 import net.minecraft.world.level.levelgen.synth.NoiseStack;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
@@ -20,7 +22,7 @@ public final class SimplexSlot {
             return current.field();
         }
 
-        SimplexField built = FoldedSamplers.simplexField(fold, scale, noise);
+        SimplexField built = ShapeMechanics.of(fold).getNoise().createSimplexField(scale, noise);
         this.held = new Held(noise, built);
         return built;
     }
@@ -59,6 +61,7 @@ public final class SimplexSlot {
 
             SimplexNoise[] leaves = new SimplexNoise[stack.layers.length];
             SimplexField[] fields = new SimplexField[leaves.length];
+            ShapeNoise shapeNoise = ShapeMechanics.of(fold).getNoise();
             for (int i = 0; i < leaves.length; i++) {
                 NoiseStack.Layer layer = stack.layers[i];
                 if (!(layer.noise() instanceof SimplexNoise leaf)) {
@@ -66,7 +69,7 @@ public final class SimplexSlot {
                 }
 
                 leaves[i] = leaf;
-                fields[i] = FoldedSamplers.simplexField(fold, scale * layer.frequency(), leaf);
+                fields[i] = shapeNoise.createSimplexField(scale * layer.frequency(), leaf);
             }
 
             Layers built = new Layers(fold, scale, stack, leaves, fields);

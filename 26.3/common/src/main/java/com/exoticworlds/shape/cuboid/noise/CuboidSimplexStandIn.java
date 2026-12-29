@@ -1,4 +1,4 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import java.util.List;
 
@@ -7,7 +7,10 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.SimplexField;
+import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
+import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
+import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
 import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
 
 import net.minecraft.util.Mth;

@@ -9,8 +9,8 @@ import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
 
 import net.minecraft.world.level.ChunkPos;
 
-final class CuboidAskingFace {
-    static final int NO_FACE = -1;
+public final class CuboidAskingFace {
+    public static final int NO_FACE = -1;
 
     private static final int ORDERS_PER_FACE = 8;
     private static final int ONE_BLOCK = 1;
@@ -32,11 +32,11 @@ final class CuboidAskingFace {
         }
     }
 
-    static CuboidAskingFace of(CuboidAtlas atlas) {
+    public static CuboidAskingFace of(CuboidAtlas atlas) {
         return new CuboidAskingFace(atlas.faces(), CuboidCrossings.of(atlas));
     }
 
-    int faceAt(int blockX, int blockZ) {
+    public int faceAt(int blockX, int blockZ) {
         for (int i = 0; i < this.faces.size(); i++) {
             if (this.faces.get(i).contains(blockX, blockZ)) {
                 return i;
@@ -46,7 +46,7 @@ final class CuboidAskingFace {
         return NO_FACE;
     }
 
-    Crossing crossingOf(int blockX, int blockZ) {
+    public Crossing crossingOf(int blockX, int blockZ) {
         ChunkPos asking = GenerationFoldContext.getContext().getAskingChunk();
         int askingFace = asking == null ? NO_FACE : faceAt(asking.getMinBlockX(), asking.getMinBlockZ());
         if (askingFace == NO_FACE) {
@@ -102,12 +102,12 @@ final class CuboidAskingFace {
         return local < 0 ? -local : local - size + 1;
     }
 
-    double localX(Crossing crossing, double x, double z) {
+    public double localX(Crossing crossing, double x, double z) {
         CuboidFace face = this.faces.get(crossing.face());
         return Math.clamp(crossing.transform().applyX(x, z) - face.minBlockX(), 0.0, face.widthBlocks());
     }
 
-    double localZ(Crossing crossing, double x, double z) {
+    public double localZ(Crossing crossing, double x, double z) {
         CuboidFace face = this.faces.get(crossing.face());
         return Math.clamp(crossing.transform().applyZ(x, z) - face.minBlockZ(), 0.0, face.depthBlocks());
     }

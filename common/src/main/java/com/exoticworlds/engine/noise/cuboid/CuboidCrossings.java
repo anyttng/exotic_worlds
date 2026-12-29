@@ -9,7 +9,7 @@ import com.exoticworlds.core.fold.SeamTransform;
 
 import net.minecraft.core.Direction;
 
-final class CuboidCrossings {
+public final class CuboidCrossings {
     static final int WEST = 0;
     static final int EAST = 1;
     static final int NORTH = 2;
@@ -17,7 +17,7 @@ final class CuboidCrossings {
 
     private static final int SIDES = 4;
 
-    record Crossing(int face, SeamTransform transform) {
+    public record Crossing(int face, SeamTransform transform) {
     }
 
     private final Crossing[][] crossings;
