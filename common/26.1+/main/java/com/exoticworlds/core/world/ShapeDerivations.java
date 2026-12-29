@@ -18,11 +18,6 @@ public final class ShapeDerivations {
         RULES.register(shape, rule);
     }
 
-    public static @Nullable FlatShape derive(@Nullable Identifier overworldShape, @Nullable ShapeModel overworld,
-            DerivedDimension dimension) {
-        return deriveShape(overworldShape, overworld, dimension) instanceof FlatShape derived ? derived : null;
-    }
-
     public static @Nullable ShapeModel deriveShape(@Nullable Identifier overworldShape,
             @Nullable ShapeModel overworld, DerivedDimension dimension) {
         if (overworld == null || !overworld.canDeriveDimensions()) {

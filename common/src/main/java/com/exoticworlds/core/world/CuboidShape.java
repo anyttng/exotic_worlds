@@ -86,6 +86,11 @@ public record CuboidShape(int aChunks, int bChunks, int cChunks) implements Shap
         return List.of();
     }
 
+    @Override
+    public ShapeReport getReport() {
+        return new CuboidShapeReport(this);
+    }
+
     private static Optional<String> narrowEdge(int edgeChunks, String key) {
         if (edgeChunks >= WorldLoopSizes.MIN_WIDTH_CHUNKS) {
             return Optional.empty();

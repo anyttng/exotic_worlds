@@ -32,4 +32,6 @@ public interface ShapeModel {
     @Nullable ShapeModel deriveDimension(DerivedDimension dimension);
 
     List<Integer> getNetherScales();
+
+    ShapeReport getReport();
 }

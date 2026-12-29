@@ -195,11 +195,11 @@ class LayoutDimensionsTest {
     void aModDimensionFromTheOverworldTakesItsSizeOverTheCoordinateScales() {
         FlatShape overworld = ShapeFixtures.latticeTorus(128, 64, 16);
 
-        assertEquals(overworld, ShapeDerivations.derive(null, overworld, DerivedDimension.ofKey(MOD_STEM, 1.0, 1.0)));
-        assertEquals(ShapeFixtures.latticeTorus(32, 16, 4), ShapeDerivations.derive(null, overworld,
+        assertEquals(overworld, ShapeDerivations.deriveShape(null, overworld, DerivedDimension.ofKey(MOD_STEM, 1.0, 1.0)));
+        assertEquals(ShapeFixtures.latticeTorus(32, 16, 4), ShapeDerivations.deriveShape(null, overworld,
                 DerivedDimension.ofKey(MOD_STEM, 1.0, 4.0)));
-        assertNull(ShapeDerivations.derive(null, ShapeFixtures.torus(100), DerivedDimension.ofKey(MOD_STEM, 1.0, 8.0)));
-        assertNull(ShapeDerivations.derive(null, null, DerivedDimension.ofKey(MOD_STEM, 1.0, 1.0)));
+        assertNull(ShapeDerivations.deriveShape(null, ShapeFixtures.torus(100), DerivedDimension.ofKey(MOD_STEM, 1.0, 8.0)));
+        assertNull(ShapeDerivations.deriveShape(null, null, DerivedDimension.ofKey(MOD_STEM, 1.0, 1.0)));
     }
 
     @Test

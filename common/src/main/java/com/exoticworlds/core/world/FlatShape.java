@@ -218,6 +218,11 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
     }
 
     @Override
+    public ShapeReport getReport() {
+        return new FlatShapeReport(this);
+    }
+
+    @Override
     public boolean isLooped(Direction.Axis axis) {
         return bounds.isLooped(axis);
     }

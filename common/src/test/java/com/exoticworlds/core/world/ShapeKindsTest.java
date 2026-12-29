@@ -71,6 +71,11 @@ class ShapeKindsTest {
         public List<Integer> getNetherScales() {
             return List.of();
         }
+
+        @Override
+        public ShapeReport getReport() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     @BeforeAll

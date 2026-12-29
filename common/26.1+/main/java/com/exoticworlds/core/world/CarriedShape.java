@@ -70,6 +70,10 @@ public final class CarriedShape {
         return this.fold;
     }
 
+    public @Nullable ShapeModel deriveShape(DerivedDimension dimension) {
+        return ShapeDerivations.deriveShape(this.shapeId, this.shape, dimension);
+    }
+
     public CarriedShape withShape(ShapeModel shape) {
         return new CarriedShape(this.shapeId, shape, this.options);
     }

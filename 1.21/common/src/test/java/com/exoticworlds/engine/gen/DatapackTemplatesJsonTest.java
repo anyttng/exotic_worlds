@@ -1,7 +1,6 @@
 package com.exoticworlds.engine.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,12 +22,14 @@ import com.mojang.serialization.JsonOps;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.dimension.LevelStem;
 
 class DatapackTemplatesJsonTest {
     private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
@@ -85,14 +86,14 @@ class DatapackTemplatesJsonTest {
                 statesOptions);
         assertDimension(template, dimensions, "minecraft:the_nether", "minecraft:nether", identification,
                 statesOptions);
-        WorldLoopBounds end = assertDimension(template, dimensions, "minecraft:the_end", "minecraft:end",
+        FlatShape end = assertDimension(template, dimensions, "minecraft:the_end", "minecraft:end",
                 identification, statesOptions);
 
-        WorldShapeReport.Note width = WorldShapeReport.endWidthNote(end);
-        assertFalse(width.isBroken(), template + width.text());
+        List<ShapeReport.Note> notes = end.getReport().getNotes(StemTerrain.ofKey(LevelStem.END), null);
+        assertEquals(List.of(), notes, template);
     }
 
-    private static WorldLoopBounds assertDimension(String template, JsonObject dimensions, String dimensionId,
+    private static FlatShape assertDimension(String template, JsonObject dimensions, String dimensionId,
             String noiseSettingsId, FlatShape.Identification identification, boolean statesOptions) {
         String context = template + " " + dimensionId;
         JsonObject dimension = dimensions.getAsJsonObject(dimensionId);
@@ -116,7 +117,7 @@ class DatapackTemplatesJsonTest {
                 .filter(option -> !option.key().startsWith(TEST_OPTION_PREFIX))
                 .forEach(option -> assertOption(context, stated, option, statesOptions));
 
-        return shape.bounds();
+        return shape;
     }
 
     private static <V> void assertOption(String context, JsonObject shape, ShapeOption<V> option,
