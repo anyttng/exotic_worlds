@@ -5,6 +5,7 @@ import java.util.function.DoubleSupplier;
 import com.exoticworlds.accessors.ClimateCompressionCache;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
+import com.exoticworlds.shape.flat.noise.LapCompression;
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.core.Holder;
@@ -46,13 +47,13 @@ public final class ClimateCompression {
     public static double factor(WorldFold fold, boolean isClimateField, DoubleList amplitudes,
             double lowestFreqInputFactor, double baseScale, double verticalShare) {
         return factor(fold, isClimateField, verticalShare,
-                () -> ClimateScaleCompression.fitted(fold, amplitudes, lowestFreqInputFactor, baseScale));
+                () -> LapCompression.fitted(fold, amplitudes, lowestFreqInputFactor, baseScale));
     }
 
     public static double factor(WorldFold fold, boolean isClimateField, double verticalShare, DoubleSupplier fitted) {
         ClimateScale scale = fold.getOptions().get(CompactBiomes.FEATURE.getOption());
         if (scale.mode() == ClimateScale.Mode.OFF
-                || !ClimateScaleCompression.isCompressible(fold, verticalShare)) {
+                || !LapCompression.isCompressible(fold, verticalShare)) {
             return ClimateScaleCompression.NO_COMPRESSION;
         }
 

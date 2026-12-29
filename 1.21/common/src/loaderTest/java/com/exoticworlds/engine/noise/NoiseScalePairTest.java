@@ -4,18 +4,23 @@ import static com.exoticworlds.engine.noise.DensityFunctionFixture.SEED;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.ladderOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -51,6 +56,8 @@ class NoiseScalePairTest {
     private static final int SAMPLE_Y = 64;
 
     private static final double OCEAN_GAP = 0.025;
+
+    private static final double RUNG_DELTA = 1.0E-12;
 
     static List<WorldFold> worlds() {
         return List.of(torus(TINY_HALF_CHUNKS), torus(HUGE_HALF_CHUNKS));
@@ -112,6 +119,28 @@ class NoiseScalePairTest {
                 return holder;
             }
         });
+    }
+
+    static List<Arguments> rungs() {
+        return List.of(
+                arguments(WorldFolds.of(ShapeFixtures.torus(32, 24)), 16.0 / 3.0, 8.0),
+                arguments(WorldFolds.of(ShapeFixtures.latticeTorus(32, 24, 7)), 16.0 / 3.0, 8.0),
+                arguments(WorldFolds.of(ShapeFixtures.torus(512)), 0.75, 0.875),
+                arguments(WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 40)), 3.2, 4.8),
+                arguments(WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.Z, 40)), 3.2, 4.8),
+                arguments(CuboidFixtures.cuboidFold(CuboidAtlas.of(24, 16, 40, CuboidFixtures.MIN_CHUNK_X,
+                        CuboidFixtures.MIN_CHUNK_Z)), 4.0, 8.0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("rungs")
+    void collidingScalesTakeTheRungsOfTheShape(WorldFold fold, double farRung, double nearRung) {
+        DensityFunction.NoiseHolder own = holder();
+        DensityFunction pair = DensityFunctions.add(noise(own, NEAR_SCALE), noise(own, FAR_SCALE));
+        ladderOf(pair, fold).install();
+
+        assertEquals(farRung, NoiseScaleLadder.installedScale(own, FAR_SCALE), RUNG_DELTA);
+        assertEquals(nearRung, NoiseScaleLadder.installedScale(own, NEAR_SCALE), RUNG_DELTA);
     }
 
     private static WorldFold torus(int halfChunks) {

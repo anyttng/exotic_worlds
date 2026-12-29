@@ -48,7 +48,7 @@ public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYSc
         return new CuboidLattice(permutations, yOffset, fudgeYScale, faces);
     }
 
-    static int[] cells(CuboidAtlas atlas, double scale, BoxDivisors divisors) {
+    public static int[] cells(CuboidAtlas atlas, double scale, BoxDivisors divisors) {
         int[] cells = new int[AXES];
         for (CuboidFace face : atlas.faces()) {
             int xAxis = axisOf(face.alongX());

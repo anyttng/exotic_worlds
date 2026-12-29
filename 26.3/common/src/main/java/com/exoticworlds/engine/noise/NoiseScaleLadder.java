@@ -8,13 +8,10 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import org.jspecify.annotations.Nullable;
-
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.gen.DensityFunctionNodes;
-import com.exoticworlds.engine.noise.cuboid.CuboidScaleCells;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
+import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -25,63 +22,18 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class NoiseScaleLadder {
     public static final NoiseScaleLadder NONE = new NoiseScaleLadder(Map.of());
 
-    private static final long FLOOR_CELLS = LapFloor.TWO_CELLS.period;
-
     private final Map<Holder<NormalNoise>, Map<Double, Double>> separated;
 
     private NoiseScaleLadder(Map<Holder<NormalNoise>, Map<Double, Double>> separated) {
         this.separated = separated;
     }
 
-    private interface Span {
-        int rungBlocks();
-
-        long rungCells(double layerScale);
-
-        Object latticeCells(double layerScale);
-    }
-
-    private record LapSpan(int rungBlocks) implements Span {
-        @Override
-        public long rungCells(double layerScale) {
-            return Math.max(FLOOR_CELLS, Math.round(this.rungBlocks * layerScale));
-        }
-
-        @Override
-        public Object latticeCells(double layerScale) {
-            return rungCells(layerScale);
-        }
-    }
-
-    private record CuboidSpan(CuboidAtlas atlas, int rungBlocks) implements Span {
-        @Override
-        public long rungCells(double layerScale) {
-            return CuboidScaleCells.alongEdge(this.rungBlocks, layerScale);
-        }
-
-        @Override
-        public Object latticeCells(double layerScale) {
-            return CuboidScaleCells.perBoxAxis(this.atlas, layerScale);
-        }
-    }
-
     public static NoiseScaleLadder of(WorldFold fold, List<DensityFunction> roots,
             DensityFunction.CompileContext context) {
-        Span span = spanOf(fold);
-        return span == null ? NONE : of(span, roots, context);
+        return ShapeMechanics.of(fold).getNoiseScaleSpan().map(span -> of(span, roots, context)).orElse(NONE);
     }
 
-    private static @Nullable Span spanOf(WorldFold fold) {
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        if (atlas != null) {
-            return new CuboidSpan(atlas, CuboidScaleCells.shortestEdgeBlocks(atlas));
-        }
-
-        int lap = ClimateScaleCompression.lapBlocks(fold);
-        return lap == ClimateScaleCompression.UNBOUNDED_LAP ? null : new LapSpan(lap);
-    }
-
-    private static NoiseScaleLadder of(Span span, List<DensityFunction> roots,
+    private static NoiseScaleLadder of(NoiseScaleSpan span, List<DensityFunction> roots,
             DensityFunction.CompileContext context) {
         Map<Holder<NormalNoise>, Map<Double, Double>> separated = new HashMap<>();
         for (Map.Entry<Holder<NormalNoise>, SortedSet<Double>> entry : scalesOf(roots).entrySet()) {
@@ -122,7 +74,7 @@ public final class NoiseScaleLadder {
         return scales;
     }
 
-    private static boolean isColliding(Span span, SortedSet<Double> scales, NoiseStack.Layer[] layers) {
+    private static boolean isColliding(NoiseScaleSpan span, SortedSet<Double> scales, NoiseStack.Layer[] layers) {
         for (NoiseStack.Layer layer : layers) {
             Set<Object> lattices = new HashSet<>();
             for (double scale : scales) {
@@ -137,7 +89,7 @@ public final class NoiseScaleLadder {
         return false;
     }
 
-    private static Map<Double, Double> rungs(Span span, SortedSet<Double> ascending, double lowestFrequency) {
+    private static Map<Double, Double> rungs(NoiseScaleSpan span, SortedSet<Double> ascending, double lowestFrequency) {
         Map<Double, Double> rungs = new HashMap<>();
         long previous = 0L;
         for (double scale : ascending) {

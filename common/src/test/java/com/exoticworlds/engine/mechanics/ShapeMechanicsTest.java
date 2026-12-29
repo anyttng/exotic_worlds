@@ -62,6 +62,11 @@ class ShapeMechanicsTest {
     }
 
     @Test
+    void anOpenPlaneHasNoNoiseScaleSpan() {
+        assertTrue(ShapeMechanics.of(WorldFolds.NOOP).getNoiseScaleSpan().isEmpty());
+    }
+
+    @Test
     void everyFoldClassHasItsMechanicsRegistered() {
         assertDoesNotThrow(() -> ShapeMechanicsRegistry.requireRegistered(ShapeKinds.getFoldTypes()));
     }

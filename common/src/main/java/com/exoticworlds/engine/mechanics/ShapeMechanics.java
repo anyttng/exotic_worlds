@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.mechanics;
 
+import java.util.Optional;
+
 import com.exoticworlds.core.fold.WorldFold;
 
 public interface ShapeMechanics {
@@ -8,4 +10,6 @@ public interface ShapeMechanics {
     }
 
     ShapeNoise getNoise();
+
+    Optional<NoiseScaleSpan> getNoiseScaleSpan();
 }
