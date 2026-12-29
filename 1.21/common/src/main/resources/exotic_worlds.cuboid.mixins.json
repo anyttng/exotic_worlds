@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.exoticworlds.shape.cuboid.stretch.StretchMixinPlugin",
   "client": [
+    "CameraMixin",
     "LevelRendererMixin",
     "RenderSectionMixin"
   ],

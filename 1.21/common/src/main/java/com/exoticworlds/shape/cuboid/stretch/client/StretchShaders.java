@@ -47,7 +47,6 @@ public final class StretchShaders {
         set(stretched, "DrawnCamera", values.drawnCamera());
         set(stretched, "TowardPlayer", values.towardPlayer());
         stretched.safeGetUniform("FarWeight").set(values.farWeight());
-        stretched.safeGetUniform("Turn").set(values.turn());
         return stretched;
     }
 

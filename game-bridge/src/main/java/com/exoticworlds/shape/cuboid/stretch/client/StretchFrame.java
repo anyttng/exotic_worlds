@@ -43,8 +43,7 @@ final class StretchFrame {
     StretchValues values() {
         return new StretchValues(this.cameraFromVertex,
                 this.stretch.drawnOffset(this.towardPlayer, this.cameraFromVertex),
-                this.towardPlayer.normalize(new Vector2d()), (float) this.stretch.farWeight(),
-                (float) this.stretch.turn());
+                this.towardPlayer.normalize(new Vector2d()), (float) this.stretch.farWeight());
     }
 
     boolean isDrawnElsewhere(int chunkX, int chunkZ) {

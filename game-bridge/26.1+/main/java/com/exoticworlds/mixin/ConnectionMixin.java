@@ -7,10 +7,12 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+import com.exoticworlds.engine.net.EmptiedPackets;
 import com.exoticworlds.engine.net.PacketTranslator;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
@@ -21,7 +23,15 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 @Mixin(Connection.class)
 public class ConnectionMixin {
     @Shadow
+    private Channel channel;
+
+    @Shadow
     public @Nullable PacketListener getPacketListener() {
+        throw new AssertionError();
+    }
+
+    @Shadow
+    public void flushChannel() {
         throw new AssertionError();
     }
 
@@ -34,7 +44,24 @@ public class ConnectionMixin {
             return;
         }
 
-        original.call(PacketTranslator.toClient(packet, player), listener, flush);
+        Packet<?> translated = PacketTranslator.toClient(packet, player);
+        if (EmptiedPackets.isEmptied(packet, translated)) {
+            exotic_worlds$completeUnsent(listener, flush);
+            return;
+        }
+
+        original.call(translated, listener, flush);
+    }
+
+    @Unique
+    private void exotic_worlds$completeUnsent(@Nullable ChannelFutureListener listener, boolean flush) {
+        if (flush) {
+            this.flushChannel();
+        }
+
+        if (listener != null) {
+            this.channel.newSucceededFuture().addListener(listener);
+        }
     }
 
     @ModifyVariable(method = "channelRead0", at = @At("HEAD"), argsOnly = true)

@@ -12,11 +12,12 @@ import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.engine.client.HeldChunkSeats;
 import com.exoticworlds.engine.client.HeldChunks;
 import com.exoticworlds.shape.cuboid.stretch.CornerStretch;
-import com.exoticworlds.shape.cuboid.stretch.SectorTurn;
+import com.exoticworlds.shape.cuboid.stretch.PictureHeading;
 import com.exoticworlds.shape.cuboid.stretch.VertexApproach;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -25,54 +26,71 @@ import net.minecraft.world.phys.Vec3;
 
 public final class CuboidStretch {
     private static final int RANGE_SLACK_CHUNKS = 3;
-    private static final SectorTurn TURN = new SectorTurn();
+    private static final double YAW_OF_EAST_DEGREES = -90.0;
+    private static final PictureHeading HEADING = new PictureHeading();
 
-    private static StretchRule rule = StretchRule.PROPOSED;
     private static boolean isCuboid;
+    private static boolean isDrawable = true;
+    private static @Nullable Approach approach;
     private static volatile @Nullable StretchFrame frame;
 
-    public static void setRule(StretchRule chosen) {
-        rule = chosen;
-        TURN.forget();
+    private record Approach(WorldFold fold, VertexApproach toVertex, Vector2d vertex, Vector2d towardPlayer) {
     }
 
-    public static void beginFrame(ClientLevel level, @Nullable Entity viewer, Vec3 eye, float partialTicks) {
+    public static void beginCamera(Entity viewer, float partialTicks) {
         WorldFold fold = ClientFrame.getFold();
         CuboidAtlas atlas = fold == null ? null : fold.getCuboidAtlas();
         isCuboid = atlas != null;
-        frame = fold == null || atlas == null || rule == StretchRule.OFF ? null
-                : frameOf(level, fold, atlas, viewer, eye, partialTicks);
-        if (frame == null) {
-            TURN.forget();
+        approach = fold != null && atlas != null && viewer.level() instanceof ClientLevel level
+                ? approachOf(level, fold, atlas, viewer.getPosition(partialTicks)) : null;
+        Approach seen = approach;
+        if (seen == null || !isDrawable) {
+            HEADING.forget();
+            return;
+        }
+
+        VertexApproach toVertex = seen.toVertex();
+        double clientAngle = Math.atan2(seen.towardPlayer().y, seen.towardPlayer().x);
+        double turn = HEADING.advance(toVertex.vertex(), toVertex.distance(), toVertex.coneAngle(), clientAngle,
+                headingOf(viewer.getYRot()));
+        if (turn != 0.0 && viewer instanceof LocalPlayer player) {
+            PlayerTurn.turn(player, turn);
         }
     }
 
-    private static @Nullable StretchFrame frameOf(ClientLevel level, WorldFold fold, CuboidAtlas atlas,
-            @Nullable Entity viewer, Vec3 eye, float partialTicks) {
-        if (viewer == null) {
-            return null;
-        }
+    public static float shownYaw(float yaw) {
+        double heading = headingOf(yaw);
+        return yaw + (float) Math.toDegrees(HEADING.shownHeading(heading) - heading);
+    }
 
-        Vec3 player = viewer.getPosition(partialTicks);
+    private static double headingOf(float yaw) {
+        return Math.toRadians(yaw - YAW_OF_EAST_DEGREES);
+    }
+
+    public static void beginFrame(ClientLevel level, Vec3 eye) {
+        Approach seen = approach;
+        frame = seen == null ? null
+                : new StretchFrame(level, seen.fold(), seen.vertex(), seen.towardPlayer(),
+                        new Vector2d(eye.x, eye.z).sub(seen.vertex()), CornerStretch.at(seen.toVertex().distance()));
+    }
+
+    private static @Nullable Approach approachOf(ClientLevel level, WorldFold fold, CuboidAtlas atlas, Vec3 player) {
         ChunkPos clientChunk = new ChunkPos(
                 SectionPos.posToSectionCoord(player.x), SectionPos.posToSectionCoord(player.z));
         LevelChunk chunk = HeldChunks.heldAt(level, clientChunk);
         HeldChunkSeats.Seat seat = HeldChunkSeats.client().seatOf(level, fold, chunk, clientChunk);
         Vec3 inChunk = seat.toCanonical().applyToDelta(player.subtract(centerOf(clientChunk, player.y)));
         Vec3 canonical = centerOf(seat.canonical(), player.y).add(inChunk);
-        VertexApproach approach = VertexApproach.nearest(atlas, canonical.x, canonical.z);
-        if (approach == null || approach.distance() > rangeBlocks(fold)) {
+        VertexApproach toVertex = VertexApproach.nearest(atlas, canonical.x, canonical.z);
+        if (toVertex == null || toVertex.distance() > rangeBlocks(fold)) {
             return null;
         }
 
         FoldOrientation toClient = seat.toCanonical().inverse();
-        Vector2d fromVertex = turned(toClient, approach.fromVertex().x(), approach.fromVertex().y());
-        Vector2d toward = turned(toClient, approach.towardPlayer().x(), approach.towardPlayer().y());
+        Vector2d fromVertex = turned(toClient, toVertex.fromVertex().x(), toVertex.fromVertex().y());
+        Vector2d toward = turned(toClient, toVertex.towardPlayer().x(), toVertex.towardPlayer().y());
         Vector2d vertex = new Vector2d(Math.rint(player.x - fromVertex.x), Math.rint(player.z - fromVertex.y));
-        CornerStretch stretch = TURN.advance(approach.vertex(), approach.distance(), approach.coneAngle(),
-                Math.atan2(toward.y, toward.x));
-        return new StretchFrame(level, fold, vertex, toward, new Vector2d(eye.x, eye.z).sub(vertex),
-                rule == StretchRule.ORIGINAL ? CornerStretch.ORIGINAL : stretch);
+        return new Approach(fold, toVertex, vertex, toward);
     }
 
     private static Vec3 centerOf(ChunkPos chunk, double y) {
@@ -90,9 +108,10 @@ public final class CuboidStretch {
         return SectionPos.sectionToBlockCoord(viewChunks + RANGE_SLACK_CHUNKS);
     }
 
-    public static @Nullable StretchValues prepareDraw(BooleanSupplier isDrawable) {
-        if (isCuboid && !isDrawable.getAsBoolean()) {
-            frame = null;
+    public static @Nullable StretchValues prepareDraw(BooleanSupplier isReady) {
+        if (isCuboid) {
+            isDrawable = isReady.getAsBoolean();
+            frame = isDrawable ? frame : null;
         }
 
         return getValues();

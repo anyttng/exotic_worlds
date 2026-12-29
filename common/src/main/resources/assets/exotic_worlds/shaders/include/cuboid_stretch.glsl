@@ -7,7 +7,7 @@ float cuboid_angle_from_player(vec2 fromVertex, vec2 towardPlayer) {
     return atan(towardPlayer.x * fromVertex.y - towardPlayer.y * fromVertex.x, dot(towardPlayer, fromVertex));
 }
 
-vec2 cuboid_stretch(vec2 fromVertex, vec2 originFromVertex, vec2 towardPlayer, float farWeight, float turn) {
+vec2 cuboid_stretch(vec2 fromVertex, vec2 originFromVertex, vec2 towardPlayer, float farWeight) {
     if (dot(fromVertex, fromVertex) < CUBOID_VERTEX_RADIUS_SQUARED) {
         return fromVertex;
     }
@@ -17,7 +17,7 @@ vec2 cuboid_stretch(vec2 fromVertex, vec2 originFromVertex, vec2 towardPlayer, f
     angle += CUBOID_TWO_PI * floor((sectionAngle - angle) / CUBOID_TWO_PI + 0.5);
     float nearRotation = angle / 3.0;
     float farRotation = sign(angle) * max(abs(angle) - CUBOID_HALF_PI, 0.0);
-    float rotation = mix(nearRotation, farRotation, farWeight) + turn;
+    float rotation = mix(nearRotation, farRotation, farWeight);
     float cosine = cos(rotation);
     float sine = sin(rotation);
     return vec2(fromVertex.x * cosine - fromVertex.y * sine, fromVertex.x * sine + fromVertex.y * cosine);

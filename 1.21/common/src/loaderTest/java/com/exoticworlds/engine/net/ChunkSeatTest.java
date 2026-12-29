@@ -6,6 +6,7 @@ import static com.exoticworlds.engine.net.PacketTranslatorFixture.MIRROR_Z;
 import static com.exoticworlds.engine.net.PacketTranslatorFixture.REGISTRIES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -34,12 +35,16 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 
 class ChunkSeatTest {
     private static final WorldFold CUBOID = CuboidFixtures.cuboidFold(CuboidAtlas.of(16, 16, 16, 0, 0));
@@ -69,6 +74,19 @@ class ChunkSeatTest {
                 CUBOID_VIEW_DISTANCE_CHUNKS,
                 CUBOID_VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, new SeatPass(),
                 isSendingChunkSeats);
+    }
+
+    private static TranslationContext seatedContextHoldingNothing() {
+        TranslationContext context = cuboidContext(true);
+        ClientPosition receiver = context.clientPosition();
+        ChunkPos center = receiver.getAnchorChunk();
+        receiver.getSeats().reseat(receiver, CUBOID, SeatSync.aroundOf(receiver, CUBOID, center,
+                CUBOID_VIEW_DISTANCE_CHUNKS, ChunkTrackingView.of(center, CUBOID_VIEW_DISTANCE_CHUNKS)));
+        return context;
+    }
+
+    private static ClientboundBlockUpdatePacket blockUpdateIn(ChunkPos chunk) {
+        return new ClientboundBlockUpdatePacket(chunk.getWorldPosition(), Blocks.STONE.defaultBlockState());
     }
 
     private static TranslationContext torusContext() {
@@ -146,5 +164,33 @@ class ChunkSeatTest {
     void anUprightWorldSendsNoSeat() {
         Packet<?> translated = PacketTranslator.toClient(levelChunk(new ChunkPos(2, 3)), torusContext());
         assertEquals(1, sent(translated).size(), "a torus sent a seat beside its chunk");
+    }
+
+    @Test
+    void aPacketForAChunkThatStandsNowhereIsNotSent() {
+        TranslationContext context = seatedContextHoldingNothing();
+        for (Packet<?> packet : List.of(blockUpdateIn(WEST_BY_THE_VERTEX),
+                new ClientboundForgetLevelChunkPacket(WEST_BY_THE_VERTEX))) {
+            assertTrue(EmptiedPackets.isEmptied(packet, PacketTranslator.toClient(packet, context)),
+                    packet + " would go out as an empty bundle");
+        }
+    }
+
+    @Test
+    void aBundleOfSuchPacketsIsNotSent() {
+        ClientboundBundlePacket bundle = new ClientboundBundlePacket(List.of(blockUpdateIn(WEST_BY_THE_VERTEX)));
+        assertTrue(EmptiedPackets.isEmptied(bundle,
+                PacketTranslator.toClient(bundle, seatedContextHoldingNothing())), "a bundle emptied by us would go out");
+    }
+
+    @Test
+    void anEmptyBundleOfTheGameAndAPacketThatStandsAreSent() {
+        ClientboundBundlePacket empty = new ClientboundBundlePacket(List.of());
+        assertFalse(EmptiedPackets.isEmptied(empty, PacketTranslator.toClient(empty, seatedContextHoldingNothing())),
+                "a bundle that arrived empty was held back");
+
+        Packet<?> update = blockUpdateIn(WEST_BY_THE_VERTEX);
+        assertFalse(EmptiedPackets.isEmptied(update, PacketTranslator.toClient(update, cuboidContext(true))),
+                "an update for a chunk the client has was held back");
     }
 }

@@ -20,7 +20,6 @@ uniform vec2 CameraFromVertex;
 uniform vec2 DrawnCamera;
 uniform vec2 TowardPlayer;
 uniform float FarWeight;
-uniform float Turn;
 
 out float vertexDistance;
 out vec4 vertexColor;
@@ -28,7 +27,7 @@ out vec2 texCoord0;
 
 void main() {
     vec3 pos = Position + ChunkOffset;
-    pos.xz = cuboid_stretch(pos.xz + CameraFromVertex, ChunkOffset.xz + CameraFromVertex, TowardPlayer, FarWeight, Turn)
+    pos.xz = cuboid_stretch(pos.xz + CameraFromVertex, ChunkOffset.xz + CameraFromVertex, TowardPlayer, FarWeight)
             - DrawnCamera;
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
 

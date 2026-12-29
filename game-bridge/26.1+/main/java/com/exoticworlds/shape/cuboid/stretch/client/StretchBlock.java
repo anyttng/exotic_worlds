@@ -11,8 +11,9 @@ import net.minecraft.resources.Identifier;
 final class StretchBlock {
     static final String NAME = "CuboidStretch";
     static final String LABEL = "Cuboid stretch";
+    private static final int BLOCK_ALIGNMENT_BYTES = 16;
     static final int SIZE_BYTES =
-            new Std140SizeCalculator().putVec2().putVec2().putVec2().putFloat().putFloat().get();
+            new Std140SizeCalculator().putVec2().putVec2().putVec2().putFloat().align(BLOCK_ALIGNMENT_BYTES).get();
     static final Identifier GAME_VERTEX_SHADER = Identifier.withDefaultNamespace("core/terrain");
     static final Identifier VERTEX_SHADER = Identifier.fromNamespaceAndPath(ExoticWorlds.MODID, "core/cuboid_terrain");
     private static final String LOCATION_PREFIX = "cuboid_";
@@ -22,8 +23,7 @@ final class StretchBlock {
                 .putVec2((float) values.cameraFromVertex().x(), (float) values.cameraFromVertex().y())
                 .putVec2((float) values.drawnCamera().x(), (float) values.drawnCamera().y())
                 .putVec2((float) values.towardPlayer().x(), (float) values.towardPlayer().y())
-                .putFloat(values.farWeight())
-                .putFloat(values.turn());
+                .putFloat(values.farWeight());
     }
 
     static Identifier locationOf(Identifier gamePipeline) {

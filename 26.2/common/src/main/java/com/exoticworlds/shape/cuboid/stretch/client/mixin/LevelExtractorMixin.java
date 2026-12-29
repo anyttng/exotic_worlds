@@ -32,8 +32,7 @@ public class LevelExtractorMixin {
             return;
         }
 
-        CuboidStretch.beginFrame(this.level, camera.entity(), camera.position(),
-                camera.getCameraEntityPartialTicks(deltaTracker));
+        CuboidStretch.beginFrame(this.level, camera.position());
         if (CuboidStretch.isActive()) {
             this.levelRenderState.cameraRenderState.smartCull = false;
         }

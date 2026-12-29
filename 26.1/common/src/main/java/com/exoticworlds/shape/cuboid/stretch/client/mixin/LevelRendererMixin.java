@@ -17,7 +17,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
@@ -33,8 +32,7 @@ public class LevelRendererMixin {
     @Inject(method = "update", at = @At("HEAD"))
     private void exotic_worlds$beginStretch(Camera camera, CallbackInfo callback) {
         if (this.level != null) {
-            CuboidStretch.beginFrame(this.level, camera.entity(), camera.position(),
-                    camera.getCameraEntityPartialTicks(Minecraft.getInstance().getDeltaTracker()));
+            CuboidStretch.beginFrame(this.level, camera.position());
         }
     }
 

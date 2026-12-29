@@ -32,7 +32,7 @@ public class LevelRendererMixin {
     private void exotic_worlds$beginStretch(Camera camera, Frustum frustum, boolean isFrustumCaptured,
             boolean isSpectator, CallbackInfo callback) {
         if (this.level != null) {
-            CuboidStretch.beginFrame(this.level, camera.getEntity(), camera.getPosition(), camera.getPartialTickTime());
+            CuboidStretch.beginFrame(this.level, camera.getPosition());
             StretchShaders.prepare();
         }
     }
