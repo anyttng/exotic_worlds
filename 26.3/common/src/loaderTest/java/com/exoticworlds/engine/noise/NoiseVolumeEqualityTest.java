@@ -16,8 +16,8 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.engine.noise.periodic.PeriodicOctaveSampler;
-import com.exoticworlds.engine.noise.periodic.PeriodicOctaves;
+import com.exoticworlds.shape.flat.noise.PeriodicOctaveSampler;
+import com.exoticworlds.shape.flat.noise.PeriodicOctaves;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;

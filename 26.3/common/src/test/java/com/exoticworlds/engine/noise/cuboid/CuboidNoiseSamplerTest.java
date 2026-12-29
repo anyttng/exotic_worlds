@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
@@ -23,11 +24,12 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.CompiledOctaves;
-import com.exoticworlds.engine.noise.FoldedSamplers;
 import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
+import com.exoticworlds.shape.StartupRegistrations;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.GradientNoise;
@@ -97,6 +99,11 @@ class CuboidNoiseSamplerTest {
         }
     }
 
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
+
     @Test
     void valueAgreesOnBothFacesOfEveryEdge() {
         Random random = new Random(SEED);
@@ -123,8 +130,7 @@ class CuboidNoiseSamplerTest {
         for (CuboidAtlas atlas : atlases()) {
             NoiseFrame frame = new NoiseFrame(NoiseFrame.UNDECLARED.axes(), NoiseFrame.UNDECLARED.xDivisor(),
                     NoiseFrame.UNDECLARED.zDivisor(), NoiseFrame.UNDECLARED.verticalShare(), UNEQUAL_DIVISORS);
-            CuboidOctaves octaves = (CuboidOctaves) FoldedSamplers.octaves(CuboidFixtures.cuboidFold(atlas), frame,
-                    COMPILED_SCALE, null, stack);
+            CuboidOctaves octaves = (CuboidOctaves) compiled(atlas, frame, stack);
             for (CuboidEdge edge : atlas.edges()) {
                 CuboidFace first = CuboidFixtures.face(atlas, edge.first());
                 CuboidFace second = CuboidFixtures.face(atlas, edge.second());
@@ -246,8 +252,7 @@ class CuboidNoiseSamplerTest {
     void compiledOctavesSumTheFaceLattices() {
         CuboidAtlas atlas = CuboidAtlas.of(3, 5, 2, MIN_CHUNK_X, MIN_CHUNK_Z);
         NoiseStack stack = (NoiseStack) NormalNoise.createParity(-3, 1.0, 1.0).create(new LegacyRandomSource(SEED));
-        CompiledOctaves octaves = FoldedSamplers.octaves(CuboidFixtures.cuboidFold(atlas), NoiseFrame.UNDECLARED,
-                COMPILED_SCALE, null, stack);
+        CompiledOctaves octaves = compiled(atlas, NoiseFrame.UNDECLARED, stack);
         Random random = new Random(SEED);
         for (CuboidFace face : atlas.faces()) {
             for (int i = 0; i < SAMPLES; i++) {
@@ -279,8 +284,7 @@ class CuboidNoiseSamplerTest {
     void blockOutsideEveryFaceIsRefused() {
         CuboidAtlas atlas = CuboidAtlas.of(3, 5, 2, MIN_CHUNK_X, MIN_CHUNK_Z);
         NoiseStack stack = (NoiseStack) NormalNoise.createParity(-3, 1.0, 1.0).create(new LegacyRandomSource(SEED));
-        CompiledOctaves octaves = FoldedSamplers.octaves(CuboidFixtures.cuboidFold(atlas), NoiseFrame.UNDECLARED,
-                COMPILED_SCALE, null, stack);
+        CompiledOctaves octaves = compiled(atlas, NoiseFrame.UNDECLARED, stack);
         CuboidFace top = CuboidFixtures.face(atlas, CuboidFace.Side.TOP);
         assertThrows(IllegalArgumentException.class,
                 () -> octaves.sample(top.blockX(top.widthBlocks()), 0.0, top.blockZ(0)));
@@ -303,5 +307,10 @@ class CuboidNoiseSamplerTest {
 
             assertTrue(max - min > MIN_SPREAD, "spread " + (max - min) + " on " + face.side());
         }
+    }
+
+    private static CompiledOctaves compiled(CuboidAtlas atlas, NoiseFrame frame, NoiseStack stack) {
+        return ShapeMechanics.of(CuboidFixtures.cuboidFold(atlas)).getNoise()
+                .compileOctaves(frame, COMPILED_SCALE, null, stack);
     }
 }

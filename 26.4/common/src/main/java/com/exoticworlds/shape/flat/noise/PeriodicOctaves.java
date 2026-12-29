@@ -1,7 +1,9 @@
-package com.exoticworlds.engine.noise.periodic;
+package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.SlotAxes;
+import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
+import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
@@ -46,15 +48,15 @@ public final class PeriodicOctaves implements CompiledOctaves {
     }
 
     private boolean canWalkColumns(PeriodicLattice lattice) {
-        return this.axes == SlotAxes.DEFAULT && lattice.shear() == null;
+        return this.axes == SlotAxes.DEFAULT && !lattice.isSheared();
     }
 
     private void addPointsToVolume(int layer, DensityBuffer buffer, DensityVolume volume, double yScale) {
         int index = 0;
-        for (int z = 0; z < volume.sizeZ(); z++) {
-            int blockZ = volume.blockZ(z);
-            for (int x = 0; x < volume.sizeX(); x++) {
-                int blockX = volume.blockX(x);
+        for (int x = 0; x < volume.sizeX(); x++) {
+            int blockX = volume.blockX(x);
+            for (int z = 0; z < volume.sizeZ(); z++) {
+                int blockZ = volume.blockZ(z);
                 for (int y = 0; y < volume.sizeY(); y++) {
                     float octave = PeriodicOctaveSampler.octave(this.axes, this.lattices[layer],
                             this.frequencies[layer], blockX, volume.blockY(y) * yScale, blockZ);

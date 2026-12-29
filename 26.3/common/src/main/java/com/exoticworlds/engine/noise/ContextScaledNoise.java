@@ -2,18 +2,14 @@ package com.exoticworlds.engine.noise;
 
 import com.exoticworlds.accessors.ContextOctavesHolder;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NoiseStack;
 
 public final class ContextScaledNoise {
-    private static final double NO_SHIFT = 0.0;
-
     public static float sample(WorldFold fold, Noise noise, double scale, double x, double y, double z) {
-        ContextOctaves octaves = octavesFor(fold, noise, scale);
-        return octaves.isIndexable()
-                ? octaves.sample(x, y, z)
-                : FoldedSamplers.vanillaAtFold(fold.getBlockLattice(), noise, scale, x, y, z, NO_SHIFT, NO_SHIFT);
+        return octavesFor(fold, noise, scale).sample(x, y, z);
     }
 
     private static ContextOctaves octavesFor(WorldFold fold, Noise noise, double scale) {
@@ -25,7 +21,7 @@ public final class ContextScaledNoise {
         }
 
         ContextOctaves built = new ContextOctaves(fold, scale,
-                FoldedSamplers.octaves(fold, NoiseFrame.UNDECLARED, scale, null, stack));
+                ShapeMechanics.of(fold).getNoise().compileContextOctaves(scale, stack));
         holder.exotic_worlds$setContextOctaves(built);
         return built;
     }

@@ -26,7 +26,11 @@ public record PeriodicLattice(byte[] permutations, double xOffset, double yOffse
         }
     }
 
-    boolean isIndexable() {
+    public boolean isSheared() {
+        return this.shear != null;
+    }
+
+    public boolean isIndexable() {
         return this.x.isIndexable() && this.y.isIndexable() && this.z.isIndexable();
     }
 

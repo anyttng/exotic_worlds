@@ -30,6 +30,10 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class DensityFunctionFixture {
     public static final long SEED = 0x0153EL;
 
+    static {
+        StartupRegistrations.options();
+    }
+
     private static final int WORLD_HEIGHT_BLOCKS = 384;
     private static final int LOWEST_Y = -64;
 

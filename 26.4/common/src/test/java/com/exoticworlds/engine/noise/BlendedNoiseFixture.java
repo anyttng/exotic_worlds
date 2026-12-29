@@ -9,6 +9,7 @@ import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.periodic.LapFloor;
 import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.StartupRegistrations;
 
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.Holder;
@@ -28,6 +29,10 @@ import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 
 final class BlendedNoiseFixture {
     private static final String UNUSED_BY_BLENDED_NOISE = "blended noise draws only its own random";
+
+    static {
+        StartupRegistrations.options();
+    }
 
     record Params(double xzScale, double yScale, double xzFactor, double yFactor, double smear) {
         static final Params OVERWORLD = new Params(0.25, 0.125, 80.0, 160.0, 8.0);

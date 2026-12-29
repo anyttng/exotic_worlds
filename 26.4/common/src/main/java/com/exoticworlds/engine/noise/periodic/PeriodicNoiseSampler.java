@@ -164,7 +164,7 @@ public final class PeriodicNoiseSampler {
         return (float) (lattice.correction() * noise) + (float) lattice.anchor();
     }
 
-    static void addColumnsToVolume(PeriodicLattice lattice, double frequency, float amplitude, double yScale,
+    public static void addColumnsToVolume(PeriodicLattice lattice, double frequency, float amplitude, double yScale,
             DensityBuffer buffer, DensityVolume volume) {
         LatticeColumn column = new LatticeColumn(lattice, volume);
         int index = 0;

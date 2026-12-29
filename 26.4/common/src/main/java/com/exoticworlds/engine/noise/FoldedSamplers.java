@@ -7,11 +7,12 @@ import com.exoticworlds.core.feature.NoiseOffset;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.cuboid.CuboidEndIslands;
 import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
 import com.exoticworlds.engine.noise.cuboid.CuboidSimplexStandIn;
 import com.exoticworlds.engine.noise.cuboid.CuboidWarp;
-import com.exoticworlds.engine.noise.periodic.PeriodicOctaveSampler;
 import com.exoticworlds.engine.noise.periodic.SimplexLattice;
 
 import net.minecraft.core.BlockPos;
@@ -85,8 +86,8 @@ public final class FoldedSamplers {
     private static DensitySampler cuboidNoise(FoldedCompileContext context, CuboidAtlas atlas, NoiseStack stack,
             double xzScale, double vanillaXzScale, double yScale, DensityFunction shiftX, DensityFunction shiftY,
             DensityFunction shiftZ) {
-        CompiledOctaves octaves = octaves(context.fold(), frameOf(context, xzScale, yScale),
-                xzScale, null, stack);
+        CompiledOctaves octaves = getShapeNoise(context).compileOctaves(
+                frameOf(context, xzScale, yScale), xzScale, null, stack);
         CuboidWarp warp = octaves instanceof CuboidOctaves
                 ? cuboidWarp(context, atlas, vanillaXzScale, shiftX, shiftZ)
                 : null;
@@ -132,7 +133,7 @@ public final class FoldedSamplers {
 
     private static DensitySampler noise(FoldedCompileContext context, NoiseStack stack, double xzScale,
             double vanillaXzScale, double yScale, double[] layerFactors, NoiseOffset offset) {
-        return octavesOrVanilla(context, octaves(context.fold(),
+        return octavesOrVanilla(context, getShapeNoise(context).compileOctaves(
                 frameOf(context, xzScale, yScale), xzScale, layerFactors, stack), stack, vanillaXzScale, yScale,
                 offset);
     }
@@ -150,8 +151,8 @@ public final class FoldedSamplers {
     private static DensitySampler shiftedNoise(FoldedCompileContext context, NoiseStack stack, double xzScale,
             double vanillaXzScale, double yScale, double[] layerFactors, NoiseOffset offset, double warpDivisor,
             DensityFunction shiftX, DensityFunction shiftY, DensityFunction shiftZ) {
-        CompiledOctaves octaves = octaves(context.fold(), frameOf(context, xzScale, yScale),
-                xzScale, layerFactors, stack);
+        CompiledOctaves octaves = getShapeNoise(context).compileOctaves(
+                frameOf(context, xzScale, yScale), xzScale, layerFactors, stack);
         DensitySampler shiftXSampler = shiftX.compileSampler(context.vanilla());
         DensitySampler shiftYSampler = shiftY.compileSampler(context.vanilla());
         DensitySampler shiftZSampler = shiftZ.compileSampler(context.vanilla());
@@ -164,19 +165,15 @@ public final class FoldedSamplers {
                 offset, warpDivisor, shiftXSampler, shiftYSampler, shiftZSampler);
     }
 
-    public static CompiledOctaves octaves(WorldFold fold, NoiseFrame frame, double scale,
-            double @Nullable [] layerFactors, NoiseStack stack) {
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        return atlas != null && frame.isDefault()
-                ? CuboidOctaves.compile(atlas, scale, frame.boxDivisors(), layerFactors, stack)
-                : PeriodicOctaveSampler.compile(fold, frame, scale, layerFactors, stack);
-    }
-
     public static SimplexField simplexField(WorldFold fold, double scale, SimplexNoise noise) {
         CuboidAtlas atlas = fold.getCuboidAtlas();
         return atlas != null
                 ? CuboidSimplexStandIn.of(fold, atlas, scale, noise)
                 : SimplexLattice.of(fold, scale);
+    }
+
+    private static ShapeNoise getShapeNoise(FoldedCompileContext context) {
+        return ShapeMechanics.of(context.fold()).getNoise();
     }
 
     private static NoiseFrame frameOf(FoldedCompileContext context, double xzScale, double yScale) {
@@ -205,7 +202,7 @@ public final class FoldedSamplers {
     private static DensitySampler shiftSampler(FoldedCompileContext context, Holder<NormalNoise> noise,
             SlotAxes axes, double yScale, boolean isTransposed) {
         NoiseStack stack = getStack(context.vanilla().createNoiseSampler(noise));
-        CompiledOctaves octaves = octaves(context.fold(),
+        CompiledOctaves octaves = getShapeNoise(context).compileOctaves(
                 frameOf(context, axes, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE),
                 NoiseConstants.SHIFT_SCALE, null, stack);
         if (octaves instanceof CuboidOctaves cuboid && yScale == NO_Y_SCALE) {
@@ -222,16 +219,16 @@ public final class FoldedSamplers {
         double xzMultiplier = blended.xzMultiplier();
         double yMultiplier = blended.yMultiplier();
         double mainXzScale = xzMultiplier / blended.xzFactor();
-        WorldFold fold = context.fold();
+        ShapeNoise shapeNoise = getShapeNoise(context);
         NoiseFrame frame = frameOf(context, SlotAxes.DEFAULT, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
         DensitySampler minLimit = octavesOrVanilla(context,
-                octaves(fold, frame, xzMultiplier, null, fbms.minLimitNoise()),
+                shapeNoise.compileOctaves(frame, xzMultiplier, null, fbms.minLimitNoise()),
                 fbms.minLimitNoise(), xzMultiplier, yMultiplier, NoiseOffset.NONE);
         DensitySampler maxLimit = octavesOrVanilla(context,
-                octaves(fold, frame, xzMultiplier, null, fbms.maxLimitNoise()),
+                shapeNoise.compileOctaves(frame, xzMultiplier, null, fbms.maxLimitNoise()),
                 fbms.maxLimitNoise(), xzMultiplier, yMultiplier, NoiseOffset.NONE);
         DensitySampler main = octavesOrVanilla(context,
-                octaves(fold, frame, mainXzScale, null, fbms.mainNoise()),
+                shapeNoise.compileOctaves(frame, mainXzScale, null, fbms.mainNoise()),
                 fbms.mainNoise(), mainXzScale, yMultiplier / blended.yFactor(), NoiseOffset.NONE);
         DensitySampler choice = new ClampFunction.Sampler(
                 new BinaryFunction.ConstAddSampler(main, BLEND_CHOICE_OFFSET), BLEND_CHOICE_MIN, BLEND_CHOICE_MAX);
@@ -350,7 +347,7 @@ public final class FoldedSamplers {
         }
     }
 
-    static float vanillaAtFold(TranslationLattice lattice, Noise noise, double xzScale, double x, double y,
+    public static float vanillaAtFold(TranslationLattice lattice, Noise noise, double xzScale, double x, double y,
             double z, double shiftX, double shiftZ) {
         return noise.get(lattice.foldX(x, z) * xzScale + shiftX, y, lattice.foldZ(z) * xzScale + shiftZ);
     }
