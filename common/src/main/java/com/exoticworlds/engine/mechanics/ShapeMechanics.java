@@ -6,6 +6,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+import com.exoticworlds.engine.seam.SpreadArea;
 
 import net.minecraft.world.level.ChunkPos;
 
@@ -25,6 +26,10 @@ public interface ShapeMechanics {
     LapMeter getLapMeter();
 
     SeamPassages createSeamPassages();
+
+    CommandRefusals getCommandRefusals();
+
+    Optional<SpreadArea> createSpreadArea(SpreadArea.Bounds area);
 
     SeamBorder createBorder(double minX, double maxX, double minZ, double maxZ);
 }

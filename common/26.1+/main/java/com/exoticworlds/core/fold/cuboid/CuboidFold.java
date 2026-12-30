@@ -734,7 +734,6 @@ public final class CuboidFold implements OutlinedFold {
         return this.regions.isFoldedOntoItself(region);
     }
 
-    @Override
     public boolean isCoveringEmptyCorner(BoundingBox region) {
         return this.regions.isCoveringEmptyCorner(region);
     }

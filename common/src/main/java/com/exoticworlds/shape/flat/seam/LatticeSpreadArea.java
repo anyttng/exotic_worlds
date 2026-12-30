@@ -1,14 +1,23 @@
-package com.exoticworlds.engine.seam;
+package com.exoticworlds.shape.flat.seam;
 
+import java.util.Optional;
+
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.fold.SeamDelta;
+import com.exoticworlds.engine.seam.SpreadArea;
 
 import net.minecraft.world.phys.Vec3;
 
-record LatticeSpreadArea(TranslationLattice lattice, Bounds area) implements SpreadArea {
-    static boolean isFittingInHalfTheWorld(WorldFold fold, Bounds area) {
+public record LatticeSpreadArea(TranslationLattice lattice, Bounds area) implements SpreadArea {
+    public static Optional<SpreadArea> of(PeriodicFold fold, Bounds area) {
+        return isFittingInHalfTheWorld(fold, area)
+                ? Optional.empty()
+                : Optional.of(new LatticeSpreadArea(fold.getBlockLattice(), area));
+    }
+
+    private static boolean isFittingInHalfTheWorld(PeriodicFold fold, Bounds area) {
         Vec3 diagonal = new Vec3(area.xSpanBlocks(), 0.0, area.zSpanBlocks());
         Vec3 antiDiagonal = new Vec3(area.xSpanBlocks(), 0.0, -area.zSpanBlocks());
         return SeamDelta.fold(fold, diagonal).equals(diagonal)

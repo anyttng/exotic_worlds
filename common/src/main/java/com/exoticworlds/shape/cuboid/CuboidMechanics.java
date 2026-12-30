@@ -5,18 +5,22 @@ import java.util.Optional;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
+import com.exoticworlds.engine.mechanics.CommandRefusals;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
 import com.exoticworlds.engine.mechanics.SeamPassages;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
+import com.exoticworlds.engine.seam.SpreadArea;
 import com.exoticworlds.shape.cuboid.border.CuboidBorder;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
 import com.exoticworlds.shape.cuboid.seam.BandLapMeter;
+import com.exoticworlds.shape.cuboid.seam.CuboidSpreadArea;
 import com.exoticworlds.shape.cuboid.seam.EdgePassages;
+import com.exoticworlds.shape.cuboid.seam.FaceCornerRefusals;
 import com.exoticworlds.shape.cuboid.structure.SplitSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
@@ -59,5 +63,15 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public SeamPassages createSeamPassages() {
         return EdgePassages.of(this.fold);
+    }
+
+    @Override
+    public CommandRefusals getCommandRefusals() {
+        return new FaceCornerRefusals(this.fold);
+    }
+
+    @Override
+    public Optional<SpreadArea> createSpreadArea(SpreadArea.Bounds area) {
+        return CuboidSpreadArea.of(this.fold, area);
     }
 }

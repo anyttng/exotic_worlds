@@ -1,11 +1,20 @@
-package com.exoticworlds.engine.seam;
+package com.exoticworlds.shape.cuboid.seam;
 
-import com.exoticworlds.core.fold.WorldFold;
+import java.util.Optional;
+
+import com.exoticworlds.core.fold.cuboid.CuboidFold;
+import com.exoticworlds.engine.seam.SpreadArea;
 
 import net.minecraft.core.Direction;
 
-record CuboidSpreadArea(Bounds area) implements SpreadArea {
-    static boolean isFittingInHalfTheWorld(WorldFold fold, Bounds area) {
+public record CuboidSpreadArea(Bounds area) implements SpreadArea {
+    public static Optional<SpreadArea> of(CuboidFold fold, Bounds area) {
+        return isFittingInHalfTheWorld(fold, area)
+                ? Optional.empty()
+                : Optional.of(new CuboidSpreadArea(area));
+    }
+
+    private static boolean isFittingInHalfTheWorld(CuboidFold fold, Bounds area) {
         return fold.canFitInHalfBlocks(Direction.Axis.X, area.xSpanBlocks())
                 && fold.canFitInHalfBlocks(Direction.Axis.Z, area.zSpanBlocks());
     }

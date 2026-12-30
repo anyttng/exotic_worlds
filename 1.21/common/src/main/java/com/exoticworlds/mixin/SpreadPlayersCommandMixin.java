@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -38,7 +39,9 @@ public class SpreadPlayersCommandMixin {
             @Share(SPREAD_FOLD) LocalRef<@Nullable WorldFold> spreadFold,
             @Share(SPREAD_AREA) LocalRef<@Nullable SpreadArea> spreadArea) {
         WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
-        SpreadArea area = fold == null ? null : SpreadArea.of(fold, new SpreadArea.Bounds(minX, minZ, maxX, maxZ));
+        SpreadArea area = fold == null
+                ? null
+                : ShapeMechanics.of(fold).createSpreadArea(new SpreadArea.Bounds(minX, minZ, maxX, maxZ)).orElse(null);
         if (area != null) {
             spreadFold.set(fold);
             spreadArea.set(area);

@@ -72,6 +72,7 @@ public interface WorldFold {
 
     @Nullable CuboidAtlas getCuboidAtlas();
 
+    // mc/26.3: Create Fly folds a track node key through it, up to this line.
     boolean isOver(Vec3 pos);
 
     boolean isOver(BlockPos pos);
@@ -212,10 +213,6 @@ public interface WorldFold {
     }
 
     boolean isFoldedOntoItself(BoundingBox region);
-
-    default boolean isCoveringEmptyCorner(BoundingBox region) {
-        return false;
-    }
 
     default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
         WrapDomain domain = getBlockLattice().getAxis(axis);

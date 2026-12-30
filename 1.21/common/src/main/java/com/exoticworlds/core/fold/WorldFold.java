@@ -225,10 +225,6 @@ public interface WorldFold {
     // mc/1.21: refuses a Create schematic wider than the world.
     boolean isFoldedOntoItself(BoundingBox region);
 
-    default boolean isCoveringEmptyCorner(BoundingBox region) {
-        return false;
-    }
-
     default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
         WrapDomain domain = getBlockLattice().getAxis(axis);
         return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;

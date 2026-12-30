@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.OptionalDouble;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
@@ -20,6 +21,7 @@ import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.StartupRegistrations;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
@@ -46,6 +48,11 @@ class SeamCommandErrorsTest {
     private static final CuboidAtlas ATLAS = CuboidAtlas.of(2, 3, 2, 0, 0);
 
     private static final WorldFold CUBOID = CuboidFixtures.cuboidFold(ATLAS);
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
 
     @Test
     void refusesACoordinateOverTheBounds() {
