@@ -8,8 +8,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.DimensionMapping;
 import com.exoticworlds.engine.fold.SeamDelta;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 
 import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.Entity;
@@ -47,12 +47,12 @@ public class TileEntityTeleporterMixin {
         Vec3 difference;
         if (entityType.coordinateScale() <= targetType.coordinateScale()) {
             frame = targetFold;
-            difference = DimensionMapping.map(entityFold, targetFold, entity.position(),
+            difference = ShapeMechanics.of(targetFold).getArrivalMapper().map(entityFold, entity.position(),
                     DimensionType.getTeleportationScale(entityType, targetType)).subtract(target);
         } else {
             frame = entityFold;
-            difference = entity.position().subtract(DimensionMapping.map(targetFold, entityFold, target,
-                    DimensionType.getTeleportationScale(targetType, entityType)));
+            difference = entity.position().subtract(ShapeMechanics.of(entityFold).getArrivalMapper().map(
+                    targetFold, target, DimensionType.getTeleportationScale(targetType, entityType)));
         }
 
         Vec3 folded = SeamDelta.fold(frame, difference);

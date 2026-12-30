@@ -25,6 +25,8 @@ public interface ShapeMechanics {
 
     LapMeter getLapMeter();
 
+    ArrivalMapper getArrivalMapper();
+
     SeamPassages createSeamPassages();
 
     CommandRefusals getCommandRefusals();

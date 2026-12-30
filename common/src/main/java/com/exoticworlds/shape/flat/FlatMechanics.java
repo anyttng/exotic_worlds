@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
+import com.exoticworlds.engine.mechanics.ArrivalMapper;
 import com.exoticworlds.engine.mechanics.CommandRefusals;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
@@ -18,15 +19,17 @@ import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
 import com.exoticworlds.shape.flat.noise.TilingCellGrid;
 import com.exoticworlds.shape.flat.seam.LapPassages;
+import com.exoticworlds.shape.flat.seam.LatticeArrivalMapper;
 import com.exoticworlds.shape.flat.seam.LatticeLapMeter;
 import com.exoticworlds.shape.flat.seam.LatticeSpreadArea;
 import com.exoticworlds.shape.flat.structure.LatticeSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
 
-public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMeter) implements ShapeMechanics {
+public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMeter, ArrivalMapper arrivalMapper)
+        implements ShapeMechanics {
     public FlatMechanics(PeriodicFold fold) {
-        this(fold, new FlatNoise(fold), new LatticeLapMeter(fold));
+        this(fold, new FlatNoise(fold), new LatticeLapMeter(fold), new LatticeArrivalMapper(fold));
     }
 
     @Override
@@ -57,6 +60,11 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public LapMeter getLapMeter() {
         return this.lapMeter;
+    }
+
+    @Override
+    public ArrivalMapper getArrivalMapper() {
+        return this.arrivalMapper;
     }
 
     @Override

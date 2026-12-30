@@ -7,8 +7,8 @@ import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.engine.fold.DimensionMapping;
 import com.exoticworlds.engine.fold.SeamSpans;
+import com.exoticworlds.shape.flat.seam.LatticeArrivalMapper;
 import static com.exoticworlds.core.fold.WorldFoldFixture.EVEN;
 import static com.exoticworlds.core.fold.WorldFoldFixture.PER_AXIS;
 import static com.exoticworlds.core.fold.WorldFoldFixture.SQUARE;
@@ -372,16 +372,16 @@ class IdentityFastPathTest {
     }
 
     @Test
-    void dimensionMappingReturnsAPositionThatMapsOntoItselfUntouched() {
+    void arrivalMappingReturnsAPositionThatMapsOntoItselfUntouched() {
         forEach(UNCOUPLED, (fold, random) -> {
             Vec3 inside = insideVec(random, fold);
             PeriodicFold destination = UNCOUPLED.get(random.nextInt(UNCOUPLED.size()));
             Vec3 position = sampleVec(random, fold);
             double declaredScale = random.nextBoolean() ? 1.0 : NETHER_SCALE;
 
-            assertSame(inside, DimensionMapping.map(fold, fold, inside, 1.0),
+            assertSame(inside, new LatticeArrivalMapper(fold).map(fold, inside, 1.0),
                     () -> "a position mapped onto its own world " + in(fold));
-            assertUntouched(position, DimensionMapping.map(fold, destination, position, declaredScale), fold);
+            assertUntouched(position, new LatticeArrivalMapper(destination).map(fold, position, declaredScale), fold);
         });
     }
 

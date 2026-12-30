@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.DimensionMapping;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -41,7 +41,8 @@ public class NetherPortalBlockMixin {
 
         double declaredScale = DimensionType.getTeleportationScale(
                 entity.level().dimensionType(), newLevel.dimensionType());
-        BlockPos mapped = worldBorder.clampToBounds(DimensionMapping.map(source, destination, entity.position(), declaredScale));
+        BlockPos mapped = worldBorder.clampToBounds(ShapeMechanics.of(destination).getArrivalMapper()
+                .map(source, entity.position(), declaredScale));
 
         return original.call(self, newLevel, entity, portalEntryPos, mapped, toNether, worldBorder);
     }
