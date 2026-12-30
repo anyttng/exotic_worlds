@@ -62,8 +62,7 @@ public final class PeriodicNoiseSampler {
     }
 
     public static PeriodicLattice closedLattice(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, long xPeriod, long zPeriod, double openScale) {
-        TranslationLattice translations = fold.getBlockLattice();
+            TranslationLattice translations, long xPeriod, long zPeriod, double openScale) {
         PeriodicLattice.Axis xAxis = PeriodicLattice.Axis.of(true, translations.getX(), xPeriod, openScale);
         PeriodicLattice.Axis zAxis = PeriodicLattice.Axis.of(true, translations.getZ(), zPeriod, openScale);
         PeriodicLattice.Shear shear = translations.isSkewed()

@@ -21,6 +21,13 @@ class MapGridKeyCopiesTest {
     private static final WorldFold OFF_GRID = MapFolds.torus(-937, 938);
 
     @Test
+    void aCuboidLeavesTheKeyAsItIs() {
+        assertEquals(new TileCenter(15104, 0),
+                MapGridKeyCopies.foldCenter(MapFolds.cuboid(2, 3, 2), 15104, 0, MAP_BLOCKS),
+                "a cuboid has no whole-map copies");
+    }
+
+    @Test
     void aKeyPastTheUpperBoundFoldsOntoItsCopyInside() {
         assertEquals(new TileCenter(-512, 0), MapGridKeyCopies.foldCenter(SMALL, 512, 0, MAP_BLOCKS),
                 "the active key beside the upper bound sits on the bound and folds a lap back");

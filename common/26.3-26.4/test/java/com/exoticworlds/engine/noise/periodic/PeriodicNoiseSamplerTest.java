@@ -1,5 +1,6 @@
 package com.exoticworlds.engine.noise.periodic;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -495,9 +496,10 @@ class PeriodicNoiseSamplerTest {
                 new DeckGroupFold(FlatShape.latticeTorus(UNEVEN_BOUNDS, -11), ShapeOptions.DEFAULT));
 
         private static PeriodicLattice closed(NoiseInstance noise, WorldFold fold, double openScale) {
+            TranslationLattice translations = PeriodicFold.require(fold).getBlockLattice();
             return PeriodicNoiseSampler.closedLattice(noise.permutations(), noise.xo(), noise.yo(), noise.zo(),
-                    NO_FUDGE, fold, periodOf(fold.getBlockLattice().getX(), X_PERIOD),
-                    periodOf(fold.getBlockLattice().getZ(), Z_PERIOD),
+                    NO_FUDGE, translations, periodOf(translations.getX(), X_PERIOD),
+                    periodOf(translations.getZ(), Z_PERIOD),
                     openScale);
         }
 

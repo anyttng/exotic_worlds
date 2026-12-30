@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.ftbchunks;
 
+import com.exoticworlds.compat.map.AxisCopies;
 import com.exoticworlds.compat.map.FullscreenZoomFloor;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CoordinateConstants;
@@ -14,8 +15,9 @@ public final class FtbChunksZoomFloor {
     public static int zoom(WorldFold fold) {
         int floor = 0;
         for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
-            if (fold.isLooped(axis)) {
-                floor = Math.max(floor, zoom(fold.getWidthBlocks(axis)));
+            AxisCopies copies = AxisCopies.of(fold, axis);
+            if (copies.isLooped()) {
+                floor = Math.max(floor, zoom(copies.getWidth()));
             }
         }
 
@@ -25,8 +27,9 @@ public final class FtbChunksZoomFloor {
     public static int coverZoom(WorldFold fold, int windowWidthPixels, int windowHeightPixels) {
         int floor = 0;
         for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
-            if (fold.isLooped(axis)) {
-                floor = Math.max(floor, coverZoom(fold.getWidthBlocks(axis),
+            AxisCopies copies = AxisCopies.of(fold, axis);
+            if (copies.isLooped()) {
+                floor = Math.max(floor, coverZoom(copies.getWidth(),
                         FullscreenZoomFloor.windowSidePixels(axis, windowWidthPixels, windowHeightPixels)));
             }
         }

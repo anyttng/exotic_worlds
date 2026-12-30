@@ -2,11 +2,12 @@ package com.exoticworlds.compat.simpleclouds;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.ThreadScope;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
 public final class SimpleCloudsShapes {
@@ -48,14 +49,14 @@ public final class SimpleCloudsShapes {
         return BOUND.getCurrent();
     }
 
-    public static float lapInCloudUnits(WorldFold shape, Direction.Axis axis) {
-        return shape.isLooped(axis) ? shape.getWidthBlocks(axis) / BLOCKS_PER_CLOUD_UNIT : 0.0F;
+    public static float lapInCloudUnits(WrapDomain domain) {
+        return domain.isLooped() ? domain.domainLength / BLOCKS_PER_CLOUD_UNIT : 0.0F;
     }
 
     public static CloudLattice latticeOf(CloudShape cloudShape, float m00, float m01, float m10, float m11) {
-        WorldFold shape = cloudShape.shape();
-        return CloudLattice.of(lapInCloudUnits(shape, Direction.Axis.X), lapInCloudUnits(shape, Direction.Axis.Z),
-                cloudShape.skewBlocks() / BLOCKS_PER_CLOUD_UNIT, m00, m01, m10, m11);
+        TranslationLattice lattice = cloudShape.lattice();
+        return CloudLattice.of(lapInCloudUnits(lattice.getX()), lapInCloudUnits(lattice.getZ()),
+                lattice.getSkew() / BLOCKS_PER_CLOUD_UNIT, m00, m01, m10, m11);
     }
 
     private SimpleCloudsShapes() {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
@@ -12,6 +13,13 @@ import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
 class FtbChunksZoomFloorTest {
+    @Test
+    void aCuboidAsksForNoFloor() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        assertEquals(0, FtbChunksZoomFloor.zoom(cuboid), "a cuboid floored the zoom");
+        assertEquals(0, FtbChunksZoomFloor.coverZoom(cuboid, 2560, 1369), "a cuboid floored the cover zoom");
+    }
+
     @Test
     void keepsTheWorldAtLeast64PixelsWide() {
         assertEquals(32, FtbChunksZoomFloor.zoom(512), "a 512-block world: 512 * 32 / 256 = 64 px");

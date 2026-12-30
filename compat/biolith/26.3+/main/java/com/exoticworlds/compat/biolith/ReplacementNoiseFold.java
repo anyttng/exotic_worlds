@@ -4,7 +4,9 @@ import java.util.stream.IntStream;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.compat.worldgen.LevelClimateCompression;
+import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
@@ -106,14 +108,17 @@ public final class ReplacementNoiseFold {
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
         PeriodicLattice[] octaveLattices = new PeriodicLattice[this.weights.length];
         double[] verticalScales = new double[this.weights.length];
+        TranslationLattice translations = LapLattice.ofBlocks(fold);
         for (int octave = 0; octave < octaveLattices.length; octave++) {
             PerlinNoise noise = new PerlinNoise(random);
             double horizontalQuarts = scaleQuarts[this.horizontalScaleSlots[octave]] * OPEN_SIMPLEX_ROW_RATE / factor;
             double scale = 1.0 / (horizontalQuarts * BLOCKS_PER_QUART);
-            ReplacementLap lap = ReplacementLap.of(fold.getBlockLattice(), scale);
+            ReplacementLap lap = ReplacementLap.of(translations, scale);
             double verticalQuarts = scaleQuarts[this.verticalScaleSlots[octave]] * OPEN_SIMPLEX_COLUMN_RATE / factor;
-            verticalScales[octave] = lap.shrink() / (verticalQuarts * BLOCKS_PER_QUART);            octaveLattices[octave] = PeriodicNoiseSampler.closedLattice(noise.perms, noise.offsetX, noise.offsetY,
-                    noise.offsetZ, PerlinMath.NO_FUDGE, fold, lap.xPeriod(), lap.zPeriod(), scale * lap.shrink());
+            verticalScales[octave] = lap.shrink() / (verticalQuarts * BLOCKS_PER_QUART);
+            octaveLattices[octave] = PeriodicNoiseSampler.closedLattice(noise.perms, noise.offsetX, noise.offsetY,
+                    noise.offsetZ, PerlinMath.NO_FUDGE, translations, lap.xPeriod(), lap.zPeriod(),
+                    scale * lap.shrink());
         }
 
         Lattices built = new Lattices(fold, factor, seed, scaleQuarts, octaveLattices, verticalScales);

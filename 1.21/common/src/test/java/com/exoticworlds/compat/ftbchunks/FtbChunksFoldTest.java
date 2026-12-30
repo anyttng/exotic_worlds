@@ -42,6 +42,7 @@ class FtbChunksFoldTest {
     private static final WorldFold LATTICE = MapFolds.latticeTorus(0, 32, SKEW_CHUNKS);
     private static final WorldFold CENTERED_LATTICE = MapFolds.latticeTorus(-16, 16, SKEW_CHUNKS);
     private static final WorldFold CENTERED_TORUS = MapFolds.torus(-16, 16);
+    private static final WorldFold CUBOID = MapFolds.cuboid(2, 3, 2);
 
     @Test
     void anUnboundedAxisKeepsTheCutsFtbMade() {
@@ -50,6 +51,8 @@ class FtbChunksFoldTest {
                 "an unbounded axis was re-cut");
         assertSame(ftbCuts, FtbChunksFold.minimapSplits(null, Direction.Axis.X, 34, ROWS_INSIDE, ftbCuts),
                 "an unwrapped world was re-cut");
+        assertSame(ftbCuts, FtbChunksFold.minimapSplits(CUBOID, Direction.Axis.X, 34, ROWS_INSIDE, ftbCuts),
+                "a cuboid was re-cut");
     }
 
     @Test
@@ -211,6 +214,7 @@ class FtbChunksFoldTest {
     void aChunkOffTheEdgesHasNoHalo() {
         assertEquals(List.of(), FtbChunksFold.haloPixels(LATTICE, 5, 5), "an inner chunk wrote a halo");
         assertEquals(List.of(), FtbChunksFold.haloPixels(null, 0, 0), "an unwrapped world wrote a halo");
+        assertEquals(List.of(), FtbChunksFold.haloPixels(CUBOID, 0, 0), "a cuboid wrote a halo");
     }
 
     @Test
