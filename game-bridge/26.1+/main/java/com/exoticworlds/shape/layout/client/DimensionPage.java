@@ -130,7 +130,8 @@ final class DimensionPage {
     private void build(Theme theme, FillStyle fill, @Nullable Component lockReason) {
         CycleButton<ShapeChoice> shape = new CycleButton<>(theme.button(),
                 Component.translatable(SettingsLines.SHAPE_KEY), this::getChoices, this.chosen, ShapeChoice::getName);
-        shape.setValueHints(theme.tooltip(), SettingsLines.SHAPE_KEY, ShapeChoice::getHint);
+        int warningColor = theme.tooltip().alerts().warning();
+        shape.setValueHints(theme.tooltip(), SettingsLines.SHAPE_KEY, choice -> choice.getHint(warningColor));
 
         Column additional = new Column();
         additional.setGapPixels(GAP_PIXELS);

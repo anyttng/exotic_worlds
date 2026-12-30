@@ -24,6 +24,8 @@ public interface DimensionShape {
 
     Component getHint();
 
+    ShapeStage getStage();
+
     Component describe(ShapeOptions options);
 
     ShapeModel spans(DimensionContext context);

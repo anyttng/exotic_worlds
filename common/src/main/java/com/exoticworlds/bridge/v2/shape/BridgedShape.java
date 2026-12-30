@@ -18,6 +18,7 @@ import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.dimension.AbstractDimensionShape;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.ShapeLogic;
+import com.exoticworlds.shape.dimension.ShapeStage;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -41,6 +42,11 @@ final class BridgedShape extends AbstractDimensionShape {
     @Override
     public Component getHint() {
         return Component.translatable(this.shape.getHintKey());
+    }
+
+    @Override
+    public ShapeStage getStage() {
+        return ShapeStage.STABLE;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.dimension.AbstractDimensionShape;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.dimension.LoopSizeLines;
+import com.exoticworlds.shape.dimension.ShapeStage;
 
 import net.minecraft.network.chat.Component;
 
@@ -26,6 +27,11 @@ public final class Cylinder extends AbstractDimensionShape {
     @Override
     public Component getHint() {
         return Component.translatable(HINT_KEY);
+    }
+
+    @Override
+    public ShapeStage getStage() {
+        return ShapeStage.STABLE;
     }
 
     @Override

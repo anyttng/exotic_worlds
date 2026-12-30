@@ -17,11 +17,13 @@ record ShapeChoice(@Nullable DimensionMode mode, @Nullable DimensionShape shape)
     }
 
     Component getName() {
-        return this.shape != null ? this.shape.getName() : SettingsLines.modeName(this.getModeOrNormal());
+        return this.shape != null ? this.shape.getStage().mark(this.shape.getName()) : SettingsLines.modeName(this.getModeOrNormal());
     }
 
-    Component getHint() {
-        return this.shape != null ? this.shape.getHint() : SettingsLines.modeHint(this.getModeOrNormal());
+    Component getHint(int warningColor) {
+        return this.shape != null
+                ? this.shape.getStage().explain(this.shape.getHint(), warningColor)
+                : SettingsLines.modeHint(this.getModeOrNormal());
     }
 
     private DimensionMode getModeOrNormal() {

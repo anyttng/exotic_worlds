@@ -31,6 +31,7 @@ import com.exoticworlds.shape.cuboid.Cuboid;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.DimensionShape;
+import com.exoticworlds.shape.dimension.ShapeStage;
 import com.exoticworlds.shape.option.DimensionOption;
 import com.mojang.serialization.Codec;
 
@@ -167,6 +168,11 @@ class DeclaredShapeTest {
         @Override
         public final Component getHint() {
             return getName();
+        }
+
+        @Override
+        public final ShapeStage getStage() {
+            return ShapeStage.STABLE;
         }
 
         @Override
