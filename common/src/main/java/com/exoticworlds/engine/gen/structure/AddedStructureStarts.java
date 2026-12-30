@@ -197,6 +197,11 @@ public final class AddedStructureStarts {
             return ((StructureCheckAccessor) this.check).exotic_worlds$canCreateStructure(chunk, structure.value());
         }
 
+        private boolean isPicked(ChunkPos chunk) {
+            return this.set.value().placement() instanceof RandomSpreadStructurePlacement spread
+                    && spread.isStructureChunk(this.state, ChunkPositions.getX(chunk), ChunkPositions.getZ(chunk));
+        }
+
         private List<StructurePick> enumeratePicks() {
             if (!(this.set.value().placement() instanceof RandomSpreadStructurePlacement spread)) {
                 return List.of();
@@ -205,7 +210,7 @@ public final class AddedStructureStarts {
             long seed = this.state.getLevelSeed();
             List<StructurePick> found = new ArrayList<>();
             for (ChunkPos chunk : pickedChunks(this.fold, spread, seed)) {
-                if (spread.isStructureChunk(this.state, ChunkPositions.getX(chunk), ChunkPositions.getZ(chunk))) {
+                if (isPicked(chunk)) {
                     found.add(new StructurePick(chunk, selected(seed, chunk)));
                 }
             }
@@ -253,19 +258,10 @@ public final class AddedStructureStarts {
         }
 
         private List<AddedStart> accepted(List<AddedStart> proposed) {
-            if (proposed.isEmpty()) {
-                return List.of();
-            }
-
-            Set<ChunkPos> picked = new HashSet<>();
-            for (StructurePick pick : getPicks()) {
-                picked.add(pick.chunk());
-            }
-
             Set<AddedStart> seen = new HashSet<>();
             List<AddedStart> accepted = new ArrayList<>();
             for (AddedStart added : proposed) {
-                String refusal = refusalOf(added, picked);
+                String refusal = refusalOf(added);
                 if (refusal != null) {
                     ExoticWorlds.LOGGER.warn("[ew/structure-starts] dropped structure={} chunk={} reason={}",
                             added.structure().getRegisteredName(), added.chunk(), refusal);
@@ -277,12 +273,12 @@ public final class AddedStructureStarts {
             return List.copyOf(accepted);
         }
 
-        private @Nullable String refusalOf(AddedStart added, Set<ChunkPos> picked) {
+        private @Nullable String refusalOf(AddedStart added) {
             if (this.fold.isOver(added.chunk())) {
                 return "outside_bounds";
             }
 
-            if (picked.contains(added.chunk())) {
+            if (isPicked(added.chunk())) {
                 return "picked_chunk";
             }
 

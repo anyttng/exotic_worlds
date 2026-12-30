@@ -13,7 +13,10 @@ public interface StructureStartsV2 extends MomentV2 {
     /** The structure set. */
     Holder<StructureSet> getStructureSet();
 
-    /** Every start the set's own placement puts inside the loop. */
+    /**
+     * Every start the set's own placement puts inside the loop. Throws in a world with an open axis, where the picks
+     * have no end.
+     */
     List<Pick> getPicks();
 
     /**

@@ -53,7 +53,7 @@ Beside its own members, the object each method takes answers `getGeometry()`, `g
 
 To shift a noise, answer `true` from `isOffsetting(noise)` for it and set the amount with `setNoiseOffset(offset)` in `atRandomState`.
 
-In `atStructureStarts`, `getPicks()` lists the chunks the set's own placement picks, and `canStart(structure, chunk)` runs the game's own test for a chunk. Check the set before calling `getPicks()`, which runs a structure check per picked chunk. A start outside the world, on a chunk the placement already picked, or of a structure the set does not hold is dropped with a warning.
+In `atStructureStarts`, `getPicks()` lists the chunks the set's own placement picks, and `canStart(structure, chunk)` runs the game's own test for a chunk. Check the set before calling `getPicks()`, which runs a structure check per picked chunk. On a shape with an open axis, such as the cylinder, `getPicks()` throws, since the picks have no end. A start outside the world, on a chunk the placement already picked, or of a structure the set does not hold is dropped with a warning.
 
 ## The option's controls
 
