@@ -6,6 +6,7 @@ import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -22,6 +23,13 @@ public final class ChunkFrame {
     public static BlockPos seatPos(WorldFold fold, ChunkPos own, BlockPos pos) {
         WorldFold.Folded<BlockPos> seated = seat(fold, own, pos);
         return seated == null ? pos : seated.value();
+    }
+
+    public static BlockPos sameCellIn(ChunkPos own, BlockPos pos) {
+        return ChunkSeat.isSittingIn(own, pos.getX(), pos.getZ())
+                ? pos
+                : own.getBlockAt(SectionPos.sectionRelative(pos.getX()), pos.getY(),
+                        SectionPos.sectionRelative(pos.getZ()));
     }
 
     public static long seatColumn(WorldFold fold, ChunkPos own, int x, int z) {

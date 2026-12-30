@@ -155,7 +155,9 @@ public abstract class WorldGenRegionMixin implements LevelHolder, RegionPlacemen
 
     @Unique
     private BlockPos exotic_worlds$keyIn(ChunkAccess chunk, BlockPos pos) {
-        return this.exotic_worlds$moveInto(chunk, pos.getX(), pos.getZ()).apply(pos);
+        return WorldLoopAttachments.getFold(this.level).isPreservingLocalIndices()
+                ? ChunkFrame.sameCellIn(chunk.getPos(), pos)
+                : this.exotic_worlds$moveInto(chunk, pos.getX(), pos.getZ()).apply(pos);
     }
 
     @Unique

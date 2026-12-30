@@ -201,6 +201,21 @@ class ChunkFrameTest {
         }
 
         @Test
+        void aKeyLandsWhereTheTorusFoldsIt() {
+            BlockPos beforeTheSeam = ONE_LAP_AWAY.offset(-2 * TORUS_WIDTH_BLOCKS, 0, -TORUS_WIDTH_BLOCKS);
+
+            assertEquals(TORUS.fold(ONE_LAP_AWAY), ChunkFrame.sameCellIn(TORUS_OWN, ONE_LAP_AWAY),
+                    "a key one lap past the seam named another block");
+            assertEquals(TORUS.fold(beforeTheSeam), ChunkFrame.sameCellIn(TORUS_OWN, beforeTheSeam),
+                    "a key at negative coordinates named another block");
+        }
+
+        @Test
+        void aKeyOfTheChunkItselfIsHandedBack() {
+            assertSame(OWN_BLOCK, ChunkFrame.sameCellIn(OWN, OWN_BLOCK), "a key of the chunk itself was rebuilt");
+        }
+
+        @Test
         void aWrittenStateIsHandedBack() {
             BlockState state = facing(Direction.WEST);
 
