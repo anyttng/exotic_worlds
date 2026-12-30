@@ -1,6 +1,8 @@
 def repoRoot = rootProject.file('..')
 def lineVersion = project.minecraft_version as String
+def lineFolder = rootProject.projectDir.name
 def generationMark = '+'
+def rangeMark = '-'
 def sharedFolders = ['common', 'api', 'game-bridge']
 def compatFolder = 'compat'
 def compatShared = 'common'
@@ -26,6 +28,17 @@ def findGeneration = { File folder ->
     return generations.max { a, b -> compareVersions(a.name - generationMark, b.name - generationMark) }
 }
 
+def findRanges = { File folder ->
+    def ranges = (folder.listFiles() ?: [] as File[]).findAll { it.directory && it.name.contains(rangeMark) }
+    return ranges.sort { it.name }.findAll { range ->
+        def (first, last) = range.name.split(rangeMark, 2)
+        if (![first, last].every { new File(repoRoot, it).directory } || compareVersions(first, last) >= 0) {
+            throw new GradleException("${range} is not named for an older and a newer line folder of ${repoRoot}")
+        }
+        return compareVersions(first, lineFolder) <= 0 && compareVersions(lineFolder, last) <= 0
+    }
+}
+
 def isServingLine = { File compat ->
     def lines = new Properties()
     new File(compat, compatLines).withInputStream { lines.load(it) }
@@ -39,6 +52,7 @@ sharedFolders.each { name ->
     def folder = new File(repoRoot, name)
     sourceRoots << new File(folder, 'src')
     sourceRoots << findGeneration(folder)
+    sourceRoots.addAll(findRanges(folder))
 }
 def compatFolders = (new File(repoRoot, compatFolder).listFiles() ?: [] as File[])
         .findAll { it.directory && isServingLine(it) }
@@ -46,6 +60,7 @@ def compatFolders = (new File(repoRoot, compatFolder).listFiles() ?: [] as File[
 compatFolders.each { compat ->
     sourceRoots << new File(compat, "$compatShared/src")
     sourceRoots << findGeneration(compat)
+    sourceRoots.addAll(findRanges(compat))
 }
 sourceRoots = sourceRoots.findAll { it != null && it.directory }
 ext.lineSourceRoots = sourceRoots
