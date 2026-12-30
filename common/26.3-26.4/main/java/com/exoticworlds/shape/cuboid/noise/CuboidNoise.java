@@ -17,7 +17,6 @@ import com.exoticworlds.engine.noise.ShiftKind;
 import com.exoticworlds.engine.noise.ShiftSampler;
 import com.exoticworlds.engine.noise.SimplexField;
 import com.exoticworlds.engine.noise.SlotAxes;
-import com.exoticworlds.engine.noise.cuboid.CuboidEndIslands;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;

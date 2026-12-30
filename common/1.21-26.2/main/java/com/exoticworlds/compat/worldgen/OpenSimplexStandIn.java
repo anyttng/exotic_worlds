@@ -1,6 +1,6 @@
 package com.exoticworlds.compat.worldgen;
 
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;

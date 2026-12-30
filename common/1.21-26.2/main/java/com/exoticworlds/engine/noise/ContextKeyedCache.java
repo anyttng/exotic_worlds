@@ -38,6 +38,11 @@ public final class ContextKeyedCache<T> {
         return null;
     }
 
+    @SuppressWarnings("unchecked")
+    public void clear() {
+        this.entries = (Entry<T>[]) EMPTY;
+    }
+
     public T put(WorldFold fold, Context context, T value) {
         Entry<T>[] current = this.entries;
         int kept = Math.min(current.length, CAPACITY - 1);

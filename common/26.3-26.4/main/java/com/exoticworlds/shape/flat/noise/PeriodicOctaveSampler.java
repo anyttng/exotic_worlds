@@ -8,9 +8,6 @@ import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SlotAxis;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.levelgen.synth.GradientNoise;
 import net.minecraft.world.level.levelgen.synth.Noise;

@@ -26,7 +26,7 @@ public final class CuboidCrossings {
         this.crossings = crossings;
     }
 
-    static CuboidCrossings of(CuboidAtlas atlas) {
+    public static CuboidCrossings of(CuboidAtlas atlas) {
         List<CuboidFace> faces = atlas.faces();
         Crossing[][] crossings = new Crossing[faces.size()][SIDES];
         for (CuboidEdge edge : atlas.edges()) {
@@ -39,15 +39,15 @@ public final class CuboidCrossings {
         return new CuboidCrossings(crossings);
     }
 
-    Crossing at(int atlasFace, int side) {
+    public Crossing at(int atlasFace, int side) {
         return this.crossings[atlasFace][side];
     }
 
-    static int westOrEast(double x, int minBlockX) {
+    public static int westOrEast(double x, int minBlockX) {
         return x < minBlockX ? WEST : EAST;
     }
 
-    static int northOrSouth(double z, int minBlockZ) {
+    public static int northOrSouth(double z, int minBlockZ) {
         return z < minBlockZ ? NORTH : SOUTH;
     }
 

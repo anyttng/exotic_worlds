@@ -15,7 +15,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.level.CurrentServer;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 import com.naturaltemperature.ModConfig;
 import com.naturaltemperature.NaturalTemperature;
 

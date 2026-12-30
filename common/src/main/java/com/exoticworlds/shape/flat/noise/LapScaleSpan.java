@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
 
 public record LapScaleSpan(int rungBlocks) implements NoiseScaleSpan {
     private static final long FLOOR_CELLS = LapFloor.TWO_CELLS.period;

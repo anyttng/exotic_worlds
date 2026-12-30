@@ -9,8 +9,8 @@ import com.exoticworlds.compat.worldgen.LevelClimateCompression;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.PerlinMath;
-import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.noise.PeriodicLattice;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;

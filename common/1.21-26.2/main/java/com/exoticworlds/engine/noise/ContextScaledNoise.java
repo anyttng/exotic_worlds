@@ -1,9 +1,6 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.accessors.IndexableNoise;
-import com.exoticworlds.accessors.NoiseOriginHolder;
 import com.exoticworlds.accessors.WrappedNormalNoise;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 
@@ -83,68 +80,13 @@ public final class ContextScaledNoise {
         }
     }
 
-    public static double vanillaAtFoldedSlots(Context context, NormalNoise noise, double x, double y, double z) {
-        SlotAxes axes = context.getSlotAxes();
-        TranslationLattice lattice = context.getFold().getBlockLattice();
-        double worldZ = worldCoord(axes, SlotAxis.Z, x, y, z);
-        double foldedX = lattice.foldX(worldCoord(axes, SlotAxis.X, x, y, z), worldZ);
-        double foldedZ = lattice.foldZ(worldZ);
-        double vanillaX = vanillaSlot(context, axes.x(), x, foldedX, foldedZ);
-        double vanillaY = vanillaSlot(context, axes.y(), y, foldedX, foldedZ);
-        double vanillaZ = vanillaSlot(context, axes.z(), z, foldedX, foldedZ);
-
-        try (Context.BindingScope bindingScope = context.unbound()) {
-            return noise.getValue(vanillaX, vanillaY, vanillaZ);
-        }
-    }
-
     private static double warped(Context context, DensityFunction.NoiseHolder noise,
             int blockX, double y, int blockZ, double shiftX, double shiftZ, double warpDivisor) {
-        TranslationLattice lattice = context.getFold().getBlockLattice();
-        double vanillaScale = context.getVanillaScale();
-        if (!isIndexable(context, noise) || !DomainWarp.canCarry(lattice, blockX, blockZ, shiftX, shiftZ, vanillaScale)) {
-            return vanillaAt(context, noise, lattice.foldX(blockX, blockZ) * vanillaScale + shiftX, y,
-                    lattice.foldZ(blockZ) * vanillaScale + shiftZ);
-        }
-
-        return wrappedValue(context, noise, DomainWarp.applyX(lattice, blockX, blockZ, shiftX, warpDivisor), y,
-                DomainWarp.applyZ(lattice, blockZ, shiftZ, warpDivisor));
-    }
-
-    private static boolean isIndexable(Context context, DensityFunction.NoiseHolder noise) {
-        return !(noise.noise() instanceof IndexableNoise indexable) || indexable.exotic_worlds$isIndexable(context);
-    }
-
-    private static double vanillaAt(Context context, DensityFunction.NoiseHolder noise, double x, double y,
-            double z) {
-        double value;
-        try (Context.BindingScope bindingScope = context.unbound()) {
-            value = noise.getValue(x, y, z);
-        }
-
-        return noise.noise() instanceof NoiseOriginHolder origin
-                ? value + origin.exotic_worlds$getOffsetAt(context)
-                : value;
-    }
-
-    private static double worldCoord(SlotAxes axes, SlotAxis axis, double x, double y, double z) {
-        if (axes.x() == axis) {
-            return x;
-        }
-
-        if (axes.y() == axis) {
-            return y;
-        }
-
-        return axes.z() == axis ? z : 0.0;
-    }
-
-    private static double vanillaSlot(Context context, SlotAxis axis, double raw, double foldedX, double foldedZ) {
-        return switch (axis) {
-            case X -> foldedX * context.getVanillaScale() / axis.getDivisor(context);
-            case Z -> foldedZ * context.getVanillaScale() / axis.getDivisor(context);
-            case NONE -> raw;
-        };
+        NormalNoise normal = noise.noise();
+        return normal == null
+                ? 0.0
+                : ((WrappedNormalNoise) (Object) normal).exotic_worlds$getField(context).sampleWarped(context, blockX,
+                        y, blockZ, shiftX, shiftZ, warpDivisor);
     }
 
     private ContextScaledNoise() {

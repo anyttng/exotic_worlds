@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.engine.noise.periodic.LapFloor;
+import com.exoticworlds.shape.flat.noise.LapFloor;
 
 class OctaveCalibrationScan {
     private static final int DEGENERATE_SEEDS = 2048;

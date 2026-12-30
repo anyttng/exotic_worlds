@@ -27,6 +27,7 @@ import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
+import com.exoticworlds.shape.cuboid.noise.CuboidOctaves;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;

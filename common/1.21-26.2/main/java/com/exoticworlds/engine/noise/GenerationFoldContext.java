@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.GenerationFeature;
 import com.exoticworlds.core.feature.NoiseOffsets;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.DoubleStack;
@@ -53,12 +52,10 @@ public final class GenerationFoldContext {
             return this.fold.isWrapped() ? this.fold : null;
         }
 
-        public @Nullable CuboidAtlas getCuboidAtlasInDefaultFrame() {
+        public boolean isInDefaultFrame() {
             return this.slotAxes == SlotAxes.DEFAULT
                     && this.xDivisor == NoiseConstants.UNDIVIDED
-                    && this.zDivisor == NoiseConstants.UNDIVIDED
-                    ? this.fold.getCuboidAtlas()
-                    : null;
+                    && this.zDivisor == NoiseConstants.UNDIVIDED;
         }
 
         public @Nullable ChunkPos getAskingChunk() {

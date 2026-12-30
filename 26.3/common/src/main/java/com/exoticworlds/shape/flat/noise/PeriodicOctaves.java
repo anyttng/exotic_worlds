@@ -2,8 +2,6 @@ package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.SlotAxes;
-import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Unique;
 import com.exoticworlds.accessors.ScaledShiftedNoise;
 import com.exoticworlds.compat.worldgen.ShiftedNoiseFold;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.engine.noise.DomainWarp.Divisor;
+import com.exoticworlds.shape.flat.noise.DomainWarp.Divisor;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;

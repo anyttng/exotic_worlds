@@ -6,12 +6,13 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+import com.exoticworlds.engine.mechanics.ShapeNoise;
+import com.exoticworlds.engine.noise.ContextKeyedCache;
+import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.EndIslandHeights;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
-import com.exoticworlds.engine.noise.PeriodicEndIslands;
-import com.exoticworlds.engine.noise.cuboid.CuboidEndIslandsSlot;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -26,7 +27,7 @@ public class DensityFunctionsEndIslandMixin {
     private SimplexNoise islandNoise;
 
     @Unique
-    private final CuboidEndIslandsSlot exotic_worlds$cuboidIslands = new CuboidEndIslandsSlot();
+    private final ContextKeyedCache<EndIslandField> exotic_worlds$islands = new ContextKeyedCache<>();
 
     @WrapMethod(method = "compute(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;)D")
     private double exotic_worlds$loopedCompute(DensityFunction.FunctionContext context, Operation<Double> original) {
@@ -36,13 +37,15 @@ public class DensityFunctionsEndIslandMixin {
         }
 
         WorldFold fold = generation.getFold();
-        CuboidAtlas atlas = fold.getCuboidAtlas();
-        if (atlas != null) {
-            return EndIslandHeights.density(PeriodicEndIslands.cuboidHeightValue(this.islandNoise, fold,
-                    this.exotic_worlds$cuboidIslands.getIslands(fold, atlas), context.blockX(), context.blockZ()));
+        ShapeNoise shapeNoise = ShapeMechanics.of(fold).getNoise();
+        EndIslandField islands = this.exotic_worlds$islands.find(fold, generation);
+        if (islands == null) {
+            islands = this.exotic_worlds$islands.put(fold, generation,
+                    shapeNoise.createEndIslandField(this.islandNoise));
         }
 
-        return EndIslandHeights.density(PeriodicEndIslands.heightValue(this.islandNoise, fold,
-                context.blockX(), context.blockZ()));
+        return EndIslandHeights.density(Math.max(
+                shapeNoise.getMainIslandHeight(context.blockX(), context.blockZ()),
+                islands.outerHeightValue(context.blockX(), context.blockZ())));
     }
 }

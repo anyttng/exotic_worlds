@@ -5,8 +5,8 @@ import com.exoticworlds.engine.noise.PerlinMath;
 
 import net.minecraft.util.Mth;
 
-final class CuboidNoiseSampler {
-    enum Part {
+public final class CuboidNoiseSampler {
+    public enum Part {
         VALUE,
         SECOND_VALUE,
         WARP_X,
@@ -17,7 +17,7 @@ final class CuboidNoiseSampler {
 
     private static final double NO_Y_SCALE = 0.0;
 
-    static double sample(Part part, CuboidLattice lattice, int atlasFace, double localX, double y, double localZ,
+    public static double sample(Part part, CuboidLattice lattice, int atlasFace, double localX, double y, double localZ,
             double yScale, double yFudge) {
         CuboidLattice.Face face = lattice.faces()[atlasFace];
         double xs = localX * face.xRatio();

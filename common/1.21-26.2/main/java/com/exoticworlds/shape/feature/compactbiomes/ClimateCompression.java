@@ -2,7 +2,6 @@ package com.exoticworlds.shape.feature.compactbiomes;
 
 import java.util.function.DoubleSupplier;
 
-import com.exoticworlds.accessors.ClimateCompressionCache;
 import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
@@ -14,24 +13,6 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public final class ClimateCompression {
     private static final double LN_2 = Math.log(2.0);
-
-    public record Resolved(WorldFold fold, double baseScale, double verticalShare, DoubleList factors) {
-        boolean isCovering(WorldFold fold, double baseScale, double verticalShare) {
-            return this.fold == fold && this.baseScale == baseScale && this.verticalShare == verticalShare;
-        }
-    }
-
-    public static DoubleList resolve(ClimateCompressionCache cache, WorldFold fold, double baseScale,
-            double verticalShare) {
-        Resolved resolved = cache.exotic_worlds$getClimateCompression();
-        if (resolved == null || !resolved.isCovering(fold, baseScale, verticalShare)) {
-            resolved = new Resolved(fold, baseScale, verticalShare,
-                    cache.exotic_worlds$octaveFactorsAt(fold, baseScale, verticalShare));
-            cache.exotic_worlds$setClimateCompression(resolved);
-        }
-
-        return resolved.factors();
-    }
 
     public static double[] layerFactors(NoiseMoment moment, boolean isClimateField) {
         DoubleList layerFrequencies = moment.layerFrequencies();

@@ -15,10 +15,10 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
-import com.exoticworlds.engine.noise.periodic.SimplexLattice;
+import com.exoticworlds.shape.flat.noise.LapFloor;
+import com.exoticworlds.shape.flat.noise.PeriodicLattice;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.noise.SimplexLattice;
 
 class SamplerGoldenValuesTest {
     private static final long SEED = 0x0153EL;
