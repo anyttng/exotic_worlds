@@ -9,6 +9,8 @@ import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.engine.ThreadScope;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
+import com.exoticworlds.engine.mechanics.SpawnSurface;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -37,7 +39,7 @@ public final class SpawnSearch {
     }
 
     public static BlockPos overSurface(ChunkGenerator generator, Supplier<BlockPos> search) {
-        return SURFACE.with(SpawnSurface.of(GeneratorShapes.getFold(generator)), search);
+        return SURFACE.with(ShapeMechanics.of(GeneratorShapes.getFold(generator)).getSpawnSurface(), search);
     }
 
     public static SpawnPoint getBound() {

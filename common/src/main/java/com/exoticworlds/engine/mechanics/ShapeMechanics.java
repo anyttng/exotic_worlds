@@ -23,6 +23,10 @@ public interface ShapeMechanics {
 
     SectorCells createSectorCells(int spacingChunks, ChunkPos center);
 
+    RingPlacement getRingPlacement();
+
+    SpawnSurface getSpawnSurface();
+
     LapMeter getLapMeter();
 
     ArrivalMapper getArrivalMapper();

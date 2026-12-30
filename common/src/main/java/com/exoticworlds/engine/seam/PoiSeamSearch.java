@@ -18,7 +18,7 @@ public final class PoiSeamSearch {
         Stream<ChunkPos> wrapped = ChunkPos.rangeClosed(center, radiusChunks)
                 .map(chunkPos -> fold.foldFrom(center, chunkPos));
 
-        if (fold.getCuboidAtlas() == null && !fold.isFoldedOntoItself(coveredBlocks(center, radiusChunks))) {
+        if (!fold.isReachingNeighborTwice() && !fold.isFoldedOntoItself(coveredBlocks(center, radiusChunks))) {
             return wrapped;
         }
 

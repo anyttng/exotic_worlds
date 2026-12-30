@@ -272,7 +272,6 @@ class CuboidFoldTest {
             assertEquals(SectionPos.asLong(folded.x, SECTION_Y, folded.z),
                     fold.foldSectionNode(SectionPos.asLong(chunk.x, SECTION_Y, chunk.z)));
             assertEquals(fold.isOver(outside), fold.isOver(chunk));
-            assertEquals(fold.isOver(chunk) ? 1 : 0, fold.chunkOvershoot(chunk));
         });
     }
 
@@ -310,7 +309,6 @@ class CuboidFoldTest {
             assertSame(chunk, fold.fold(chunk));
             assertTrue(fold.foldOriented(block).isIdentity());
             assertTrue(fold.foldTransformation(centerOf(block)).isIdentity());
-            assertTrue(fold.chunkOvershoot(chunk) > 0);
         }
     }
 

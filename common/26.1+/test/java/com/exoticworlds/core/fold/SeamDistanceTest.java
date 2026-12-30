@@ -177,7 +177,7 @@ class SeamDistanceTest {
                             Math.abs(x - refClamp(chunkX(fold), x)),
                             Math.abs(z - refClamp(chunkZ(fold), z)));
 
-                    assertEquals(expected, fold.chunkOvershoot(new ChunkPos(x, z)),
+                    assertEquals(expected, PeriodicFold.require(fold).chunkOvershoot(new ChunkPos(x, z)),
                             () -> "overshoot(" + x + ", " + z + ") " + in(fold));
                 }
             }
@@ -186,8 +186,8 @@ class SeamDistanceTest {
         @Test
         void insideTheWorldOvershootIsZero() {
             for (WorldFold fold : FOLDS) {
-                assertEquals(0, fold.chunkOvershoot(new ChunkPos(0, 0)), () -> in(fold));
-                assertEquals(0, fold.chunkOvershoot(new ChunkPos(
+                assertEquals(0, PeriodicFold.require(fold).chunkOvershoot(new ChunkPos(0, 0)), () -> in(fold));
+                assertEquals(0, PeriodicFold.require(fold).chunkOvershoot(new ChunkPos(
                         chunkX(fold).lowerBound,
                         chunkZ(fold).upperBound - 1)), () -> in(fold));
             }

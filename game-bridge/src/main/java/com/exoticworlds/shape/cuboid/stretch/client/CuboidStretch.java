@@ -10,7 +10,6 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.engine.client.HeldChunkSeats;
-import com.exoticworlds.engine.client.HeldChunks;
 import com.exoticworlds.shape.cuboid.stretch.CornerStretch;
 import com.exoticworlds.shape.cuboid.stretch.PictureHeading;
 import com.exoticworlds.shape.cuboid.stretch.VertexApproach;

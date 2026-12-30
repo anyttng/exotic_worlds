@@ -9,9 +9,11 @@ import com.exoticworlds.engine.mechanics.ArrivalMapper;
 import com.exoticworlds.engine.mechanics.CommandRefusals;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
+import com.exoticworlds.engine.mechanics.RingPlacement;
 import com.exoticworlds.engine.mechanics.SeamPassages;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
+import com.exoticworlds.engine.mechanics.SpawnSurface;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.exoticworlds.shape.flat.border.LatticeBorder;
@@ -22,6 +24,8 @@ import com.exoticworlds.shape.flat.seam.LapPassages;
 import com.exoticworlds.shape.flat.seam.LatticeArrivalMapper;
 import com.exoticworlds.shape.flat.seam.LatticeLapMeter;
 import com.exoticworlds.shape.flat.seam.LatticeSpreadArea;
+import com.exoticworlds.shape.flat.seam.UnfoldedSpawnSurface;
+import com.exoticworlds.shape.flat.structure.LatticeRingPlacement;
 import com.exoticworlds.shape.flat.structure.LatticeSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
@@ -50,6 +54,16 @@ public record FlatMechanics(PeriodicFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public SectorCells createSectorCells(int spacingChunks, ChunkPos center) {
         return new LatticeSectorCells(this.fold.getChunkLattice(), spacingChunks, center);
+    }
+
+    @Override
+    public RingPlacement getRingPlacement() {
+        return new LatticeRingPlacement(this.fold);
+    }
+
+    @Override
+    public SpawnSurface getSpawnSurface() {
+        return new UnfoldedSpawnSurface();
     }
 
     @Override

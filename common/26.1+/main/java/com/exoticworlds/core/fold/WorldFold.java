@@ -81,8 +81,6 @@ public interface WorldFold {
 
     boolean isOver(ChunkPos pos);
 
-    int chunkOvershoot(ChunkPos pos);
-
     int getMaxViewDistanceChunks();
 
     default int limitViewDistance(int viewDistanceChunks) {

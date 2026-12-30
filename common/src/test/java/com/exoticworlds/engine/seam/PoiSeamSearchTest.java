@@ -29,7 +29,6 @@ class PoiSeamSearchTest {
     private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(64)));
     private static final WorldFold NARROW = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(4)));
     private static final int[] CUBOID_RADII = {1, 2, 5};
-    private static final int WIDER_THAN_ANY_NET = 200;
     private static final int ROW_FROM_CORNER = 3;
 
     @Test
@@ -90,7 +89,7 @@ class PoiSeamSearchTest {
             CuboidFace front = CuboidFixtures.face(atlas, CuboidFace.Side.FRONT);
 
             assertWalksEachChunkOnce(CuboidFixtures.cuboidFold(atlas), chunksOf(front).getFirst(),
-                    WIDER_THAN_ANY_NET);
+                    netSpanChunks(atlas));
         }
     }
 
@@ -118,6 +117,14 @@ class PoiSeamSearchTest {
 
         assertEquals(chunks.size(), Set.copyOf(chunks).size(),
                 () -> "a chunk is walked twice around " + center + " at radius " + radius);
+    }
+
+    private static int netSpanChunks(CuboidAtlas atlas) {
+        int minX = atlas.faces().stream().mapToInt(CuboidFace::minBlockX).min().orElseThrow();
+        int minZ = atlas.faces().stream().mapToInt(CuboidFace::minBlockZ).min().orElseThrow();
+        int endX = atlas.faces().stream().mapToInt(face -> face.minBlockX() + face.widthBlocks()).max().orElseThrow();
+        int endZ = atlas.faces().stream().mapToInt(face -> face.minBlockZ() + face.depthBlocks()).max().orElseThrow();
+        return Math.max(endX - minX, endZ - minZ) / CoordinateConstants.CHUNK_WIDTH_BLOCKS;
     }
 
     private static List<ChunkPos> chunksOf(CuboidFace face) {

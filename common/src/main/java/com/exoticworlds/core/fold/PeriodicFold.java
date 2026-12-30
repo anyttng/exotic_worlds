@@ -42,6 +42,8 @@ public interface PeriodicFold extends WorldFold {
         return getChunkLattice().getShortestShift() <= WIDEST_NEIGHBOR_GAP_CHUNKS;
     }
 
+    int chunkOvershoot(ChunkPos pos);
+
     DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
 
     @Override

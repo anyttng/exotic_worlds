@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.client.HeldChunkSeats;
-import com.exoticworlds.engine.client.HeldChunks;
 import com.exoticworlds.shape.cuboid.stretch.CornerStretch;
 import com.exoticworlds.shape.cuboid.stretch.CutSeat;
 

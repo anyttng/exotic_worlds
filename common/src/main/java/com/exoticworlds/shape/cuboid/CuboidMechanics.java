@@ -9,9 +9,11 @@ import com.exoticworlds.engine.mechanics.ArrivalMapper;
 import com.exoticworlds.engine.mechanics.CommandRefusals;
 import com.exoticworlds.engine.mechanics.LapMeter;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
+import com.exoticworlds.engine.mechanics.RingPlacement;
 import com.exoticworlds.engine.mechanics.SeamPassages;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
+import com.exoticworlds.engine.mechanics.SpawnSurface;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.exoticworlds.shape.cuboid.border.CuboidBorder;
@@ -20,9 +22,11 @@ import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
 import com.exoticworlds.shape.cuboid.seam.BandLapMeter;
 import com.exoticworlds.shape.cuboid.seam.CuboidArrivalMapper;
+import com.exoticworlds.shape.cuboid.seam.CuboidSpawnSurface;
 import com.exoticworlds.shape.cuboid.seam.CuboidSpreadArea;
 import com.exoticworlds.shape.cuboid.seam.EdgePassages;
 import com.exoticworlds.shape.cuboid.seam.FaceCornerRefusals;
+import com.exoticworlds.shape.cuboid.structure.CuboidRingPlacement;
 import com.exoticworlds.shape.cuboid.structure.SplitSectorCells;
 
 import net.minecraft.world.level.ChunkPos;
@@ -51,6 +55,16 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise, LapMeter lapMet
     @Override
     public SectorCells createSectorCells(int spacingChunks, ChunkPos center) {
         return new SplitSectorCells(this.fold, spacingChunks, center);
+    }
+
+    @Override
+    public RingPlacement getRingPlacement() {
+        return new CuboidRingPlacement(this.fold);
+    }
+
+    @Override
+    public SpawnSurface getSpawnSurface() {
+        return new CuboidSpawnSurface(this.fold);
     }
 
     @Override

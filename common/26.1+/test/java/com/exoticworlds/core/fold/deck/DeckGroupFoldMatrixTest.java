@@ -1201,7 +1201,7 @@ class DeckGroupFoldMatrixTest {
         void theDecomposableShapesAgreeWithThePerAxisFoldOnBoundsQueries() {
             for (Case testCase : decomposableCases()) {
                 DeckGroupFold generic = testCase.fold();
-                WorldFold perAxis = new WorldLoopFold(testCase.shape().bounds(), ShapeOptions.DEFAULT);
+                PeriodicFold perAxis = new WorldLoopFold(testCase.shape().bounds(), ShapeOptions.DEFAULT);
                 Random random = new Random(SEED + 18);
                 for (int sample = 0; sample < SAMPLES; sample++) {
                     BlockPos block = new BlockPos(sample(random), 64, sample(random));

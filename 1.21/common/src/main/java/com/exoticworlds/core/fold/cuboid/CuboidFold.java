@@ -77,18 +77,6 @@ public final class CuboidFold implements OutlinedFold {
                 default -> blockZ >= this.endZ ? z - this.endZ : NOT_PAST;
             };
         }
-
-        int chunkOvershoot(int chunkX, int chunkZ) {
-            int pastX = Math.max(chunksPast(this.minX, this.endX, chunkX), 0);
-            int pastZ = Math.max(chunksPast(this.minZ, this.endZ, chunkZ), 0);
-            return Math.max(pastX, pastZ);
-        }
-
-        private static int chunksPast(int min, int end, int chunk) {
-            int minChunk = SectionPos.blockToSectionCoord(min);
-            int lastChunk = SectionPos.blockToSectionCoord(end) - 1;
-            return Math.max(minChunk - chunk, chunk - lastChunk);
-        }
     }
 
     private final CuboidAtlas atlas;
@@ -469,16 +457,6 @@ public final class CuboidFold implements OutlinedFold {
 
     private boolean isOverBlock(int blockX, int blockZ) {
         return faceOf(blockX, blockZ) == NO_FACE;
-    }
-
-    @Override
-    public int chunkOvershoot(ChunkPos pos) {
-        int overshoot = Integer.MAX_VALUE;
-        for (Rect face : this.faces) {
-            overshoot = Math.min(overshoot, face.chunkOvershoot(pos.x, pos.z));
-        }
-
-        return overshoot;
     }
 
     @Override
