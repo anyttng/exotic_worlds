@@ -13,4 +13,9 @@ public record HeldArea(ChunkPos seat, int radiusChunks) {
         DeckTransformation move = clientPosition.nearestCopyTransformation(fold, seat, chunkPos);
         return seat.getChessboardDistance(move.apply(chunkPos)) <= radiusChunks ? move : null;
     }
+
+    public @Nullable ChunkPos copyOf(ClientPosition clientPosition, WorldFold fold, ChunkPos chunkPos) {
+        ChunkPos copy = clientPosition.nearestCopy(fold, seat, chunkPos);
+        return seat.getChessboardDistance(copy) <= radiusChunks ? copy : null;
+    }
 }

@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
@@ -103,11 +104,15 @@ final class ClientboundPacketRewriters {
 
     static Packet<?> levelChunk(ClientboundLevelChunkWithLightPacket packet, TranslationContext context) {
         ChunkPos serverPos = ChunkPacketForms.getPos(packet);
+        if (context.fold().isPreservingLocalIndices()) {
+            return ChunkPacketForms.movedTo(packet, context.toClient(serverPos));
+        }
+
         DeckTransformation move = context.toClientChunkMove(packet, serverPos);
         ChunkPos clientPos = move.apply(serverPos);
         FoldOrientation orientation = move.getOrientation();
         Packet<?> seated = turnedChunk(packet, clientPos, orientation, context);
-        if (!context.isSendingChunkSeats() || context.fold().isPreservingLocalIndices()) {
+        if (!context.isSendingChunkSeats()) {
             return seated;
         }
 
@@ -134,6 +139,10 @@ final class ClientboundPacketRewriters {
 
     static Packet<?> lightUpdate(ClientboundLightUpdatePacket packet, TranslationContext context) {
         ChunkPos serverPos = ChunkPacketForms.getPos(packet);
+        if (context.fold().isPreservingLocalIndices()) {
+            return ChunkPacketForms.movedTo(packet, context.toClient(serverPos));
+        }
+
         DeckTransformation move = context.toClientMove(serverPos);
         ChunkPos clientPos = move.apply(serverPos);
         FoldOrientation orientation = move.getOrientation();
@@ -304,17 +313,25 @@ final class ClientboundPacketRewriters {
 
     static ClientboundSectionBlocksUpdatePacket sectionBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet, TranslationContext context) {
         ChunkPos serverPos = ((SectionBlocksUpdatePacketAccessor) packet).exotic_worlds$getSectionPos().chunk();
+        if (context.fold().isPreservingLocalIndices()) {
+            return movedSection(packet, context, context.toClient(serverPos));
+        }
+
         DeckTransformation move = context.toClientMove(serverPos);
-        ChunkPos clientPos = move.apply(serverPos);
-        ClientboundSectionBlocksUpdatePacket seated = rewritePosition(
-                (sectionPacket, output) -> ((SectionBlocksUpdatePacketAccessor) sectionPacket).exotic_worlds$write(output),
-                SectionBlocksUpdatePacketAccessor::exotic_worlds$create,
-                SectionPos.STREAM_CODEC, packet, context,
-                section -> SectionPos.of(clientPos, section.y()));
+        ClientboundSectionBlocksUpdatePacket seated = movedSection(packet, context, move.apply(serverPos));
         SectionBlocksUpdatePacketAccessor changes = (SectionBlocksUpdatePacketAccessor) seated;
         TurnedChunkData.turnSectionChanges(changes.exotic_worlds$getPositions(), changes.exotic_worlds$getStates(),
                 move.getOrientation());
         return seated;
+    }
+
+    private static ClientboundSectionBlocksUpdatePacket movedSection(ClientboundSectionBlocksUpdatePacket packet,
+            TranslationContext context, ChunkPos clientPos) {
+        return rewritePosition(
+                (sectionPacket, output) -> ((SectionBlocksUpdatePacketAccessor) sectionPacket).exotic_worlds$write(output),
+                SectionBlocksUpdatePacketAccessor::exotic_worlds$create,
+                SectionPos.STREAM_CODEC, packet, context,
+                section -> SectionPos.of(clientPos, section.y()));
     }
 
     static ClientboundBlockEntityDataPacket blockEntityData(ClientboundBlockEntityDataPacket packet, TranslationContext context) {
@@ -569,14 +586,23 @@ final class ClientboundPacketRewriters {
     }
 
     static ClientboundChunksBiomesPacket chunkBiomes(ClientboundChunksBiomesPacket packet, TranslationContext context) {
-        return new ClientboundChunksBiomesPacket(packet.chunkBiomeData().stream()
-                .filter(data -> context.isStanding(data.pos()))
+        Stream<ClientboundChunksBiomesPacket.ChunkBiomeData> chunks = packet.chunkBiomeData().stream();
+        if (!context.fold().isPreservingLocalIndices()) {
+            chunks = chunks.filter(data -> context.isStanding(data.pos()));
+        }
+
+        return new ClientboundChunksBiomesPacket(chunks
                 .map(data -> chunkBiomeData(data, context))
                 .toList());
     }
 
     private static ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData(
             ClientboundChunksBiomesPacket.ChunkBiomeData data, TranslationContext context) {
+        if (context.fold().isPreservingLocalIndices()) {
+            return new ClientboundChunksBiomesPacket.ChunkBiomeData(
+                    context.toClient(data.pos()), data.buffer());
+        }
+
         DeckTransformation move = context.toClientMove(data.pos());
         return new ClientboundChunksBiomesPacket.ChunkBiomeData(move.apply(data.pos()), TurnedChunkData.turnedBiomes(
                 data.buffer(), move.getOrientation(), context::registries));

@@ -75,7 +75,7 @@ public record TranslationContext(
                 entityId -> getPosition(player, entityId),
                 entityId -> getSubject(player, entityId),
                 () -> ClientPosition.rebase(player),
-                Platforms.get().canSendChunkSeats(player));
+                !fold.isPreservingLocalIndices() && Platforms.get().canSendChunkSeats(player));
     }
 
     private static int trackedViewDistanceChunksOf(ServerPlayer player, WorldFold fold) {
@@ -103,7 +103,14 @@ public record TranslationContext(
     }
 
     public BlockPos toClient(BlockPos pos) {
-        return toClientMove(new ChunkPos(pos), ChunkTraffic.MOD_REWRITER).apply(pos);
+        return toClient(pos, ChunkTraffic.MOD_REWRITER);
+    }
+
+    BlockPos toClient(BlockPos pos, ChunkTraffic traffic) {
+        ChunkPos chunkPos = new ChunkPos(pos);
+        return fold.isPreservingLocalIndices()
+                ? PositionSeats.movedToChunk(pos, toClient(chunkPos, traffic))
+                : toClientMove(chunkPos, traffic).apply(pos);
     }
 
     public ChunkPos toClient(ChunkPos chunkPos) {
@@ -111,7 +118,22 @@ public record TranslationContext(
     }
 
     public ChunkPos toClient(ChunkPos chunkPos, ChunkTraffic traffic) {
-        return toClientMove(chunkPos, traffic).apply(chunkPos);
+        if (!fold.isPreservingLocalIndices()) {
+            return toClientMove(chunkPos, traffic).apply(chunkPos);
+        }
+
+        ChunkPos anchor = getChunkAnchor();
+        ChunkPos clientPos = clientPosition.nearestCopy(fold, anchor, chunkPos);
+        int viewReachChunks = getViewReachChunks();
+        ChunkPos seat = isForeign(chunkPos)
+                ? clientPos
+                : PositionSeats.seatOf(this, chunkPos, clientPos, anchor, viewReachChunks);
+        if (seat != null) {
+            return seat;
+        }
+
+        guardView(traffic, chunkPos, clientPos, anchor, viewReachChunks);
+        return clientPos;
     }
 
     public DeckTransformation toClientMove(ChunkPos chunkPos, ChunkTraffic traffic) {
@@ -123,7 +145,7 @@ public record TranslationContext(
         List<DeckTransformation> sending = clientPosition.getSeats().sendingMoves(packet, chunkPos);
         if (sending == null) {
             DeckTransformation move = toUnseatedMove(chunkPos, traffic);
-            if (!fold.isPreservingLocalIndices() && !isForeign(chunkPos)) {
+            if (!isForeign(chunkPos)) {
                 clientPosition.getSeats().standBeforeSeating(chunkPos, move);
             }
 
@@ -139,8 +161,7 @@ public record TranslationContext(
     }
 
     boolean isStanding(ChunkPos chunkPos) {
-        List<DeckTransformation> standing = clientPosition.getSeats().standingMoves(chunkPos);
-        return standing == null || !standing.isEmpty();
+        return clientPosition.getSeats().isStanding(chunkPos);
     }
 
     private DeckTransformation answered(ChunkPos chunkPos, List<DeckTransformation> seats) {
@@ -293,11 +314,7 @@ public record TranslationContext(
         return fold.isForeignChunk(Direction.Axis.X, chunkPos.x) || fold.isForeignChunk(Direction.Axis.Z, chunkPos.z);
     }
 
-    private boolean isForeign(Direction.Axis axis, double blockCoord) {
-        return fold.isForeignBlock(axis, blockCoord);
-    }
-
-    private static boolean isWithinView(ChunkPos pos, ChunkPos center, int viewReachChunks) {
+    static boolean isWithinView(ChunkPos pos, ChunkPos center, int viewReachChunks) {
         return Math.abs(pos.x - center.x) <= viewReachChunks && Math.abs(pos.z - center.z) <= viewReachChunks;
     }
 
@@ -330,24 +347,18 @@ public record TranslationContext(
     }
 
     List<ChunkPos> forgetSeats(Object packet, ChunkPos chunkPos) {
+        if (fold.isPreservingLocalIndices()) {
+            return forgetCandidates(chunkPos);
+        }
+
         List<ChunkPos> standing = clientPosition.getSeats().forgetSeats(packet, chunkPos);
         return standing == null ? clientPosition.getSeats().withoutStanding(forgetCandidates(chunkPos)) : standing;
     }
 
     public List<ChunkPos> forgetCandidates(ChunkPos chunkPos) {
-        if (!fold.isPreservingLocalIndices()) {
-            return seatsOf(chunkPos);
-        }
-
-        List<ChunkPos> candidates = new ArrayList<>(clientPosition.copiesInReach(
-                fold, clientPosition.getAnchorChunk(), chunkPos, copyAmbiguityReachChunks()));
-        addCandidate(candidates, clientPosition.nearestCopy(fold, getChunkAnchor(), chunkPos));
-        DeckTransformation areaMove = heldAreaMove(chunkPos);
-        if (areaMove != null) {
-            addCandidate(candidates, areaMove.apply(chunkPos));
-        }
-
-        return candidates;
+        return fold.isPreservingLocalIndices()
+                ? PositionSeats.forgetCandidates(this, chunkPos, getChunkAnchor())
+                : seatsOf(chunkPos);
     }
 
     private List<ChunkPos> seatsOf(ChunkPos chunkPos) {
@@ -372,22 +383,12 @@ public record TranslationContext(
         return seats;
     }
 
-    private static void addCandidate(List<ChunkPos> candidates, ChunkPos candidate) {
-        if (!candidates.contains(candidate)) {
-            candidates.add(candidate);
-        }
-    }
-
     private int getViewReachChunks() {
         return viewReachChunks(heldViewDistanceChunks);
     }
 
     static int viewReachChunks(int viewDistanceChunks) {
         return viewDistanceChunks + VIEW_REACH_SLACK_CHUNKS;
-    }
-
-    private int copyAmbiguityReachChunks() {
-        return fold.getMaxViewDistanceChunks() + VIEW_REACH_SLACK_CHUNKS;
     }
 
     public Vec3 toClientRelative(Vec3 position, boolean isRelativeX, boolean isRelativeZ, PacketReach reach) {
@@ -409,7 +410,7 @@ public record TranslationContext(
 
     private void guardReach(PacketReach reach, Direction.Axis axis, double serverValue, double clientValue,
             double anchor) {
-        if (!isWithinReach(clientValue, anchor, reach) && !isForeign(axis, serverValue)
+        if (!isWithinReach(clientValue, anchor, reach) && !fold.isForeignBlock(axis, serverValue)
                 && fold.canFitInHalfBlocks(axis, reachSpanBlocks(reach))) {
             warnings().warnCoordFarFromAnchor(reach, axis, serverValue, clientValue, anchor);
         }

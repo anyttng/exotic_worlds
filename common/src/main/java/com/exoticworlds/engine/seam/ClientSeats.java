@@ -115,6 +115,11 @@ public final class ClientSeats {
         return moves;
     }
 
+    public boolean isStanding(ChunkPos chunk) {
+        List<DeckTransformation> standing = standingMoves(chunk);
+        return standing == null || !standing.isEmpty();
+    }
+
     public synchronized @Nullable List<DeckTransformation> standingMoves(ChunkPos chunk) {
         List<ChunkPos> seats = this.wantedByChunk.get(chunk);
         Set<ChunkPos> held = this.standingByChunk.get(chunk);
