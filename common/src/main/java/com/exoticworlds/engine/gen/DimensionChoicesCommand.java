@@ -6,9 +6,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.exoticworlds.ExoticWorlds;
+import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.engine.ChatPrefix;
+import com.exoticworlds.engine.net.ClickEvents;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
+import com.exoticworlds.engine.net.HoverTexts;
+import com.exoticworlds.engine.noise.check.CommandPermissions;
 import com.exoticworlds.platform.Platforms;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,10 +20,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,12 +41,12 @@ public final class DimensionChoicesCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(ExoticWorlds.MODID)
-                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(CommandPermissions.gamemasterCheck())
                 .then(Commands.literal(DIMENSIONS_LITERAL).executes(context -> open(context.getSource()))));
     }
 
     public static void hintTo(ServerPlayer player) {
-        if (!isOperator(player)) {
+        if (!CommandPermissions.isGamemaster(player)) {
             return;
         }
 
@@ -55,14 +57,14 @@ public final class DimensionChoicesCommand {
 
         Component configure = ComponentUtils.wrapInSquareBrackets(Component.translatable(CONFIGURE_KEY))
                 .withStyle(style -> style.withColor(ChatFormatting.GREEN)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(CONFIGURE_HINT_KEY))));
+                        .withClickEvent(ClickEvents.runningCommand(COMMAND))
+                        .withHoverEvent(HoverTexts.showing(Component.translatable(CONFIGURE_HINT_KEY))));
         player.sendSystemMessage(ChatPrefix.prefixed(
                 Component.translatable(UNDECIDED_KEY, names(undecided)).append(" ").append(configure)));
     }
 
     public static void apply(ServerPlayer player, Map<ResourceKey<LevelStem>, DimensionTable.Entry> choices) {
-        if (!isOperator(player)) {
+        if (!CommandPermissions.isGamemaster(player)) {
             ExoticWorlds.LOGGER.warn("[ew/dimensions] apply refused=not_operator player={}",
                     player.getName().getString());
             return;
@@ -97,13 +99,9 @@ public final class DimensionChoicesCommand {
         return rows.size();
     }
 
-    private static boolean isOperator(ServerPlayer player) {
-        return player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
-    }
-
     private static String names(List<ResourceKey<LevelStem>> keys) {
         return keys.stream()
-                .map(key -> key.location().toString())
+                .map(ResourceKeys::toIdText)
                 .sorted()
                 .collect(Collectors.joining(NAME_SEPARATOR));
     }

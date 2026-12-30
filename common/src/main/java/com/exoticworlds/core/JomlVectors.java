@@ -7,6 +7,7 @@ import org.joml.Vector3dc;
 
 import net.minecraft.world.phys.Vec3;
 
+// mc/1.21: the Sable, Aeronautics and Loconautics compats keep their positions as JOML vectors.
 public final class JomlVectors {
     private static final double HALF = 0.5;
 

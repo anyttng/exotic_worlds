@@ -15,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(MaceItem.class)
 public class MaceSmashKnockbackMixin {
     @ModifyExpressionValue(
-            method = "lambda$knockback$0",
+            method = InjectionTargets.MACE_ITEM_KNOCKBACK_LAMBDA,
+            require = 1,
             at = @At(
                     value = "INVOKE",
                     target = InjectionTargets.VEC3_SUBTRACT))

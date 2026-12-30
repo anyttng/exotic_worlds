@@ -26,7 +26,8 @@ import net.minecraft.world.entity.ai.behavior.InteractWithDoor;
 @Mixin(InteractWithDoor.class)
 public class InteractWithDoorMixin {
     @WrapOperation(
-            method = { "isDoorTooFarAway", "lambda$areOtherMobsComingThroughDoor$1" },
+            method = "*",
+            require = 2,
             at = @At(value = "INVOKE",
                     target = InjectionTargets.BLOCK_POS_CLOSER_TO_CENTER_THAN),
             expect = 2)
@@ -46,7 +47,8 @@ public class InteractWithDoorMixin {
     }
 
     @WrapOperation(
-            method = "lambda$areOtherMobsComingThroughDoor$2",
+            method = InjectionTargets.INTERACT_WITH_DOOR_OTHER_MOBS_LAMBDA,
+            require = 1,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/ai/behavior/InteractWithDoor;"
                             + "isMobComingThroughDoor(Lnet/minecraft/world/entity/ai/Brain;Lnet/minecraft/core/BlockPos;)Z"))

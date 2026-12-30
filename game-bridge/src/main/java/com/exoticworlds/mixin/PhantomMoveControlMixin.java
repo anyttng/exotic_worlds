@@ -17,9 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 @Mixin(targets = "net.minecraft.world.entity.monster.Phantom$PhantomMoveControl")
 public class PhantomMoveControlMixin {
-    // From the constructor, not shadowed off this$0 — see BeeEnterHiveGoalMixin: the outer reference is javac's, not
-    // any mapping set's, so a remapping loader has nothing to resolve it to. The second argument is the mob the control
-    // steers, which vanilla hands to MoveControl and this fold has no use for.
     @Unique
     private Phantom exotic_worlds$phantom;
 

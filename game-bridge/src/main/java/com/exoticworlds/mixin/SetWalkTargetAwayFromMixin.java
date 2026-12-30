@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(SetWalkTargetAwayFrom.class)
 public class SetWalkTargetAwayFromMixin {
     @WrapOperation(
-            method = "*",
+            method = InjectionTargets.SET_WALK_TARGET_AWAY_FROM_CREATE_LAMBDA,
             require = 1,
             at = @At(value = "INVOKE", target = InjectionTargets.VEC3_CLOSER_THAN))
     private static boolean exotic_worlds$avoidReachThroughSeam(Vec3 bodyPosition, Position avoidPosition, double distanceBlocks,
@@ -27,12 +27,11 @@ public class SetWalkTargetAwayFromMixin {
     }
 
     @WrapOperation(
-            method = "*",
+            method = InjectionTargets.SET_WALK_TARGET_AWAY_FROM_CREATE_LAMBDA,
             require = 2,
             at = @At(value = "INVOKE", target = InjectionTargets.VEC3_SUBTRACT))
     private static Vec3 exotic_worlds$avoidHeadingThroughSeam(Vec3 from, Vec3 to, Operation<Vec3> original,
             @Local(argsOnly = true) PathfinderMob body) {
-        Vec3 vanilla = original.call(from, to);
-        return SeamAim.foldDelta(body, vanilla);
+        return SeamAim.foldDelta(body, original.call(from, to));
     }
 }

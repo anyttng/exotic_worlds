@@ -18,6 +18,8 @@ import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.registry.RegistryReads;
+import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.engine.level.LevelRebuild;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.WorldShapeSync;
@@ -41,7 +43,7 @@ public final class DimensionChoices {
             List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END);
     private static final Comparator<ResourceKey<LevelStem>> STEM_ORDER = Comparator
             .comparingInt(DimensionChoices::vanillaIndex)
-            .thenComparing(key -> key.identifier().toString());
+            .thenComparing(ResourceKeys::toIdText);
 
     public enum Refusal {
         VANILLA,
@@ -151,14 +153,17 @@ public final class DimensionChoices {
             }
         }
 
-        server.getWorldGenSettings().setDirty();
+        StoredDimensions.setDirty(server);
     }
 
     private static List<ChunkGenerator> overworldGenerators(MinecraftServer server) {
         List<ChunkGenerator> generators = new ArrayList<>(2);
-        server.getWorldGenSettings().dimensions().get(LevelStem.OVERWORLD)
-                .ifPresent(stem -> generators.add(stem.generator()));
-        LevelStem live = getLiveStems(server).getValue(LevelStem.OVERWORLD);
+        LevelStem stored = StoredDimensions.getStem(server, LevelStem.OVERWORLD);
+        if (stored != null) {
+            generators.add(stored.generator());
+        }
+
+        LevelStem live = RegistryReads.getValue(getLiveStems(server), LevelStem.OVERWORLD);
         if (live != null && generators.stream().noneMatch(generator -> generator == live.generator())) {
             generators.add(live.generator());
         }
@@ -167,7 +172,8 @@ public final class DimensionChoices {
     }
 
     private static DimensionTable getStoredTable(MinecraftServer server) {
-        return ShapedDimensions.getDimensionTable(server.getWorldGenSettings().dimensions());
+        LevelStem stored = StoredDimensions.getStem(server, LevelStem.OVERWORLD);
+        return stored == null ? DimensionTable.EMPTY : ShapedDimensions.getDimensionTable(stored.generator());
     }
 
     private static boolean isShaped(MinecraftServer server) {
@@ -176,17 +182,17 @@ public final class DimensionChoices {
     }
 
     private static boolean isEndTerrain(MinecraftServer server, ResourceKey<LevelStem> key) {
-        LevelStem stem = getLiveStems(server).getValue(key);
+        LevelStem stem = RegistryReads.getValue(getLiveStems(server), key);
         return stem != null && EndTerrain.isEndTerrain(key, stem.generator());
     }
 
     private static double coordinateScale(MinecraftServer server, ResourceKey<LevelStem> key) {
-        LevelStem stem = getLiveStems(server).getValue(key);
+        LevelStem stem = RegistryReads.getValue(getLiveStems(server), key);
         return stem == null ? NO_COORDINATE_SCALE : stem.type().value().coordinateScale();
     }
 
     private static DimensionTable.Entry getLiveEntry(MinecraftServer server, ResourceKey<LevelStem> key) {
-        LevelStem stem = getLiveStems(server).getValue(key);
+        LevelStem stem = RegistryReads.getValue(getLiveStems(server), key);
         CarriedShape carried = stem == null ? null : GeneratorShapes.getCarriedShape(stem.generator());
         return carried == null ? DimensionTable.Entry.UNWRAPPED : new DimensionTable.Entry(carried);
     }
@@ -196,7 +202,7 @@ public final class DimensionChoices {
     }
 
     private static Registry<LevelStem> getLiveStems(MinecraftServer server) {
-        return server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
+        return RegistryReads.getRegistry(server.registryAccess(), Registries.LEVEL_STEM);
     }
 
     private static int vanillaIndex(ResourceKey<LevelStem> key) {

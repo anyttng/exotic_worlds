@@ -154,6 +154,8 @@ public final class InjectionTargets {
 
     public static final String GUI_GRAPHICS_FILL = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V";
 
+    public static final String INTERACT_WITH_DOOR_OTHER_MOBS_LAMBDA = "*";
+
     public static final String ITEM_ENTITY_POSITION =
             "Lnet/minecraft/world/entity/item/ItemEntity;position()Lnet/minecraft/world/phys/Vec3;";
 
@@ -198,6 +200,8 @@ public final class InjectionTargets {
     public static final String LOCATE_HIDING_PLACE_CREATE_SECOND_LAMBDA = "*";
 
     public static final String LOOK_CONTROL = "net.minecraft.world.entity.ai.control.LookControl";
+
+    public static final String MACE_ITEM_KNOCKBACK_LAMBDA = "*";
 
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
@@ -283,6 +287,8 @@ public final class InjectionTargets {
     public static final String SET_CONTAINS = "Ljava/util/Set;contains(Ljava/lang/Object;)Z";
 
     public static final String SET_HIDDEN_STATE_CREATE_LAMBDA = "*";
+
+    public static final String SET_WALK_TARGET_AWAY_FROM_CREATE_LAMBDA = "*";
 
     public static final String SIGN_BLOCK_ENTITY_FACING_SIDE = "isFacingFrontText";
 

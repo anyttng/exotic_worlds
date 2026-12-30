@@ -11,45 +11,70 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFold.Folded;
 
 import net.minecraft.util.AbortableIterationConsumer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.entity.EntitySectionStorage;
+import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.phys.AABB;
 
 public final class SeamEntitySearch {
     public static AABB sectionReach(AABB box) {
-        return box.inflate(EntitySectionStorage.CHONKY_ENTITY_SEARCH_GRACE, 0.0,
-                EntitySectionStorage.CHONKY_ENTITY_SEARCH_GRACE);
+        return box.inflate(CoordinateConstants.ENTITY_SECTION_SEARCH_GRACE, 0.0,
+                CoordinateConstants.ENTITY_SECTION_SEARCH_GRACE);
     }
 
     public static boolean isCrossingSeam(WorldFold fold, AABB reach) {
         return fold.isWrapped() && fold.isCrossingBounds(reach);
     }
 
-    public static <E extends Entity> List<E> collect(WorldFold fold, AABB box, Function<AABB, List<E>> walk) {
-        AABB reach = sectionReach(box);
-        if (!isCrossingSeam(fold, reach)) {
+    // mc/26.1: Lithium's own section walks return a list.
+    public static <E extends EntityAccess> List<E> collect(WorldFold fold, AABB box, Function<AABB, List<E>> walk) {
+        List<Folded<AABB>> pieces = piecesAcrossSeam(fold, box);
+        if (pieces == null) {
             return walk.apply(box);
         }
 
-        Predicate<Entity> firstOverlap = firstOverlap(fold, box);
-        List<E> found = new ArrayList<>();
-        for (Folded<AABB> piece : fold.split(reach)) {
-            for (E entity : walk.apply(piece.value())) {
-                if (firstOverlap.test(entity)) {
-                    found.add(entity);
+        Found<E> found = new Found<>(fold, box);
+        for (Folded<AABB> piece : pieces) {
+            found.add(walk.apply(piece.value()));
+        }
+
+        return found.getEntities();
+    }
+
+    // mc/1.21: Lithium's handlers gather the pieces they walk into it.
+    public static final class Found<E extends EntityAccess> {
+        private final Predicate<EntityAccess> firstOverlap;
+        private final List<E> entities = new ArrayList<>();
+
+        public Found(WorldFold fold, AABB box) {
+            this.firstOverlap = firstOverlap(fold, box);
+        }
+
+        public void add(List<? extends E> walked) {
+            for (E entity : walked) {
+                if (this.firstOverlap.test(entity)) {
+                    this.entities.add(entity);
                 }
             }
         }
 
-        return found;
+        public List<E> getEntities() {
+            return this.entities;
+        }
     }
 
-    public static <E extends Entity> void forEach(WorldFold fold, AABB box, Consumer<E> output,
+    // mc/1.21: Lithium's handlers walk each piece themselves.
+    public static @Nullable List<Folded<AABB>> piecesAcrossSeam(WorldFold fold, AABB box) {
+        AABB reach = sectionReach(box);
+        return isCrossingSeam(fold, reach) ? fold.split(reach) : null;
+    }
+
+    public static <E extends EntityAccess> void forEach(WorldFold fold, AABB box, Consumer<E> output,
             BiConsumer<AABB, Consumer<E>> walk) {
         AABB reach = sectionReach(box);
         if (!isCrossingSeam(fold, reach)) {
@@ -57,7 +82,7 @@ public final class SeamEntitySearch {
             return;
         }
 
-        Predicate<Entity> firstOverlap = firstOverlap(fold, box);
+        Predicate<EntityAccess> firstOverlap = firstOverlap(fold, box);
         Consumer<E> once = entity -> {
             if (firstOverlap.test(entity)) {
                 output.accept(entity);
@@ -68,7 +93,7 @@ public final class SeamEntitySearch {
         }
     }
 
-    public static <E extends Entity> void forEachUntilAborted(WorldFold fold, AABB box,
+    public static <E extends EntityAccess> void forEachUntilAborted(WorldFold fold, AABB box,
             AbortableIterationConsumer<E> output, BiConsumer<AABB, AbortableIterationConsumer<E>> walk) {
         AABB reach = sectionReach(box);
         if (!isCrossingSeam(fold, reach)) {
@@ -76,7 +101,7 @@ public final class SeamEntitySearch {
             return;
         }
 
-        Predicate<Entity> firstOverlap = firstOverlap(fold, box);
+        Predicate<EntityAccess> firstOverlap = firstOverlap(fold, box);
         MutableBoolean aborted = new MutableBoolean();
         AbortableIterationConsumer<E> once = entity -> {
             if (!firstOverlap.test(entity)) {
@@ -98,9 +123,9 @@ public final class SeamEntitySearch {
         }
     }
 
-    private static Predicate<Entity> firstOverlap(WorldFold fold, AABB box) {
+    private static Predicate<EntityAccess> firstOverlap(WorldFold fold, AABB box) {
         List<Folded<AABB>> pieces = fold.split(box);
-        Set<Entity> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        Set<EntityAccess> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         return entity -> fold.isOverlapping(pieces, entity.getBoundingBox()) && seen.add(entity);
     }
 

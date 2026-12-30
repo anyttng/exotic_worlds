@@ -12,7 +12,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.AxisCopies;
 import com.exoticworlds.compat.map.ClientFolds;
-import com.exoticworlds.compat.map.FullscreenZoomFloor;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.MapCopyBudget;
 import com.exoticworlds.compat.map.SeamLine;
@@ -181,8 +180,8 @@ public final class FtbChunksFold {
         }
 
         return MapCopies.of(fold) == MapCopies.SINGLE
-                ? FullscreenZoomFloor.ftbChunksCoverZoom(fold, windowWidthPixels, windowHeightPixels)
-                : FullscreenZoomFloor.ftbChunksZoom(fold);
+                ? FtbChunksZoomFloor.coverZoom(fold, windowWidthPixels, windowHeightPixels)
+                : FtbChunksZoomFloor.zoom(fold);
     }
 
     public record TileBlit(int x, int y, int width, int height, float u0, float v0, float u1, float v1) {

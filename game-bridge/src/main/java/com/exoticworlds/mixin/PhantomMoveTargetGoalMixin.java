@@ -16,9 +16,6 @@ import net.minecraft.world.phys.Vec3;
 
 @Mixin(targets = "net.minecraft.world.entity.monster.Phantom$PhantomMoveTargetGoal")
 public class PhantomMoveTargetGoalMixin {
-    // From the constructor, not shadowed off this$0 — see BeeEnterHiveGoalMixin: the outer reference is javac's, not
-    // any mapping set's, so a remapping loader has nothing to resolve it to. The class is abstract, so the constructor
-    // runs from whichever concrete goal the phantom was given.
     @Unique
     private Phantom exotic_worlds$phantom;
 

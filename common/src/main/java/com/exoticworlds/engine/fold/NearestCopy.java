@@ -20,6 +20,7 @@ public final class NearestCopy {
         return fold == null ? target : fold.nearestCopy(anchor, target);
     }
 
+    // mc/1.21: Sable and Aeronautics keep their positions as JOML vectors.
     public static Vector3dc toward(@Nullable WorldFold fold, Vector3dc anchor, Vector3dc target) {
         if (fold == null) {
             return target;
@@ -70,7 +71,7 @@ public final class NearestCopy {
         return fold == null ? DeckTransformation.IDENTITY : fold.nearestCopyTransformation(ref, target);
     }
 
-    private static BlockPos asBlockPos(Vec3i pos) {
+    public static BlockPos asBlockPos(Vec3i pos) {
         return pos instanceof BlockPos blockPos ? blockPos : new BlockPos(pos.getX(), pos.getY(), pos.getZ());
     }
 

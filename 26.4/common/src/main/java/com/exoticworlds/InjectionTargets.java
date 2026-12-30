@@ -129,6 +129,8 @@ public final class InjectionTargets {
             "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"
                     + "Lnet/minecraft/resources/Identifier;IIFFIIII)V";
 
+    public static final String INTERACT_WITH_DOOR_OTHER_MOBS_LAMBDA = "lambda$areOtherMobsComingThroughDoor$2";
+
     public static final String ITEM_STACK_GET =
             "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;";
 
@@ -170,6 +172,8 @@ public final class InjectionTargets {
     public static final String LOCATE_HIDING_PLACE_CREATE_SECOND_LAMBDA = "lambda$create$10";
 
     public static final String LOOK_CONTROL = "net.minecraft.world.entity.ai.control.StandardLookControl";
+
+    public static final String MACE_ITEM_KNOCKBACK_LAMBDA = "lambda$knockback$0";
 
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
@@ -257,6 +261,8 @@ public final class InjectionTargets {
     public static final String SET_CLOSEST_HOME_AS_WALK_TARGET_CREATE_LAMBDA = "lambda$create$2";
 
     public static final String SET_HIDDEN_STATE_CREATE_LAMBDA = "lambda$create$2";
+
+    public static final String SET_WALK_TARGET_AWAY_FROM_CREATE_LAMBDA = "lambda$create$2";
 
     public static final String SIGN_BLOCK_ENTITY_FACING_SIDE = "getSlotPlayerIsFacing";
 

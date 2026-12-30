@@ -6,6 +6,7 @@ import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.engine.level.PlayerLevels;
 import com.exoticworlds.platform.Platforms;
 
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
@@ -16,8 +17,8 @@ import net.minecraft.server.players.PlayerList;
 
 public final class WorldShapeSync {
     public static void sendOnLevelChange(ServerPlayer player, ServerLevel from) {
-        send(player, player.serverLevel());
-        PlayerList players = player.serverLevel().getServer().getPlayerList();
+        send(player, PlayerLevels.getServerLevel(player));
+        PlayerList players = PlayerLevels.getServerLevel(player).getServer().getPlayerList();
         if (limitIn(from, players.getViewDistance()) != distanceFor(player, players.getViewDistance())) {
             sendViewDistance(player);
         }
@@ -28,7 +29,7 @@ public final class WorldShapeSync {
     }
 
     public static int distanceFor(ServerPlayer player, int distanceChunks) {
-        return limitIn(player.serverLevel(), distanceChunks);
+        return limitIn(PlayerLevels.getServerLevel(player), distanceChunks);
     }
 
     public static boolean isLimitingAnyPlayer(PlayerList players, int distanceChunks) {
@@ -42,17 +43,17 @@ public final class WorldShapeSync {
     }
 
     public static void sendViewDistance(ServerPlayer player) {
-        int viewDistanceChunks = player.serverLevel().getServer().getPlayerList().getViewDistance();
+        int viewDistanceChunks = PlayerLevels.getServerLevel(player).getServer().getPlayerList().getViewDistance();
         player.connection.send(new ClientboundSetChunkCacheRadiusPacket(distanceFor(player, viewDistanceChunks)));
     }
 
     public static void sendSimulationDistance(ServerPlayer player) {
-        int simulationDistanceChunks = player.serverLevel().getServer().getPlayerList().getSimulationDistance();
+        int simulationDistanceChunks = PlayerLevels.getServerLevel(player).getServer().getPlayerList().getSimulationDistance();
         player.connection.send(new ClientboundSetSimulationDistancePacket(distanceFor(player, simulationDistanceChunks)));
     }
 
     public static void sendAllTo(ServerPlayer player) {
-        for (ServerLevel level : player.serverLevel().getServer().getAllLevels()) {
+        for (ServerLevel level : PlayerLevels.getServerLevel(player).getServer().getAllLevels()) {
             send(player, level);
         }
     }

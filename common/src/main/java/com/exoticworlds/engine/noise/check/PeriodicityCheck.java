@@ -16,6 +16,9 @@ import com.exoticworlds.accessors.PeriodicityMark;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.gen.GeneratorShapes;
+import com.exoticworlds.core.registry.ResourceKeys;
+import com.exoticworlds.core.world.BuildHeights;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
@@ -27,7 +30,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -89,7 +91,7 @@ public final class PeriodicityCheck {
     }
 
     private static SeamVerdict check(ServerLevel level) {
-        String levelName = level.dimension().identifier().toString();
+        String levelName = ResourceKeys.toIdText(level.dimension());
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         if (!GeneratorShapes.isTilingAtSeam(generator)) {
             LOGGER.info("[ew/world-loop] periodicity_skipped level={} generator={}",
@@ -143,7 +145,7 @@ public final class PeriodicityCheck {
         for (LapTwinChunks.Inputs inputs : twinInputsOf(probe, generator)) {
             for (SeamPoint sample : inputs.passage().samples()) {
                 LapTwinChunks.Reading reading = LapTwinChunks.read(inputs,
-                        ChunkPos.containing(new BlockPos(sample.x(), 0, sample.z())));
+                        ChunkPositions.containing(new BlockPos(sample.x(), 0, sample.z())));
                 for (SeamVerdict.Break found : reading.breaks()) {
                     first.putIfAbsent(found.field(), found);
                 }
@@ -183,7 +185,7 @@ public final class PeriodicityCheck {
             return false;
         }
 
-        broken.computeIfAbsent(SeamField.COLUMN, _ -> new ArrayList<>())
+        broken.computeIfAbsent(SeamField.COLUMN, ignored -> new ArrayList<>())
                 .add(new SeamPoint(surface.x(), brokenY.getAsInt(), surface.z()));
         return true;
     }
@@ -195,7 +197,7 @@ public final class PeriodicityCheck {
         var there = probe.generator()
                 .getBaseColumn(away.x(), away.z(), probe.level(), probe.randomState());
         LevelHeightAccessor height = probe.level();
-        for (int y = height.getMinY(); y <= height.getMaxY(); y++) {
+        for (int y = BuildHeights.getMinY(height); y <= BuildHeights.getMaxY(height); y++) {
             if (here.getBlock(y) != there.getBlock(y)) {
                 return OptionalInt.of(y);
             }
@@ -208,7 +210,7 @@ public final class PeriodicityCheck {
             SeamPoint surface) {
         Predicate<SeamPoint> isDifferent = probe.densityDifference(passage);
         LevelHeightAccessor height = probe.level();
-        for (int y = height.getMinY(); y <= height.getMaxY(); y += DENSITY_COLUMN_STEP) {
+        for (int y = BuildHeights.getMinY(height); y <= BuildHeights.getMaxY(height); y += DENSITY_COLUMN_STEP) {
             if (isDifferent.test(new SeamPoint(surface.x(), y, surface.z()))) {
                 return OptionalInt.of(y);
             }
@@ -221,7 +223,7 @@ public final class PeriodicityCheck {
             Map<SeamField, List<SeamPoint>> broken) {
         List<SeamField> fields = climateBreaks(probe.sampler(), probe.fold(), passage, surface);
         for (SeamField field : fields) {
-            broken.computeIfAbsent(field, _ -> new ArrayList<>()).add(blockOf(quartOf(surface)));
+            broken.computeIfAbsent(field, ignored -> new ArrayList<>()).add(blockOf(quartOf(surface)));
         }
 
         return !fields.isEmpty();
@@ -252,7 +254,7 @@ public final class PeriodicityCheck {
             return false;
         }
 
-        broken.computeIfAbsent(SeamField.BIOME, _ -> new ArrayList<>()).add(blockOf(quartOf(surface)));
+        broken.computeIfAbsent(SeamField.BIOME, ignored -> new ArrayList<>()).add(blockOf(quartOf(surface)));
         return true;
     }
 

@@ -17,12 +17,14 @@ public final class ThreadScope<T> {
         }
     }
 
+    // mc/1.21: the Sable, Create and Simple Clouds compats bracket a foreign call with it.
     public @Nullable T enter(@Nullable T value) {
         T previous = bound.get();
         rebind(value);
         return previous;
     }
 
+    // mc/1.21: the Sable, Create and Simple Clouds compats bracket a foreign call with it.
     public void exit(@Nullable T previous) {
         rebind(previous);
     }

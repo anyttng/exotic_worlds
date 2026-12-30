@@ -17,7 +17,6 @@ import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
@@ -78,7 +77,7 @@ class SeamEntitySearchTest {
         List<Stub> found = new ArrayList<>();
         SeamEntitySearch.<Stub>forEachUntilAborted(CYLINDER, box, entity -> {
             found.add(entity);
-            return AbortableIterationConsumer.Continuation.CONTINUE;
+            return Continuations.CONTINUE;
         }, (piece, sink) -> rawMeeting(piece, world).forEach(sink::accept));
         return found;
     }
@@ -89,10 +88,10 @@ class SeamEntitySearchTest {
 
     private static Stub standingAt(double x) {
         double z = (MIN_Z + MAX_Z) / 2.0;
-        return new Stub(new AABB(x - HALF_WIDTH, MIN_Y, z - HALF_WIDTH, x + HALF_WIDTH, MAX_Y, z + HALF_WIDTH));
+        return new Stub(new AABB(x - HALF_WIDTH, MIN_Y, z - HALF_WIDTH, x + HALF_WIDTH, MAX_Y, z + HALF_WIDTH), false);
     }
 
-    private record Stub(AABB box) implements EntityAccess {
+    private record Stub(AABB box, boolean isRemoved) implements EntityAccess {
         @Override
         public AABB getBoundingBox() {
             return this.box;
