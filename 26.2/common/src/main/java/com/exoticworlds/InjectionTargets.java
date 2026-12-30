@@ -11,6 +11,8 @@ public final class InjectionTargets {
 
     public static final String BEE = "net.minecraft.world.entity.animal.bee.Bee";
 
+    public static final String BIOME_GET_TEMPERATURE = "getTemperature(Lnet/minecraft/core/BlockPos;I)F";
+
     public static final String BIOME_SOURCE_GET_NOISE_BIOME =
             "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;";
 
@@ -203,6 +205,14 @@ public final class InjectionTargets {
     public static final String PHANTOM_MOVE_TARGET_POINT =
             "Lnet/minecraft/world/entity/monster/Phantom;moveTargetPoint:Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String PLACED_FEATURE_MODIFIER_LAMBDA = "lambda$placeWithContext$0";
+
+    public static final String PLACED_FEATURE_MODIFIER_LAMBDA_INTERMEDIARY = "lambda$placeWithContext$0";
+
+    public static final String PLACED_FEATURE_PLACE_LAMBDA = "lambda$placeWithContext$1";
+
+    public static final String PLACED_FEATURE_PLACE_LAMBDA_INTERMEDIARY = "lambda$placeWithContext$1";
+
     public static final String PLAYER_DETECTOR_STATIC_LAMBDA = "lambda$static$1";
 
     public static final String PLAYER_DETECTOR_STATIC_SECOND_LAMBDA = "lambda$static$4";
@@ -220,6 +230,11 @@ public final class InjectionTargets {
                     + "Ljava/util/Collection;";
 
     public static final String PROTO_CHUNK_MARK_POS_FOR_POST_PROCESSING = "markPosForPostProcessing";
+
+    public static final String RANDOM_STATE_GET_OR_CREATE_RANDOM_FACTORY =
+            "Lnet/minecraft/world/level/levelgen/RandomState;getOrCreateRandomFactory("
+                    + "Lnet/minecraft/resources/Identifier;)"
+                    + "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;";
 
     public static final String RING_BELL_CREATE_LAMBDA = "lambda$create$2";
 

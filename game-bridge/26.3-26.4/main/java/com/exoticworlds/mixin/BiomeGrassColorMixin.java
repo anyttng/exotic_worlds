@@ -10,6 +10,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.SimplexSlot;
+import com.exoticworlds.engine.noise.SwampGrassColors;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -23,12 +24,6 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public class BiomeGrassColorMixin {
     @Unique
     private static final double exotic_worlds$SWAMP_DARK_THRESHOLD = -0.1;
-
-    @Unique
-    private static final int exotic_worlds$SWAMP_DARK_GRASS = -11766212;
-
-    @Unique
-    private static final int exotic_worlds$SWAMP_LIGHT_GRASS = -9801671;
 
     @Unique
     private static final SimplexSlot exotic_worlds$SWAMP_SLOT = new SimplexSlot();
@@ -53,8 +48,8 @@ public class BiomeGrassColorMixin {
         double groundValue = exotic_worlds$SWAMP_SLOT.sample((SimplexNoise) Biome.BIOME_INFO_NOISE, fold,
                 NoiseConstants.SWAMP_GRASS_SCALE, x, z);
         return groundValue < exotic_worlds$SWAMP_DARK_THRESHOLD
-                ? exotic_worlds$SWAMP_DARK_GRASS
-                : exotic_worlds$SWAMP_LIGHT_GRASS;
+                ? SwampGrassColors.DARK
+                : SwampGrassColors.LIGHT;
     }
 
     @Unique
