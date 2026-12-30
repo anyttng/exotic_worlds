@@ -11,12 +11,16 @@ import java.util.concurrent.Semaphore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
+import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.world.CuboidShape;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ThreadingDetector;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +41,8 @@ class BulkSectionAccessSeatTest {
     private static final String GET_MIN_Y = "getMinBuildHeight";
     private static final String GET_HEIGHT = "getHeight";
     private static final String GET_CHUNK = "getChunk";
+    private static final String GET_LEVEL = "getLevel";
+    private static final CuboidShape CUBOID = new CuboidShape(16, 16, 16);
     private static final int GET_CHUNK_FULL_ARITY = 4;
     private static final String THREADING_DETECTOR_FIELD = "threadingDetector";
     private static final String LOCK_FIELD = "lock";
@@ -50,7 +56,8 @@ class BulkSectionAccessSeatTest {
                 height, null, null);
     }
 
-    private static LevelAccessor levelAnswering(ProtoChunk chunk) {
+    private static WorldGenLevel cuboidAnswering(ProtoChunk chunk) throws ReflectiveOperationException {
+        ServerLevel level = FoldedLevelFixture.unstartedLevel(WorldFolds.of(CUBOID));
         InvocationHandler handler = (proxy, method, args) -> {
             if (method.getName().equals(GET_MIN_Y)) {
                 return MIN_Y;
@@ -64,14 +71,18 @@ class BulkSectionAccessSeatTest {
                 return chunk;
             }
 
+            if (method.getName().equals(GET_LEVEL)) {
+                return level;
+            }
+
             if (method.isDefault()) {
                 return InvocationHandler.invokeDefault(proxy, method, args);
             }
 
             throw new UnsupportedOperationException(method.toString());
         };
-        return (LevelAccessor) Proxy.newProxyInstance(
-                LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class}, handler);
+        return (WorldGenLevel) Proxy.newProxyInstance(
+                WorldGenLevel.class.getClassLoader(), new Class<?>[] {WorldGenLevel.class}, handler);
     }
 
     private static BlockPos blockIn(ChunkPos pos) {
@@ -93,7 +104,7 @@ class BulkSectionAccessSeatTest {
         ProtoChunk chunk = chunkAt(PHYSICAL);
         LevelChunkSection section = chunk.getSection(SECTION_Y);
 
-        try (BulkSectionAccess access = new BulkSectionAccess(levelAnswering(chunk))) {
+        try (BulkSectionAccess access = new BulkSectionAccess(cuboidAnswering(chunk))) {
             assertSame(section, access.getSection(blockIn(PHYSICAL)));
             assertSame(section, access.getSection(blockIn(PAST_THE_VERTEX)));
             assertSame(section, access.getSection(blockIn(PHYSICAL)));

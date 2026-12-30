@@ -48,7 +48,7 @@ public abstract class LayerLightSectionStorageMixin {
             @Share(IS_COUNTED_BEFORE) LocalBooleanRef isCountedBefore) {
         WorldFold fold = this.exotic_worlds$bound.getFold();
         long neighborNode = fold.foldSectionNodeFrom(sectionNode, original.call(sectionNode, stepX, stepY, stepZ));
-        if (!fold.isWrapped()) {
+        if (!fold.isReachingNeighborTwice()) {
             return neighborNode;
         }
 

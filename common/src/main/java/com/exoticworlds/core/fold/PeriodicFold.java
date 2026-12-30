@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 
 public interface PeriodicFold extends WorldFold {
+    int WIDEST_NEIGHBOR_GAP_CHUNKS = 2;
 
     static @Nullable PeriodicFold of(@Nullable WorldFold fold) {
         return fold instanceof PeriodicFold periodic ? periodic : null;
@@ -35,6 +36,11 @@ public interface PeriodicFold extends WorldFold {
 
     @Override
     TranslationLattice getChunkLattice();
+
+    @Override
+    default boolean isReachingNeighborTwice() {
+        return getChunkLattice().getShortestShift() <= WIDEST_NEIGHBOR_GAP_CHUNKS;
+    }
 
     DeckTransformation deckTransformation(ChunkPos chunk, ChunkPos copy);
 

@@ -39,6 +39,8 @@ public interface WorldFold {
 
     boolean isPreservingLocalIndices();
 
+    boolean isReachingNeighborTwice();
+
     ShapeOptions getOptions();
 
     FoldSlot getSlot();

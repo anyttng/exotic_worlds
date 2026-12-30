@@ -3,8 +3,12 @@ package com.exoticworlds.mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -25,6 +29,15 @@ public class BulkSectionAccessMixin {
     @Final
     private LevelAccessor level;
 
+    @Unique
+    private boolean exotic_worlds$isReachingNeighborTwice;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void exotic_worlds$readFold(CallbackInfo ci) {
+        this.exotic_worlds$isReachingNeighborTwice =
+                WorldLoopAttachments.getFoldOfReader(this.level).isReachingNeighborTwice();
+    }
+
     @WrapOperation(
             method = "getSection",
             at = @At(
@@ -38,7 +51,7 @@ public class BulkSectionAccessMixin {
             Operation<Object> original,
             @Local(argsOnly = true) BlockPos pos,
             @Local int sectionIndex) {
-        if (sections.containsKey(sectionKey)) {
+        if (!this.exotic_worlds$isReachingNeighborTwice || sections.containsKey(sectionKey)) {
             return original.call(sections, sectionKey, acquire);
         }
 

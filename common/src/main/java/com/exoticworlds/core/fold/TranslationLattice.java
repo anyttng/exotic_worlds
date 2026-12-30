@@ -23,6 +23,8 @@ public final class TranslationLattice {
 
     private final long secondZ;
 
+    private final long shortestShift;
+
     public TranslationLattice(WrapDomain x, WrapDomain z, int skew) {
         if (skew != NO_SKEW && !(x.isLooped() && z.isLooped())) {
             throw new IllegalArgumentException("A skewed lattice needs both axes looped");
@@ -45,6 +47,8 @@ public final class TranslationLattice {
             this.secondX = 0L;
             this.secondZ = 0L;
         }
+
+        this.shortestShift = findShortestShift();
     }
 
     public static TranslationLattice unskewed(WrapDomain x, WrapDomain z) {
@@ -81,6 +85,10 @@ public final class TranslationLattice {
 
     public boolean areBothLooped() {
         return this.x.isLooped() && this.z.isLooped();
+    }
+
+    public long getShortestShift() {
+        return this.shortestShift;
     }
 
     public int zLaps(int coordZ) {
@@ -188,6 +196,17 @@ public final class TranslationLattice {
         long reducedX = nearestDeltaX(deltaX, zLaps);
         long reducedZ = nearestDeltaZ(deltaZ, zLaps);
         return reducedX * reducedX + reducedZ * reducedZ;
+    }
+
+    private long findShortestShift() {
+        long shortest = Long.MAX_VALUE;
+        for (int index = 1; index < getNearCount(); index++) {
+            long shiftX = Math.abs(nearShiftX(0L, 0L, index));
+            long shiftZ = Math.abs(nearShiftZ(0L, 0L, index));
+            shortest = Math.min(shortest, Math.max(shiftX, shiftZ));
+        }
+
+        return shortest;
     }
 
     private long firstTimes(long first, int index) {

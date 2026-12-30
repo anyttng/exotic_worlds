@@ -398,6 +398,11 @@ public final class CuboidFold implements OutlinedFold {
     }
 
     @Override
+    public boolean isReachingNeighborTwice() {
+        return true;
+    }
+
+    @Override
     public ShapeOptions getOptions() {
         return this.options;
     }
