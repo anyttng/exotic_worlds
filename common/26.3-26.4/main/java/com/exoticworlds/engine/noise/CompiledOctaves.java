@@ -8,8 +8,6 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 public interface CompiledOctaves {
     float sample(double x, double y, double z);
 
-    boolean isIndexable();
-
     default void addToVolume(DensityBuffer buffer, DensityVolume volume, double yScale) {
         int index = 0;
         for (int z = 0; z < volume.sizeZ(); z++) {

@@ -1,10 +1,12 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import java.util.List;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
+import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
+import com.exoticworlds.engine.noise.cuboid.CuboidStraightWalk;
 
 public final class CuboidWarp {
     private static final CuboidStraightWalk.Reading<CuboidOctaves> ON_FACE = CuboidOctaves::sampleOnFace;
@@ -21,18 +23,17 @@ public final class CuboidWarp {
 
     private final double largestBlocks;
 
-    private CuboidWarp(List<CuboidFace> faces, CuboidCrossings crossings, CuboidOctaves shift, double shiftBlocks,
-            double largestBlocks) {
-        this.faces = faces;
-        this.walk = new CuboidStraightWalk(faces, crossings);
-        this.asking = new CuboidAskingFace(faces, crossings);
+    private CuboidWarp(CuboidAtlas atlas, CuboidOctaves shift, double shiftBlocks, double largestBlocks) {
+        this.faces = atlas.faces();
+        this.walk = CuboidStraightWalk.of(atlas);
+        this.asking = CuboidAskingFace.of(atlas);
         this.shift = shift;
         this.shiftBlocks = shiftBlocks;
         this.largestBlocks = largestBlocks;
     }
 
     public static CuboidWarp of(CuboidAtlas atlas, CuboidOctaves shift, double shiftBlocks, double largestBlocks) {
-        return new CuboidWarp(atlas.faces(), CuboidCrossings.of(atlas), shift, shiftBlocks, largestBlocks);
+        return new CuboidWarp(atlas, shift, shiftBlocks, largestBlocks);
     }
 
     public float sample(CuboidOctaves field, int blockX, double y, int blockZ) {

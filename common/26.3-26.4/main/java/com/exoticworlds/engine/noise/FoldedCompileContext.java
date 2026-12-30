@@ -24,6 +24,10 @@ public record FoldedCompileContext(DensityFunction.CompileContext vanilla, World
                 NoiseConstants.UNDIVIDED, BoxDivisors.UNDIVIDED);
     }
 
+    public NoiseFrame frame(SlotAxes axes, double verticalShare) {
+        return new NoiseFrame(axes, this.xDivisor, this.zDivisor, verticalShare, this.boxDivisors);
+    }
+
     public static @Nullable FoldedCompileContext of(DensityFunction.CompileContext context) {
         if (!(context instanceof FoldedCompileSource source)) {
             return null;

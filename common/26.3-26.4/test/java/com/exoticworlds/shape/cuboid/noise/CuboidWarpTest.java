@@ -1,4 +1,4 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_X;
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
@@ -26,6 +26,8 @@ import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.PerlinMath;
+import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
+import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
 import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -104,9 +106,9 @@ class CuboidWarpTest {
             NoiseStack shiftStack = stack(SHIFT_SEED);
             double shiftBlocks = NoiseConstants.SHIFT_AMPLITUDE_BLOCKS / scale;
             CuboidOctaves shift = CuboidOctaves.compile(atlas, NoiseConstants.SHIFT_SCALE, BoxDivisors.UNDIVIDED,
-                    null, shiftStack);
+                    shiftStack);
             double largestBlocks = shiftBlocks * shiftStack.range().max() * WARP_DIAGONAL;
-            return new Warped(atlas, CuboidOctaves.compile(atlas, scale, BoxDivisors.UNDIVIDED, null, stack(SEED)),
+            return new Warped(atlas, CuboidOctaves.compile(atlas, scale, BoxDivisors.UNDIVIDED, stack(SEED)),
                     CuboidWarp.of(atlas, shift, shiftBlocks, largestBlocks), scale, largestBlocks);
         }
 

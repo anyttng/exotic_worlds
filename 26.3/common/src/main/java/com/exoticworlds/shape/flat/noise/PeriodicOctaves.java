@@ -66,8 +66,7 @@ public final class PeriodicOctaves implements CompiledOctaves {
         }
     }
 
-    @Override
-    public boolean isIndexable() {
+    boolean isIndexable() {
         for (PeriodicLattice lattice : this.lattices) {
             if (!lattice.isIndexable()) {
                 return false;

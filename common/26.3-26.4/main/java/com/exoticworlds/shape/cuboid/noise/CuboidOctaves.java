@@ -1,15 +1,16 @@
-package com.exoticworlds.engine.noise.cuboid;
+package com.exoticworlds.shape.cuboid.noise;
 
 import java.util.List;
-
-import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.PerlinMath;
+import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
 import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
+import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
+import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
 import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
 
 import net.minecraft.util.Mth;
@@ -42,8 +43,7 @@ public final class CuboidOctaves implements CompiledOctaves {
         this.amplitudes = amplitudes;
     }
 
-    public static CuboidOctaves compile(CuboidAtlas atlas, double scale, BoxDivisors divisors,
-            double @Nullable [] layerFactors, NoiseStack stack) {
+    public static CuboidOctaves compile(CuboidAtlas atlas, double scale, BoxDivisors divisors, NoiseStack stack) {
         NoiseStack.Layer[] layers = stack.layers;
         CuboidLattice[] lattices = new CuboidLattice[layers.length];
         double[] frequencies = new double[layers.length];
@@ -51,7 +51,7 @@ public final class CuboidOctaves implements CompiledOctaves {
         for (int i = 0; i < layers.length; i++) {
             NoiseStack.Layer layer = layers[i];
             double frequency = layer.frequency();
-            lattices[i] = lattice(atlas, CompiledOctaves.layerScale(scale, layerFactors, i, frequency), divisors,
+            lattices[i] = lattice(atlas, scale * frequency, divisors,
                     layer.noise());
             frequencies[i] = frequency;
             amplitudes[i] = layer.amplitude();
@@ -120,10 +120,5 @@ public final class CuboidOctaves implements CompiledOctaves {
         }
 
         return value;
-    }
-
-    @Override
-    public boolean isIndexable() {
-        return true;
     }
 }

@@ -32,7 +32,7 @@ public final class CuboidStraightWalk {
     }
 
     @FunctionalInterface
-    interface Reading<T> {
+    public interface Reading<T> {
         double at(T field, int atlasFace, double localX, double y, double localZ);
     }
 
@@ -80,8 +80,8 @@ public final class CuboidStraightWalk {
         return NO_FACE;
     }
 
-    <T> double read(T field, Reading<T> reading, int atlasFace, double startX, double startZ, double endX, double endZ,
-            double y) {
+    public <T> double read(T field, Reading<T> reading, int atlasFace, double startX, double startZ, double endX,
+            double endZ, double y) {
         CuboidFace face = this.faces.get(atlasFace);
         for (int crossed = 0; crossed < MOST_CROSSINGS; crossed++) {
             double exitX = exit(startX, endX, face.minBlockX(), face.widthBlocks());

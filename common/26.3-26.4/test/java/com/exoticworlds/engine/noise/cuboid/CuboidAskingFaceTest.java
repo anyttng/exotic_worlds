@@ -22,6 +22,7 @@ import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
+import com.exoticworlds.shape.cuboid.noise.CuboidOctaves;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -93,7 +94,7 @@ class CuboidAskingFaceTest {
         CuboidOctaves octaves() {
             NoiseStack stack = (NoiseStack) NormalNoise.createParity(-3, 1.0, 1.0)
                     .create(new LegacyRandomSource(SEED));
-            return CuboidOctaves.compile(this.atlas, SCALE, BoxDivisors.UNDIVIDED, null, stack);
+            return CuboidOctaves.compile(this.atlas, SCALE, BoxDivisors.UNDIVIDED, stack);
         }
 
         float sampleFrom(ChunkPos asking, CuboidOctaves octaves, double[] point) {

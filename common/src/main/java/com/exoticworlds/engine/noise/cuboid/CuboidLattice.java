@@ -37,7 +37,7 @@ public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYSc
         return of(permutations, yOffset, fudgeYScale, atlas, scale, BoxDivisors.UNDIVIDED);
     }
 
-    static CuboidLattice of(byte[] permutations, double yOffset, double fudgeYScale, CuboidAtlas atlas,
+    public static CuboidLattice of(byte[] permutations, double yOffset, double fudgeYScale, CuboidAtlas atlas,
             double scale, BoxDivisors divisors) {
         int[] cells = cells(atlas, scale, divisors);
         Face[] faces = new Face[atlas.faces().size()];

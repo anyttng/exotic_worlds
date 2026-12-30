@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
-import com.exoticworlds.engine.noise.cuboid.CuboidOctaves;
+import com.exoticworlds.shape.cuboid.noise.CuboidOctaves;
 
 import net.minecraft.world.level.levelgen.synth.NoiseStack;
 
@@ -192,7 +192,7 @@ class CuboidOctaveProbeScan {
         Octave octave = Octave.of(mix(OCTAVE_SEED + seed * SEED_STRIDE));
         double windowX = windows.nextDouble() * WINDOW_SPAN_BLOCKS;
         double windowZ = windows.nextDouble() * WINDOW_SPAN_BLOCKS;
-        CuboidOctaves octaves = CuboidOctaves.compile(atlas, scale, BoxDivisors.UNDIVIDED, null,
+        CuboidOctaves octaves = CuboidOctaves.compile(atlas, scale, BoxDivisors.UNDIVIDED,
                 NoiseStack.builder().add(octave.vanilla(), 1.0, 1.0F).build());
         take(vanilla, walk(atlas, (atlasFace, face, localX, localZ) -> octave.vanilla().get(
                 (windowX + face.minBlockX() + localX) * scale, FIELD_Y,
