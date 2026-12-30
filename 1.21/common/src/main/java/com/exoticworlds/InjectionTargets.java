@@ -117,6 +117,9 @@ public final class InjectionTargets {
 
     public static final String ENDERMAN = "net.minecraft.world.entity.monster.EnderMan";
 
+    public static final String EVOKER_ATTACK_SPELL_GOAL =
+            "net.minecraft.world.entity.monster.Evoker$EvokerAttackSpellGoal";
+
     public static final String EXPERIENCE_ORB_FOLLOW_PLAYER = "tick";
 
     public static final String FUNCTION_CONTEXT_BLOCK_X =

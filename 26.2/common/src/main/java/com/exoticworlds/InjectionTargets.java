@@ -111,6 +111,9 @@ public final class InjectionTargets {
     public static final String ENTITY_POSITION =
             "Lnet/minecraft/world/entity/Entity;position()Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String EVOKER_ATTACK_SPELL_GOAL =
+            "net.minecraft.world.entity.monster.illager.Evoker$EvokerAttackSpellGoal";
+
     public static final String EXPERIENCE_ORB_FOLLOW_PLAYER = "followNearbyPlayer";
 
     public static final String GO_TO_TARGET_LOCATION_CREATE_LAMBDA = "lambda$create$2";
