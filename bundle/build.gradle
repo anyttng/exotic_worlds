@@ -13,9 +13,9 @@ def modId = mod_id
 def baseVersion = property("${modId}_version".toString())
 def bundleId = "${modId}_bundle"
 def commonId = "${modId}_common".toString()
-def buildKey = "${modId}_build".toString()
-def counter = findProperty(buildKey)
-def modVersion = counter == null ? baseVersion : "${baseVersion}-${counter}".toString()
+def counter = findProperty("${modId}_build".toString())
+def buildSuffix = counter == null ? '' : "-${counter}"
+def modVersion = "${baseVersion}${buildSuffix}".toString()
 
 def lineOrder = { folder ->
     def (major, minor) = folder.tokenize('.')*.toInteger()
@@ -30,11 +30,9 @@ def lineFolders = inOrder(bundle_lines)
 def gameRange = rangeOf(lineFolders)
 def lines = lineFolders.collect { folder ->
     def pins = propertiesOf("../$folder")
-    def lineCounter = pins.getProperty(buildKey)
-    def suffix = lineCounter == null ? '' : "-${lineCounter}"
-    def jarName = "${modId}-${baseVersion}+mc${pins.minecraft_version}${suffix}.jar".toString()
-    [game: pins.minecraft_version, version: "${baseVersion}${suffix}".toString(), neoforge: pins.neo_version, fabricLoader: pins.fabric_loader_version,
-     pins: pins, counter: lineCounter, jarName: jarName, jar: file("../$folder/build/libs/$jarName"), path: "META-INF/jars/$jarName".toString()]
+    def jarName = "${modId}-${baseVersion}+mc${pins.minecraft_version}${buildSuffix}.jar".toString()
+    [game: pins.minecraft_version, neoforge: pins.neo_version, fabricLoader: pins.fabric_loader_version,
+     pins: pins, jarName: jarName, jar: file("../$folder/build/libs/$jarName"), path: "META-INF/jars/$jarName".toString()]
 }
 
 def carried = carried_bundles.tokenize(',').collect { folder ->
@@ -88,12 +86,7 @@ tasks.withType(JavaCompile).configureEach {
 
 def requireLineJars = tasks.register('requireLineJars') {
     def jars = lines*.jar + carried*.jar
-    def isRelease = counter == null
-    def counted = lines.findAll { it.counter != null }.collect { "${it.game} (${it.counter})".toString() }
     doLast {
-        if (isRelease && counted) {
-            throw new GradleException("A release bundle takes no test build: ${counted.join(', ')}. Make a patch build of every line first.")
-        }
         def missing = jars.findAll { !it.file }
         if (missing) {
             throw new GradleException("The bundle lacks ${missing.size()} of the ${jars.size()} jars it packs. Build them first:\n" + missing.join('\n'))
@@ -119,7 +112,7 @@ def splitLines = tasks.register('splitLines') {
     def outputDir = layout.buildDirectory.dir('parts')
     def sources = lines.collectEntries { [it.jarName, it.jar] }
     def shared = [id: commonId, name: mod_name, jar: commonJarName, version: modVersion, license: mod_license, environment: mod_environment,
-                  requires: [(modId): lines.collect { "=${it.version}".toString() }.unique()]]
+                  requires: [(modId): ["=${modVersion}".toString()]]]
     def games = lines.collectEntries { [it.jarName, it.game] }
     def carriedMods = carried
     inputs.files(sources.values())
@@ -215,7 +208,7 @@ def bundleMetadata = tasks.register('bundleMetadata') {
     def carriedMods = carried
     inputs.files(nestedJars)
     inputs.files(carriedMods*.jar)
-    inputs.property('lines', lines.collect { [it.game, it.version, it.neoforge, it.fabricLoader, it.path].join(' ') })
+    inputs.property('lines', lines.collect { [it.game, it.neoforge, it.fabricLoader, it.path].join(' ') })
     inputs.property('version', modVersion)
     inputs.property('license', license)
     inputs.property('name', name)
@@ -251,7 +244,7 @@ def bundleMetadata = tasks.register('bundleMetadata') {
                 license      : license,
                 environment  : environment,
                 depends      : [fabricloader: ">=${lines.last().fabricLoader}".toString(), minecraft: lines*.game,
-                                (modId)     : lines.collect { "${acceptedFrom}${it.version}".toString() }.unique()],
+                                (modId)     : ["${acceptedFrom}${modVersion}".toString()]],
                 jars         : lines.collect { [file: it.path] } + [file: "META-INF/jars/${commonName}".toString()] + carriedMods.collect { [file: it.path] }]))
 
         def dependency = { id, range ->
