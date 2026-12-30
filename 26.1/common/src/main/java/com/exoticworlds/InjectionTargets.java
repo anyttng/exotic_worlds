@@ -68,6 +68,12 @@ public final class InjectionTargets {
 
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;pack(II)J";
 
+    public static final String CHUNK_POS_OF_BLOCK_AT = "INVOKE";
+
+    public static final String CHUNK_POS_OF_BLOCK =
+            "Lnet/minecraft/world/level/ChunkPos;containing(Lnet/minecraft/core/BlockPos;)"
+                    + "Lnet/minecraft/world/level/ChunkPos;";
+
     public static final String CHUNK_STATUS_TASKS_BIOMES_STEP = "generateBiomes";
 
     public static final String CHUNK_STATUS_TASKS_CARVERS_STEP = "generateCarvers";

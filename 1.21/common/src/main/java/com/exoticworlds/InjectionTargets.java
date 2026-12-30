@@ -91,6 +91,11 @@ public final class InjectionTargets {
 
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;asLong(II)J";
 
+    public static final String CHUNK_POS_OF_BLOCK_AT = "NEW";
+
+    public static final String CHUNK_POS_OF_BLOCK =
+            "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/ChunkPos;";
+
     public static final String CHUNK_POS_AS_LONG_BLOCK =
             "Lnet/minecraft/world/level/ChunkPos;asLong(Lnet/minecraft/core/BlockPos;)J";
 

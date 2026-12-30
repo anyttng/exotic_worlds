@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.compat.sable.SableChunkKeys;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
@@ -54,7 +55,7 @@ public class SubLevelHoldingChunkMapMixin {
 
     @ModifyExpressionValue(
             method = "saveAll",
-            at = @At(value = "NEW", target = "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/ChunkPos;", remap = true))
+            at = @At(value = "NEW", target = InjectionTargets.CHUNK_POS_OF_BLOCK, remap = true))
     private ChunkPos exotic_worlds$saveInPhysicalChunk(ChunkPos pos) {
         return SableChunkKeys.physical(this.level, pos);
     }

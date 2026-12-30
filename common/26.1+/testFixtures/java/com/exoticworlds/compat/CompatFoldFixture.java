@@ -16,6 +16,7 @@ public final class CompatFoldFixture {
     public static final int WORLD_BLOCKS = WORLD_CHUNKS * 2 * 16;
     public static final int SKEW_CHUNKS = 4;
     public static final int MIRROR_LINE_CHUNK = 3;
+    public static final int MIRROR_LINE_BLOCKS = MIRROR_LINE_CHUNK * 16;
 
     public static final WorldLoopBounds BOUNDS =
             ShapeFixtures.loopedBounds(-WORLD_CHUNKS, WORLD_CHUNKS, -WORLD_CHUNKS, WORLD_CHUNKS);
