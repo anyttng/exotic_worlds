@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.jspecify.annotations.Nullable;
@@ -66,6 +67,10 @@ import net.minecraft.world.phys.Vec3;
 
 @Mixin(ChunkMap.class)
 public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveScheduler, TrackedEntityRefresher {
+    @Unique
+    private static final String exotic_worlds$IS_CHUNK_TRACKED =
+            "Lnet/minecraft/server/level/ChunkMap;isChunkTracked(Lnet/minecraft/server/level/ServerPlayer;II)Z";
+
     @Shadow
     @Final
     private ServerLevel level;
@@ -339,17 +344,32 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(chunkKey);
     }
 
-    @WrapOperation(
+    @ModifyArg(
             method = "isChunkOnTrackedBorder",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ChunkMap;isChunkTracked(Lnet/minecraft/server/level/ServerPlayer;II)Z"))
-    private boolean exotic_worlds$borderNeighborFromItsChunk(ChunkMap chunkMap, ServerPlayer player, int neighborX,
-            int neighborZ, Operation<Boolean> original, @Local(argsOnly = true, ordinal = 0) int chunkX,
-            @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        long folded = WorldLoopAttachments.getFold(this.level)
-                .foldChunkKeyFrom(ChunkPos.asLong(chunkX, chunkZ), ChunkPos.asLong(neighborX, neighborZ));
-        return original.call(chunkMap, player, ChunkPos.getX(folded), ChunkPos.getZ(folded));
+            at = @At(value = "INVOKE", target = exotic_worlds$IS_CHUNK_TRACKED, ordinal = 1),
+            index = 1)
+    private int exotic_worlds$borderNeighborXFromItsChunk(int neighborX,
+            @Local(argsOnly = true, ordinal = 0) int chunkX,
+            @Local(argsOnly = true, ordinal = 1) int chunkZ, @Local(ordinal = 3) int stepZ) {
+        WorldFold fold = WorldLoopAttachments.getFold(this.level);
+        return fold.isPreservingLocalIndices()
+                ? neighborX
+                : ChunkPos.getX(fold.foldChunkKeyFrom(
+                        ChunkPos.asLong(chunkX, chunkZ), ChunkPos.asLong(neighborX, chunkZ + stepZ)));
+    }
+
+    @ModifyArg(
+            method = "isChunkOnTrackedBorder",
+            at = @At(value = "INVOKE", target = exotic_worlds$IS_CHUNK_TRACKED, ordinal = 1),
+            index = 2)
+    private int exotic_worlds$borderNeighborZFromItsChunk(int neighborZ,
+            @Local(argsOnly = true, ordinal = 0) int chunkX,
+            @Local(argsOnly = true, ordinal = 1) int chunkZ, @Local(ordinal = 2) int stepX) {
+        WorldFold fold = WorldLoopAttachments.getFold(this.level);
+        return fold.isPreservingLocalIndices()
+                ? neighborZ
+                : ChunkPos.getZ(fold.foldChunkKeyFrom(
+                        ChunkPos.asLong(chunkX, chunkZ), ChunkPos.asLong(chunkX + stepX, neighborZ)));
     }
 
     @ModifyReturnValue(method = "getPlayerViewDistance", at = @At("RETURN"))
