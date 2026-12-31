@@ -9,7 +9,8 @@ import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.OutlinedFold;
-import com.exoticworlds.core.fold.SeamBoxes;
+import com.exoticworlds.core.fold.PackedCells;
+import com.exoticworlds.core.fold.PositionFold;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class CuboidFold implements OutlinedFold {
+public final class CuboidFold extends PositionFold implements OutlinedFold {
     static final int WEST = 0;
     static final int EAST = 1;
     static final int NORTH = 2;
@@ -101,6 +102,7 @@ public final class CuboidFold implements OutlinedFold {
     private final AxisExtent extentZ;
 
     public CuboidFold(CuboidAtlas atlas, ShapeOptions options) {
+        super(false);
         this.atlas = atlas;
         this.options = options;
         List<CuboidFace> atlasFaces = atlas.faces();
@@ -274,17 +276,20 @@ public final class CuboidFold implements OutlinedFold {
         }
     }
 
-    private SeamTransform moveOfChunk(int chunkX, int chunkZ) {
+    @Override
+    protected SeamTransform foldMoveOfChunk(int chunkX, int chunkZ) {
         int blockX = SectionPos.sectionToBlockCoord(chunkX);
         int blockZ = SectionPos.sectionToBlockCoord(chunkZ);
         return moveOf(blockX + CHUNK_CENTER, blockZ + CHUNK_CENTER, blockX, blockZ);
     }
 
-    private SeamTransform moveOfBlock(int blockX, int blockZ) {
+    @Override
+    protected SeamTransform foldMoveOfBlock(int blockX, int blockZ) {
         return moveOf(blockX + CELL_CENTER, blockZ + CELL_CENTER, blockX, blockZ);
     }
 
-    private SeamTransform moveOfCoord(double x, double z) {
+    @Override
+    protected SeamTransform foldMoveOfPoint(double x, double z) {
         return moveOf(x, z, Mth.floor(x), Mth.floor(z));
     }
 
@@ -304,7 +309,8 @@ public final class CuboidFold implements OutlinedFold {
         return targetMove.then(unfolding).then(refMove.inverse());
     }
 
-    private SeamTransform nearestMoveOfChunk(int refChunkX, int refChunkZ, int chunkX, int chunkZ) {
+    @Override
+    protected SeamTransform nearestMoveOfChunk(int refChunkX, int refChunkZ, int chunkX, int chunkZ) {
         int refBlockX = SectionPos.sectionToBlockCoord(refChunkX);
         int refBlockZ = SectionPos.sectionToBlockCoord(refChunkZ);
         int blockX = SectionPos.sectionToBlockCoord(chunkX);
@@ -313,11 +319,8 @@ public final class CuboidFold implements OutlinedFold {
                 blockX + CHUNK_CENTER, blockZ + CHUNK_CENTER, blockX, blockZ);
     }
 
-    private SeamTransform nearestMoveOfBlock(BlockPos ref, BlockPos target) {
-        return nearestMoveOfBlock(ref.getX(), ref.getZ(), target.getX(), target.getZ());
-    }
-
-    private SeamTransform nearestMoveOfBlock(int refBlockX, int refBlockZ, int blockX, int blockZ) {
+    @Override
+    protected SeamTransform nearestMoveOfBlock(int refBlockX, int refBlockZ, int blockX, int blockZ) {
         return nearestMove(refBlockX + CELL_CENTER, refBlockZ + CELL_CENTER, refBlockX, refBlockZ,
                 blockX + CELL_CENTER, blockZ + CELL_CENTER, blockX, blockZ);
     }
@@ -340,7 +343,8 @@ public final class CuboidFold implements OutlinedFold {
         }
     }
 
-    private SeamTransform nearestMoveOfCoord(double refX, double refZ, double x, double z) {
+    @Override
+    protected SeamTransform nearestMoveOfPoint(double refX, double refZ, double x, double z) {
         return nearestMove(refX, refZ, Mth.floor(refX), Mth.floor(refZ), x, z, Mth.floor(x), Mth.floor(z));
     }
 
@@ -354,18 +358,9 @@ public final class CuboidFold implements OutlinedFold {
                 SectionPos.sectionToBlockCoord(chunkX), SectionPos.sectionToBlockCoord(chunkZ)));
     }
 
-    private static DeckTransformation carried(SeamTransform move) {
-        return move.isIdentity() ? DeckTransformation.IDENTITY : new DeckTransformation(move);
-    }
-
     @Override
     public boolean isWrapped() {
         return true;
-    }
-
-    @Override
-    public boolean isPreservingLocalIndices() {
-        return false;
     }
 
     @Override
@@ -420,17 +415,12 @@ public final class CuboidFold implements OutlinedFold {
 
     @Override
     public Vec3 fold(Vec3 pos) {
-        return moveOfCoord(pos.x, pos.z).applyWithinCell(pos);
-    }
-
-    @Override
-    public BlockPos fold(BlockPos pos) {
-        return moveOfBlock(pos.getX(), pos.getZ()).apply(pos);
+        return foldMoveOfPoint(pos.x, pos.z).applyWithinCell(pos);
     }
 
     @Override
     public ChunkPos fold(ChunkPos pos) {
-        SeamTransform move = moveOfChunk(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
+        SeamTransform move = foldMoveOfChunk(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
         return move.isIdentity()
                 ? pos
                 : new ChunkPos(carriedChunkX(move, ChunkPositions.getX(pos), ChunkPositions.getZ(pos)),
@@ -438,29 +428,21 @@ public final class CuboidFold implements OutlinedFold {
     }
 
     @Override
-    public SectionPos fold(SectionPos pos) {
-        SeamTransform move = moveOfChunk(pos.x(), pos.z());
-        return move.isIdentity()
-                ? pos
-                : SectionPos.of(carriedChunkX(move, pos.x(), pos.z()), pos.y(), carriedChunkZ(move, pos.x(), pos.z()));
+    public Folded<Vec3> foldOriented(Vec3 pos) {
+        SeamTransform move = foldMoveOfPoint(pos.x, pos.z);
+        return new Folded<>(move.applyWithinCell(pos), move.getOrientation());
     }
 
     @Override
-    public long foldBlockNode(long blockNode) {
-        int x = BlockPos.getX(blockNode);
-        int z = BlockPos.getZ(blockNode);
-        SeamTransform move = moveOfBlock(x, z);
-        return move.isIdentity()
-                ? blockNode
-                : BlockPos.asLong(move.applyCellX(x, z), BlockPos.getY(blockNode), move.applyCellZ(x, z));
+    public Folded<BlockPos> foldOriented(BlockPos pos) {
+        SeamTransform move = foldMoveOfBlock(pos.getX(), pos.getZ());
+        return new Folded<>(move.apply(pos), move.getOrientation());
     }
 
     @Override
-    public long foldChunkKey(long chunkKey) {
-        int x = ChunkPos.getX(chunkKey);
-        int z = ChunkPos.getZ(chunkKey);
-        SeamTransform move = moveOfChunk(x, z);
-        return move.isIdentity() ? chunkKey : ChunkPositions.pack(carriedChunkX(move, x, z), carriedChunkZ(move, x, z));
+    public Folded<ChunkPos> foldOriented(ChunkPos pos) {
+        SeamTransform move = foldMoveOfChunk(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
+        return new Folded<>(carried(move).apply(pos), move.getOrientation());
     }
 
     @Override
@@ -468,7 +450,8 @@ public final class CuboidFold implements OutlinedFold {
         int x = ChunkPos.getX(chunkKey);
         int z = ChunkPos.getZ(chunkKey);
         SeamTransform move = moveOfChunkFrom(ChunkPos.getX(refKey), ChunkPos.getZ(refKey), x, z);
-        return move.isIdentity() ? chunkKey : ChunkPositions.pack(carriedChunkX(move, x, z), carriedChunkZ(move, x, z));
+        long cells = movedChunkCells(move, x, z);
+        return ChunkPositions.pack(PackedCells.getX(cells), PackedCells.getZ(cells));
     }
 
     @Override
@@ -490,7 +473,7 @@ public final class CuboidFold implements OutlinedFold {
         SeamTransform move = refFace == NO_FACE ? null : this.unfoldings.moveAlongLine(refFace,
                 refBlockX + CHUNK_CENTER, refBlockZ + CHUNK_CENTER,
                 blockX + CHUNK_CENTER, blockZ + CHUNK_CENTER, blockX, blockZ);
-        return move == null ? moveOfChunk(chunkX, chunkZ) : move;
+        return move == null ? foldMoveOfChunk(chunkX, chunkZ) : move;
     }
 
     @Override
@@ -520,39 +503,6 @@ public final class CuboidFold implements OutlinedFold {
     }
 
     @Override
-    public long foldSectionNode(long sectionNode) {
-        int x = SectionPos.x(sectionNode);
-        int z = SectionPos.z(sectionNode);
-        SeamTransform move = moveOfChunk(x, z);
-        return move.isIdentity()
-                ? sectionNode
-                : SectionPos.asLong(carriedChunkX(move, x, z), SectionPos.y(sectionNode), carriedChunkZ(move, x, z));
-    }
-
-    @Override
-    public Folded<Vec3> foldOriented(Vec3 pos) {
-        SeamTransform move = moveOfCoord(pos.x, pos.z);
-        return new Folded<>(move.applyWithinCell(pos), move.getOrientation());
-    }
-
-    @Override
-    public Folded<BlockPos> foldOriented(BlockPos pos) {
-        SeamTransform move = moveOfBlock(pos.getX(), pos.getZ());
-        return new Folded<>(move.apply(pos), move.getOrientation());
-    }
-
-    @Override
-    public Folded<ChunkPos> foldOriented(ChunkPos pos) {
-        SeamTransform move = moveOfChunk(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
-        return new Folded<>(carried(move).apply(pos), move.getOrientation());
-    }
-
-    @Override
-    public DeckTransformation foldTransformation(Vec3 pos) {
-        return carried(moveOfCoord(pos.x, pos.z));
-    }
-
-    @Override
     public @Nullable DeckTransformation foldTransformationAlong(Vec3 from, Vec3 to) {
         int fromFace = faceOf(Mth.floor(from.x), Mth.floor(from.z));
         if (fromFace == NO_FACE) {
@@ -571,61 +521,19 @@ public final class CuboidFold implements OutlinedFold {
 
     @Override
     public Vec3 nearestCopy(Vec3 ref, Vec3 target) {
-        return nearestMoveOfCoord(ref.x, ref.z, target.x, target.z).apply(target);
-    }
-
-    @Override
-    public BlockPos nearestCopy(BlockPos ref, BlockPos target) {
-        return nearestMoveOfBlock(ref, target).apply(target);
-    }
-
-    @Override
-    public ChunkPos nearestCopy(ChunkPos ref, ChunkPos target) {
-        return carried(nearestMoveOfChunk(ChunkPositions.getX(ref), ChunkPositions.getZ(ref),
-                ChunkPositions.getX(target), ChunkPositions.getZ(target))).apply(target);
-    }
-
-    @Override
-    public long nearestCopyChunkKey(long refKey, long chunkKey) {
-        int x = ChunkPos.getX(chunkKey);
-        int z = ChunkPos.getZ(chunkKey);
-        SeamTransform move = nearestMoveOfChunk(ChunkPos.getX(refKey), ChunkPos.getZ(refKey), x, z);
-        return move.isIdentity() ? chunkKey : ChunkPositions.pack(carriedChunkX(move, x, z), carriedChunkZ(move, x, z));
+        return nearestMoveOfPoint(ref.x, ref.z, target.x, target.z).apply(target);
     }
 
     @Override
     public Folded<Vec3> nearestCopyOriented(Vec3 ref, Vec3 target) {
-        SeamTransform move = nearestMoveOfCoord(ref.x, ref.z, target.x, target.z);
+        SeamTransform move = nearestMoveOfPoint(ref.x, ref.z, target.x, target.z);
         return new Folded<>(move.apply(target), move.getOrientation());
     }
 
     @Override
     public Folded<BlockPos> nearestCopyOriented(BlockPos ref, BlockPos target) {
-        SeamTransform move = nearestMoveOfBlock(ref, target);
+        SeamTransform move = nearestMoveOfBlock(ref.getX(), ref.getZ(), target.getX(), target.getZ());
         return new Folded<>(move.apply(target), move.getOrientation());
-    }
-
-    @Override
-    public Folded<AABB> nearestCopyOriented(Vec3 ref, AABB box) {
-        SeamTransform move = nearestMoveOfCoord(ref.x, ref.z,
-                SeamBoxes.center(box.minX, box.maxX), SeamBoxes.center(box.minZ, box.maxZ));
-        return new Folded<>(move.apply(box), move.getOrientation());
-    }
-
-    @Override
-    public DeckTransformation nearestCopyTransformation(Vec3 ref, Vec3 target) {
-        return carried(nearestMoveOfCoord(ref.x, ref.z, target.x, target.z));
-    }
-
-    @Override
-    public DeckTransformation nearestCopyTransformation(BlockPos ref, BlockPos target) {
-        return carried(nearestMoveOfBlock(ref, target));
-    }
-
-    @Override
-    public DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
-        return carried(nearestMoveOfChunk(ChunkPositions.getX(ref), ChunkPositions.getZ(ref),
-                ChunkPositions.getX(target), ChunkPositions.getZ(target)));
     }
 
     @Override
@@ -649,7 +557,7 @@ public final class CuboidFold implements OutlinedFold {
 
     @Override
     public double sqrDistanceBlocks(double xFrom, double yFrom, double zFrom, double xTo, double yTo, double zTo) {
-        SeamTransform move = nearestMoveOfCoord(xFrom, zFrom, xTo, zTo);
+        SeamTransform move = nearestMoveOfPoint(xFrom, zFrom, xTo, zTo);
         double dx = move.applyX(xTo, zTo) - xFrom;
         double dy = yTo - yFrom;
         double dz = move.applyZ(xTo, zTo) - zFrom;
@@ -660,8 +568,9 @@ public final class CuboidFold implements OutlinedFold {
     public int sqrDistanceChunks(ChunkPos from, ChunkPos to) {
         SeamTransform move = nearestMoveOfChunk(ChunkPositions.getX(from), ChunkPositions.getZ(from),
                 ChunkPositions.getX(to), ChunkPositions.getZ(to));
-        int dx = carriedChunkX(move, ChunkPositions.getX(to), ChunkPositions.getZ(to)) - ChunkPositions.getX(from);
-        int dz = carriedChunkZ(move, ChunkPositions.getX(to), ChunkPositions.getZ(to)) - ChunkPositions.getZ(from);
+        long cells = movedChunkCells(move, ChunkPositions.getX(to), ChunkPositions.getZ(to));
+        int dx = PackedCells.getX(cells) - ChunkPositions.getX(from);
+        int dz = PackedCells.getZ(cells) - ChunkPositions.getZ(from);
         return dx * dx + dz * dz;
     }
 

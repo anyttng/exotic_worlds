@@ -8,8 +8,9 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.LatticeCopies;
+import com.exoticworlds.core.fold.PackedCells;
 import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.SeamBoxes;
+import com.exoticworlds.core.fold.PositionFold;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class DeckGroupFold implements PeriodicFold {
+public class DeckGroupFold extends PositionFold implements PeriodicFold {
     private final FlatShape shape;
 
     private final DeckGroupLattice blocks;
@@ -51,6 +52,7 @@ public class DeckGroupFold implements PeriodicFold {
     }
 
     DeckGroupFold(FlatShape shape, ShapeOptions options, DeckGroupLattice blocks, DeckGroupLattice chunks) {
+        super(shape.isPreservingLocalIndices());
         this.shape = shape;
         boolean isXLooped = shape.bounds().x() instanceof AxisBounds.Looped;
         boolean isZLooped = shape.bounds().z() instanceof AxisBounds.Looped;
@@ -80,11 +82,6 @@ public class DeckGroupFold implements PeriodicFold {
     @Override
     public boolean isDecomposedPerAxis() {
         return this.shape.isDecomposedPerAxis();
-    }
-
-    @Override
-    public boolean isPreservingLocalIndices() {
-        return this.shape.isPreservingLocalIndices();
     }
 
     @Override
@@ -150,149 +147,52 @@ public class DeckGroupFold implements PeriodicFold {
     }
 
     @Override
-    public BlockPos fold(BlockPos pos) {
-        DeckGroupLaps laps = this.blocks.laps;
-        if (laps.isUnmoved(pos.getX(), pos.getZ())) {
-            return pos;
-        }
-
-        long folded = laps.foldCells(pos.getX(), pos.getZ());
-        return new BlockPos(DeckGroupLaps.cellX(folded), pos.getY(), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public ChunkPos fold(ChunkPos pos) {
-        DeckGroupLaps laps = this.chunks.laps;
-        if (laps.isUnmoved(ChunkPositions.getX(pos), ChunkPositions.getZ(pos))) {
-            return pos;
-        }
-
-        long folded = laps.foldCells(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
-        return new ChunkPos(DeckGroupLaps.cellX(folded), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public SectionPos fold(SectionPos pos) {
-        DeckGroupLaps laps = this.chunks.laps;
-        if (laps.isUnmoved(pos.x(), pos.z())) {
-            return pos;
-        }
-
-        long folded = laps.foldCells(pos.x(), pos.z());
-        return SectionPos.of(DeckGroupLaps.cellX(folded), pos.y(), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public long foldBlockNode(long blockNode) {
-        int x = BlockPos.getX(blockNode);
-        int z = BlockPos.getZ(blockNode);
-        DeckGroupLaps laps = this.blocks.laps;
-        if (laps.isUnmoved(x, z)) {
-            return blockNode;
-        }
-
-        long folded = laps.foldCells(x, z);
-        return BlockPos.asLong(DeckGroupLaps.cellX(folded), BlockPos.getY(blockNode), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public long foldChunkKey(long chunkKey) {
-        int x = ChunkPos.getX(chunkKey);
-        int z = ChunkPos.getZ(chunkKey);
-        DeckGroupLaps laps = this.chunks.laps;
-        if (laps.isUnmoved(x, z)) {
-            return chunkKey;
-        }
-
-        long folded = laps.foldCells(x, z);
-        return ChunkPositions.pack(DeckGroupLaps.cellX(folded), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public long foldSectionNode(long sectionNode) {
-        int x = SectionPos.x(sectionNode);
-        int z = SectionPos.z(sectionNode);
-        DeckGroupLaps laps = this.chunks.laps;
-        if (laps.isUnmoved(x, z)) {
-            return sectionNode;
-        }
-
-        long folded = laps.foldCells(x, z);
-        return SectionPos.asLong(DeckGroupLaps.cellX(folded), SectionPos.y(sectionNode), DeckGroupLaps.cellZ(folded));
-    }
-
-    @Override
-    public Folded<Vec3> foldOriented(Vec3 pos) {
-        SeamTransform applied = this.blocks.foldMoveOfCoord(pos.x, pos.z);
-        return new Folded<>(applied.apply(pos), applied.getOrientation());
-    }
-
-    @Override
-    public Folded<BlockPos> foldOriented(BlockPos pos) {
-        SeamTransform applied = this.blocks.foldMoveOfCell(pos.getX(), pos.getZ());
-        return new Folded<>(applied.apply(pos), applied.getOrientation());
-    }
-
-    @Override
-    public Folded<ChunkPos> foldOriented(ChunkPos pos) {
-        SeamTransform applied = this.chunks.foldMoveOfCell(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
-        return new Folded<>(applied.apply(pos), applied.getOrientation());
-    }
-
-    @Override
     public Vec3 nearestCopy(Vec3 ref, Vec3 target) {
         return this.blocks.nearestMoveOfCoord(ref.x, ref.z, target.x, target.z).apply(target);
     }
 
     @Override
-    public BlockPos nearestCopy(BlockPos ref, BlockPos target) {
-        return this.blocks.nearestMoveOfCell(ref.getX(), ref.getZ(), target.getX(), target.getZ()).apply(target);
+    protected SeamTransform foldMoveOfPoint(double x, double z) {
+        return this.blocks.foldMoveOfCoord(x, z);
     }
 
     @Override
-    public ChunkPos nearestCopy(ChunkPos ref, ChunkPos target) {
-        return this.chunks.nearestMoveOfCell(ChunkPositions.getX(ref), ChunkPositions.getZ(ref),
-                ChunkPositions.getX(target), ChunkPositions.getZ(target)).apply(target);
+    protected SeamTransform nearestMoveOfPoint(double refX, double refZ, double x, double z) {
+        return this.blocks.nearestMoveOfCoord(refX, refZ, x, z);
     }
 
     @Override
-    public long nearestCopyChunkKey(long refKey, long chunkKey) {
-        int x = ChunkPos.getX(chunkKey);
-        int z = ChunkPos.getZ(chunkKey);
-        SeamTransform move = this.chunks.nearestMoveOfCell(ChunkPos.getX(refKey), ChunkPos.getZ(refKey), x, z);
-        return move.isIdentity() ? chunkKey : ChunkPositions.pack(move.applyCellX(x, z), move.applyCellZ(x, z));
+    protected SeamTransform nearestMoveOfBlock(int refBlockX, int refBlockZ, int blockX, int blockZ) {
+        return this.blocks.nearestMoveOfCell(refBlockX, refBlockZ, blockX, blockZ);
     }
 
     @Override
-    public Folded<Vec3> nearestCopyOriented(Vec3 ref, Vec3 target) {
-        SeamTransform move = this.blocks.nearestMoveOfCoord(ref.x, ref.z, target.x, target.z);
-        return new Folded<>(move.apply(target), move.getOrientation());
+    protected SeamTransform nearestMoveOfChunk(int refChunkX, int refChunkZ, int chunkX, int chunkZ) {
+        SeamTransform move = this.chunks.nearestMoveOfCell(refChunkX, refChunkZ, chunkX, chunkZ);
+        return move.isIdentity()
+                ? move
+                : new SeamTransform(move.xSign(), move.zSign(),
+                        SectionPos.sectionToBlockCoord(move.xShift()), SectionPos.sectionToBlockCoord(move.zShift()));
     }
 
     @Override
-    public Folded<BlockPos> nearestCopyOriented(BlockPos ref, BlockPos target) {
-        SeamTransform move = this.blocks.nearestMoveOfCell(ref.getX(), ref.getZ(), target.getX(), target.getZ());
-        return new Folded<>(move.apply(target), move.getOrientation());
+    protected long foldBlockCells(int blockX, int blockZ) {
+        return foldCells(this.blocks.laps, blockX, blockZ);
     }
 
     @Override
-    public DeckTransformation foldTransformation(Vec3 pos) {
-        SeamTransform applied = this.blocks.foldMoveOfCoord(pos.x, pos.z);
-        return applied.isIdentity() ? DeckTransformation.IDENTITY : new DeckTransformation(applied);
+    protected long foldChunkCells(int chunkX, int chunkZ) {
+        return foldCells(this.chunks.laps, chunkX, chunkZ);
+    }
+
+    private static long foldCells(DeckGroupLaps laps, int cellX, int cellZ) {
+        return laps.isUnmoved(cellX, cellZ) ? PackedCells.pack(cellX, cellZ) : laps.foldCells(cellX, cellZ);
     }
 
     @Override
-    public DeckTransformation nearestCopyTransformation(Vec3 ref, Vec3 target) {
-        return carried(this.blocks.nearestMoveOfCoord(ref.x, ref.z, target.x, target.z));
-    }
-
-    @Override
-    public DeckTransformation nearestCopyTransformation(BlockPos ref, BlockPos target) {
-        return carried(this.blocks.nearestMoveOfCell(ref.getX(), ref.getZ(), target.getX(), target.getZ()));
-    }
-
-    private static DeckTransformation carried(SeamTransform move) {
-        return move.isIdentity() ? DeckTransformation.IDENTITY : new DeckTransformation(move);
+    protected long nearestChunkCells(int refChunkX, int refChunkZ, int chunkX, int chunkZ) {
+        SeamTransform move = this.chunks.nearestMoveOfCell(refChunkX, refChunkZ, chunkX, chunkZ);
+        return PackedCells.pack(move.applyCellX(chunkX, chunkZ), move.applyCellZ(chunkX, chunkZ));
     }
 
     @Override
@@ -417,13 +317,6 @@ public class DeckGroupFold implements PeriodicFold {
     @Override
     public @Nullable CuboidAtlas getCuboidAtlas() {
         return null;
-    }
-
-    @Override
-    public Folded<AABB> nearestCopyOriented(Vec3 ref, AABB box) {
-        SeamTransform move = this.blocks.nearestMoveOfCoord(ref.x, ref.z,
-                SeamBoxes.center(box.minX, box.maxX), SeamBoxes.center(box.minZ, box.maxZ));
-        return move.isIdentity() ? Folded.of(box) : new Folded<>(move.apply(box), move.getOrientation());
     }
 
     private static boolean areIntersectingHorizontally(BoundingBox first, BoundingBox second) {

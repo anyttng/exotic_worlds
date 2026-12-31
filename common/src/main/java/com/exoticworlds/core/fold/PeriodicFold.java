@@ -47,11 +47,6 @@ public interface PeriodicFold extends WorldFold {
         return deckTransformation(chunk, fold(chunk));
     }
 
-    @Override
-    default DeckTransformation nearestCopyTransformation(ChunkPos ref, ChunkPos target) {
-        return deckTransformation(target, nearestCopy(ref, target));
-    }
-
     default boolean isLooped(Direction.Axis axis) {
         return axis != Direction.Axis.Y && getBounds().getAxis(axis) instanceof AxisBounds.Looped;
     }

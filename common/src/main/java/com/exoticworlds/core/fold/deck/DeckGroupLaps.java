@@ -1,5 +1,6 @@
 package com.exoticworlds.core.fold.deck;
 
+import com.exoticworlds.core.fold.PackedCells;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WrapDomain;
 
@@ -78,19 +79,7 @@ class DeckGroupLaps {
             }
         }
 
-        return packCells(currentX, currentZ);
-    }
-
-    static int cellX(long cells) {
-        return (int) cells;
-    }
-
-    static int cellZ(long cells) {
-        return (int) (cells >> Integer.SIZE);
-    }
-
-    private static long packCells(int cellX, int cellZ) {
-        return ((long) cellZ << Integer.SIZE) | Integer.toUnsignedLong(cellX);
+        return PackedCells.pack(currentX, currentZ);
     }
 
     private int stepExponent(int index, int currentX, int currentZ) {
