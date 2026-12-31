@@ -4,9 +4,8 @@ import java.util.List;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
-import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
-import com.exoticworlds.engine.noise.cuboid.CuboidStraightWalk;
+import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidStraightWalk;
 
 public final class CuboidWarp {
     private static final CuboidStraightWalk.Reading<CuboidOctaves> ON_FACE = CuboidOctaves::sampleOnFace;

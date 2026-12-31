@@ -55,10 +55,9 @@ public final class PeriodicNoiseSampler {
         TranslationLattice translations = fold.getBlockLattice();
         SlotAxes axes = context.getSlotAxes();
         double scale = context.getHorizontalScale();
-        boolean isSlotted = axes != SlotAxes.DEFAULT || context.getXDivisor() != 1.0 || context.getZDivisor() != 1.0;
-        return isSlotted
-                ? slottedLattice(permutations, xOffset, yOffset, zOffset, translations, axes, context, scale, floor)
-                : worldLattice(permutations, xOffset, yOffset, zOffset, translations, context, scale, floor);
+        return context.isInDefaultFrame()
+                ? worldLattice(permutations, xOffset, yOffset, zOffset, translations, context, scale, floor)
+                : slottedLattice(permutations, xOffset, yOffset, zOffset, translations, axes, context, scale, floor);
     }
 
     public static PeriodicLattice closedLattice(byte[] permutations, double xOffset, double yOffset, double zOffset,
@@ -115,7 +114,7 @@ public final class PeriodicNoiseSampler {
     private static PeriodicLattice.Axis slotAxis(SlotAxis axis, TranslationLattice translations, Context context,
             double scale, LapFloor floor) {
         WrapDomain domain = SlotDomains.getDomain(translations, axis);
-        double slotScale = scale / axis.getDivisor(context);
+        double slotScale = scale / AxisDivisors.of(context.getDivisors()).along(axis);
         return PeriodicLattice.Axis.of(axis.hasWorldAxis(), domain, period(domain, slotScale, floor), slotScale);
     }
 

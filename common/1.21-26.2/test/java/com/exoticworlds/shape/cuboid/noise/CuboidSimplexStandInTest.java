@@ -21,7 +21,6 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.engine.noise.NoiseConstants;
-import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
 
 class CuboidSimplexStandInTest {
     private static final long SEED = 0x0153EL;

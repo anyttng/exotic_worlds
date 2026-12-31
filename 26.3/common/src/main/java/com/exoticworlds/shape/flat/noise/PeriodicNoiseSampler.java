@@ -99,7 +99,7 @@ public final class PeriodicNoiseSampler {
     private static PeriodicLattice.Axis slotAxis(SlotAxis axis, TranslationLattice translations, NoiseFrame frame,
             double scale, LapFloor floor) {
         WrapDomain domain = SlotDomains.getDomain(translations, axis);
-        double slotScale = scale / axis.getDivisor(frame);
+        double slotScale = scale / AxisDivisors.of(frame.divisors()).along(axis);
         return PeriodicLattice.Axis.of(axis.hasWorldAxis(), domain, period(domain, slotScale, floor), slotScale);
     }
 

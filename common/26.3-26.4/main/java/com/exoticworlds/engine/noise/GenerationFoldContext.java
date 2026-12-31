@@ -32,9 +32,7 @@ public final class GenerationFoldContext {
         private ChunkPos askingChunk = NO_ASKING_CHUNK;
         private double horizontalScale = NoiseConstants.UNSCALED;
         private double verticalShare = UNDECLARED_VERTICAL_SHARE;
-        private double xDivisor = NoiseConstants.UNDIVIDED;
-        private double zDivisor = NoiseConstants.UNDIVIDED;
-        private BoxDivisors boxDivisors = BoxDivisors.UNDIVIDED;
+        private NoiseDivisors divisors = NoiseDivisors.UNDIVIDED;
         private SlotAxes slotAxes = SlotAxes.DEFAULT;
         private final ScaleScope scaleScope = new ScaleScope();
         private final DivisorScope divisorScope = new DivisorScope();
@@ -74,16 +72,8 @@ public final class GenerationFoldContext {
             return this.verticalShare;
         }
 
-        public double getXDivisor() {
-            return this.xDivisor;
-        }
-
-        public double getZDivisor() {
-            return this.zDivisor;
-        }
-
-        public BoxDivisors getBoxDivisors() {
-            return this.boxDivisors;
+        public NoiseDivisors getDivisors() {
+            return this.divisors;
         }
 
         // mc/26.2: the noise samplers read the slot axes through it.
@@ -117,16 +107,9 @@ public final class GenerationFoldContext {
             return this.scaleScope;
         }
 
-        public DivisorScope withDivisors(double xDivisor, double zDivisor) {
+        public DivisorScope withDivisors(NoiseDivisors divisors) {
             this.divisorScope.push();
-            this.xDivisor = xDivisor;
-            this.zDivisor = zDivisor;
-            return this.divisorScope;
-        }
-
-        public DivisorScope withBoxDivisors(BoxDivisors boxDivisors) {
-            this.divisorScope.push();
-            this.boxDivisors = boxDivisors;
+            this.divisors = divisors;
             return this.divisorScope;
         }
 
@@ -219,24 +202,18 @@ public final class GenerationFoldContext {
         }
 
         public final class DivisorScope implements AutoCloseable {
-            private final DoubleStack previousXDivisors = new DoubleStack();
-            private final DoubleStack previousZDivisors = new DoubleStack();
-            private final ObjectStack<BoxDivisors> previousBoxDivisors = new ObjectStack<>();
+            private final ObjectStack<NoiseDivisors> previousDivisors = new ObjectStack<>();
 
             private DivisorScope() {
             }
 
             private void push() {
-                this.previousXDivisors.push(xDivisor);
-                this.previousZDivisors.push(zDivisor);
-                this.previousBoxDivisors.push(boxDivisors);
+                this.previousDivisors.push(divisors);
             }
 
             @Override
             public void close() {
-                xDivisor = this.previousXDivisors.pop();
-                zDivisor = this.previousZDivisors.pop();
-                boxDivisors = this.previousBoxDivisors.pop();
+                divisors = this.previousDivisors.pop();
             }
         }
     }

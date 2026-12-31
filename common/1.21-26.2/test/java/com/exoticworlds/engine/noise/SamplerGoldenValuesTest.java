@@ -15,6 +15,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
@@ -119,7 +120,8 @@ class SamplerGoldenValuesTest {
                 for (double[] fudge : fudges) {
                     try (GenerationFoldContext.Context.BindingScope bindingScope = context.bind(fold, axes, scale,
                             GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-                            GenerationFoldContext.Context.DivisorScope divisorScope = context.withDivisors(xDivisor, zDivisor)) {
+                            GenerationFoldContext.Context.DivisorScope divisorScope = context.withDivisors(
+                                    new AxisDivisors(xDivisor, zDivisor))) {
                         PeriodicLattice lattice = PeriodicNoiseSampler.lattice(PERLIN_PERMUTATIONS, X_OFFSET,
                                 Y_OFFSET, Z_OFFSET, fold, context, LapFloor.of(fold));
                         hash = perlinPoints(hash, random, lattice, fudge);

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
@@ -58,7 +59,8 @@ class ContextKeyedCacheTest {
         <T> T under(Supplier<T> action) {
             Context getContext = GenerationFoldContext.getContext();
             try (Context.BindingScope bindingScope = getContext.bind(this.fold, this.axes, this.scale, this.verticalShare);
-                    Context.DivisorScope divisorScope = getContext.withDivisors(this.divisor, this.divisor)) {
+                    Context.DivisorScope divisorScope = getContext.withDivisors(
+                            new AxisDivisors(this.divisor, this.divisor))) {
                 return action.get();
             }
         }

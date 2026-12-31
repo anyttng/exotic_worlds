@@ -86,8 +86,8 @@ record PeriodicNoiseField(TranslationLattice lattice, NormalNoise noise, Periodi
 
     private static double vanillaSlot(Context context, SlotAxis axis, double raw, double foldedX, double foldedZ) {
         return switch (axis) {
-            case X -> foldedX * context.getVanillaScale() / axis.getDivisor(context);
-            case Z -> foldedZ * context.getVanillaScale() / axis.getDivisor(context);
+            case X -> foldedX * context.getVanillaScale() / AxisDivisors.of(context.getDivisors()).x();
+            case Z -> foldedZ * context.getVanillaScale() / AxisDivisors.of(context.getDivisors()).z();
             case NONE -> raw;
         };
     }

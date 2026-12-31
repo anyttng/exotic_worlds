@@ -23,12 +23,9 @@ import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidVertex;
-import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.PerlinMath;
-import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
+import com.exoticworlds.shape.cuboid.noise.CuboidNoiseSampler.Part;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.NoiseStack;

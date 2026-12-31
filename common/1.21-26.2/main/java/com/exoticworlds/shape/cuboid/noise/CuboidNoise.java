@@ -2,7 +2,6 @@ package com.exoticworlds.shape.cuboid.noise;
 
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
-import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.MainIslandHeight;
@@ -11,6 +10,7 @@ import com.exoticworlds.engine.noise.NoiseField;
 import com.exoticworlds.engine.noise.OctaveField;
 import com.exoticworlds.engine.noise.ShiftField;
 import com.exoticworlds.engine.noise.SimplexField;
+import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SmearedField;
 import com.exoticworlds.engine.noise.WarpField;
 import com.exoticworlds.engine.noise.WarpSlot;
@@ -25,25 +25,25 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
     @Override
     public NoiseField compileNoise(Context context, NormalNoise noise) {
         return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
-                divisorsOfDefaultFrame(context), noise);
+                divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public OctaveField compileOctaves(Context context, PerlinNoise noise) {
         return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
-                divisorsOfDefaultFrame(context), noise);
+                divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public OctaveField compileLeaf(Context context, ImprovedNoise noise) {
         return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
-                divisorsOfDefaultFrame(context), noise);
+                divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public SmearedField compileSmearedStack(Context context, PerlinNoise stack, int octaveCount,
             double xzMultiplier, double xzFactor) {
-        return CuboidSmearedStack.compile(this.fold.getCuboidAtlas(), divisorsOfDefaultFrame(context), stack,
+        return CuboidSmearedStack.compile(this.fold.getCuboidAtlas(), divisorsOfDefaultAxes(context), stack,
                 octaveCount, xzMultiplier / xzFactor);
     }
 
@@ -76,12 +76,12 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
         return MainIslandHeight.heightValue(blockX - center.getX(), blockZ - center.getZ());
     }
 
-    private static BoxDivisors divisorsOfDefaultFrame(Context context) {
-        if (!context.isInDefaultFrame()) {
-            throw new IllegalArgumentException("A cuboid samples noise in the default frame only, got "
+    private static BoxDivisors divisorsOfDefaultAxes(Context context) {
+        if (context.getSlotAxes() != SlotAxes.DEFAULT) {
+            throw new IllegalArgumentException("A cuboid samples noise on the default slot axes only, got "
                     + context.getSlotAxes());
         }
 
-        return context.getBoxDivisors();
+        return BoxDivisors.of(context.getDivisors());
     }
 }

@@ -3,8 +3,6 @@ package com.exoticworlds.shape.cuboid.noise;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.mechanics.NoiseScaleSpan;
-import com.exoticworlds.engine.noise.BoxDivisors;
-import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
 
 import it.unimi.dsi.fastutil.ints.IntList;
 

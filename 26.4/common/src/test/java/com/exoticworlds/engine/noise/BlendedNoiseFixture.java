@@ -128,7 +128,7 @@ final class BlendedNoiseFixture {
     }
 
     private static NoiseFrame frameOf(double verticalShare) {
-        return new NoiseFrame(SlotAxes.DEFAULT, NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED, verticalShare);
+        return new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED, verticalShare);
     }
 
     private BlendedNoiseFixture() {

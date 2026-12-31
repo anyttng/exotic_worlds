@@ -27,7 +27,9 @@ import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.gen.RouterField;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
+import com.exoticworlds.shape.cuboid.noise.BoxDivisors;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import net.minecraft.core.Direction;
@@ -168,7 +170,8 @@ class TerrainSamplerGoldenValuesTest {
         DensityFunction.NoiseHolder noise = liveHolder();
         List<Sampler> divided = samplers(NOISES.subList(0, 1)).stream().<Sampler>map(
                 sampler -> (context, blockX, blockY, blockZ) -> {
-                    try (Context.DivisorScope scope = context.withDivisors(X_CELL_BLOCKS, Z_CELL_BLOCKS)) {
+                    try (Context.DivisorScope scope = context.withDivisors(
+                            new AxisDivisors(X_CELL_BLOCKS, Z_CELL_BLOCKS))) {
                         return sampler.sample(context, blockX, blockY, blockZ);
                     }
                 }).toList();
@@ -227,7 +230,7 @@ class TerrainSamplerGoldenValuesTest {
         BoxDivisors divisors = new BoxDivisors(X_CELL_BLOCKS, Z_CELL_BLOCKS, X_CELL_BLOCKS);
         List<Sampler> divided = samplers(NOISES.subList(0, 2)).stream().<Sampler>map(
                 sampler -> (context, blockX, blockY, blockZ) -> {
-                    try (Context.DivisorScope scope = context.withBoxDivisors(divisors)) {
+                    try (Context.DivisorScope scope = context.withDivisors(divisors)) {
                         return sampler.sample(context, blockX, blockY, blockZ);
                     }
                 }).toList();

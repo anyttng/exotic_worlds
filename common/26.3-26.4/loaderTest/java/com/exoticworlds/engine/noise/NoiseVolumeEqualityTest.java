@@ -16,6 +16,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.PeriodicOctaveSampler;
 import com.exoticworlds.shape.flat.noise.PeriodicOctaves;
 
@@ -69,7 +70,8 @@ class NoiseVolumeEqualityTest {
 
     private static final List<Frame> FRAMES = List.of(
             new Frame("undivided", NoiseFrame.UNDECLARED),
-            new Frame("cell grid", new NoiseFrame(SlotAxes.DEFAULT, CELL_DIVISOR_BLOCKS, CELL_DIVISOR_BLOCKS,
+            new Frame("cell grid", new NoiseFrame(SlotAxes.DEFAULT,
+                    new AxisDivisors(CELL_DIVISOR_BLOCKS, CELL_DIVISOR_BLOCKS),
                     GenerationFoldContext.UNDECLARED_VERTICAL_SHARE)));
 
     private record Octaves(String name, NoiseStack stack, double xzScale, double yScale) {

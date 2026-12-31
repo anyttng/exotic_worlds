@@ -18,6 +18,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
@@ -61,11 +62,11 @@ class SamplerGoldenValuesTest {
     private static final int GRASS_BELOW = 5;
     private static final int GRASS_ABOVE = 10;
 
-    private static final NoiseFrame DEFAULT_FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseConstants.UNDIVIDED,
-            NoiseConstants.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-    private static final NoiseFrame SHIFT_B = new NoiseFrame(DensityFunctionSlotAxes.SHIFT_B,
-            NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-    private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, 64.0, 16.0,
+    private static final NoiseFrame DEFAULT_FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED,
+            GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+    private static final NoiseFrame SHIFT_B = new NoiseFrame(DensityFunctionSlotAxes.SHIFT_B, NoiseDivisors.UNDIVIDED,
+            GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+    private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, new AxisDivisors(64.0, 16.0),
             GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
     private static final PerlinNoise PERLIN = new PerlinNoise(new LegacyRandomSource(SEED));

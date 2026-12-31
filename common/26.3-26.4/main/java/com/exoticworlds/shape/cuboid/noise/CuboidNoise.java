@@ -56,7 +56,7 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
     private @Nullable CuboidWarp compileWarp(FoldedCompileContext context, NoiseRequest request) {
         double xzScale = request.vanillaXzScale();
         if (xzScale == 0.0 || request.shiftX().equals(UNSHIFTED) || request.shiftZ().equals(UNSHIFTED)
-                || !context.boxDivisors().isUndivided()) {
+                || !context.divisors().isUndivided()) {
             return null;
         }
 
@@ -113,11 +113,11 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
     }
 
     private CuboidOctaves compileOctaves(NoiseFrame frame, double scale, NoiseStack stack) {
-        if (!frame.isDefault()) {
-            throw new IllegalArgumentException("A cuboid samples noise in the default frame only, got " + frame);
+        if (frame.axes() != SlotAxes.DEFAULT) {
+            throw new IllegalArgumentException("A cuboid samples noise on the default slot axes only, got " + frame);
         }
 
-        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), scale, frame.boxDivisors(), stack);
+        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), scale, BoxDivisors.of(frame.divisors()), stack);
     }
 
     @Override

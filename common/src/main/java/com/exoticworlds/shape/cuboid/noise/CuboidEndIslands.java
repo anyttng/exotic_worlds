@@ -7,9 +7,8 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.engine.noise.EndIslandHeights;
-import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
-import com.exoticworlds.engine.noise.cuboid.CuboidCrossings;
-import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidCrossings;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;

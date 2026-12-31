@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
+import com.exoticworlds.shape.cuboid.noise.BoxDivisors;
 import com.exoticworlds.shape.cuboid.noise.CuboidOctaves;
 
 import net.minecraft.world.level.levelgen.synth.NoiseStack;

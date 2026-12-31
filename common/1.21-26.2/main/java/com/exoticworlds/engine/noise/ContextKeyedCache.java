@@ -12,15 +12,13 @@ public final class ContextKeyedCache<T> {
 
     private static final Entry<?>[] EMPTY = new Entry<?>[0];
 
-    private record Entry<T>(WorldFold fold, SlotAxes axes, double scale, double verticalShare, double xDivisor,
-            double zDivisor, BoxDivisors boxDivisors, T value) {
+    private record Entry<T>(WorldFold fold, SlotAxes axes, double scale, double verticalShare,
+            NoiseDivisors divisors, T value) {
         boolean isMatching(WorldFold fold, Context context) {
             return this.fold == fold
                     && this.scale == context.getHorizontalScale()
                     && this.verticalShare == context.getVerticalShare()
-                    && this.xDivisor == context.getXDivisor()
-                    && this.zDivisor == context.getZDivisor()
-                    && this.boxDivisors.equals(context.getBoxDivisors())
+                    && this.divisors.equals(context.getDivisors())
                     && this.axes.equals(context.getSlotAxes());
         }
     }
@@ -48,7 +46,7 @@ public final class ContextKeyedCache<T> {
         int kept = Math.min(current.length, CAPACITY - 1);
         Entry<T>[] next = Arrays.copyOfRange(current, current.length - kept, current.length + 1);
         next[kept] = new Entry<>(fold, context.getSlotAxes(), context.getHorizontalScale(), context.getVerticalShare(),
-                context.getXDivisor(), context.getZDivisor(), context.getBoxDivisors(), value);
+                context.getDivisors(), value);
         this.entries = next;
         return value;
     }

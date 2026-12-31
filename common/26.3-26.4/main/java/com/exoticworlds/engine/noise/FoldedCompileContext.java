@@ -15,17 +15,16 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 
 public record FoldedCompileContext(DensityFunction.CompileContext vanilla, WorldFold fold,
         ResourceKey<LevelStem> dimension, List<NoiseFeature> noiseFeatures, NoiseOffsets offsets,
-        NoiseScaleLadder ladder, NoiseRouterFields routerFields, double xDivisor, double zDivisor,
-        BoxDivisors boxDivisors) {
+        NoiseScaleLadder ladder, NoiseRouterFields routerFields, NoiseDivisors divisors) {
     public FoldedCompileContext(DensityFunction.CompileContext vanilla, WorldFold fold,
             ResourceKey<LevelStem> dimension, List<NoiseFeature> noiseFeatures, NoiseOffsets offsets,
             NoiseScaleLadder ladder, NoiseRouterFields routerFields) {
-        this(vanilla, fold, dimension, noiseFeatures, offsets, ladder, routerFields, NoiseConstants.UNDIVIDED,
-                NoiseConstants.UNDIVIDED, BoxDivisors.UNDIVIDED);
+        this(vanilla, fold, dimension, noiseFeatures, offsets, ladder, routerFields,
+                NoiseDivisors.UNDIVIDED);
     }
 
     public NoiseFrame frame(SlotAxes axes, double verticalShare) {
-        return new NoiseFrame(axes, this.xDivisor, this.zDivisor, verticalShare, this.boxDivisors);
+        return new NoiseFrame(axes, this.divisors, verticalShare);
     }
 
     public static @Nullable FoldedCompileContext of(DensityFunction.CompileContext context) {
@@ -38,12 +37,10 @@ public record FoldedCompileContext(DensityFunction.CompileContext vanilla, World
             return null;
         }
 
-        GenerationFoldContext.Context scope = GenerationFoldContext.getContext();
-        return scope.getXDivisor() == folded.xDivisor && scope.getZDivisor() == folded.zDivisor
-                && scope.getBoxDivisors().equals(folded.boxDivisors)
+        NoiseDivisors divisors = GenerationFoldContext.getContext().getDivisors();
+        return divisors.equals(folded.divisors)
                 ? folded
                 : new FoldedCompileContext(folded.vanilla, folded.fold, folded.dimension, folded.noiseFeatures,
-                        folded.offsets, folded.ladder, folded.routerFields,
-                        scope.getXDivisor(), scope.getZDivisor(), scope.getBoxDivisors());
+                        folded.offsets, folded.ladder, folded.routerFields, divisors);
     }
 }

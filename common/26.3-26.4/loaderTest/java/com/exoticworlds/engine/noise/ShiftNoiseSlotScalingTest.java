@@ -56,7 +56,7 @@ class ShiftNoiseSlotScalingTest {
     }
 
     private static float reference(SlotAxes axes, double first, double second, double third) {
-        NoiseFrame frame = new NoiseFrame(axes, NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED,
+        NoiseFrame frame = new NoiseFrame(axes, NoiseDivisors.UNDIVIDED,
                 GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
         float value = PeriodicOctaveSampler.compile(SQUARE, frame, NoiseConstants.SHIFT_SCALE, null, STACK)
                 .sample(first, second, third);

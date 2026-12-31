@@ -5,17 +5,13 @@ import java.util.List;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseField;
 import com.exoticworlds.engine.noise.OctaveField;
 import com.exoticworlds.engine.noise.PerlinMath;
-import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
-import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
-import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
+import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.noise.CuboidNoiseSampler.Part;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;

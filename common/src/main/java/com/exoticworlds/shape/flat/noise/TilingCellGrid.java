@@ -6,7 +6,8 @@ import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.noise.AquiferCellWidth;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 
-public record TilingCellGrid(int xCellWidthBlocks, int zCellWidthBlocks, int skewBlocks, int rowsPerLap)
+public record TilingCellGrid(int xCellWidthBlocks, int zCellWidthBlocks, int skewBlocks, int rowsPerLap,
+        AxisDivisors divisors)
         implements AquiferCellGrid {
     private static final int UNOFFSET_ROWS = 1;
 
@@ -14,7 +15,8 @@ public record TilingCellGrid(int xCellWidthBlocks, int zCellWidthBlocks, int ske
         int xCellWidthBlocks = tilingWidthBlocks(lattice.getX(), vanillaCellWidthBlocks);
         int zCellWidthBlocks = tilingWidthBlocks(lattice.getZ(), vanillaCellWidthBlocks);
         int rowsPerLap = lattice.isSkewed() ? lattice.getZ().domainLength / zCellWidthBlocks : UNOFFSET_ROWS;
-        return new TilingCellGrid(xCellWidthBlocks, zCellWidthBlocks, lattice.getSkew(), rowsPerLap);
+        return new TilingCellGrid(xCellWidthBlocks, zCellWidthBlocks, lattice.getSkew(), rowsPerLap,
+                new AxisDivisors(xCellWidthBlocks, zCellWidthBlocks));
     }
 
     @Override
@@ -38,7 +40,7 @@ public record TilingCellGrid(int xCellWidthBlocks, int zCellWidthBlocks, int ske
 
     @Override
     public GenerationFoldContext.Context.DivisorScope divide(GenerationFoldContext.Context context) {
-        return context.withDivisors(this.xCellWidthBlocks, this.zCellWidthBlocks);
+        return context.withDivisors(this.divisors);
     }
 
     private static int tilingWidthBlocks(WrapDomain domain, int vanillaCellWidthBlocks) {

@@ -489,8 +489,8 @@ class PeriodicNoiseSamplerTest {
             GenerationFoldContext.Context getContext = GenerationFoldContext.getContext();
             try (GenerationFoldContext.Context.BindingScope bindingScope = getContext.bind(fold,
                     SlotAxes.DEFAULT, scale, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-                    GenerationFoldContext.Context.DivisorScope divisorScope = getContext.withDivisors(X_DIVISOR,
-                            Z_DIVISOR)) {
+                    GenerationFoldContext.Context.DivisorScope divisorScope = getContext.withDivisors(
+                            new AxisDivisors(X_DIVISOR, Z_DIVISOR))) {
                 return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(noise.permutations(), noise.xo(),
                         noise.yo(), noise.zo(), fold, getContext, LapFloor.of(fold)), x, y, z, 0.0, 0.0);
             }

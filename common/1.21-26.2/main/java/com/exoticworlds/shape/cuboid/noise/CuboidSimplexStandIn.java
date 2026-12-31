@@ -6,12 +6,9 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.SimplexField;
-import com.exoticworlds.engine.noise.cuboid.CuboidAskingFace;
-import com.exoticworlds.engine.noise.cuboid.CuboidCrossings.Crossing;
-import com.exoticworlds.engine.noise.cuboid.CuboidLattice;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler;
-import com.exoticworlds.engine.noise.cuboid.CuboidNoiseSampler.Part;
 import com.exoticworlds.mixin.SimplexNoiseAccessor;
+import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.noise.CuboidNoiseSampler.Part;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;

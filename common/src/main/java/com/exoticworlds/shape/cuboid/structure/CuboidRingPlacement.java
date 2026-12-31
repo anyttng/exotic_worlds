@@ -6,7 +6,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.gen.structure.RingPositions;
 import com.exoticworlds.engine.mechanics.RingPlacement;
-import com.exoticworlds.engine.noise.cuboid.CuboidStraightWalk;
+import com.exoticworlds.shape.cuboid.fold.CuboidStraightWalk;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;

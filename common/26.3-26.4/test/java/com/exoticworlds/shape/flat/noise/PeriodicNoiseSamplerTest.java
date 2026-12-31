@@ -12,7 +12,7 @@ import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.NoiseConstants;
+import com.exoticworlds.engine.noise.NoiseDivisors;
 import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.SlotAxes;
 import static com.exoticworlds.core.fold.WorldFoldFixture.ODD_BOUNDS;
@@ -49,8 +49,8 @@ class PeriodicNoiseSamplerTest {
 
     private static final double[] FUDGE_SCALES = {NO_FUDGE, 1.0};
 
-    private static final NoiseFrame FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseConstants.UNDIVIDED,
-            NoiseConstants.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+    private static final NoiseFrame FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED,
+            GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
     private static final WorldFold EVEN = torus(SQUARE);
     private static final WorldFold ODD = torus(ODD_BOUNDS);
@@ -335,10 +335,9 @@ class PeriodicNoiseSamplerTest {
         private static final double FLOAT_SLACK = 1.0E-5;
 
         private static final NoiseFrame SHIFT_B = new NoiseFrame(DensityFunctionSlotAxes.SHIFT_B,
-                NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED,
-                GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+                NoiseDivisors.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
-        private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, 64.0, 16.0,
+        private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, new AxisDivisors(64.0, 16.0),
                 GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
         @Test

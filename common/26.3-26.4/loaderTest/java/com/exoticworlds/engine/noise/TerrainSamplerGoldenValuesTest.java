@@ -6,6 +6,7 @@ import static com.exoticworlds.engine.noise.DensityFunctionFixture.SEED;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SQUARE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.blockY;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.compile;
+import static com.exoticworlds.engine.noise.DensityFunctionFixture.foldedContext;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.sample;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -24,6 +25,7 @@ import com.exoticworlds.core.world.ShapeFixtures;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
@@ -77,6 +79,9 @@ class TerrainSamplerGoldenValuesTest {
             WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 32)),
             WorldFolds.of(ShapeFixtures.latticeTorus(32, 32, 5)));
 
+    private static final double CELL_Y_SCALE = 0.7;
+    private static final DensityFunction CELL_SPREAD = noise(1.0, CELL_Y_SCALE, ZERO, ZERO, ZERO);
+
     private static final CuboidAtlas ATLAS =
             CuboidAtlas.of(3, 5, 2, CuboidFixtures.MIN_CHUNK_X, CuboidFixtures.MIN_CHUNK_Z);
 
@@ -129,6 +134,44 @@ class TerrainSamplerGoldenValuesTest {
     @Test
     void distanceOnACuboidKeepsItsValues() {
         assertEquals(0x64D74D13701AD5D0L, cuboid(List.of(DISTANCE)));
+    }
+
+    @Test
+    void aquiferCellsOnAFlatShapeKeepTheirValues() {
+        long hash = FNV_OFFSET;
+        Random random = new Random(SEED);
+        for (WorldFold fold : FLAT_WORLDS) {
+            AquiferCells cells = aquiferCells(fold);
+            for (int i = 0; i < POINTS; i++) {
+                hash = mixCells(hash, cells, flatBlock(random), blockY(random), flatBlock(random));
+            }
+        }
+
+        assertEquals(drawnAt(0xA2F8470907E7BE21L, 0xDA7250870AB42D04L), hash);
+    }
+
+    @Test
+    void aquiferCellsOnACuboidKeepTheirValues() {
+        long hash = FNV_OFFSET;
+        Random random = new Random(SEED);
+        AquiferCells cells = aquiferCells(CuboidFixtures.cuboidFold(ATLAS));
+        for (CuboidFace face : ATLAS.faces()) {
+            for (int i = 0; i < POINTS; i++) {
+                hash = mixCells(hash, cells, face.blockX(random.nextInt(face.widthBlocks())), blockY(random),
+                        face.blockZ(random.nextInt(face.depthBlocks())));
+            }
+        }
+
+        assertEquals(drawnAt(0x62D656DB72BCAC97L, 0x00AEA9F9A172A152L), hash);
+    }
+
+    private static AquiferCells aquiferCells(WorldFold fold) {
+        return AquiferCells.compile(foldedContext(fold),
+                new Aquifer.Config(ZERO, ZERO, CELL_SPREAD, CELL_SPREAD, ZERO, ZERO));
+    }
+
+    private static long mixCells(long hash, AquiferCells cells, int blockX, int cellY, int blockZ) {
+        return mix(mix(hash, cells.level(blockX, cellY, blockZ)), cells.type(blockX, cellY, blockZ));
     }
 
     private static long drawnAt(long doublePrecision, long floatPrecision) {

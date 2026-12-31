@@ -4,7 +4,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.WrappedNormalNoise;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.engine.noise.BoxDivisors;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.WarpField;
@@ -59,7 +58,7 @@ record CuboidWarpedNoise(DensityFunction.NoiseHolder noise, @Nullable CuboidWarp
         try (Context.ScaleScope scope = context.withScales(this.xzScale, this.vanillaXzScale, this.verticalShare)) {
             CuboidOctaves octaves =
                     (CuboidOctaves) ((WrappedNormalNoise) (Object) normal).exotic_worlds$getField(context);
-            return this.warp == null || !context.getBoxDivisors().isUndivided()
+            return this.warp == null || !context.getDivisors().isUndivided()
                     ? octaves.sample(at.blockX(), y, at.blockZ())
                     : this.warp.sample(octaves, at.blockX(), y, at.blockZ());
         }
