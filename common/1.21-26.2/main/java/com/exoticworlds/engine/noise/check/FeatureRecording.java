@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.LevelHeights;
+import com.exoticworlds.core.world.BuildHeights;
 import com.exoticworlds.engine.ThreadScope;
 
 import net.minecraft.core.BlockPos;
@@ -178,7 +178,7 @@ public final class FeatureRecording {
         LevelChunkSection[] sections = chunk.getSections();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int index = 0; index < sections.length; index++) {
-            int bottom = SectionPos.sectionToBlockCoord(LevelHeights.getMinSectionY(chunk) + index);
+            int bottom = BuildHeights.getMinY(chunk) + SectionPos.sectionToBlockCoord(index);
             for (int cell = 0; cell < SECTION_BLOCKS; cell++) {
                 BlockState now = getStateAt(sections[index], cell);
                 if (now != before[index * SECTION_BLOCKS + cell]) {

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
@@ -13,7 +14,11 @@ import com.exoticworlds.accessors.ChunkWriteListenerHolder;
 import com.exoticworlds.core.feature.CarvedChunkFeature;
 import com.exoticworlds.core.feature.ChunkDataFeature;
 import com.exoticworlds.core.feature.LitChunkFeature;
+import com.exoticworlds.core.world.BuildHeights;
+import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.core.world.ChunkWrites;
 import com.exoticworlds.core.world.CoordinateConstants;
+import com.exoticworlds.core.world.UnsavedChunks;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
@@ -127,13 +132,14 @@ public final class FloatingCrumbs extends ShapeFeature
     }
 
     @Override
-    public void atLit(ServerLevel level, ChunkAccess chunk, StaticCache2D<GenerationChunkHolder> chunks) {
+    public void atLit(ServerLevel level, ChunkAccess chunk, StaticCache2D<GenerationChunkHolder> chunks,
+            Executor mainThread) {
         TerrainMasks masks = getTerrainMasks(level);
         Window window = windowAround(masks, chunks, chunk.getPos());
         // The LIGHT step declares no write radius, so a region on it reports every read of a neighbor as unsafe.
         sweepWindow(chunk, window.masks, () -> new WorldGenRegion(level, chunks,
                 ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES), chunk));
-        markRead(masks, window);
+        UnsavedChunks.markWhere(window.holders, index -> masks.tryConsume(window.keys[index]), mainThread);
     }
 
     @Override
@@ -148,8 +154,8 @@ public final class FloatingCrumbs extends ShapeFeature
 
     @Override
     public void restoreData(ServerLevel level, ChunkAccess chunk, CompoundTag data) {
-        TerrainMask mask = getTerrainMasks(level).restore(chunk.getPos(), data, chunk.getMinBuildHeight(), chunk.getHeight(),
-                getTurningFold(level));
+        TerrainMask mask = getTerrainMasks(level).restore(chunk.getPos(), data,
+                BuildHeights.getMinY(chunk), chunk.getHeight(), getTurningFold(level));
         if (mask != null) {
             attachTerrainMask(chunk, mask);
         }
@@ -181,7 +187,7 @@ public final class FloatingCrumbs extends ShapeFeature
     }
 
     public static void sweep(ServerLevel level, ChunkAccess chunk) {
-        int minY = chunk.getMinBuildHeight();
+        int minY = BuildHeights.getMinY(chunk);
         CellGrid grid = new CellGrid(CoordinateConstants.CHUNK_WIDTH_BLOCKS, chunk.getHeight());
         boolean[] solid = new boolean[grid.getCellCount()];
         byte[] fluid = new byte[solid.length];
@@ -214,22 +220,13 @@ public final class FloatingCrumbs extends ShapeFeature
         for (int stepZ = -1; stepZ <= 1; stepZ++) {
             for (int stepX = -1; stepX <= 1; stepX++) {
                 int index = (stepZ + 1) * WINDOW_CHUNKS + stepX + 1;
-                holders[index] = chunks.get(center.x + stepX, center.z + stepZ);
-                keys[index] = holders[index].getPos().toLong();
+                holders[index] = chunks.get(ChunkPositions.getX(center) + stepX, ChunkPositions.getZ(center) + stepZ);
+                keys[index] = ChunkPositions.pack(holders[index].getPos());
                 window[index] = masks.getMask(keys[index]);
             }
         }
 
         return new Window(holders, keys, window);
-    }
-
-    private static void markRead(TerrainMasks masks, Window window) {
-        for (int index = 0; index < window.keys.length; index++) {
-            ChunkAccess neighbor = window.holders[index].getLatestChunk();
-            if (masks.tryConsume(window.keys[index]) && neighbor != null) {
-                neighbor.setUnsaved(true);
-            }
-        }
     }
 
     static long[] sweepWindow(ChunkAccess chunk, TerrainMask[] window, Supplier<LevelReader> reader) {
@@ -414,14 +411,14 @@ public final class FloatingCrumbs extends ShapeFeature
         LongArrayList written = writeCleared(chunk, grid, cells, count);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int i = 0; i < count; i++) {
-            clearColumn(chunk, reader, positionOf(chunk, grid, cursor, cells[i], chunk.getMinBuildHeight()), written);
+            clearColumn(chunk, reader, positionOf(chunk, grid, cursor, cells[i], BuildHeights.getMinY(chunk)), written);
         }
 
         return written.toLongArray();
     }
 
     private static LongArrayList writeCleared(ChunkAccess chunk, CellGrid grid, int[] cells, int count) {
-        int minY = chunk.getMinBuildHeight();
+        int minY = BuildHeights.getMinY(chunk);
         boolean[] solid = new boolean[grid.getCellCount()];
         byte[] fluid = new byte[solid.length];
         List<BlockState> fluids = new ArrayList<>();
@@ -441,21 +438,21 @@ public final class FloatingCrumbs extends ShapeFeature
 
     private static void clearColumn(ChunkAccess chunk, LevelReader reader, BlockPos.MutableBlockPos cursor,
             LongArrayList written) {
-        while (cursor.getY() < chunk.getMaxBuildHeight() - 1) {
+        while (cursor.getY() < BuildHeights.getMaxY(chunk)) {
             BlockState state = chunk.getBlockState(cursor.move(Direction.UP));
             if (state.isAir() || state.canSurvive(reader, cursor)) {
                 return;
             }
 
             FluidState carried = state.getFluidState();
-            chunk.setBlockState(cursor, carried.isEmpty() ? CrumbFlood.AIR : CrumbFlood.sourceBlockOf(carried), false);
+            ChunkWrites.setBlock(chunk, cursor, carried.isEmpty() ? CrumbFlood.AIR : CrumbFlood.sourceBlockOf(carried));
             written.add(cursor.asLong());
         }
     }
 
     private static void write(ChunkAccess chunk, CellGrid grid, BlockPos.MutableBlockPos cursor, int cell,
             int minY, BlockState state) {
-        chunk.setBlockState(positionOf(chunk, grid, cursor, cell, minY), state, false);
+        ChunkWrites.setBlock(chunk, positionOf(chunk, grid, cursor, cell, minY), state);
     }
 
     private static BlockPos.MutableBlockPos positionOf(ChunkAccess chunk, CellGrid grid,

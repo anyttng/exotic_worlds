@@ -7,6 +7,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.core.world.NbtReads;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
@@ -24,7 +26,7 @@ public final class TerrainMasks {
     private final Map<Long, Held> held = new ConcurrentHashMap<>();
 
     public void put(ChunkPos pos, TerrainMask mask) {
-        this.held.put(pos.pack(), new Held(mask, new AtomicInteger(WINDOW_CONSUMERS)));
+        this.held.put(ChunkPositions.pack(pos), new Held(mask, new AtomicInteger(WINDOW_CONSUMERS)));
     }
 
     @Nullable TerrainMask getMask(long key) {
@@ -46,7 +48,7 @@ public final class TerrainMasks {
     }
 
     @Nullable CompoundTag getSaved(ChunkPos pos) {
-        Held found = this.held.get(pos.pack());
+        Held found = this.held.get(ChunkPositions.pack(pos));
         if (found == null) {
             return null;
         }
@@ -59,19 +61,18 @@ public final class TerrainMasks {
 
     @Nullable TerrainMask restore(ChunkPos pos, CompoundTag tag, int minY, int heightBlocks,
             @Nullable WorldFold turning) {
-        int remaining = tag.getIntOr(REMAINING_KEY, 0);
-        TerrainMask mask = tag.getCompound(MASK_KEY)
-                .map(stored -> TerrainMask.load(stored, pos, minY, heightBlocks, turning))
-                .orElse(null);
+        int remaining = NbtReads.getInt(tag, REMAINING_KEY, 0);
+        CompoundTag stored = NbtReads.getCompound(tag, MASK_KEY);
+        TerrainMask mask = stored != null ? TerrainMask.load(stored, pos, minY, heightBlocks, turning) : null;
         if (mask == null || remaining <= 0) {
             return null;
         }
 
-        this.held.put(pos.pack(), new Held(mask, new AtomicInteger(remaining)));
+        this.held.put(ChunkPositions.pack(pos), new Held(mask, new AtomicInteger(remaining)));
         return mask;
     }
 
     void release(ChunkPos pos) {
-        this.held.remove(pos.pack());
+        this.held.remove(ChunkPositions.pack(pos));
     }
 }

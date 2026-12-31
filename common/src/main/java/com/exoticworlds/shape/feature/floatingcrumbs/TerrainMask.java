@@ -6,7 +6,9 @@ import java.util.BitSet;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.ChunkWriteListener;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
+import com.exoticworlds.core.world.NbtReads;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 
@@ -82,7 +84,7 @@ public final class TerrainMask implements ChunkWriteListener {
     }
 
     private static int @Nullable [] loadBorder(CompoundTag tag, CellGrid grid) {
-        int[] cells = tag.getIntArray(BORDER_KEY).orElse(null);
+        int[] cells = NbtReads.getIntArray(tag, BORDER_KEY);
         if (cells == null) {
             return null;
         }
@@ -109,16 +111,20 @@ public final class TerrainMask implements ChunkWriteListener {
     static @Nullable TerrainMask load(CompoundTag tag, ChunkPos pos, int minY, int heightBlocks,
             @Nullable WorldFold turning) {
         CellGrid grid = new CellGrid(CoordinateConstants.CHUNK_WIDTH_BLOCKS, heightBlocks);
-        long[] solid = tag.getLongArray(SOLID_KEY).orElse(null);
-        if (solid == null || tag.getIntOr(MIN_Y_KEY, NO_VALUE) != minY
-                || tag.getIntOr(CELLS_KEY, NO_VALUE) != grid.getCellCount()) {
+        long[] solid = NbtReads.getLongArray(tag, SOLID_KEY);
+        if (solid == null || NbtReads.getInt(tag, MIN_Y_KEY, NO_VALUE) != minY
+                || NbtReads.getInt(tag, CELLS_KEY, NO_VALUE) != grid.getCellCount()) {
             return null;
         }
 
         TerrainMask mask = new TerrainMask(pos, minY, grid, BitSet.valueOf(solid),
-                tag.getIntOr(LOWEST_Y_KEY, Integer.MAX_VALUE), tag.getIntOr(HIGHEST_Y_KEY, Integer.MIN_VALUE),
-                turning, sortedCopy(loadBorder(tag, grid)));
-        tag.getLongArray(WRITTEN_KEY).ifPresent(written -> mask.written = BitSet.valueOf(written));
+                NbtReads.getInt(tag, LOWEST_Y_KEY, Integer.MAX_VALUE),
+                NbtReads.getInt(tag, HIGHEST_Y_KEY, Integer.MIN_VALUE), turning, sortedCopy(loadBorder(tag, grid)));
+        long[] written = NbtReads.getLongArray(tag, WRITTEN_KEY);
+        if (written != null) {
+            mask.written = BitSet.valueOf(written);
+        }
+
         return mask;
     }
 
@@ -205,7 +211,8 @@ public final class TerrainMask implements ChunkWriteListener {
         FoldOrientation[] frames = new FoldOrientation[windowChunks * windowChunks];
         for (int stepZ = -reachChunks; stepZ <= reachChunks; stepZ++) {
             for (int stepX = -reachChunks; stepX <= reachChunks; stepX++) {
-                ChunkPos slot = new ChunkPos(this.pos.x() + stepX, this.pos.z() + stepZ);
+                ChunkPos slot = new ChunkPos(ChunkPositions.getX(this.pos) + stepX,
+                        ChunkPositions.getZ(this.pos) + stepZ);
                 frames[(stepZ + reachChunks) * windowChunks + stepX + reachChunks] = fold.foldOriented(slot).orientation();
             }
         }

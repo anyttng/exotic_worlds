@@ -31,6 +31,7 @@ import com.exoticworlds.core.feature.StructureStartsFeature;
 import com.exoticworlds.core.gen.AddedStart;
 import com.exoticworlds.core.gen.StructureStartSet;
 import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.SpawnPoint;
 
 import net.minecraft.nbt.CompoundTag;
@@ -171,7 +172,7 @@ final class FeatureMoments {
         @Override
         public SpawnPoint spawnPointIn(SpawnMoment spawn) {
             return this.moment.spawnChunkIn(new SpawnView(spawn))
-                    .map(chunk -> new SpawnPoint(chunk.x(), chunk.z()))
+                    .map(chunk -> new SpawnPoint(ChunkPositions.getX(chunk), ChunkPositions.getZ(chunk)))
                     .orElse(SpawnPoint.DEFAULT);
         }
     }
