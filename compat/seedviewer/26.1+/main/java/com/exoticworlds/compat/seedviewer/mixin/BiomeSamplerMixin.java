@@ -17,6 +17,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.acenia.seedviewer.client.worldgen.BiomeSampler;
 import net.minecraft.core.Holder;
@@ -61,6 +62,7 @@ public class BiomeSamplerMixin implements FoldedBiomeSampler {
     }
 
     @Unique
+    @Initializer
     private void exotic_worlds$bind(WorldFold fold) {
         this.exotic_worlds$fold = fold;
         this.exotic_worlds$cache = fold.isWrapped() ? FoldedSampleCache.perQuart(fold) : null;

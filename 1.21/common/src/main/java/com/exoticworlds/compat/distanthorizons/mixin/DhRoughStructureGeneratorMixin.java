@@ -18,6 +18,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -28,6 +29,7 @@ public class DhRoughStructureGeneratorMixin {
     @Unique
     private ServerLevel exotic_worlds$level;
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$rememberLevel(CallbackInfo ci, @Local(argsOnly = true) ServerLevel level) {
         this.exotic_worlds$level = level;

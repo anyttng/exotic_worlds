@@ -7,7 +7,6 @@ import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.OctaveVarianceCorrection;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.TYPES;
@@ -26,7 +25,6 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.resources.ResourceKey;

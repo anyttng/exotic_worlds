@@ -78,9 +78,13 @@ public abstract class RailCarriageMixin implements AnchoredRail {
 
     @ModifyReturnValue(method = {"worldPos", "railPointOf"}, at = @At("RETURN"))
     private @Nullable Vec3 exotic_worlds$seatByAnchor(@Nullable Vec3 position, TravellingPoint point) {
-        ServerLevel level = position == null ? null : exotic_worlds$getHomeLevel(point);
+        if (position == null) {
+            return null;
+        }
+
+        ServerLevel level = exotic_worlds$getHomeLevel(point);
         WorldFold fold = WorldLoopAttachments.getWrappedFold(level);
-        if (fold == null) {
+        if (level == null || fold == null) {
             return position;
         }
 

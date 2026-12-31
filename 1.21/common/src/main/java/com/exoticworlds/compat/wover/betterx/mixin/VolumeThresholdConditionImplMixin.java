@@ -18,6 +18,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.util.valueproviders.FloatProvider;
 
@@ -34,6 +35,7 @@ public class VolumeThresholdConditionImplMixin implements StandInHolder {
     @Unique
     private OpenSimplexStandIn exotic_worlds$standIn;
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$buildStandIn(long noiseSeed, double threshold, FloatProvider roughness, double scaleX,
             double scaleY, double scaleZ, CallbackInfo ci) {

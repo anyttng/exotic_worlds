@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -151,10 +152,12 @@ public final class JourneyMapFold {
         return ClientFolds.getCurrent() != null;
     }
 
+    @Contract("!null -> !null")
     public static @Nullable BlockPos foldUiBlock(@Nullable BlockPos pos) {
         return foldUiBlock(ClientFolds.getCurrent(), pos);
     }
 
+    @Contract("_, !null -> !null")
     static @Nullable BlockPos foldUiBlock(@Nullable WorldFold fold, @Nullable BlockPos pos) {
         return pos == null ? null : ClientFolds.fold(fold, pos);
     }

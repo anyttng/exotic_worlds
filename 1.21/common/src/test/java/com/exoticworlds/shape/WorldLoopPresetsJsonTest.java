@@ -28,7 +28,6 @@ import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
-import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
 import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
 

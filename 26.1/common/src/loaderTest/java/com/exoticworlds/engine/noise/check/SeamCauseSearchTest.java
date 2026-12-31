@@ -5,7 +5,6 @@ import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.SEED_BASE;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.biomeSource;
-import static com.exoticworlds.engine.noise.ClimateScanFixture.cylinderOfWidth;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.randomState;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.settingsOf;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.torusOfWidth;

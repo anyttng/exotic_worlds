@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -101,10 +102,10 @@ public abstract class MapRendererMixin implements JourneyMapSeams {
     private static boolean exotic_worlds$isAnchorPass;
 
     @Unique
-    private String exotic_worlds$lastLevelDimension;
+    private @Nullable String exotic_worlds$lastLevelDimension;
 
     @Unique
-    private File exotic_worlds$lastWorldDir;
+    private @Nullable File exotic_worlds$lastWorldDir;
 
     @Inject(method = CENTER, at = @At("HEAD"))
     private void exotic_worlds$dropTilesOnWorldChange(File worldDir, MapType mapType, double blockX, double blockZ,

@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.electroenergetics.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +21,8 @@ public abstract class CatenaryModuleMixin {
     ServerLevel level;
 
     @ModifyVariable(method = "buildCircuit", at = @At("STORE"), name = "coupledVec")
-    private Vec3 exotic_worlds$trailingAnchorBesideLeading(Vec3 coupledVec, @Local(name = "positionVec") Vec3 positionVec) {
+    private @Nullable Vec3 exotic_worlds$trailingAnchorBesideLeading(@Nullable Vec3 coupledVec,
+            @Local(name = "positionVec") Vec3 positionVec) {
         return WireSpan.seatIfPresent(this.level, positionVec, coupledVec);
     }
 

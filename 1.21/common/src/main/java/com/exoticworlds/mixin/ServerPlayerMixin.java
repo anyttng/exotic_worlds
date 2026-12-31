@@ -49,7 +49,7 @@ public class ServerPlayerMixin implements SeamTravelHolder {
     private static final String PLAYER_TICK = "Lnet/minecraft/world/entity/player/Player;tick()V";
 
     @Unique
-    private SeamTravel exotic_worlds$travel;
+    private @Nullable SeamTravel exotic_worlds$travel;
 
     @Override
     public SeamTravel exotic_worlds$getTravel() {

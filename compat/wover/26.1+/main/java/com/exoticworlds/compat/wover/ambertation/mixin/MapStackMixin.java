@@ -36,6 +36,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
+import com.uber.nullaway.annotations.Initializer;
 
 @Mixin(MapStack.class)
 public class MapStackMixin {
@@ -59,6 +60,7 @@ public class MapStackMixin {
     @Unique
     private final LapMapStackMemo<WoverBiomePicker.PickableBiome> exotic_worlds$lapStacks = new LapMapStackMemo<>();
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$buildLayerNoise(long seed, int size, WoverBiomePicker picker, int mapHeight,
             int worldHeight, MapBuilderFunction mapConstructor, CallbackInfo ci) {

@@ -43,6 +43,7 @@ public abstract class MapWidgetMixin implements BrowsedDimension, AtlasWorldWidg
     @Final
     private int height;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private float cumulativeZoomValue;
 

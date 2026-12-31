@@ -23,6 +23,7 @@ import xaero.map.gui.dropdown.rightclick.RightClickOption;
 
 @Mixin(targets = "dev.satherov.ftbxaerocompat.ClaimMenu", remap = false)
 public abstract class ClaimMenuMixin {
+    @SuppressWarnings("NonApiType")
     @ModifyExpressionValue(method = "addRightClickOptions",
             at = @At(value = "INVOKE", target = FtbChunksInjectionTargets.LOCAL_PLAYER_CHUNK_POSITION),
             require = 2)

@@ -187,17 +187,18 @@ public class EntityMixin implements FoldSource {
     private @Nullable Level exotic_worlds$foldLevel;
 
     @Unique
-    private WorldFold exotic_worlds$fold;
+    private @Nullable WorldFold exotic_worlds$fold;
 
     @Override
     public @Nullable WorldFold exotic_worlds$getWrappedFold() {
         Level level = ((Entity) (Object) this).level();
-        if (level != this.exotic_worlds$foldLevel) {
-            this.exotic_worlds$fold = WorldLoopAttachments.getFold(level);
+        WorldFold fold = this.exotic_worlds$fold;
+        if (fold == null || level != this.exotic_worlds$foldLevel) {
+            fold = WorldLoopAttachments.getFold(level);
+            this.exotic_worlds$fold = fold;
             this.exotic_worlds$foldLevel = level;
         }
 
-        WorldFold fold = this.exotic_worlds$fold;
         return fold.isWrapped() ? fold : null;
     }
 }

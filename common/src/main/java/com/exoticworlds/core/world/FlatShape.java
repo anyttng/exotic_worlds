@@ -1,6 +1,7 @@
 package com.exoticworlds.core.world;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
@@ -161,7 +162,8 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
 
         if (skewChunks % scale != 0) {
             throw new IllegalArgumentException(
-                    String.format("A skew of %d chunks does not divide by the scale %d", skewChunks, scale));
+                    String.format(Locale.ROOT,
+                            "A skew of %d chunks does not divide by the scale %d", skewChunks, scale));
         }
 
         return latticeTorus(bounds.scaledDown(scale), skewChunks / scale);

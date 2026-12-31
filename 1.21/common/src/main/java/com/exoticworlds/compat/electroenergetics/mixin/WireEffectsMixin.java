@@ -2,6 +2,7 @@ package com.exoticworlds.compat.electroenergetics.mixin;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -53,8 +54,8 @@ public abstract class WireEffectsMixin {
     }
 
     @WrapOperation(method = "spawnDrippingWater", at = @At(value = "INVOKE", target = WIRE_POINT, ordinal = 1))
-    private static Vec3 exotic_worlds$nextPointBesideIt(WirePoints points, int index, Operation<Vec3> original,
-            @Local(name = "point") Vec3 point) {
+    private static @Nullable Vec3 exotic_worlds$nextPointBesideIt(WirePoints points, int index,
+            Operation<Vec3> original, @Local(name = "point") Vec3 point) {
         return ClientFrame.nearestCopy(point, original.call(points, index));
     }
 }

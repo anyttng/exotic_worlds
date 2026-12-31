@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.engine.seam.SeamSteering;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +20,7 @@ public class PhantomMoveTargetGoalMixin {
     @Unique
     private Phantom exotic_worlds$phantom;
 
+    @Initializer
     @Inject(method = "<init>(Lnet/minecraft/world/entity/monster/Phantom;)V", at = @At("TAIL"))
     private void exotic_worlds$capturePhantom(Phantom phantom, CallbackInfo ci) {
         this.exotic_worlds$phantom = phantom;

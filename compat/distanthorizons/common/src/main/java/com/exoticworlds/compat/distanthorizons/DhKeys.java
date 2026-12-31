@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.compat.map.WorldCopies;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.seibel.distanthorizons.core.pos.DhChunkPos;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.ChunkPos;
 public final class DhKeys {
     public static final byte LEAF = DhSectionPos.SECTION_MINIMUM_DETAIL_LEVEL;
 
-    public static long foldSection(DhLattice lattice, long pos) {
+    public static long foldSection(@Nullable DhLattice lattice, long pos) {
         if (lattice == null) {
             return pos;
         }
@@ -42,11 +44,11 @@ public final class DhKeys {
         return folded;
     }
 
-    public static DhChunkPos foldChunk(DhLattice lattice, DhChunkPos pos) {
+    public static DhChunkPos foldChunk(@Nullable DhLattice lattice, DhChunkPos pos) {
         return foldChunk(lattice, pos, pos.getX(), pos.getZ(), DhChunkPos::new);
     }
 
-    public static <V> Map<DhChunkPos, V> foldChunkKeys(DhLattice lattice, Map<DhChunkPos, V> byChunk) {
+    public static <V> Map<DhChunkPos, V> foldChunkKeys(@Nullable DhLattice lattice, Map<DhChunkPos, V> byChunk) {
         if (lattice == null) {
             return byChunk;
         }
@@ -62,11 +64,11 @@ public final class DhKeys {
         return isMoved ? folded : byChunk;
     }
 
-    public static ChunkPos foldChunk(DhLattice lattice, ChunkPos pos) {
+    public static ChunkPos foldChunk(@Nullable DhLattice lattice, ChunkPos pos) {
         return foldChunk(lattice, pos, ChunkPositions.getX(pos), ChunkPositions.getZ(pos), ChunkPos::new);
     }
 
-    private static <P> P foldChunk(DhLattice lattice, P pos, int rawX, int rawZ, ChunkFactory<P> factory) {
+    private static <P> P foldChunk(@Nullable DhLattice lattice, P pos, int rawX, int rawZ, ChunkFactory<P> factory) {
         if (lattice == null) {
             return pos;
         }
@@ -82,7 +84,7 @@ public final class DhKeys {
         return factory.at(x, z);
     }
 
-    public static DhBlockPos foldBlock(DhLattice lattice, DhBlockPos pos) {
+    public static DhBlockPos foldBlock(@Nullable DhLattice lattice, DhBlockPos pos) {
         if (lattice == null) {
             return pos;
         }
@@ -105,7 +107,7 @@ public final class DhKeys {
                 DhSectionPos.getZ(copyPos));
     }
 
-    public static long nearestSection(DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
+    public static long nearestSection(@Nullable DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
         if (lattice == null) {
             return pos;
         }
@@ -122,7 +124,7 @@ public final class DhKeys {
         return DhSectionPos.encode(detail, nearest.x(), nearest.z());
     }
 
-    public static boolean isNearestCopy(DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
+    public static boolean isNearestCopy(@Nullable DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
         if (lattice == null) {
             return true;
         }
@@ -139,13 +141,14 @@ public final class DhKeys {
         return isNearestCopy(lattice, refBlockX, refBlockZ, leaf);
     }
 
-    public static void keepNearestBeams(DhLattice lattice, int refBlockX, int refBlockZ, List<BeaconBeamDTO> beams) {
+    public static void keepNearestBeams(@Nullable DhLattice lattice, int refBlockX, int refBlockZ,
+            @Nullable List<BeaconBeamDTO> beams) {
         if (lattice != null && beams != null) {
             beams.removeIf(beam -> !isNearestBeam(lattice, refBlockX, refBlockZ, beam.blockPos));
         }
     }
 
-    public static boolean isSectionDrawn(DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
+    public static boolean isSectionDrawn(@Nullable DhLattice lattice, int refBlockX, int refBlockZ, long pos) {
         if (lattice == null) {
             return true;
         }
@@ -153,7 +156,7 @@ public final class DhKeys {
         return isComplete(lattice, pos) && isNearestCopy(lattice, refBlockX, refBlockZ, pos);
     }
 
-    public static byte completeDetail(DhLattice lattice, long pos, byte expected) {
+    public static byte completeDetail(@Nullable DhLattice lattice, long pos, byte expected) {
         if (lattice == null) {
             return expected;
         }
@@ -175,7 +178,8 @@ public final class DhKeys {
                 DhSectionPos.getZ(pos));
     }
 
-    public static byte straddlerDetail(DhLattice lattice, int refBlockX, int refBlockZ, long pos, byte expected) {
+    public static byte straddlerDetail(@Nullable DhLattice lattice, int refBlockX, int refBlockZ, long pos,
+            byte expected) {
         if (lattice == null) {
             return expected;
         }
@@ -219,7 +223,7 @@ public final class DhKeys {
         return DhFold.snapDetailLevel(lattice, LEAF);
     }
 
-    public static Object foldKey(DhLattice lattice, Object key) {
+    public static Object foldKey(@Nullable DhLattice lattice, Object key) {
         if (key instanceof Long pos) {
             return foldSection(lattice, pos);
         } else if (key instanceof DhChunkPos pos) {
@@ -231,7 +235,7 @@ public final class DhKeys {
         return key;
     }
 
-    public static Object seatFolded(DhLattice lattice, IBaseDTO<?> dto) {
+    public static Object seatFolded(@Nullable DhLattice lattice, IBaseDTO<?> dto) {
         Object raw = dto.getKey();
         reseat(dto, foldKey(lattice, raw));
         return raw;

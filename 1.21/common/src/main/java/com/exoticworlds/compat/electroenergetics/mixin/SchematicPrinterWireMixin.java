@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.electroenergetics.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -51,7 +52,7 @@ public abstract class SchematicPrinterWireMixin {
     @TargetHandler(
             mixin = SCHEMATIC_PRINTER_MIXIN,
             name = PRINT_TARGET_HANDLER)
-    private BlockPos exotic_worlds$canonicalLabelTarget(BlockPos target) {
+    private @Nullable BlockPos exotic_worlds$canonicalLabelTarget(@Nullable BlockPos target) {
         return WireTemplates.canonical(this.blockReader, target);
     }
 }

@@ -27,7 +27,7 @@ final class ScanReports {
 
     private static final String PROGRESS_TAG = "[toroidal-scan]";
 
-    private static final DateTimeFormatter PROGRESS_CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter PROGRESS_CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
 
     private static final String VALUE_FORMAT = "%.3f";
 

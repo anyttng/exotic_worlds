@@ -3,6 +3,7 @@ package com.exoticworlds.compat.seedviewer.mixin;
 import java.util.EnumMap;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,7 +48,7 @@ public class NoiseSamplerMixin implements FoldedNoiseSampler {
     }
 
     @Override
-    public FoldedSampleCache<Float> exotic_worlds$getCache(NoiseMapType type) {
+    public @Nullable FoldedSampleCache<Float> exotic_worlds$getCache(NoiseMapType type) {
         return this.exotic_worlds$caches.get(type);
     }
 

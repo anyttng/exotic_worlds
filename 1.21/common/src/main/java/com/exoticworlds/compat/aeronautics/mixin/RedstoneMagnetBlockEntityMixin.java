@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 @Mixin(value = RedstoneMagnetBlockEntity.class, remap = false)
 public class RedstoneMagnetBlockEntityMixin {
+    @SuppressWarnings("NonApiType")
     @WrapOperation(
             method = "spawnParticles",
             at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))

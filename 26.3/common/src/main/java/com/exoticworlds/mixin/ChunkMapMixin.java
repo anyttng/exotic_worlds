@@ -226,6 +226,7 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(key);
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     @Inject(method = "runGenerationTasks", at = @At("HEAD"))
     private void exotic_worlds$driveWaitedOnHolders(CallbackInfo ci) {
         ChunkMap scheduler = (ChunkMap) (Object) this;

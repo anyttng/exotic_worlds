@@ -25,6 +25,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -78,6 +79,7 @@ public abstract class WorldGenRegionMixin implements LevelHolder, RegionPlacemen
     @Unique
     private RegionReach exotic_worlds$reach;
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$measureTheReach(CallbackInfo ci) {
         this.exotic_worlds$regionReach = RegionReach.of(WorldLoopAttachments.getWrappedFold(this.level),

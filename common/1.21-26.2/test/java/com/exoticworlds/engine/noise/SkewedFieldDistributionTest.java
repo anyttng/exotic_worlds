@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 import org.junit.jupiter.api.Test;
@@ -64,7 +65,8 @@ class SkewedFieldDistributionTest {
         StringBuilder report = new StringBuilder("Damped-octave gates, 512-block lap, ")
                 .append(SEEDS).append(" seeds x ").append(GRID).append("x").append(GRID).append(" grid\n");
         for (Reading reading : readings) {
-            report.append(String.format("  %-8s f=%.4f rms corrected/vanilla %.5f, mean spread corrected/vanilla %.5f%n",
+            report.append(String.format(Locale.ROOT,
+                    "  %-8s f=%.4f rms corrected/vanilla %.5f, mean spread corrected/vanilla %.5f%n",
                     reading.world(), reading.fraction(), reading.rmsRatio(), reading.meanSpreadRatio()));
         }
 

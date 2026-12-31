@@ -1,5 +1,7 @@
 package com.exoticworlds.compat.seedviewer;
 
+import org.jspecify.annotations.Nullable;
+
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.acenia.seedviewer.client.worldgen.NoiseMapType;
@@ -7,5 +9,5 @@ import net.acenia.seedviewer.client.worldgen.NoiseMapType;
 public interface FoldedNoiseSampler {
     WorldFold exotic_worlds$getFold();
 
-    FoldedSampleCache<Float> exotic_worlds$getCache(NoiseMapType type);
+    @Nullable FoldedSampleCache<Float> exotic_worlds$getCache(NoiseMapType type);
 }

@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.LongAdder;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -72,12 +73,12 @@ public final class DhProbes {
         return fold.isLooped(axis) ? String.valueOf(period.laps(fold, axis)) : NONE;
     }
 
-    public static void repoShape(Object repo, IDhLevel level, boolean isPresent) {
+    public static void repoShape(Object repo, @Nullable IDhLevel level, boolean isPresent) {
         LOGGER.info("[ew/dh-compat] repo_shape repo={} level={} fold={}",
                 repo.getClass().getSimpleName(), levelName(level), isPresent ? "present" : "absent");
     }
 
-    private static String levelName(IDhLevel level) {
+    private static String levelName(@Nullable IDhLevel level) {
         return level == null ? NONE : level.getLevelWrapper().getDhIdentifier();
     }
 

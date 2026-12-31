@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 public final class DhShapes {
     private static final DhLatticeMemo CLIENT = new DhLatticeMemo();
 
-    public static @Nullable DhLattice of(IDhLevel level) {
+    public static @Nullable DhLattice of(@Nullable IDhLevel level) {
         return level == null
                 ? null
                 : ((DhLevelLattice) level).exotic_worlds$getLattices().latticeOf(getFold(toMcLevel(level.getLevelWrapper())));

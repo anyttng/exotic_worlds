@@ -25,7 +25,6 @@ import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.gen.SeamDriveRequest;
 import com.exoticworlds.engine.net.SeatSync;
@@ -44,7 +43,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.GenerationChunkHolder;
@@ -220,6 +218,7 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(key);
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     @Inject(method = "runGenerationTasks", at = @At("HEAD"))
     private void exotic_worlds$driveWaitedOnHolders(CallbackInfo ci) {
         ChunkMap scheduler = (ChunkMap) (Object) this;

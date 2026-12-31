@@ -8,6 +8,7 @@ import static com.exoticworlds.engine.noise.BlendedNoiseFixture.mix;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.sample;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 final class LayeredNoise {
     static final int WORLD_BLOCKS = 512;
@@ -80,7 +81,8 @@ final class LayeredNoise {
         }
 
         String line(String label) {
-            return String.format("  %-9s mean=%+.4f std=%.4f min=%+.4f max=%+.4f p05=%+.4f p95=%+.4f roughQ=%.5f",
+            return String.format(Locale.ROOT,
+                    "  %-9s mean=%+.4f std=%.4f min=%+.4f max=%+.4f p05=%+.4f p95=%+.4f roughQ=%.5f",
                     label, mean, std, min, max, p05, p95, rough);
         }
 

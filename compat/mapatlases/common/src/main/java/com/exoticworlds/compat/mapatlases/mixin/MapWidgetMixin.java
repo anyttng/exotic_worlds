@@ -39,6 +39,7 @@ public abstract class MapWidgetMixin implements AtlasWorldWidget {
     @Final
     private int height;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private float cumulativeZoomValue;
 

@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -108,7 +109,8 @@ class FieldDistributionProbeTest {
         }).forEachOrdered(report::append);
 
         double pooledCorrectedRatio = Math.sqrt(this.pooledCorrectedVariance / this.pooledVanillaVariance);
-        report.append(String.format("pooled variance ratio vs vanilla over %d fields: uncorrected %.3f, corrected %.3f%n",
+        report.append(String.format(Locale.ROOT,
+                "pooled variance ratio vs vanilla over %d fields: uncorrected %.3f, corrected %.3f%n",
                 WORLD_SEEDS.length * 2,
                 Math.sqrt(this.pooledUncorrectedVariance / this.pooledVanillaVariance),
                 pooledCorrectedRatio));
@@ -172,7 +174,7 @@ class FieldDistributionProbeTest {
             double trueCells = WORLD_BLOCKS * octaveScale;
             long period = PeriodicNoiseSampler.period(WORLD.getBlockLattice().getX(), octaveScale,
                     LapFloor.of(WORLD));
-            report.append(String.format("  oct %d amp %.1f: true %.2f cells/lap -> period %d%s%n",
+            report.append(String.format(Locale.ROOT, "  oct %d amp %.1f: true %.2f cells/lap -> period %d%s%n",
                     params.firstOctave() + i, params.amplitudes()[i], trueCells, period,
                     period != Math.round(trueCells * 1e9) / 1e9 && trueCells < 1.0 ? "  (degenerate)" : ""));
         }
@@ -197,14 +199,14 @@ class FieldDistributionProbeTest {
             report.append(quantileLine("vanilla", extremes.vanilla()));
             report.append(quantileLine("uncorrected", extremes.uncorrected()));
             report.append(quantileLine("corrected", extremes.corrected()));
-            report.append(String.format("  world-mean spread: vanilla %.4f, corrected %.4f (ratio %.3f)%n",
+            report.append(String.format(Locale.ROOT, "  world-mean spread: vanilla %.4f, corrected %.4f (ratio %.3f)%n",
                     vanillaMeanSpread, correctedMeanSpread, correctedMeanSpread / vanillaMeanSpread));
             if (params == RIDGE) {
                 long[] peakZone = extremes.peakZone();
                 long pooled = extremes.pooled();
                 this.ridgePeakShareVanilla = 100.0 * peakZone[0] / pooled;
                 this.ridgePeakShareCorrected = 100.0 * peakZone[2] / pooled;
-                report.append(String.format(
+                report.append(String.format(Locale.ROOT,
                         "  pv>0.7 share (jagged peak zone): vanilla %.2f%%, uncorrected %.2f%%, corrected %.2f%%%n",
                         this.ridgePeakShareVanilla, 100.0 * peakZone[1] / pooled, this.ridgePeakShareCorrected));
             }
@@ -293,7 +295,7 @@ class FieldDistributionProbeTest {
             mean += extreme;
         }
         mean /= sorted.length;
-        return String.format("  %-12s mean=%.4f p50=%.4f p90=%.4f p99=%.4f max=%.4f%n",
+        return String.format(Locale.ROOT, "  %-12s mean=%.4f p50=%.4f p90=%.4f p99=%.4f max=%.4f%n",
                 label, mean, sorted[sorted.length / 2], sorted[(int) (sorted.length * 0.9)],
                 sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1]);
     }
@@ -312,7 +314,7 @@ class FieldDistributionProbeTest {
         FieldGrids grids = fieldGrids(new LayeredNoise(worldSeed, salt, params), offset);
 
         report.append(' ').append(params.name()).append(" (valueFactor ")
-                .append(String.format("%.4f", params.valueFactor())).append("):\n");
+                .append(String.format(Locale.ROOT, "%.4f", params.valueFactor())).append("):\n");
         Stats envelope = Stats.of(grids.vanWarp());
         Stats current = Stats.of(grids.modCur());
         Stats fixStats = Stats.of(grids.modFix());
@@ -326,7 +328,8 @@ class FieldDistributionProbeTest {
         this.pooledVanillaVariance += envelope.std() * envelope.std();
         this.pooledUncorrectedVariance += current.std() * current.std();
         this.pooledCorrectedVariance += fixStats.std() * fixStats.std();
-        report.append(String.format("  outside van_warp [min,max]: mod_cur %.2f%%, mod_warp %.2f%%, mod_fix %.2f%%; "
+        report.append(String.format(Locale.ROOT,
+                "  outside van_warp [min,max]: mod_cur %.2f%%, mod_warp %.2f%%, mod_fix %.2f%%; "
                         + "mod_fix/van_warp std ratio %.3f%n%n",
                 shareOutside(grids.modCur(), envelope), shareOutside(grids.modWarp(), envelope),
                 shareOutside(grids.modFix(), envelope), stdRatio));

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.shape.layout.LayoutFixtures;
@@ -28,7 +27,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;

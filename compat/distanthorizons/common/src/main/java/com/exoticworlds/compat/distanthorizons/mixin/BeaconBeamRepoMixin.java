@@ -33,6 +33,7 @@ public class BeaconBeamRepoMixin {
         }
     }
 
+    @SuppressWarnings("NonApiType")
     @WrapMethod(method = "getAllBeamsInBlockPosRange")
     private ArrayList<BeaconBeamDTO> exotic_worlds$foldRange(int minBlockX, int maxBlockX, int minBlockZ, int maxBlockZ,
             Operation<ArrayList<BeaconBeamDTO>> original) {

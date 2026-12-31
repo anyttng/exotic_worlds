@@ -17,7 +17,6 @@ import static com.exoticworlds.engine.noise.ClimateScanFixture.biomeSource;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.uncompressedCylinderOfWidth;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.randomState;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.settingsOf;
-import static com.exoticworlds.engine.noise.ClimateScanFixture.torusOfWidth;
 import static com.exoticworlds.scan.LandScan.LAND_SEEDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,7 +32,6 @@ import java.util.function.IntFunction;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;

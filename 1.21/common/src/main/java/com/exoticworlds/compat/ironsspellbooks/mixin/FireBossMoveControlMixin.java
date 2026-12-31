@@ -16,7 +16,7 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 
 @Mixin(value = FireBossMoveControl.class, remap = false)
 public abstract class FireBossMoveControlMixin extends MoveControl {
-    private FireBossMoveControlMixin(Mob mob) {
+    protected FireBossMoveControlMixin(Mob mob) {
         super(mob);
     }
 

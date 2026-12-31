@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.noise;
 
+import java.util.Locale;
+
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Params;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Replica;
 import static com.exoticworlds.engine.noise.LayeredNoise.Stats.variance;
@@ -89,7 +91,7 @@ final class BlendedFoldCalibration {
 
     private static String blendedLine(String label, int ySlice, BlendedTally tally, int seeds) {
         long points = tally.points;
-        return String.format(
+        return String.format(Locale.ROOT,
                 "  y=%d %s mean=%+.4f std=%.4f tail02=%.3f%% tail03=%.3f%% mean_spread=%.4f avg_max=%.4f%n",
                 ySlice, label, tally.sum / points,
                 Math.sqrt(tally.squareSum / points - Math.pow(tally.sum / points, 2)),

@@ -33,7 +33,7 @@ public abstract class AdvancedPathNavigateMixin extends AbstractAdvancedPathNavi
     private PathResult<?> pathResult;
 
     @Shadow
-    private BlockPos desiredPos;
+    private @Nullable BlockPos desiredPos;
 
     @Shadow
     private IStuckHandler stuckHandler;
@@ -41,7 +41,7 @@ public abstract class AdvancedPathNavigateMixin extends AbstractAdvancedPathNavi
     @Unique
     private DeckTransformation exotic_worlds$pendingLap = DeckTransformation.IDENTITY;
 
-    private AdvancedPathNavigateMixin(Mob entity, Level level) {
+    protected AdvancedPathNavigateMixin(Mob entity, Level level) {
         super(entity, level);
     }
 

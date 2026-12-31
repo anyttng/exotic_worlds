@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -151,7 +152,7 @@ class NetherColumnProbeTest {
 
     private static void assertDrift(Gate gate) {
         double drift = Math.abs(gate.folded() - gate.control());
-        assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(
+        assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(Locale.ROOT,
                 "%s (%s): folded floor_top1 %.3f drifted %.3f off the unfolded control %.3f",
                 gate.size(), gate.path(), gate.folded(), drift, gate.control()));
     }
@@ -167,7 +168,7 @@ class NetherColumnProbeTest {
         double stepZ = size.spanZ() / (double) GRID;
         Random windows = new Random(SEED_BASE);
         report.append("  ").append(size.name())
-                .append(String.format(" stride %.0fx%.0f blocks%n", stepX, stepZ));
+                .append(String.format(Locale.ROOT, " stride %.0fx%.0f blocks%n", stepX, stepZ));
         double vanillaTop1Sum = 0.0;
         double foldedTop1Sum = 0.0;
         double densityControlTop1Sum = 0.0;
@@ -196,14 +197,14 @@ class NetherColumnProbeTest {
             foldedTop1Sum += folded.floorTop1Share();
             densityControlTop1Sum += densityControl.floorTop1Share();
             densityFoldedTop1Sum += densityFolded.floorTop1Share();
-            report.append(String.format("    seed %d chain   control: %s%n", s, control.line()));
-            report.append(String.format("    seed %d chain   folded:  %s%n", s, folded.line()));
-            report.append(String.format("    seed %d density control: %s%n", s, densityControl.line()));
-            report.append(String.format("    seed %d density folded:  %s%n", s, densityFolded.line()));
+            report.append(String.format(Locale.ROOT, "    seed %d chain   control: %s%n", s, control.line()));
+            report.append(String.format(Locale.ROOT, "    seed %d chain   folded:  %s%n", s, folded.line()));
+            report.append(String.format(Locale.ROOT, "    seed %d density control: %s%n", s, densityControl.line()));
+            report.append(String.format(Locale.ROOT, "    seed %d density folded:  %s%n", s, densityFolded.line()));
         }
-        report.append(String.format("    mean floor_top1 chain:   control %.3f | folded %.3f%n",
+        report.append(String.format(Locale.ROOT, "    mean floor_top1 chain:   control %.3f | folded %.3f%n",
                 vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
-        report.append(String.format("    mean floor_top1 density: control %.3f | folded %.3f%n",
+        report.append(String.format(Locale.ROOT, "    mean floor_top1 density: control %.3f | folded %.3f%n",
                 densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
         return new Measurement(report.toString(),
                 new Gate(size.name(), "chain", vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS),
@@ -213,7 +214,7 @@ class NetherColumnProbeTest {
     private record Relief(double floorTop1Share, double floorTop3Share, int distinctFloorLevels,
             double meanNeighborDelta, double ceilingTop1Share, int distinctCeilingLevels, double solidShare) {
         String line() {
-            return String.format(
+            return String.format(Locale.ROOT,
                     "floor_top1=%.3f floor_top3=%.3f floor_levels=%d neighbor_delta=%.2f blocks"
                             + " ceiling_top1=%.3f ceiling_levels=%d solid_share=%.3f",
                     this.floorTop1Share, this.floorTop3Share, this.distinctFloorLevels, this.meanNeighborDelta,

@@ -10,6 +10,7 @@ import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.engine.seam.SeamAim;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,7 @@ public class FoxPounceGoalMixin {
     @Unique
     private Fox exotic_worlds$fox;
 
+    @Initializer
     @Inject(method = "<init>(Lnet/minecraft/world/entity/animal/Fox;)V", at = @At("TAIL"))
     private void exotic_worlds$captureFox(Fox fox, CallbackInfo ci) {
         this.exotic_worlds$fox = fox;

@@ -16,6 +16,7 @@ import static com.exoticworlds.engine.noise.LayeredNoise.WORLD_BLOCKS;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.core.Direction;
 
@@ -81,11 +82,11 @@ final class OctaveCalibration {
             double correctedRatio = Math.sqrt(sums.vanilla() / sums.corrected());
             this.octaveGateRows.add(new double[] {fraction, uncorrectedRatio, correctedRatio});
 
-            report.append(String.format(
+            report.append(String.format(Locale.ROOT,
                     "  f=%.3f cells/lap: vanilla rms std %.4f, floored rms std %.4f, ratio k=%.3f, corrected %.3f%n",
                     fraction, Math.sqrt(sums.vanilla() / seeds), Math.sqrt(sums.wrapped() / seeds),
                     uncorrectedRatio, correctedRatio));
-            report.append(String.format(
+            report.append(String.format(Locale.ROOT,
                     "      largest step over the lap: vanilla %.4f, floored %.4f, corrected %.4f,"
                             + " corrected/vanilla %.3f%n",
                     sums.vanillaStep() / seeds, sums.wrappedStep() / seeds, sums.correctedStep() / seeds,
@@ -174,7 +175,7 @@ final class OctaveCalibration {
                 double scale = fx / WORLD_BLOCKS;
                 double fz = zBlocks * scale;
                 double measured = rectangularRatio(zChunks, scale, windows, seeds, grid);
-                report.append(String.format(
+                report.append(String.format(Locale.ROOT,
                         "  fx=%.3f fz=%.3f (Z %d chunks): k2D=%.3f | geo-f %.3f, min-f %.3f, geo-k %.3f%n",
                         fx, fz, zChunks, measured,
                         k1d(Math.sqrt(fx * fz)), k1d(Math.min(fx, fz)), Math.sqrt(k1d(fx) * k1d(fz))));
@@ -232,7 +233,7 @@ final class OctaveCalibration {
             double[] fold = sums[floors.length];
             this.cylinderGateRows.add(new double[] {
                     fraction, Math.sqrt(sums[0][0] / seeds), Math.sqrt(fold[0] / seeds), Math.sqrt(fold[2] / seeds)});
-            StringBuilder line = new StringBuilder(String.format("  f=%.4f cells/lap:", fraction));
+            StringBuilder line = new StringBuilder(String.format(Locale.ROOT, "  f=%.4f cells/lap:", fraction));
             appendStripReadings(line, "vanilla", sums[0], seeds);
             for (int f = 0; f < floors.length; f++) {
                 appendStripReadings(line, floors[f].name().toLowerCase(java.util.Locale.ROOT), sums[f + 1], seeds);
@@ -298,7 +299,7 @@ final class OctaveCalibration {
     }
 
     private void appendStripReadings(StringBuilder line, String label, double[] sums, int seeds) {
-        line.append(String.format("  %s %.4f/%.4f/%.5f", label,
+        line.append(String.format(Locale.ROOT, "  %s %.4f/%.4f/%.5f", label,
                 Math.sqrt(sums[0] / seeds), Math.sqrt(sums[1] / seeds), Math.sqrt(sums[2] / seeds)));
     }
 
@@ -313,11 +314,11 @@ final class OctaveCalibration {
                 .append(" grid, nu = vertical cells in window):\n");
         for (double fraction : fractions) {
             double scale = fraction / WORLD_BLOCKS;
-            StringBuilder line = new StringBuilder(String.format("  f=%.3f cells/lap:", fraction));
+            StringBuilder line = new StringBuilder(String.format(Locale.ROOT, "  f=%.3f cells/lap:", fraction));
             for (double nu : verticalCells) {
                 VerticalRatios ratios = verticalRatios(scale, nu, floor, windows, seeds);
                 this.livenessGateRatios.add(ratios.corrected());
-                line.append(String.format("  nu=%.2f k=%.3f c=%.3f", nu, ratios.uncorrected(),
+                line.append(String.format(Locale.ROOT, "  nu=%.2f k=%.3f c=%.3f", nu, ratios.uncorrected(),
                         ratios.corrected()));
             }
             report.append(line).append('\n');
@@ -383,7 +384,7 @@ final class OctaveCalibration {
                 .append(" seeds of window/world mean, ").append(grid).append("x").append(grid).append(" grid):\n");
         for (double fraction : fractions) {
             MeanSpreads spreads = meanSpreads(fraction / WORLD_BLOCKS, floor, windows, seeds, grid);
-            report.append(String.format(
+            report.append(String.format(Locale.ROOT,
                     "  f=%.3f cells/lap: vanilla mean-spread %.4f, fold mean-spread %.4f, anchor spread %.4f%n",
                     fraction, Math.sqrt(variance(spreads.vanillaMeans())), Math.sqrt(variance(spreads.foldMeans())),
                     Math.sqrt(variance(spreads.anchors()))));

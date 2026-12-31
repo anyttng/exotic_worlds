@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.xaero.mixin.map;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,7 +21,7 @@ public abstract class MapProcessorMixin {
     public ClientLevel mainWorld;
 
     @ModifyReturnValue(method = "getAutoIdBase", at = @At("RETURN"))
-    private Object exotic_worlds$foldIdSpawn(Object original, ClientLevel world) {
+    private @Nullable Object exotic_worlds$foldIdSpawn(@Nullable Object original, ClientLevel world) {
         return original instanceof BlockPos spawn ? XaeroWorldMapFold.foldIdSpawn(world, spawn) : original;
     }
 

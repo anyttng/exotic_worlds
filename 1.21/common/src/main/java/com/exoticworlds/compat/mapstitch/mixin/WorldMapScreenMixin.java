@@ -26,6 +26,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.Window;
+import com.uber.nullaway.annotations.Initializer;
 
 import me.pajic.mapstitch.pin.Pin;
 import me.pajic.mapstitch.platform.MultiVersionUtil;
@@ -158,6 +159,7 @@ public abstract class WorldMapScreenMixin {
     @Shadow
     public abstract double screenToWorldZ(double screenY);
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$openOnTheWorld(CallbackInfo ci) {
         this.exotic_worlds$view = exotic_worlds$viewOfDimension();

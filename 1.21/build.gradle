@@ -6,6 +6,18 @@ plugins {
     id 'net.ltgt.errorprone' apply false
 }
 
+def mixinInjection = 'org.spongepowered.asm.mixin.injection.'
+def mixinExtras = 'com.llamalad7.mixinextras.injector.'
+def mixinMemberAnnotations = [
+        "${mixinInjection}Inject", "${mixinInjection}ModifyArg", "${mixinInjection}ModifyArgs",
+        "${mixinInjection}ModifyConstant", "${mixinInjection}ModifyVariable", "${mixinInjection}Redirect",
+        "${mixinExtras}ModifyExpressionValue", "${mixinExtras}ModifyReceiver", "${mixinExtras}ModifyReturnValue",
+        "${mixinExtras}v2.WrapWithCondition", "${mixinExtras}wrapmethod.WrapMethod",
+        "${mixinExtras}wrapoperation.WrapOperation",
+        'org.spongepowered.asm.mixin.Overwrite', 'org.spongepowered.asm.mixin.Shadow',
+        'org.spongepowered.asm.mixin.gen.Accessor', 'org.spongepowered.asm.mixin.gen.Invoker'
+].join(',')
+
 // Static analysis on every compile task, tests included: a warning fails the build. Deprecation stays off because an
 // API deprecated on one game line is still the only one on another.
 subprojects {
@@ -20,14 +32,16 @@ subprojects {
         tasks.withType(JavaCompile).configureEach {
             // Java 21 has no unnamed variable, so a resource held only for its scope stays named and try stays off.
             options.compilerArgs += ['-Xlint:all,-deprecation,-processing,-classfile,-serial,-try', '-Werror']
-            // Shadowed fields and injected handlers read as unused or unreachable outside the mixin runtime.
-            options.errorprone.excludedPaths = '.*/mixin/.*'
             // Identity is the contract wherever == is written (an unchanged fold returns the same instance); format
             // strings are constants by the workspace's own rule.
-            options.errorprone.disable('ReferenceEquality', 'InlineFormatString')
+            options.errorprone.disable('ReferenceEquality', 'InlineFormatString', 'DoNotCallSuggester')
+            options.errorprone.warn('RemoveUnusedImports', 'DefaultLocale', 'UnusedException')
+            options.errorprone.option('UnusedMethod:ExemptingMethodAnnotations', mixinMemberAnnotations)
+            options.errorprone.option('Unused:methodAnnotationsExemptingParameters', mixinMemberAnnotations)
             if (name == 'compileJava') {
                 options.errorprone.error('NullAway')
                 options.errorprone.option('NullAway:AnnotatedPackages', 'com.exoticworlds')
+                options.errorprone.option('NullAway:ExcludedFieldAnnotations', 'org.spongepowered.asm.mixin.Shadow')
             } else {
                 options.errorprone.disable('NullAway')
             }

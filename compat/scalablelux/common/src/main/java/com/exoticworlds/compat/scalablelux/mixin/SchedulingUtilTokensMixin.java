@@ -15,6 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 @Pseudo
 @Mixin(targets = "ca.spottedleaf.starlight.common.thread.SchedulingUtil", remap = false, priority = 1200)
 public class SchedulingUtilTokensMixin {
+    @SuppressWarnings("NonApiType")
     @WrapOperation(
             method = "scheduleTask",
             at = @At(

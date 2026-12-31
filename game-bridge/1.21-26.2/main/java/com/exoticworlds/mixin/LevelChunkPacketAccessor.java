@@ -10,10 +10,12 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 
 @Mixin(ClientboundLevelChunkWithLightPacket.class)
 public interface LevelChunkPacketAccessor extends ChunkPacketPosition {
+    @Override
     @Mutable
     @Accessor("x")
     void exotic_worlds$setX(int x);
 
+    @Override
     @Mutable
     @Accessor("z")
     void exotic_worlds$setZ(int z);

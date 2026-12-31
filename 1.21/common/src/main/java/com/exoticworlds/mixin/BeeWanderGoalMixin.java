@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.engine.seam.SeamSteering;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +21,7 @@ public class BeeWanderGoalMixin {
     @Unique
     private Bee exotic_worlds$bee;
 
+    @Initializer
     @Inject(method = "<init>(Lnet/minecraft/world/entity/animal/Bee;)V", at = @At("TAIL"))
     private void exotic_worlds$captureBee(Bee bee, CallbackInfo ci) {
         this.exotic_worlds$bee = bee;

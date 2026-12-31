@@ -34,7 +34,7 @@ public final class SeamRange {
         return NearestCopy.toward(getWrappedFold(levelSource), anchor, target);
     }
 
-    public static Vec3 toward(Level levelSource, Vec3 anchor, Vec3 target) {
+    public static Vec3 toward(@Nullable Level levelSource, Vec3 anchor, Vec3 target) {
         return NearestCopy.toward(WorldLoopAttachments.getWrappedFold(levelSource), anchor, target);
     }
 

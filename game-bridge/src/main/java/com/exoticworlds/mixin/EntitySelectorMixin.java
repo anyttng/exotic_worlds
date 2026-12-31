@@ -64,7 +64,7 @@ public class EntitySelectorMixin {
     private static boolean exotic_worlds$isSearchingAWrappedLevel(CommandSourceStack sender) {
         Entity entity = sender.getEntity();
         return WorldLoopAttachments.getWrappedFold(sender.getLevel()) != null
-                || entity != null && WorldLoopAttachments.getWrappedFold(entity.level()) != null;
+                || (entity != null && WorldLoopAttachments.getWrappedFold(entity.level()) != null);
     }
 
     @Unique

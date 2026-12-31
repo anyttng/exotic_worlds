@@ -98,15 +98,19 @@ public class ServerGamePacketListenerImplMixin implements ClientPositionHolder, 
     @Shadow
     private double lastGoodZ;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private double vehicleFirstGoodX;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private double vehicleFirstGoodZ;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private double vehicleLastGoodX;
 
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private double vehicleLastGoodZ;
 

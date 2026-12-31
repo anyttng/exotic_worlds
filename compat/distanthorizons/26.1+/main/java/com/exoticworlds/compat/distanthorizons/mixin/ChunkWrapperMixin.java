@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.distanthorizons.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,7 +26,7 @@ public class ChunkWrapperMixin {
     private ILevelWrapper wrappedLevel;
 
     @Unique
-    private ChunkPos exotic_worlds$foldedPos;
+    private @Nullable ChunkPos exotic_worlds$foldedPos;
 
     @WrapOperation(
             method = "<init>(Lnet/minecraft/world/level/chunk/ChunkAccess;"

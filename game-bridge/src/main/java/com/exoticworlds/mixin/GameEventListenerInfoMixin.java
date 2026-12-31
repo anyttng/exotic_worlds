@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.accessors.RecipientPositionHolder;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -18,6 +19,7 @@ public class GameEventListenerInfoMixin implements RecipientPositionHolder {
     @Unique
     private Vec3 exotic_worlds$recipientPos;
 
+    @Initializer
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$keepRecipientPos(Holder<GameEvent> gameEvent, Vec3 source, GameEvent.Context context,
             GameEventListener recipient, Vec3 recipientPos, CallbackInfo ci) {

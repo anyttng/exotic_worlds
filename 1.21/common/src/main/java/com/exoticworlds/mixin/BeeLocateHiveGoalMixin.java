@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.core.fold.WorldFold;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.uber.nullaway.annotations.Initializer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.animal.Bee;
@@ -23,6 +24,7 @@ public class BeeLocateHiveGoalMixin {
     @Unique
     private Bee exotic_worlds$bee;
 
+    @Initializer
     @Inject(method = "<init>(Lnet/minecraft/world/entity/animal/Bee;)V", at = @At("TAIL"))
     private void exotic_worlds$captureBee(Bee bee, CallbackInfo ci) {
         this.exotic_worlds$bee = bee;

@@ -19,7 +19,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Mixin(WorldBorder.class)
@@ -63,7 +62,7 @@ public class WorldBorderMixin implements FoldHolder, BorderWallOrienter {
     @ModifyReturnValue(method = "isWithinBounds(DDD)Z", at = @At("RETURN"))
     private boolean exotic_worlds$boundsThroughSeam(boolean original, double x, double z, double marginBlocks) {
         WorldFold fold = this.exotic_worlds$fold;
-        return fold.isWrapped() && !exotic_worlds$isForeign(fold, x, z)
+        return (fold.isWrapped() && !exotic_worlds$isForeign(fold, x, z))
                 ? exotic_worlds$border(fold).isInside(x, z, marginBlocks)
                 : original;
     }
