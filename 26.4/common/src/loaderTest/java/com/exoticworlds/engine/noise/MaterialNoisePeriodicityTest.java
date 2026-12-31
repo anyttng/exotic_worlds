@@ -18,8 +18,8 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.BiomeResolver;

@@ -2,13 +2,13 @@ package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.accessors.NoiseOriginHolder;
 import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseField;
 import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SlotAxis;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 

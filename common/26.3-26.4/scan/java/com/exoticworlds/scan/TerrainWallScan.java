@@ -1,12 +1,12 @@
 package com.exoticworlds.scan;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 import com.exoticworlds.shape.flat.noise.OctaveVarianceCorrection;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.TYPES;

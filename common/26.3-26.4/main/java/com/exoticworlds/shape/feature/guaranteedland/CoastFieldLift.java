@@ -1,8 +1,8 @@
 package com.exoticworlds.shape.feature.guaranteedland;
 
 import com.exoticworlds.core.feature.RandomStateMoment;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.gen.DensityNoises;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.NoiseRouter;

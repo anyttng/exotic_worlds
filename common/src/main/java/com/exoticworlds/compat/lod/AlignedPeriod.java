@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.lod;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 

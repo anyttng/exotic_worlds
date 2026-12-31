@@ -2,9 +2,9 @@ package com.exoticworlds.shape.flat.structure;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.gen.structure.SectorCells;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.ChunkPos;
 

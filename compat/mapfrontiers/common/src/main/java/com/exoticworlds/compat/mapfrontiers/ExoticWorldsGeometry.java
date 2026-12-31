@@ -2,9 +2,9 @@ package com.exoticworlds.compat.mapfrontiers;
 
 import java.util.function.Predicate;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import games.alejandrocoria.mapfrontiers.platform.services.WorldGeometry;
 import net.minecraft.core.BlockPos;

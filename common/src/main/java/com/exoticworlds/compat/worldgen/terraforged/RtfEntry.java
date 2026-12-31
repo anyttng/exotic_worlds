@@ -2,10 +2,10 @@ package com.exoticworlds.compat.worldgen.terraforged;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 public final class RtfEntry {
     public static @Nullable WorldFold getGenerationFold() {

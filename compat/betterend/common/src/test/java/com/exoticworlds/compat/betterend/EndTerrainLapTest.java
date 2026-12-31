@@ -9,10 +9,10 @@ import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.core.Direction;
 
@@ -65,8 +65,8 @@ class EndTerrainLapTest {
         for (int x = 3 * lattice.getX().lowerBound; x < 3 * lattice.getX().upperBound; x += STEP) {
             for (int z = 3 * lattice.getZ().lowerBound; z < 3 * lattice.getZ().upperBound; z += STEP) {
                 assertEquals(x, lap.frameX(x, z), x + ", " + z);
-                assertEquals(lattice.getX().wrap(x), lap.foldX(x, z), x + ", " + z);
-                assertEquals(lattice.getZ().wrap(z), lap.foldZ(z), x + ", " + z);
+                assertEquals(lattice.getX().fold(x), lap.foldX(x, z), x + ", " + z);
+                assertEquals(lattice.getZ().fold(z), lap.foldZ(z), x + ", " + z);
             }
         }
     }

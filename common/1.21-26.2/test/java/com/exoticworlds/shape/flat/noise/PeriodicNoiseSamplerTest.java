@@ -1,22 +1,18 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.SlotAxes;
-import static com.exoticworlds.core.fold.WorldFoldFixture.ODD_BOUNDS;
-import static com.exoticworlds.core.fold.WorldFoldFixture.SQUARE;
-import static com.exoticworlds.core.fold.WorldFoldFixture.UNEVEN_BOUNDS;
-import static com.exoticworlds.core.fold.WorldFoldFixture.X_ONLY_BOUNDS;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +22,11 @@ import java.util.Random;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.ODD_BOUNDS;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.SQUARE;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.UNEVEN_BOUNDS;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.X_ONLY_BOUNDS;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;

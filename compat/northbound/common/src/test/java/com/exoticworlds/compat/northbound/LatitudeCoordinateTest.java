@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.WorldLoopSizes;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 

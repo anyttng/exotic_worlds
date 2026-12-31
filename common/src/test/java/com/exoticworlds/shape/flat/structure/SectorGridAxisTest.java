@@ -13,7 +13,7 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 class SectorGridAxisTest {
     private static final long SEED = 0x5EEDL;
@@ -149,7 +149,7 @@ class SectorGridAxisTest {
                     int shifted = axis.probeChunkShifted(offset, shift);
                     String context = in(domain, spacing, origin) + " offset " + offset + " shift " + shift;
                     assertTrue(shifted >= domain.lowerBound && shifted < domain.upperBound, context);
-                    assertEquals(Math.floorDiv(domain.wrap(axis.probeChunk(offset) + shift), spacing),
+                    assertEquals(Math.floorDiv(domain.fold(axis.probeChunk(offset) + shift), spacing),
                             Math.floorDiv(shifted, spacing), context);
                 }
             }

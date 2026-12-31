@@ -4,8 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;

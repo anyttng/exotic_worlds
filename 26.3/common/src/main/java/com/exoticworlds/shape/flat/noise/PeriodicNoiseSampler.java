@@ -2,13 +2,13 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.PerlinMath;
 import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SlotAxis;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
@@ -436,7 +436,7 @@ public final class PeriodicNoiseSampler {
     }
 
     private static double folded(WrapDomain domain, long period, double ratio, double coord) {
-        return period == HELD_PERIOD ? 0.0 : domain.wrap(coord) * ratio;
+        return period == HELD_PERIOD ? 0.0 : domain.fold(coord) * ratio;
     }
 
     private static float sampleAndLerp(byte[] permutations, long cellX, long cellY, long cellZ,

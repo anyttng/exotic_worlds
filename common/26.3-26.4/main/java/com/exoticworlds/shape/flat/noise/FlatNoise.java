@@ -4,7 +4,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
@@ -20,6 +19,7 @@ import com.exoticworlds.engine.noise.ShiftKind;
 import com.exoticworlds.engine.noise.ShiftSampler;
 import com.exoticworlds.engine.noise.SimplexField;
 import com.exoticworlds.engine.noise.SlotAxes;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;

@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.exoticworlds.compat.lod.AlignedPeriod;
-import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.seibel.distanthorizons.core.level.IDhLevel;
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;

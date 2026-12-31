@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.util.Mth;
 

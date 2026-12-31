@@ -5,9 +5,9 @@ import org.jspecify.annotations.Nullable;
 import com.eminus.cell.CellKey;
 import com.eminus.cell.DetailLevel;
 import com.exoticworlds.compat.lod.AlignedPeriod;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 

@@ -12,11 +12,11 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 

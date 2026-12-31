@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.InterpretedDensity;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
@@ -32,6 +31,7 @@ import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.shape.cuboid.seam.EdgePassage;
 import com.exoticworlds.shape.cuboid.seam.EdgePassages;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 import com.exoticworlds.shape.flat.seam.LapPassage;
 
 import net.minecraft.core.Direction;

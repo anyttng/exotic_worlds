@@ -6,11 +6,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPoint;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;

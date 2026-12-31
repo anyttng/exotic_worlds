@@ -16,9 +16,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import net.minecraft.core.Direction;

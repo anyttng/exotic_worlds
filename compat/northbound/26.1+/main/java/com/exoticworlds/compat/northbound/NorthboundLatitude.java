@@ -2,10 +2,10 @@ package com.exoticworlds.compat.northbound;
 
 import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.compat.worldgen.LevelClimateCompression;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.DensityRewrites;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;

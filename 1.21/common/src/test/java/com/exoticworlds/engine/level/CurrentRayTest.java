@@ -16,9 +16,9 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
-import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.ForeignFrameLoopFold;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 
 import net.minecraft.world.phys.Vec3;
 

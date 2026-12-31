@@ -2,9 +2,9 @@ package com.exoticworlds.shape.flat.structure;
 
 import java.util.function.UnaryOperator;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.gen.structure.RingPositions;
 import com.exoticworlds.engine.mechanics.RingPlacement;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;

@@ -10,22 +10,22 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.EndIslandHeights;
 import com.exoticworlds.engine.noise.FoldedCompileContext;
 import com.exoticworlds.engine.noise.FoldedSamplers;
 import com.exoticworlds.engine.noise.NoiseRouterFields;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.Direction;

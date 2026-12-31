@@ -2,10 +2,10 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.SmearedField;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;

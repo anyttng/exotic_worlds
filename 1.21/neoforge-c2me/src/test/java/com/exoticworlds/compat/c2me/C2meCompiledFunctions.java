@@ -1,8 +1,8 @@
 package com.exoticworlds.compat.c2me;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_NOISE_DATA;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_XZ_SCALE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.NOISE_DATA;

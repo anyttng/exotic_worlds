@@ -11,8 +11,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
@@ -23,6 +21,10 @@ import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 

@@ -1,11 +1,11 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
 import com.exoticworlds.engine.noise.LayeredNoise.CorrectedGrids;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.OctaveVarianceCorrection;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.mix;

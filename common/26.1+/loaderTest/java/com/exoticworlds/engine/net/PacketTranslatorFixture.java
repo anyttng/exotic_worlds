@@ -2,7 +2,6 @@ package com.exoticworlds.engine.net;
 
 import java.util.function.IntFunction;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
@@ -10,6 +9,7 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.seam.ClientPosition;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;

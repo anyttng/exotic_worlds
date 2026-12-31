@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 class ReachSlackTest {
     private static final double SECTION_BLOCKS = 16.0;

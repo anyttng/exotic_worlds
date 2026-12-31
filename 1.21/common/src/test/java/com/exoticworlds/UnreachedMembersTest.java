@@ -78,12 +78,12 @@ class UnreachedMembersTest {
             "core.fold.cuboid.CuboidFace.boxPoint");
     private static final Set<String> MAIN_FORM_FOR_SHARED_TESTS = Set.of(
             "core.feature.ShapeFeatures.registeredAt",
-            "core.fold.deck.DeckGroupFold.<init>",
-            "core.fold.loop.WorldLoopFold.<init>",
+            "shape.flat.fold.DeckGroupFold.<init>",
+            "shape.flat.fold.WorldLoopFold.<init>",
             "engine.net.TranslationContext.toClientRelative");
     private static final Set<String> READ_BY_HARNESS = Set.of(
             "compat.gate.ModPresenceGatePlugin.getGates",
-            "core.fold.TranslationLattice.nearestZLaps",
+            "shape.flat.fold.TranslationLattice.nearestZLaps",
             "compat.sable.SableConstraintGraph.getEdgeCount",
             "compat.sable.SeamFrame.isBound",
             "shape.feature.floatingcrumbs.FloatingCrumbs.crumbPositions");

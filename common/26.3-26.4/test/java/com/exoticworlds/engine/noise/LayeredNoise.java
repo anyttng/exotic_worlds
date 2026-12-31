@@ -1,9 +1,9 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.mix;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.sample;
 

@@ -1,7 +1,5 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
@@ -13,6 +11,8 @@ import com.exoticworlds.engine.noise.SimplexField;
 import com.exoticworlds.engine.noise.SmearedField;
 import com.exoticworlds.engine.noise.WarpField;
 import com.exoticworlds.engine.noise.WarpSlot;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;

@@ -2,9 +2,9 @@ package com.exoticworlds.compat.preview;
 
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.SpawnPoint;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -206,9 +206,9 @@ public record WorldLoopBounds(AxisBounds x, AxisBounds z) {
     }
 
     public boolean isSquare() {
-        return x instanceof AxisBounds.Looped isXLooped
-                && z instanceof AxisBounds.Looped isZLooped
-                && isXLooped.getWidthChunks() == isZLooped.getWidthChunks();
+        return x instanceof AxisBounds.Looped loopedX
+                && z instanceof AxisBounds.Looped loopedZ
+                && loopedX.getWidthChunks() == loopedZ.getWidthChunks();
     }
 
     public int getMaxViewDistanceChunks() {

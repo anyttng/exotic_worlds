@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 public enum LapFloor {
     FOUR_CELLS(4L),

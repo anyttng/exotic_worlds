@@ -8,9 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
 

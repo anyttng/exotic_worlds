@@ -1,9 +1,9 @@
 package com.exoticworlds.shape.flat.seam;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ArrivalMapper;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.phys.Vec3;
 

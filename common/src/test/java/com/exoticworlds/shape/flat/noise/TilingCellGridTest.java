@@ -6,18 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 class TilingCellGridTest {
     private static final int TYPE_CELL_WIDTH_BLOCKS = NoiseConstants.AQUIFER_FLUID_TYPE_CELL_WIDTH_BLOCKS;
@@ -152,13 +152,13 @@ class TilingCellGridTest {
             for (int x = domain.lowerBound - widthBlocks; x < domain.upperBound + widthBlocks; x += PERIODICITY_STEP) {
                 String at = "at x=" + x + " in a " + widthChunks + "-chunk world on a "
                         + vanillaCellWidthBlocks + "-block vanilla grid";
-                assertEquals(domain.wrap(grid.cellOriginX(x, x)), domain.wrap(grid.cellOriginX(x + widthBlocks, x)), at);
-                assertEquals(domain.wrap(grid.cellOriginZ(x)), domain.wrap(grid.cellOriginZ(x + widthBlocks)), at);
+                assertEquals(domain.fold(grid.cellOriginX(x, x)), domain.fold(grid.cellOriginX(x + widthBlocks, x)), at);
+                assertEquals(domain.fold(grid.cellOriginZ(x)), domain.fold(grid.cellOriginZ(x + widthBlocks)), at);
             }
         }
 
         private int vanillaCellOrigin(WrapDomain domain, int blockCoord) {
-            return domain.wrap(Math.floorDiv(blockCoord, TYPE_CELL_WIDTH_BLOCKS) * TYPE_CELL_WIDTH_BLOCKS);
+            return domain.fold(Math.floorDiv(blockCoord, TYPE_CELL_WIDTH_BLOCKS) * TYPE_CELL_WIDTH_BLOCKS);
         }
     }
 

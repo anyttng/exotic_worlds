@@ -9,12 +9,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.ForeignSpan;
-import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
-import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.ForeignFrameLoopFold;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 

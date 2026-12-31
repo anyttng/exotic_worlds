@@ -1,9 +1,5 @@
 package com.exoticworlds.engine.noise;
 
-import static com.exoticworlds.core.fold.WorldFoldFixture.EVEN;
-import static com.exoticworlds.core.fold.WorldFoldFixture.ODD;
-import static com.exoticworlds.core.fold.WorldFoldFixture.UNEVEN;
-import static com.exoticworlds.core.fold.WorldFoldFixture.X_ONLY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -14,12 +10,17 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
+
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.EVEN;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.ODD;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.UNEVEN;
+import static com.exoticworlds.shape.flat.fold.WorldFoldFixture.X_ONLY;
 
 class ContextKeyedCacheTest {
     private static final long SEED = 0x978L;

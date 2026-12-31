@@ -1,10 +1,10 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.noise.AquiferCellWidth;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 public record TilingCellGrid(int xCellWidthBlocks, int zCellWidthBlocks, int skewBlocks, int rowsPerLap,
         AxisDivisors divisors)

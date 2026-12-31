@@ -18,10 +18,10 @@ import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.fold.ChunkSeat;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;

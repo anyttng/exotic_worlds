@@ -7,8 +7,8 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.lod.AlignedPeriod;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.ThreadScope;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;

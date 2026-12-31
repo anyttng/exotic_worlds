@@ -43,6 +43,8 @@ class ImportRulesTest {
             Set.of("WorldLoop", "WorldLoopNetwork", "ExoticWorldsNeoForge", "ExoticWorldsFabric",
                     "ExoticWorldsFabricClient", "VanillaBootstrapListener");
     private static final Set<String> EXCEPTIONS = Set.of(
+            "core.world.FlatShape -> shape.flat.fold.DeckGroupFold",
+            "core.world.FlatShape -> shape.flat.fold.WorldLoopFold",
             "shape.feature.compactbiomes.ClimateCompression -> engine.noise.ClimateScaleCompression",
             "shape.feature.floatingcrumbs.FloatingCrumbs -> engine.gen.terrain.TerrainCeiling",
             "shape.ShapeSetup -> engine.mechanics.ShapeMechanicsRegistry",

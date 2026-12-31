@@ -15,7 +15,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.engine.gen.WorldgenLookups;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
@@ -29,6 +28,7 @@ import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.exoticworlds.engine.gen.StampedShapes;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;

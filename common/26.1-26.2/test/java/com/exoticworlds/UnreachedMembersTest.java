@@ -76,7 +76,7 @@ class UnreachedMembersTest {
             "core.fold.cuboid.CuboidFace.boxPoint");
     private static final Set<String> READ_BY_HARNESS = Set.of(
             "compat.gate.ModPresenceGatePlugin.getGates",
-            "core.fold.TranslationLattice.nearestZLaps",
+            "shape.flat.fold.TranslationLattice.nearestZLaps",
             "shape.feature.floatingcrumbs.FloatingCrumbs.crumbPositions");
     private static final Set<String> CALLED_BY_EMITTED_CODE = Set.of(
             "engine.noise.ContextScaledNoise.sampleWrapped",

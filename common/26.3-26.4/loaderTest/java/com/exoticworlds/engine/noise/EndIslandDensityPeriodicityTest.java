@@ -16,9 +16,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;

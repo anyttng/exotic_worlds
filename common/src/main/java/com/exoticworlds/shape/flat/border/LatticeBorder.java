@@ -2,11 +2,11 @@ package com.exoticworlds.shape.flat.border;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.fold.BorderWalls;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.fold.WorldBorders;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 import com.google.common.math.IntMath;
 
 import net.minecraft.util.Mth;
@@ -38,24 +38,24 @@ public final class LatticeBorder implements SeamBorder {
         double dx = x - getCenterX();
         double dz = z - getCenterZ();
         if (xDomain.isCoveringWorld(getSpanX())) {
-            return zDomain.isCoveringWorld(getSpanZ()) || isOffsetInside(zDomain.unwrapAround(0.0, dz), getHalfZ(), marginBlocks);
+            return zDomain.isCoveringWorld(getSpanZ()) || isOffsetInside(zDomain.nearestCopy(0.0, dz), getHalfZ(), marginBlocks);
         }
 
         if (zDomain.isCoveringWorld(getSpanZ())) {
             return this.lattice.isSkewed()
                     ? isSomeSkewInside(xDomain.domainLength, dx, marginBlocks)
-                    : isOffsetInside(xDomain.unwrapAround(0.0, dx), getHalfX(), marginBlocks);
+                    : isOffsetInside(xDomain.nearestCopy(0.0, dx), getHalfX(), marginBlocks);
         }
 
         if (!zDomain.isLooped()) {
-            return isOffsetInside(dz, getHalfZ(), marginBlocks) && isOffsetInside(xDomain.unwrapAround(0.0, dx), getHalfX(), marginBlocks);
+            return isOffsetInside(dz, getHalfZ(), marginBlocks) && isOffsetInside(xDomain.nearestCopy(0.0, dx), getHalfX(), marginBlocks);
         }
 
         long firstLaps = (long) Math.floor((dz - getHalfZ() - marginBlocks) / zDomain.domainLength) + 1;
         long lastLaps = (long) Math.floor((dz + getHalfZ() + marginBlocks) / zDomain.domainLength);
         for (long laps = firstLaps; laps <= lastLaps; laps++) {
             if (isOffsetInside(dz - (double) laps * zDomain.domainLength, getHalfZ(), marginBlocks)
-                    && isOffsetInside(xDomain.unwrapAround(0.0, dx - (double) laps * this.lattice.getSkew()), getHalfX(),
+                    && isOffsetInside(xDomain.nearestCopy(0.0, dx - (double) laps * this.lattice.getSkew()), getHalfX(),
                     marginBlocks)) {
                 return true;
             }
@@ -75,7 +75,7 @@ public final class LatticeBorder implements SeamBorder {
         for (int index = 0; index < this.lattice.getNearCount(); index++) {
             long laps = this.lattice.nearZLap(first, second, index);
             double zOffsetBlocks = dz - (double) laps * zDomain.domainLength;
-            double xOffsetBlocks = this.lattice.getX().unwrapAround(0.0, dx - (double) laps * this.lattice.getSkew());
+            double xOffsetBlocks = this.lattice.getX().nearestCopy(0.0, dx - (double) laps * this.lattice.getSkew());
             best = Math.max(best, Math.min(getHalfX() - Math.abs(xOffsetBlocks), getHalfZ() - Math.abs(zOffsetBlocks)));
         }
 
@@ -133,7 +133,7 @@ public final class LatticeBorder implements SeamBorder {
         for (int index = 0; index < this.lattice.getNearCount(); index++) {
             long laps = this.lattice.nearZLap(first, second, index);
             double copyZ = getCenterZ() + (double) laps * zDomain.domainLength;
-            double copyX = xDomain.unwrapAround(x, getCenterX() + (double) laps * this.lattice.getSkew());
+            double copyX = xDomain.nearestCopy(x, getCenterX() + (double) laps * this.lattice.getSkew());
             double gapBlocks = Math.min(getHalfX() - Math.abs(x - copyX), getHalfZ() - Math.abs(z - copyZ));
             if (gapBlocks > bestGapBlocks) {
                 bestGapBlocks = gapBlocks;

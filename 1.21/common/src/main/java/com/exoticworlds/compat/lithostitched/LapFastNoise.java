@@ -7,10 +7,10 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.compat.worldgen.LapFrame;
 import com.exoticworlds.compat.lithostitched.mixin.FastNoiseConfigAccessor;
 import com.exoticworlds.compat.lithostitched.mixin.FastNoiseLiteAccessor;
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FNL;
 import dev.worldgen.lithostitched.api.worldgen.densityfunction.fastnoise.FastNoiseConfig;

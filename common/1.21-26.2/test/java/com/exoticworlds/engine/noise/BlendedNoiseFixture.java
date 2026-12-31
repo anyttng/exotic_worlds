@@ -2,7 +2,7 @@ package com.exoticworlds.engine.noise;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 

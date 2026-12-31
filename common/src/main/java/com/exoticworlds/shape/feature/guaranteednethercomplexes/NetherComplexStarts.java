@@ -12,9 +12,9 @@ import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.gen.AddedStart;
 import com.exoticworlds.core.gen.StructurePick;
 import com.exoticworlds.core.gen.StructureStartSet;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;

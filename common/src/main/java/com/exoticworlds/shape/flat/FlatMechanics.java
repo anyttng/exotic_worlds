@@ -2,7 +2,6 @@ package com.exoticworlds.shape.flat;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.ArrivalMapper;
@@ -17,6 +16,7 @@ import com.exoticworlds.engine.mechanics.SpawnSurface;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.exoticworlds.shape.flat.border.LatticeBorder;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.noise.FlatNoise;
 import com.exoticworlds.shape.flat.noise.LapScaleSpan;
 import com.exoticworlds.shape.flat.noise.TilingCellGrid;

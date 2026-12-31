@@ -2,9 +2,9 @@ package com.exoticworlds.compat.map;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.core.Direction;
 

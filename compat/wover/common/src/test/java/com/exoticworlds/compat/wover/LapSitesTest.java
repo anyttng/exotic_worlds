@@ -9,8 +9,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 class LapSitesTest {
     private static final long SEED = 0x900L;

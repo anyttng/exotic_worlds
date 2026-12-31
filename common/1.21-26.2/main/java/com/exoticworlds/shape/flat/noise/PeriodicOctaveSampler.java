@@ -3,9 +3,9 @@ package com.exoticworlds.shape.flat.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.NoiseHalfHolder;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.OctaveField;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;

@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 public final class DomainWarp {
     public record Divisor(WorldFold fold, double value) {

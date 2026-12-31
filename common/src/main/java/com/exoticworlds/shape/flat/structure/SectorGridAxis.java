@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.flat.structure;
 
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 final class SectorGridAxis {
     private final WrapDomain domain;
@@ -59,6 +59,6 @@ final class SectorGridAxis {
             return probe;
         }
 
-        return Math.max(Math.floorDiv(domain.wrap(probe + shiftChunks), spacingChunks) * spacingChunks, domain.lowerBound);
+        return Math.max(Math.floorDiv(domain.fold(probe + shiftChunks), spacingChunks) * spacingChunks, domain.lowerBound);
     }
 }

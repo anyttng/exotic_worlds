@@ -6,12 +6,12 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidEdge;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.MirrorWriter;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -1,8 +1,8 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.ShiftKind;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;

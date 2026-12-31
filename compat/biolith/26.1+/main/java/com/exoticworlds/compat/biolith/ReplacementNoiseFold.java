@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.compat.worldgen.LevelClimateCompression;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicLattice;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 

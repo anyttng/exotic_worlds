@@ -2,11 +2,11 @@ package com.exoticworlds.shape.flat.seam;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.fold.SeamDelta;
 import com.exoticworlds.engine.seam.SpreadArea;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.world.phys.Vec3;
 
@@ -54,7 +54,7 @@ public record LatticeSpreadArea(TranslationLattice lattice, Bounds area) impleme
         }
 
         if (isXFree) {
-            x = this.lattice.getX().wrap(x);
+            x = this.lattice.getX().fold(x);
         } else if (x < this.area.minX()) {
             x = this.area.minX();
             isClamped = true;

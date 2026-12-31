@@ -2,8 +2,8 @@ package com.exoticworlds.compat.distanthorizons;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 public record DhLattice(PeriodicFold fold, int skewBlocks, String seamDistance) {
     public static @Nullable DhLattice of(WorldFold fold) {

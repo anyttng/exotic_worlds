@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.core.feature.RandomStateMoment;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.world.level.dimension.LevelStem;
 

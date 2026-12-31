@@ -8,13 +8,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.net.TagPositions;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;

@@ -2,11 +2,11 @@ package com.exoticworlds.shape.flat.seam;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.PeriodicFold;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.mechanics.LapGain;
 import com.exoticworlds.engine.mechanics.LapMeter;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;

@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.List;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 import com.exoticworlds.shape.StartupRegistrations;

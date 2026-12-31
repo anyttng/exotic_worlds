@@ -12,10 +12,10 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.CompatFoldFixture;
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;

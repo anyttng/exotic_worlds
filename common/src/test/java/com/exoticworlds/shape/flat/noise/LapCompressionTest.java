@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 class LapCompressionTest {
     private static final int SHORTER_AXIS_BLOCKS = 384;

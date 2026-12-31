@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.c2me;
 
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SEED;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SQUARE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.blockIn;

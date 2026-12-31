@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.betterend;
 
 import com.exoticworlds.compat.worldgen.LapCells;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 public record IslandLapAxis(int lapBlocks, int cells, double cellBlocks) {
     private static final int UNBOUNDED = 0;

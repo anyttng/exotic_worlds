@@ -2,7 +2,7 @@ package com.exoticworlds.compat.distanthorizons;
 
 import com.exoticworlds.compat.lod.AlignedPeriod;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;

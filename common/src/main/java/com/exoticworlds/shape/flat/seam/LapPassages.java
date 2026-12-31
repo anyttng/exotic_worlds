@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPassages;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.core.Direction;
 

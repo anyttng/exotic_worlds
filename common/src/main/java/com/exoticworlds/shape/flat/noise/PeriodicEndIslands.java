@@ -1,9 +1,9 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.EndIslandHeights;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
