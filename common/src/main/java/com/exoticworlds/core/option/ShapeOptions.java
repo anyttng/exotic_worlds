@@ -59,7 +59,8 @@ public final class ShapeOptions {
 
         @Override
         public <T> Stream<T> keys(DynamicOps<T> ops) {
-            return ShapeOptionRegistry.getAll().stream().map(key -> ops.createString(this.keyPrefix + key.key()));
+            return ShapeOptionRegistry.getAll().stream().flatMap(Assembled::keyNames)
+                    .map(name -> ops.createString(this.keyPrefix + name));
         }
 
         @Override
@@ -82,12 +83,23 @@ public final class ShapeOptions {
             return builder;
         }
 
+        private static Stream<String> keyNames(ShapeOption<?> key) {
+            ShapeOption.Former<?> former = key.former();
+            return former == null ? Stream.of(key.key()) : Stream.of(key.key(), former.key());
+        }
+
         private static <T, V> DataResult<ShapeOptions> read(ShapeOptions into, ShapeOption<V> key, String keyPrefix,
                 DynamicOps<T> ops, MapLike<T> input) {
             T value = input.get(keyPrefix + key.key());
-            return value == null
+            if (value != null) {
+                return key.codec().parse(ops, value).map(parsed -> into.with(key, parsed));
+            }
+
+            ShapeOption.Former<V> former = key.former();
+            T formerValue = former == null ? null : input.get(keyPrefix + former.key());
+            return former == null || formerValue == null
                     ? DataResult.success(into)
-                    : key.codec().parse(ops, value).map(parsed -> into.with(key, parsed));
+                    : former.codec().parse(ops, formerValue).map(parsed -> into.with(key, parsed));
         }
 
         private static <T, V> RecordBuilder<T> write(ShapeOptions from, ShapeOption<V> key, String keyPrefix,

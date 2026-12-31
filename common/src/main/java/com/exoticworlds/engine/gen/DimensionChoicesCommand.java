@@ -79,11 +79,12 @@ public final class DimensionChoicesCommand {
         });
 
         if (refused.size() < choices.size()) {
-            player.sendSystemMessage(Component.translatable(APPLIED_KEY));
+            player.sendSystemMessage(ChatPrefix.prefixed(Component.translatable(APPLIED_KEY)));
         }
 
         if (!refused.isEmpty()) {
-            player.sendSystemMessage(Component.translatable(REFUSED_KEY, names(refused)).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(ChatPrefix.prefixed(
+                    Component.translatable(REFUSED_KEY, names(refused)).withStyle(ChatFormatting.RED)));
         }
     }
 
@@ -92,7 +93,7 @@ public final class DimensionChoicesCommand {
         List<DimensionChoicesPayload.Row> rows = DimensionChoices.rows(source.getServer());
         ExoticWorlds.LOGGER.info("[ew/dimensions] open player={} rows={}", player.getName().getString(), rows.size());
         if (!Platforms.get().sendDimensionChoices(player, new DimensionChoicesPayload(rows))) {
-            source.sendFailure(Component.translatable(NO_CLIENT_KEY));
+            source.sendFailure(ChatPrefix.prefixed(Component.translatable(NO_CLIENT_KEY)));
             return 0;
         }
 

@@ -3,6 +3,7 @@ package com.exoticworlds;
 import com.exoticworlds.compat.polymer.PolymerPacketCarriers;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
+import com.exoticworlds.engine.gen.structure.StructureFilesReloadListener;
 import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
@@ -55,6 +56,8 @@ public class ExoticWorldsFabric implements ModInitializer {
 
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(PositionRowsReloadListener.ID,
                 new PositionRowsReloadListener());
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(StructureFilesReloadListener.ID,
+                new StructureFilesReloadListener());
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> PositionRowsSync.sendTo(player));
 
         OpenMenuTranslation.register();

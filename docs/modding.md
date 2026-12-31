@@ -78,6 +78,7 @@ if (folded != pos) {
 ## The rest of the API
 
 - [Adding a feature to a shape](modding/features.md), for generation rules and the options the player sets.
+- [Listing your structures](modding/structures.md), for the names and groups of your structures in the Guaranteed structures list. It takes a data file and no code.
 - [Declaring a world shape](modding/shapes.md), for a shape of your own and its parameters.
 - [Making your own mechanism cross the seam](modding/crossing.md), for packets, particles, stored positions, and rigid groups.
 - [Generating terrain outside the chunk map](modding/generation.md), for a mod that computes terrain itself.

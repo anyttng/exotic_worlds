@@ -53,11 +53,11 @@ public final class SeamNoticeRecord extends SavedData {
         return tag;
     }
 
-    boolean isShown(String fingerprint) {
+    public boolean isShown(String fingerprint) {
         return this.shown.contains(fingerprint);
     }
 
-    void add(Collection<String> fingerprints) {
+    public void add(Collection<String> fingerprints) {
         if (this.shown.addAll(fingerprints)) {
             this.setDirty();
         }

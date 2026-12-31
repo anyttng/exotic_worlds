@@ -51,7 +51,8 @@ class ImportRulesTest {
             "shape.layout.client.DimensionChoicesScreens -> engine.gen.DimensionChoices",
             "shape.layout.client.DimensionChoicesScreens -> engine.net.DimensionChoicesPayload",
             "shape.layout.client.DimensionChoicesScreens -> engine.net.DimensionChoicesUpdatePayload",
-            "shape.layout.client.LayoutShapeSetup -> engine.client.WorldLoopClientNetwork");
+            "shape.layout.client.LayoutShapeSetup -> engine.client.WorldLoopClientNetwork",
+            "shape.layout.client.LayoutShapeSetup -> engine.gen.structure.StructureOffers");
 
     @Test
     void everyImportStaysInsideItsGroup() throws IOException {

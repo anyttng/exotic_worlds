@@ -36,7 +36,8 @@ Open **World Shape Settings** on the world-creation screen, give each dimension 
 - **Nether scale**: 1:2, 1:4 or 1:8 against the overworld. The End gets a size of its own.
 - **Shift** (toroidal only): crossing the north or south edge also moves you east or west, so getting back to where you started can take several laps.
 - **Compact biomes**: shrinks biomes so a full range of climates fits into a small world. Without it a small world may be all forest or all desert.
-- **Guaranteed land** and **Guaranteed fortress and bastion**: keep a small world from coming out all ocean, and a small Nether from having no fortress or bastion at all.
+- **Guaranteed land** (toroidal only): keeps a small world from coming out all ocean.
+- **Guaranteed structures** (toroidal only): pick the structures each dimension will have at least one of, from villages and mansions to fortresses, bastions and end cities.
 
 The shape is chosen when the world is created. An existing world cannot be converted into a shaped one, and a shaped world cannot be turned back.
 

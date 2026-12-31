@@ -26,7 +26,7 @@
             "factor": 6
           },
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false,
+          "guaranteed_structures": [],
           "spawn": {
             "x": 0,
             "z": 0
@@ -60,7 +60,7 @@
             "factor": 6
           },
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false,
+          "guaranteed_structures": [],
           "spawn": {
             "x": 0,
             "z": 0
@@ -93,7 +93,7 @@
             "factor": 6
           },
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false,
+          "guaranteed_structures": [],
           "spawn": {
             "x": 0,
             "z": 0

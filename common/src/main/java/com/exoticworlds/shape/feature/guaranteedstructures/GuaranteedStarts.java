@@ -1,4 +1,4 @@
-package com.exoticworlds.shape.feature.guaranteednethercomplexes;
+package com.exoticworlds.shape.feature.guaranteedstructures;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -20,17 +20,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.Vec3;
 
-public final class NetherComplexStarts {
+final class GuaranteedStarts {
     private static final ChunkPos WORLD_ORIGIN = new ChunkPos(0, 0);
+    private static final int OWN_CHUNK = 1;
 
-    static List<AddedStart> starts(StructureStartSet set) {
-        if (!set.getStructureSet().is(BuiltinStructureSets.NETHER_COMPLEXES)) {
+    static List<AddedStart> starts(StructureStartSet set, ChosenStructures chosen) {
+        List<Holder<Structure>> wanted = set.getStructureSet().value().structures().stream()
+                .map(StructureSet.StructureSelectionEntry::structure)
+                .filter(structure -> structure.unwrapKey().filter(chosen::contains).isPresent()
+                        && set.hasBiomeFor(structure))
+                .toList();
+        if (wanted.isEmpty()) {
             return List.of();
         }
 
@@ -47,21 +52,23 @@ public final class NetherComplexStarts {
             pick.structure().ifPresent(present::add);
         }
 
-        return placeMissing(set, fold, spread, taken, present);
+        return placeMissing(set, wanted, fold, spread, taken, present);
     }
 
-    private static List<AddedStart> placeMissing(StructureStartSet set, PeriodicFold fold,
-            RandomSpreadStructurePlacement spread, List<ChunkPos> taken, Set<Holder<Structure>> present) {
+    private static List<AddedStart> placeMissing(StructureStartSet set, List<Holder<Structure>> wanted,
+            PeriodicFold fold, RandomSpreadStructurePlacement spread, List<ChunkPos> taken, Set<Holder<Structure>> present) {
         List<AddedStart> added = new ArrayList<>();
-        for (StructureSet.StructureSelectionEntry entry : set.getStructureSet().value().structures()) {
-            Holder<Structure> structure = entry.structure();
+        int gapChunks = Math.max(spread.separation(), OWN_CHUNK);
+        for (Holder<Structure> structure : wanted) {
             if (present.contains(structure)) {
+                set.reportGuarantee(structure, true);
                 continue;
             }
 
-            ChunkPos chosen = firstFree(fold, chunk -> set.canStart(structure, chunk), taken, spread.separation());
+            ChunkPos chosen = firstFree(fold, chunk -> set.canStart(structure, chunk), taken, gapChunks);
+            set.reportGuarantee(structure, chosen != null);
             if (chosen == null) {
-                ExoticWorlds.LOGGER.warn("[ew/guaranteed-nether-complexes] no chunk in bounds takes structure={}",
+                ExoticWorlds.LOGGER.warn("[ew/guaranteed-structures] no chunk in bounds takes structure={}",
                         structure.getRegisteredName());
                 continue;
             }
@@ -118,6 +125,6 @@ public final class NetherComplexStarts {
         return new Vec3(chunk.getMinBlockX(), 0.0, chunk.getMinBlockZ());
     }
 
-    private NetherComplexStarts() {
+    private GuaranteedStarts() {
     }
 }

@@ -36,7 +36,8 @@ class StemFactsTest {
     private static final double SAME_SCALE = 1.0;
 
     private static final StemFacts FACTS = new StemFacts(
-            Map.of(LevelStem.OVERWORLD, SAME_SCALE, ISLANDS, SAME_SCALE, PLAINS, SAME_SCALE), Set.of(ISLANDS));
+            Map.of(LevelStem.OVERWORLD, SAME_SCALE, ISLANDS, SAME_SCALE, PLAINS, SAME_SCALE), Set.of(ISLANDS),
+            Map.of());
 
     @BeforeAll
     static void registerShapes() {

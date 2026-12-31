@@ -23,7 +23,7 @@
           },
           "climate_compression": false,
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false
+          "guaranteed_structures": []
         }
       }
     },
@@ -50,7 +50,7 @@
           },
           "climate_compression": false,
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false
+          "guaranteed_structures": []
         }
       }
     },
@@ -76,7 +76,7 @@
           },
           "climate_compression": false,
           "guaranteed_land": false,
-          "guaranteed_nether_complexes": false
+          "guaranteed_structures": []
         }
       }
     }

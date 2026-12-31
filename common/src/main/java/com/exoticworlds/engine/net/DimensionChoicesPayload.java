@@ -3,6 +3,7 @@ package com.exoticworlds.engine.net;
 import java.util.List;
 import java.util.Optional;
 
+import com.exoticworlds.core.gen.StructureSection;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.engine.gen.DimensionChoices;
 
@@ -38,7 +39,8 @@ public record DimensionChoicesPayload(List<Row> rows) implements CustomPacketPay
     }
 
     public record Row(ResourceKey<LevelStem> stem, Optional<DimensionChoices.Refusal> lock,
-            DimensionTable.Entry entry, double coordinateScale, boolean isEndTerrain) {
+            DimensionTable.Entry entry, double coordinateScale, boolean isEndTerrain,
+            List<StructureSection> structures) {
         private static final StreamCodec<ByteBuf, DimensionChoices.Refusal> REFUSAL_STREAM_CODEC =
                 ByteBufCodecs.STRING_UTF8.map(DimensionChoices.Refusal::valueOf, DimensionChoices.Refusal::name);
 
@@ -48,6 +50,11 @@ public record DimensionChoicesPayload(List<Row> rows) implements CustomPacketPay
                 ENTRY_STREAM_CODEC, Row::entry,
                 ByteBufCodecs.DOUBLE, Row::coordinateScale,
                 ByteBufCodecs.BOOL, Row::isEndTerrain,
+                StructureSection.STREAM_CODEC.apply(ByteBufCodecs.list()), Row::structures,
                 Row::new);
+
+        public Row {
+            structures = List.copyOf(structures);
+        }
     }
 }

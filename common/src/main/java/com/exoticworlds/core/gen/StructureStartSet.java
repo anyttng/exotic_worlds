@@ -23,5 +23,9 @@ public interface StructureStartSet {
 
     List<StructurePick> getPicks();
 
+    boolean hasBiomeFor(Holder<Structure> structure);
+
     boolean canStart(Holder<Structure> structure, ChunkPos chunk);
+
+    void reportGuarantee(Holder<Structure> structure, boolean isStanding);
 }

@@ -14,6 +14,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
+import com.exoticworlds.engine.gen.structure.UnplacedNotice;
 import com.exoticworlds.engine.net.MeasuredReach;
 import com.exoticworlds.engine.noise.check.SeamNotice;
 import com.exoticworlds.engine.net.WorldShapeSync;
@@ -71,6 +72,7 @@ public class PlayerListMixin {
         WorldShapeSync.sendAllTo(player);
         DimensionChoicesCommand.hintTo(player);
         SeamNotice.hintTo(player);
+        UnplacedNotice.hintTo(player);
     }
 
     @WrapOperation(

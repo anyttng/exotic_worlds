@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.exoticworlds.core.gen.StructureSection;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.engine.gen.DimensionChoices;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
@@ -27,9 +28,11 @@ public final class DimensionChoicesScreens {
         List<ResourceKey<LevelStem>> modStems = new ArrayList<>();
         Map<ResourceKey<LevelStem>, Double> scales = new HashMap<>();
         Set<ResourceKey<LevelStem>> endTerrain = new HashSet<>();
+        Map<ResourceKey<LevelStem>, List<StructureSection>> structures = new HashMap<>();
         for (DimensionChoicesPayload.Row row : choices.rows()) {
             entries.put(row.stem(), row.entry());
             scales.put(row.stem(), row.coordinateScale());
+            structures.put(row.stem(), row.structures());
             if (row.isEndTerrain()) {
                 endTerrain.add(row.stem());
             }
@@ -39,7 +42,7 @@ public final class DimensionChoicesScreens {
             }
         }
 
-        StemFacts facts = new StemFacts(scales, endTerrain);
+        StemFacts facts = new StemFacts(scales, endTerrain, structures);
         ScreenNavigation.open(Minecraft.getInstance(), WorldShapeSettingsScreen.forExistingWorld(
                 LayoutDimensions.ofRows(entries), modStems,
                 facts, locks,

@@ -19,6 +19,7 @@ import com.ascendiacore.gui.widget.heading.Heading;
 import com.ascendiacore.gui.widget.label.Label;
 import com.ascendiacore.gui.widget.label.model.LabelRole;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
+import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.NetherScales;
 import com.exoticworlds.core.world.PeriodicShape;
 import com.exoticworlds.core.world.ShapeModel;
@@ -59,9 +60,11 @@ final class DimensionPage {
         this.facts = facts;
         this.overworld = overworld;
         this.options = shown.options();
-        this.parameters = new OptionControls(theme, fill, facts.terrainOf(offer.dimension()), getParameters(), this::getChosenShape,
+        OptionControls.PageDimension dimension = new OptionControls.PageDimension(facts.terrainOf(offer.dimension()),
+                offer.title(), facts.getStructures(offer.dimension()), this::isKeepingOptions);
+        this.parameters = new OptionControls(theme, fill, dimension, getParameters(), this::getChosenShape,
                 this::getResolvedSpans, creation);
-        this.declared = new OptionControls(theme, fill, facts.terrainOf(offer.dimension()), getAdditionalOptions(offer.dimension()),
+        this.declared = new OptionControls(theme, fill, dimension, getAdditionalOptions(offer.dimension()),
                 this::getResolvedShape, this::getResolvedSpans, creation);
         this.build(theme, fill, lockReason);
         this.show(shown);
@@ -248,6 +251,10 @@ final class DimensionPage {
     private boolean isShowingOwnSummary() {
         DimensionShape shape = this.chosen.get().shape();
         return shape != null && shape.getParameters().isEmpty();
+    }
+
+    private boolean isKeepingOptions() {
+        return this.getMode() != DimensionMode.FROM_OVERWORLD || DimensionTable.isVanillaStem(this.offer.dimension());
     }
 
     private @Nullable DimensionMode getMode() {

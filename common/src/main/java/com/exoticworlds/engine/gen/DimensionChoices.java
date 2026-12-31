@@ -14,12 +14,14 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.ShapeStamp;
+import com.exoticworlds.core.gen.StructureSection;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.registry.RegistryReads;
 import com.exoticworlds.core.registry.ResourceKeys;
+import com.exoticworlds.engine.gen.structure.StructureOffers;
 import com.exoticworlds.engine.level.LevelRebuild;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.WorldShapeSync;
@@ -59,7 +61,8 @@ public final class DimensionChoices {
             DimensionTable.Entry entry = table.getEntry(key);
             return new DimensionChoicesPayload.Row(key, Optional.ofNullable(refusal),
                     entry != null ? entry : refusal == null ? DimensionTable.Entry.FROM_OVERWORLD : getLiveEntry(server, key),
-                    coordinateScale(server, key), isEndTerrain(server, key));
+                    coordinateScale(server, key), isEndTerrain(server, key),
+                    refusal == null ? getStructures(server, key) : List.of());
         }).toList();
     }
 
@@ -184,6 +187,11 @@ public final class DimensionChoices {
     private static boolean isEndTerrain(MinecraftServer server, ResourceKey<LevelStem> key) {
         LevelStem stem = RegistryReads.getValue(getLiveStems(server), key);
         return stem != null && EndTerrain.isEndTerrain(key, stem.generator());
+    }
+
+    private static List<StructureSection> getStructures(MinecraftServer server, ResourceKey<LevelStem> key) {
+        LevelStem stem = RegistryReads.getValue(getLiveStems(server), key);
+        return stem == null ? List.of() : StructureOffers.of(server.registryAccess(), stem.generator());
     }
 
     private static double coordinateScale(MinecraftServer server, ResourceKey<LevelStem> key) {

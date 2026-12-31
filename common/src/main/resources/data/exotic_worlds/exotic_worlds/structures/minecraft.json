@@ -1,0 +1,502 @@
+{
+  "title": "Minecraft",
+  "structures": [
+    {
+      "id": "minecraft:ancient_city",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.ancient_city",
+        "fallback": "Ancient City"
+      }
+    },
+    {
+      "id": "minecraft:buried_treasure",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.buried_treasure",
+        "fallback": "Buried Treasure"
+      }
+    },
+    {
+      "id": "minecraft:desert_pyramid",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.desert_pyramid",
+        "fallback": "Desert Pyramid"
+      }
+    },
+    {
+      "id": "minecraft:igloo",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.igloo",
+        "fallback": "Igloo"
+      }
+    },
+    {
+      "id": "minecraft:jungle_pyramid",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.jungle_pyramid",
+        "fallback": "Jungle Temple"
+      }
+    },
+    {
+      "id": "minecraft:monument",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.monument",
+        "fallback": "Ocean Monument"
+      }
+    },
+    {
+      "id": "minecraft:pillager_outpost",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.pillager_outpost",
+        "fallback": "Pillager Outpost"
+      }
+    },
+    {
+      "id": "minecraft:swamp_hut",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.swamp_hut",
+        "fallback": "Swamp Hut"
+      }
+    },
+    {
+      "id": "minecraft:trail_ruins",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.trail_ruins",
+        "fallback": "Trail Ruins"
+      }
+    },
+    {
+      "id": "minecraft:trial_chambers",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.trial_chambers",
+        "fallback": "Trial Chambers"
+      }
+    },
+    {
+      "id": "minecraft:mansion",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.mansion",
+        "fallback": "Woodland Mansion"
+      }
+    },
+    {
+      "id": "minecraft:bastion_remnant",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.bastion_remnant",
+        "fallback": "Bastion Remnant"
+      }
+    },
+    {
+      "id": "minecraft:fortress",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.fortress",
+        "fallback": "Nether Fortress"
+      }
+    },
+    {
+      "id": "minecraft:nether_fossil",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.nether_fossil",
+        "fallback": "Nether Fossil"
+      }
+    },
+    {
+      "id": "minecraft:end_city",
+      "title": {
+        "translate": "gui.exotic_worlds.structure.end_city",
+        "fallback": "End City"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.abandoned_camps",
+        "fallback": "Abandoned Camps"
+      },
+      "structures": [
+        {
+          "id": "minecraft:abandoned_camp_bamboo_jungle",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.bamboo_jungle"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_birch_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.birch_forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_cherry_grove",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.cherry_grove"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_dappled_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.dappled_forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_flower_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.flower_forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_meadow",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.meadow"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_old_growth_birch_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.old_growth_birch_forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_old_growth_pine_taiga",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.old_growth_pine_taiga"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_old_growth_spruce_taiga",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.old_growth_spruce_taiga"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_pale_garden",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.pale_garden"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_savanna",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.savanna"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_snowy_taiga",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.snowy_taiga"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_sparse_jungle",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.sparse_jungle"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_swamp",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.swamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_taiga",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.taiga"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_windswept_forest",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.windswept_forest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "minecraft:abandoned_camp_wooded_badlands",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.abandoned_camp",
+            "fallback": "Camp (%s)",
+            "with": [
+              {
+                "translate": "biome.minecraft.wooded_badlands"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.mineshafts",
+        "fallback": "Mineshafts"
+      },
+      "structures": [
+        {
+          "id": "minecraft:mineshaft",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.mineshaft",
+            "fallback": "Mineshaft"
+          }
+        },
+        {
+          "id": "minecraft:mineshaft_mesa",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.mineshaft_mesa",
+            "fallback": "Badlands Mineshaft"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.ocean_ruins",
+        "fallback": "Ocean Ruins"
+      },
+      "structures": [
+        {
+          "id": "minecraft:ocean_ruin_cold",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ocean_ruin_cold",
+            "fallback": "Cold Ocean Ruins"
+          }
+        },
+        {
+          "id": "minecraft:ocean_ruin_warm",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ocean_ruin_warm",
+            "fallback": "Warm Ocean Ruins"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.ruined_portals",
+        "fallback": "Ruined Portals"
+      },
+      "structures": [
+        {
+          "id": "minecraft:ruined_portal",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal",
+            "fallback": "Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_desert",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_desert",
+            "fallback": "Desert Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_jungle",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_jungle",
+            "fallback": "Jungle Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_mountain",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_mountain",
+            "fallback": "Mountain Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_ocean",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_ocean",
+            "fallback": "Ocean Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_swamp",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_swamp",
+            "fallback": "Swamp Ruined Portal"
+          }
+        },
+        {
+          "id": "minecraft:ruined_portal_nether",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.ruined_portal_nether",
+            "fallback": "Nether Ruined Portal"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.shipwrecks",
+        "fallback": "Shipwrecks"
+      },
+      "structures": [
+        {
+          "id": "minecraft:shipwreck",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.shipwreck",
+            "fallback": "Shipwreck"
+          }
+        },
+        {
+          "id": "minecraft:shipwreck_beached",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.shipwreck_beached",
+            "fallback": "Beached Shipwreck"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "translate": "gui.exotic_worlds.structure_group.villages",
+        "fallback": "Villages"
+      },
+      "structures": [
+        {
+          "id": "minecraft:village_desert",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.village_desert",
+            "fallback": "Desert Village"
+          }
+        },
+        {
+          "id": "minecraft:village_plains",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.village_plains",
+            "fallback": "Plains Village"
+          }
+        },
+        {
+          "id": "minecraft:village_savanna",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.village_savanna",
+            "fallback": "Savanna Village"
+          }
+        },
+        {
+          "id": "minecraft:village_snowy",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.village_snowy",
+            "fallback": "Snowy Village"
+          }
+        },
+        {
+          "id": "minecraft:village_taiga",
+          "title": {
+            "translate": "gui.exotic_worlds.structure.village_taiga",
+            "fallback": "Taiga Village"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package com.exoticworlds.engine.net;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.engine.client.WorldLoopClientNetwork;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
+import com.exoticworlds.engine.gen.structure.StructureFilesReloadListener;
 
 import net.minecraft.server.level.ServerPlayer;
 
@@ -47,6 +48,7 @@ public final class WorldLoopNetwork {
     @SubscribeEvent
     static void onAddServerReloadListeners(AddServerReloadListenersEvent event) {
         event.addListener(PositionRowsReloadListener.ID, new PositionRowsReloadListener());
+        event.addListener(StructureFilesReloadListener.ID, new StructureFilesReloadListener());
     }
 
     @SubscribeEvent

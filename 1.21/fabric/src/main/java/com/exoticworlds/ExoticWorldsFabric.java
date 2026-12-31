@@ -13,16 +13,18 @@ import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.compat.vista.VistaPackets;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
 import com.exoticworlds.engine.gen.LegacyGenerators;
+import com.exoticworlds.engine.gen.structure.StructureFilesReloadListener;
 import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
-import com.exoticworlds.engine.net.FabricPositionRowsReloadListener;
 import com.exoticworlds.engine.net.OpenMenuTranslation;
 import com.exoticworlds.engine.net.PositionRowsPayload;
+import com.exoticworlds.engine.net.PositionRowsReloadListener;
 import com.exoticworlds.engine.net.PositionRowsSync;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
 import com.exoticworlds.engine.seam.circumnavigation.WorldLoopCriteria;
 import com.exoticworlds.platform.FabricPlatform;
+import com.exoticworlds.platform.FabricReloadListener;
 import com.exoticworlds.platform.Platforms;
 import com.exoticworlds.shape.StartupSetup;
 
@@ -72,7 +74,10 @@ public class ExoticWorldsFabric implements ModInitializer {
                 (payload, context) -> context.server().execute(
                         () -> DimensionChoicesCommand.apply(context.player(), payload.choices())));
 
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricPositionRowsReloadListener());
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(
+                new FabricReloadListener(PositionRowsReloadListener.ID, new PositionRowsReloadListener()));
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(
+                new FabricReloadListener(StructureFilesReloadListener.ID, new StructureFilesReloadListener()));
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> PositionRowsSync.sendTo(player));
 
         OpenMenuTranslation.register();

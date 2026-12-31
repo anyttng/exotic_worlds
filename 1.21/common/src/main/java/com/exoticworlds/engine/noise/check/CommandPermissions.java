@@ -15,6 +15,10 @@ public final class CommandPermissions {
         return player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
     }
 
+    public static boolean isGamemasterOrOwner(ServerPlayer player) {
+        return isGamemaster(player) || player.level().getServer().isSingleplayerOwner(player.getGameProfile());
+    }
+
     private CommandPermissions() {
     }
 }

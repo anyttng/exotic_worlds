@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
+import com.exoticworlds.engine.gen.structure.UnplacedNotice;
 import com.exoticworlds.engine.net.ListenerCopies;
 import com.exoticworlds.engine.net.MeasuredReach;
 import com.exoticworlds.engine.noise.check.SeamNotice;
@@ -81,6 +82,7 @@ public class PlayerListMixin {
         WorldShapeSync.sendAllTo(player);
         DimensionChoicesCommand.hintTo(player);
         SeamNotice.hintTo(player);
+        UnplacedNotice.hintTo(player);
     }
 
     @Inject(method = "respawn",

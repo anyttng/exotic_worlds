@@ -24,7 +24,8 @@ import com.exoticworlds.shape.dimension.DimensionShape;
 import com.exoticworlds.core.feature.DimensionScope;
 import com.exoticworlds.shape.feature.floatingcrumbs.FloatingCrumbs;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
-import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
+import com.exoticworlds.shape.feature.guaranteedstructures.GuaranteedStructures;
+import com.exoticworlds.shape.feature.guaranteedstructures.client.GuaranteedStructuresView;
 import com.exoticworlds.shape.feature.spawnpoint.ChosenSpawn;
 import com.exoticworlds.shape.flat.FlatMechanics;
 import com.exoticworlds.shape.flat.fold.DeckGroupFold;
@@ -76,13 +77,14 @@ public final class ShapeSetup {
         ChosenSpawn.FEATURE.register();
         CompactBiomes.FEATURE.register();
         GuaranteedLand.FEATURE.register();
-        GuaranteedNetherComplexes.FEATURE.register();
+        GuaranteedStructures.FEATURE.register();
         FloatingCrumbs.FEATURE.register();
     }
 
     private static void registerFeatureViews() {
         ChosenSpawnView.register();
         CompactBiomesView.register();
+        GuaranteedStructuresView.register();
     }
 
     static void registerLayout(boolean isClient) {
@@ -102,7 +104,7 @@ public final class ShapeSetup {
         AttachedFeatures.attach(DeclaredShapes.TORUS, ChosenSpawn.FEATURE, DimensionScope.of(List.of(LevelStem.OVERWORLD)));
         AttachedFeatures.attach(DeclaredShapes.TORUS, CompactBiomes.FEATURE, DimensionScope.ALL);
         AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedLand.FEATURE, DimensionScope.of(List.of(LevelStem.OVERWORLD)));
-        AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedNetherComplexes.FEATURE, DimensionScope.of(List.of(LevelStem.NETHER)));
+        AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedStructures.FEATURE, DimensionScope.ALL);
         AttachedFeatures.attach(DeclaredShapes.TORUS, FloatingCrumbs.FEATURE, DimensionScope.ALL);
     }
 
