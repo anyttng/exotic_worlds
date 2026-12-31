@@ -1,0 +1,8 @@
+dependencies {
+    compileOnly "maven.modrinth:embers-atlas:${embersatlas_version}"
+    testCompileOnly "maven.modrinth:embers-atlas:${embersatlas_version}"
+    testRuntimeOnly "maven.modrinth:embers-atlas:${embersatlas_version}"
+}
+
+compatManifestValues.neoforge.embersatlas_min_version = embersatlas_min_version
+compatManifestValues.fabric.embersatlas_min_version = embersatlas_min_version

@@ -68,6 +68,13 @@ Circumnavigate the world — walk, sail or fly past the border and come out on t
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="embersatlas"
+    type="optional"
+    versionRange="[${embersatlas_min_version},)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
     modId="eminus"
     type="optional"
     versionRange="[${eminus_min_version},)"
@@ -142,6 +149,9 @@ config="exotic_worlds.compat.eminus.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.compat.mapfrontiers.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.compat.embersatlas.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.compat.mapstitch.mixins.json"

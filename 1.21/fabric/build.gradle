@@ -20,6 +20,7 @@ def jarVersion = withBuildSuffix("${exotic_worlds_version}+mc${minecraft_version
 def journeymapMinVersion = journeymap_min_version
 def ftbchunksMinVersion = ftbchunks_min_version
 def c2meMinVersion = c2me_fabric_min_version
+def embersatlasMinVersion = embersatlas_min_version
 def eminusMinVersion = eminus_min_version
 def ascendiaCoreVersion = ascendia_core_version
 
@@ -343,6 +344,7 @@ dependencies {
     modCompileOnly "maven.modrinth:supplementaries:${supplementaries_fabric_version}"
     modCompileOnly "maven.modrinth:vista_tv:${vista_fabric_version}"
     modCompileOnly "maven.modrinth:mapfrontiers:${mapfrontiers_fabric_version}"
+    modCompileOnly "maven.modrinth:embers-atlas:${embersatlas_fabric_version}"
     modCompileOnly "maven.modrinth:immersive-overlays:${immersive_overlays_fabric_version}"
 
     // The 'modmenu' entrypoint class is only ever asked for by ModMenu itself, so it never loads without it.
@@ -435,12 +437,14 @@ processResources {
     inputs.property 'journeymap_min_version', journeymapMinVersion
     inputs.property 'ftbchunks_min_version', ftbchunksMinVersion
     inputs.property 'c2me_min_version', c2meMinVersion
+    inputs.property 'embersatlas_min_version', embersatlasMinVersion
     inputs.property 'eminus_min_version', eminusMinVersion
     inputs.property 'ascendia_core_version', ascendiaCoreVersion
     filesMatching('fabric.mod.json') {
         expand version: modIngameVersion, journeymap_min_version: journeymapMinVersion,
                 ftbchunks_min_version: ftbchunksMinVersion, c2me_min_version: c2meMinVersion,
-                eminus_min_version: eminusMinVersion, ascendia_core_version: ascendiaCoreVersion
+                embersatlas_min_version: embersatlasMinVersion, eminus_min_version: eminusMinVersion,
+                ascendia_core_version: ascendiaCoreVersion
     }
 }
 

@@ -53,6 +53,7 @@
     "exotic_worlds.compat.moonlight.mixins.json",
     "exotic_worlds.compat.supplementaries.mixins.json",
     "exotic_worlds.compat.mapfrontiers.mixins.json",
+    "exotic_worlds.compat.embersatlas.mixins.json",
     "exotic_worlds.compat.ultimatemapatlases.mixins.json",
     "exotic_worlds.compat.mapatlases.mixins.json",
     "exotic_worlds.compat.mapstitch.mixins.json",
@@ -78,6 +79,7 @@
     "journeymap": "<${journeymap_min_version}",
     "ftbchunks": "<${ftbchunks_min_version}",
     "c2me": ["<${c2me_min_version}", "${c2me_broken_version}"],
+    "embersatlas": "<${embersatlas_min_version}",
     "eminus": "<${eminus_min_version}"
   }
 }

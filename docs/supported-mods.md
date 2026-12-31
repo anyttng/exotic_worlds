@@ -45,6 +45,7 @@ Exotic Worlds ships for Minecraft 26.4.1, 26.3, 26.2, 26.1.2 and 1.21.1, on NeoF
 | [Seed Viewer](https://modrinth.com/mod/seed-viewer) | 1.21.1-26.2 | NeoForge, Fabric | Supported | |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |
 | [MapFrontiers](https://modrinth.com/mod/mapfrontiers) | 1.21.1-26.3 | NeoForge, Fabric | Supported | |
+| [Ember's Atlas](https://modrinth.com/mod/embers-atlas) | 1.21.1-26.3 | NeoForge, Fabric | Supported | |
 | [Immersive Overlays](https://modrinth.com/mod/immersive-overlays) | All | NeoForge, Fabric | Supported | |
 | [Ultimate Map Atlases](https://modrinth.com/mod/ultimate_map_atlases) | 26.1-26.3 | Fabric | Supported | |
 | [Map Atlases](https://modrinth.com/mod/map-atlases) | 1.21.1-26.1 | NeoForge, Fabric | Supported | |

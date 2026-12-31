@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.embersatlas.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.embersatlas.EmbersAtlasMixinPlugin",
+  "client": [
+    "ChunkScannerMixin",
+    "ClientPingsMixin",
+    "LodLandMixin",
+    "MapWorldMixin",
+    "MinimapRendererMixin",
+    "RasterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  }
+}
