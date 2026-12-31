@@ -3,9 +3,10 @@ package com.exoticworlds.engine.noise;
 import java.util.List;
 import java.util.Random;
 
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WrapDomain;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
@@ -44,13 +45,13 @@ public final class DensityFunctionFixture {
     public static final DensityFunction.NoiseHolder CLIMATE_NOISE = new DensityFunction.NoiseHolder(
             CLIMATE_NOISE_DATA, NormalNoise.create(new LegacyRandomSource(SEED), CLIMATE_PARAMETERS));
 
-    public static final WorldFold SQUARE =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
+    public static final PeriodicFold SQUARE =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
 
-    public static final WorldFold RECTANGULAR =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
+    public static final PeriodicFold RECTANGULAR =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
 
-    public static final List<WorldFold> WORLDS = List.of(SQUARE, RECTANGULAR);
+    public static final List<PeriodicFold> WORLDS = List.of(SQUARE, RECTANGULAR);
 
     public static DensityFunction withLiveNoise(DensityFunction function) {
         return withNoise(function, NOISE);

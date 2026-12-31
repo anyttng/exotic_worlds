@@ -24,17 +24,13 @@ public interface PeriodicFold extends WorldFold {
         throw new IllegalStateException("The world's shape has no period");
     }
 
-    @Override
     WorldLoopBounds getBounds();
 
     // mc/26.3: Map Frontiers reads a period through it, up to this line.
-    @Override
     boolean isDecomposedPerAxis();
 
-    @Override
     TranslationLattice getBlockLattice();
 
-    @Override
     TranslationLattice getChunkLattice();
 
     @Override
@@ -56,34 +52,34 @@ public interface PeriodicFold extends WorldFold {
         return deckTransformation(target, nearestCopy(ref, target));
     }
 
-    @Override
     default boolean isLooped(Direction.Axis axis) {
         return axis != Direction.Axis.Y && getBounds().getAxis(axis) instanceof AxisBounds.Looped;
     }
 
-    @Override
     default int getMinChunk(Direction.Axis axis) {
         return looped(axis).minChunk();
     }
 
-    @Override
     default int getWidthChunks(Direction.Axis axis) {
         return looped(axis).getWidthChunks();
     }
 
-    @Override
     default int getMinBlock(Direction.Axis axis) {
         return looped(axis).getMinBlock();
     }
 
-    @Override
     default int getMaxBlock(Direction.Axis axis) {
         return looped(axis).getMaxBlock();
     }
 
-    @Override
     default int getWidthBlocks(Direction.Axis axis) {
         return getWidthChunks(axis) * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
+    }
+
+    @Override
+    default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
+        WrapDomain domain = getBlockLattice().getAxis(axis);
+        return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;
     }
 
     private AxisBounds.Looped looped(Direction.Axis axis) {

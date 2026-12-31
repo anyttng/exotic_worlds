@@ -23,7 +23,7 @@ class CoverReachTest {
     private static final int SKEW_CHUNKS = 5;
     private static final int NO_STEP = 0;
 
-    private static int perAxis(WorldFold fold, int step) {
+    private static int perAxis(PeriodicFold fold, int step) {
         return Math.max(
                 fold.getBlockLattice().getX().stepsToCoverTheWorld(step),
                 fold.getBlockLattice().getZ().stepsToCoverTheWorld(step));
@@ -31,7 +31,7 @@ class CoverReachTest {
 
     @Test
     void aTorusIsCoveredByHalfItsWiderAxis() {
-        WorldFold fold = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(WIDE_CHUNKS, NARROW_CHUNKS)));
+        PeriodicFold fold = PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(WIDE_CHUNKS, NARROW_CHUNKS)));
 
         assertEquals(WIDE_CHUNKS * CoordinateConstants.CHUNK_WIDTH_BLOCKS / 2 / STEP_BLOCKS,
                 fold.stepsToCoverTheWorld(STEP_BLOCKS));
@@ -42,7 +42,7 @@ class CoverReachTest {
 
     @Test
     void aSkewedTorusIsCoveredAsItsRectangle() {
-        WorldFold fold = WorldFolds.of(
+        PeriodicFold fold = PeriodicFolds.of(
                 FlatShape.latticeTorus(WorldLoopBounds.ofWidths(WIDE_CHUNKS, NARROW_CHUNKS), SKEW_CHUNKS));
 
         for (int step : STEPS_BLOCKS) {
@@ -52,7 +52,7 @@ class CoverReachTest {
 
     @Test
     void aCylinderIsNeverCovered() {
-        WorldFold fold = WorldFolds.of(
+        PeriodicFold fold = PeriodicFolds.of(
                 ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, WIDE_CHUNKS)));
 
         assertEquals(Integer.MAX_VALUE, fold.stepsToCoverTheWorld(STEP_BLOCKS));
@@ -61,7 +61,8 @@ class CoverReachTest {
     @Test
     void noStepNeverCoversAWorld() {
         assertEquals(Integer.MAX_VALUE,
-                WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDE_CHUNKS))).stepsToCoverTheWorld(NO_STEP));
+                PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDE_CHUNKS)))
+                        .stepsToCoverTheWorld(NO_STEP));
         assertEquals(Integer.MAX_VALUE,
                 CuboidFixtures.cuboidFold(CuboidFixtures.atlases()[0]).stepsToCoverTheWorld(NO_STEP));
     }

@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.flat.noise;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.SimplexField;
 import com.exoticworlds.mixin.SimplexNoiseAccessor;
@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public sealed interface SimplexLattice extends SimplexField {
     long MAX_LAP_PERIOD = 1L << 29;
 
-    WorldFold fold();
+    PeriodicFold fold();
 
     double scale();
 
@@ -23,7 +23,7 @@ public sealed interface SimplexLattice extends SimplexField {
                 shouldUseNoiseStart ? noise.xo : 0.0, shouldUseNoiseStart ? noise.yo : 0.0, x, z);
     }
 
-    static SimplexLattice of(WorldFold fold, double scale) {
+    static SimplexLattice of(PeriodicFold fold, double scale) {
         TranslationLattice lattice = fold.getBlockLattice();
         LapFloor floor = LapFloor.of(fold);
         long xPeriod = PeriodicNoiseSampler.period(lattice.getX(), scale, floor);
@@ -34,10 +34,10 @@ public sealed interface SimplexLattice extends SimplexField {
                 : Plain.of(fold, scale, canCarry, lattice, xPeriod, zPeriod);
     }
 
-    record Plain(WorldFold fold, double scale, boolean canCarry, WrapDomain xDomain, WrapDomain zDomain,
+    record Plain(PeriodicFold fold, double scale, boolean canCarry, WrapDomain xDomain, WrapDomain zDomain,
             long xPeriod, long zPeriod, double xRatio, double zRatio, double skew, double unskew,
             long xLapU, long xLapV, long zLapU, long zLapV) implements SimplexLattice {
-        static Plain of(WorldFold fold, double scale, boolean canCarry, TranslationLattice lattice, long xPeriod,
+        static Plain of(PeriodicFold fold, double scale, boolean canCarry, TranslationLattice lattice, long xPeriod,
                 long zPeriod) {
             WrapDomain xDomain = lattice.getX();
             WrapDomain zDomain = lattice.getZ();
@@ -78,10 +78,10 @@ public sealed interface SimplexLattice extends SimplexField {
         }
     }
 
-    record Skewed(WorldFold fold, double scale, boolean canCarry, TranslationLattice lattice, double widthBlocks,
+    record Skewed(PeriodicFold fold, double scale, boolean canCarry, TranslationLattice lattice, double widthBlocks,
             double heightBlocks, double skewBlocks, double area, long xLapU, long xLapV, long zLapU, long zLapV,
             double xLapX, double xLapZ, double zLapX, double zLapZ) implements SimplexLattice {
-        static Skewed of(WorldFold fold, double scale, boolean canCarry, TranslationLattice lattice, long xPeriod,
+        static Skewed of(PeriodicFold fold, double scale, boolean canCarry, TranslationLattice lattice, long xPeriod,
                 long zPeriod) {
             double widthBlocks = lattice.getX().domainLength;
             double heightBlocks = lattice.getZ().domainLength;

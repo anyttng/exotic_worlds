@@ -3,7 +3,7 @@ package com.exoticworlds.shape.flat.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.NoiseHalfHolder;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.OctaveField;
 
@@ -31,7 +31,7 @@ final class PeriodicOctaveSampler implements OctaveField {
         this.isYCarryingWorldAxis = isYCarryingWorldAxis;
     }
 
-    static PeriodicOctaveSampler compile(WorldFold fold, Context context, PerlinNoise noise) {
+    static PeriodicOctaveSampler compile(PeriodicFold fold, Context context, PerlinNoise noise) {
         double baseScale = context.getHorizontalScale();
         DoubleList octaveFactors = ((NoiseHalfHolder) (Object) noise).exotic_worlds$octaveFactorsAt(fold, baseScale,
                 context.getVerticalShare());

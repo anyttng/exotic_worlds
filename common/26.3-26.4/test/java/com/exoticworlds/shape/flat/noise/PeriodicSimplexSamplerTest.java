@@ -10,12 +10,13 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -35,14 +36,14 @@ class PeriodicSimplexSamplerTest {
 
     private static final double[] SPREAD_SCALES = {0.05, 0.2, 1.0};
 
-    private static final WorldFold DEFAULT = fold(-16, 16, -16, 16);
-    private static final WorldFold SMALL = fold(-8, 8, -8, 8);
-    private static final WorldFold UNEVEN = fold(-32, 32, 0, 16);
-    private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold DEFAULT = fold(-16, 16, -16, 16);
+    private static final PeriodicFold SMALL = fold(-8, 8, -8, 8);
+    private static final PeriodicFold UNEVEN = fold(-32, 32, 0, 16);
+    private static final PeriodicFold X_ONLY = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-16, 16), AxisBounds.Unbounded.INSTANCE)));
 
-    private static final List<WorldFold> BOTH_AXES = List.of(DEFAULT, SMALL, UNEVEN);
-    private static final List<WorldFold> WRAPPED_X = List.of(DEFAULT, SMALL, UNEVEN, X_ONLY);
+    private static final List<PeriodicFold> BOTH_AXES = List.of(DEFAULT, SMALL, UNEVEN);
+    private static final List<PeriodicFold> WRAPPED_X = List.of(DEFAULT, SMALL, UNEVEN, X_ONLY);
 
     private static final double SEAM_EPSILON = 1.0E-9;
 
@@ -52,8 +53,8 @@ class PeriodicSimplexSamplerTest {
 
     private static final double VANILLA_KERNEL_RADIUS_SQR = 0.5;
 
-    private static WorldFold fold(int xChunkMin, int xChunkMax, int zChunkMin, int zChunkMax) {
-        return WorldFolds.of(
+    private static PeriodicFold fold(int xChunkMin, int xChunkMax, int zChunkMin, int zChunkMax) {
+        return PeriodicFolds.of(
                 ShapeFixtures.torus(ShapeFixtures.loopedBounds(xChunkMin, xChunkMax, zChunkMin, zChunkMax)));
     }
 
@@ -64,7 +65,7 @@ class PeriodicSimplexSamplerTest {
             return new NoiseInstance(vanilla, vanilla.perms, vanilla.offsetX, vanilla.offsetY);
         }
 
-        double sample(WorldFold fold, double scale, double x, double z) {
+        double sample(PeriodicFold fold, double scale, double x, double z) {
             return (float) SimplexLattice.of(fold, scale).sample(permutations, xo, zo, x, z);
         }
     }
@@ -185,7 +186,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void agreesOneWorldWidthApartAlongTheWholeSeamLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 double periodBlocks = fold.getBlockLattice().getX().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
@@ -211,7 +212,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void agreesOneWorldWidthApartAlongTheWholeSeamLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 double periodBlocks = fold.getBlockLattice().getZ().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
@@ -237,7 +238,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void agreesWhenBothAxesWrapAtOnce() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 double xPeriodBlocks = fold.getBlockLattice().getX().domainLength;
                 double zPeriodBlocks = fold.getBlockLattice().getZ().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
@@ -264,7 +265,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void closesAcrossTheXSeamAlongTheWholeLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 WrapDomain xDomain = fold.getBlockLattice().getX();
                 double before = xDomain.upperBound - SEAM_EPSILON;
                 double after = xDomain.lowerBound;
@@ -287,7 +288,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void closesAcrossTheZSeamAlongTheWholeLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 WrapDomain zDomain = fold.getBlockLattice().getZ();
                 double before = zDomain.upperBound - SEAM_EPSILON;
                 double after = zDomain.lowerBound;
@@ -432,14 +433,14 @@ class PeriodicSimplexSamplerTest {
                 NoiseInstance noise = NoiseInstance.of(worldSeed);
                 for (double scale : SCALES) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
-                        double x = lineCoord(random, WorldFolds.NOOP.getBlockLattice().getX(), i);
-                        double z = lineCoord(random, WorldFolds.NOOP.getBlockLattice().getZ(), i);
+                        double x = lineCoord(random, PeriodicFolds.NOOP.getBlockLattice().getX(), i);
+                        double z = lineCoord(random, PeriodicFolds.NOOP.getBlockLattice().getZ(), i);
 
-                        double periodic = noise.sample(WorldFolds.NOOP, scale, x, z);
+                        double periodic = noise.sample(PeriodicFolds.NOOP, scale, x, z);
                         double vanilla = noise.vanilla().get(x * scale, z * scale);
                         assertEquals(vanilla, periodic,
                                 () -> "sample(" + x + ", " + z + ") vs vanilla "
-                                        + at(WorldFolds.NOOP, worldSeed, scale));
+                                        + at(PeriodicFolds.NOOP, worldSeed, scale));
                     }
                 }
             }
@@ -451,7 +452,7 @@ class PeriodicSimplexSamplerTest {
         @Test
         void outputVariesAlongTheSeamLineAndAroundTheWorld() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
                     for (double scale : SPREAD_SCALES) {
@@ -469,7 +470,7 @@ class PeriodicSimplexSamplerTest {
             }
         }
 
-        private double spread(Random random, NoiseInstance noise, WorldFold fold, double scale,
+        private double spread(Random random, NoiseInstance noise, PeriodicFold fold, double scale,
                 boolean alongSeam) {
             double min = Double.MAX_VALUE;
             double max = -Double.MAX_VALUE;

@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.c2me;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_NOISE_DATA;
@@ -28,7 +29,7 @@ final class C2meCompiledFunctions {
 
     @SuppressWarnings("ArrayRecordComponent")
     record Points(int[] xs, int[] ys, int[] zs) implements DensityFunction.ContextProvider {
-        static Points over(WorldFold fold, int count) {
+        static Points over(PeriodicFold fold, int count) {
             Random random = new Random(SEED);
             int[] xs = new int[count];
             int[] ys = new int[count];

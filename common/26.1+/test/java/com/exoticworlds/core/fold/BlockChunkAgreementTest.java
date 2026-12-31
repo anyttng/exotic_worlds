@@ -22,7 +22,7 @@ class BlockChunkAgreementTest {
 
     private static final int[] HEIGHTS = {-64, -1, 0, 319};
 
-    private static final List<WorldFold> FOLDS = List.of(EVEN, ODD, UNEVEN, UNIT, X_ONLY, WorldFolds.NOOP);
+    private static final List<PeriodicFold> FOLDS = List.of(EVEN, ODD, UNEVEN, UNIT, X_ONLY, PeriodicFolds.NOOP);
 
     private static int sampleBlock(Random random, WrapDomain blockDomain) {
         int reachBlocks = 3 * (blockDomain instanceof WrapDomain.Noop ? 16_000
@@ -42,26 +42,26 @@ class BlockChunkAgreementTest {
         return "in " + fold;
     }
 
-    private static WrapDomain blockX(WorldFold fold) {
+    private static WrapDomain blockX(PeriodicFold fold) {
         return fold.getBlockLattice().getX();
     }
 
-    private static WrapDomain blockZ(WorldFold fold) {
+    private static WrapDomain blockZ(PeriodicFold fold) {
         return fold.getBlockLattice().getZ();
     }
 
-    private static WrapDomain chunkX(WorldFold fold) {
+    private static WrapDomain chunkX(PeriodicFold fold) {
         return fold.getChunkLattice().getX();
     }
 
-    private static WrapDomain chunkZ(WorldFold fold) {
+    private static WrapDomain chunkZ(PeriodicFold fold) {
         return fold.getChunkLattice().getZ();
     }
 
     @Test
     void wrapThenConvertEqualsConvertThenWrap() {
         Random random = new Random(SEED);
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int i = 0; i < SAMPLES; i++) {
                 checkAgreement(blockX(fold), chunkX(fold),
                         sampleBlock(random, blockX(fold)), "X", fold);
@@ -73,7 +73,7 @@ class BlockChunkAgreementTest {
 
     @Test
     void theBoundsAndWholeWidthsOutAgreeLikeAnyOtherCoordinate() {
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int edge : edges(blockX(fold))) {
                 checkAgreement(blockX(fold), chunkX(fold), edge, "X", fold);
             }
@@ -104,7 +104,7 @@ class BlockChunkAgreementTest {
     @Test
     void aFoldedPositionKeysOntoASectionTheWorldHas() {
         Random random = new Random(SEED);
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int i = 0; i < SAMPLES; i++) {
                 checkKey(new BlockPos(
                         sampleBlock(random, blockX(fold)),
@@ -116,7 +116,7 @@ class BlockChunkAgreementTest {
 
     @Test
     void theBoundsAndWholeWidthsOutKeyLikeAnyOtherPosition() {
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int x : edges(blockX(fold))) {
                 for (int z : edges(blockZ(fold))) {
                     for (int y : HEIGHTS) {
@@ -127,7 +127,7 @@ class BlockChunkAgreementTest {
         }
     }
 
-    private static void checkKey(BlockPos pos, WorldFold fold) {
+    private static void checkKey(BlockPos pos, PeriodicFold fold) {
         BlockPos folded = fold.fold(pos);
         long section = SectionPos.asLong(folded);
 

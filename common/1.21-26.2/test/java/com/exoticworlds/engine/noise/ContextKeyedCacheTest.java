@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.shape.flat.noise.AxisDivisors;
 import com.exoticworlds.shape.flat.noise.LapFloor;
@@ -55,7 +55,7 @@ class ContextKeyedCacheTest {
             new Key(EVEN, DensityFunctionSlotAxes.SHIFT_B, LAYER_SCALE, UNDECLARED, UNDIVIDED),
             new Key(UNEVEN, SlotAxes.DEFAULT, UNEVEN_SCALE, UNDECLARED, UNDIVIDED));
 
-    private record Key(WorldFold fold, SlotAxes axes, double scale, double verticalShare, double divisor) {
+    private record Key(PeriodicFold fold, SlotAxes axes, double scale, double verticalShare, double divisor) {
         <T> T under(Supplier<T> action) {
             Context getContext = GenerationFoldContext.getContext();
             try (Context.BindingScope bindingScope = getContext.bind(this.fold, this.axes, this.scale, this.verticalShare);
@@ -89,7 +89,7 @@ class ContextKeyedCacheTest {
                     random.nextDouble() * 256.0);
         }
 
-        PeriodicLattice build(WorldFold fold) {
+        PeriodicLattice build(PeriodicFold fold) {
             return PeriodicNoiseSampler.lattice(this.permutations, this.xo, this.yo, this.zo, fold,
                     GenerationFoldContext.getContext(), LapFloor.of(fold));
         }

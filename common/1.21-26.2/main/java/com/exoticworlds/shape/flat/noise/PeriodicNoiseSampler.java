@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.SlotAxes;
@@ -51,7 +51,7 @@ public final class PeriodicNoiseSampler {
     private static final double NO_ANCHOR = 0.0;
 
     public static PeriodicLattice lattice(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, Context context, LapFloor floor) {
+            PeriodicFold fold, Context context, LapFloor floor) {
         TranslationLattice translations = fold.getBlockLattice();
         SlotAxes axes = context.getSlotAxes();
         double scale = context.getHorizontalScale();

@@ -14,12 +14,14 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
@@ -174,11 +176,11 @@ class RtfClimateCompressionTest {
 
     @Test
     void offAndCustomGiveTheirOwnFactor() {
-        for (WorldFold fold : shapes(NARROW_CHUNKS, ClimateScale.OFF)) {
+        for (PeriodicFold fold : shapes(NARROW_CHUNKS, ClimateScale.OFF)) {
             assertEquals(ClimateScaleCompression.NO_COMPRESSION, factorInRouterBuild(fold, DEFAULT_SCALES));
         }
 
-        for (WorldFold fold : shapes(NARROW_CHUNKS, ClimateScale.custom(CUSTOM_FACTOR))) {
+        for (PeriodicFold fold : shapes(NARROW_CHUNKS, ClimateScale.custom(CUSTOM_FACTOR))) {
             assertEquals(CUSTOM_FACTOR, factorInRouterBuild(fold, DEFAULT_SCALES));
         }
     }
@@ -194,7 +196,7 @@ class RtfClimateCompressionTest {
 
     @Test
     void autoFitsTheClimateIntoTheLapAndLeavesAWideWorldAlone() {
-        WorldFold[] narrow = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
+        PeriodicFold[] narrow = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
         double torus = factorInRouterBuild(narrow[0], DEFAULT_SCALES);
         double alongX = factorInRouterBuild(narrow[1], DEFAULT_SCALES);
         double alongZ = factorInRouterBuild(narrow[2], DEFAULT_SCALES);
@@ -205,14 +207,14 @@ class RtfClimateCompressionTest {
                 * RtfClimateCompression.LATTICE_HALF_CELLS
                 / RtfClimateCompression.halfBlocks(Direction.Axis.X, DEFAULT_SCALES), EXACT);
 
-        for (WorldFold fold : shapes(WIDE_CHUNKS, ClimateScale.AUTO)) {
+        for (PeriodicFold fold : shapes(WIDE_CHUNKS, ClimateScale.AUTO)) {
             assertEquals(ClimateScaleCompression.NO_COMPRESSION, factorInRouterBuild(fold, DEFAULT_SCALES));
         }
     }
 
     @Test
     void theTemperatureDecidesAlongZAlone() {
-        WorldFold[] narrow = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
+        PeriodicFold[] narrow = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
         RtfClimateScales wideTemperature = new Scales(DEFAULT_SCALES.exotic_worlds$getBiomeFrequency(),
                 2 * DEFAULT_SCALES.exotic_worlds$getTemperatureScale(), DEFAULT_SCALES.exotic_worlds$getMoistureScale());
         assertEquals(factorInRouterBuild(narrow[1], DEFAULT_SCALES),
@@ -223,8 +225,8 @@ class RtfClimateCompressionTest {
 
     @Test
     void strongTakesTheFitOrFourWhicheverIsLarger() {
-        WorldFold[] auto = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
-        WorldFold[] strong = shapes(NARROW_CHUNKS, ClimateScale.STRONG);
+        PeriodicFold[] auto = shapes(NARROW_CHUNKS, ClimateScale.AUTO);
+        PeriodicFold[] strong = shapes(NARROW_CHUNKS, ClimateScale.STRONG);
         for (int i = 0; i < auto.length; i++) {
             assertEquals(Math.max(ClimateScale.STRONG_FACTOR, factorInRouterBuild(auto[i], DEFAULT_SCALES)),
                     factorInRouterBuild(strong[i], DEFAULT_SCALES), EXACT);
@@ -234,7 +236,7 @@ class RtfClimateCompressionTest {
     @Test
     void aFactorOfOneLeavesTheClimateAsItWas() {
         ClimateModule module = defaultModule(MODULE_SEED);
-        WorldFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
+        PeriodicFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
         RtfLap.Frame frame = RtfLap.getFrame();
         Random random = new Random(SAMPLE_SEED);
         try (RtfLap.Frame.Scope lap = frame.bind(fold)) {
@@ -262,7 +264,7 @@ class RtfClimateCompressionTest {
         AskedContinent continent = new AskedContinent();
         ClimateModule module = new ClimateModule(new Seed(MODULE_SEED), continent, null,
                 Presets.makeRTFDefault().climate(), new Levels(WORLD_HEIGHT, SEA_LEVEL));
-        WorldFold fold = shapes(WIDE_CHUNKS, ClimateScale.OFF)[0];
+        PeriodicFold fold = shapes(WIDE_CHUNKS, ClimateScale.OFF)[0];
         RtfLap.Frame frame = RtfLap.getFrame();
         double plain;
         double compressed;
@@ -283,7 +285,7 @@ class RtfClimateCompressionTest {
     @Test
     void theCompressedBiomeCellsJoinWhereTheLatticeCloses() {
         ClimateModule module = defaultModule(MODULE_SEED);
-        for (WorldFold fold : shapes(NARROW_CHUNKS, ClimateScale.OFF)) {
+        for (PeriodicFold fold : shapes(NARROW_CHUNKS, ClimateScale.OFF)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             try (RtfLap.Frame.Scope lap = frame.bind(fold)) {
                 for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -302,7 +304,7 @@ class RtfClimateCompressionTest {
     @Test
     void theCompressedBiomeCellsJoinOnASkewedLattice() {
         ClimateModule module = defaultModule(MODULE_SEED);
-        WorldFold fold = skewed(NARROW_CHUNKS, ClimateScale.OFF);
+        PeriodicFold fold = skewed(NARROW_CHUNKS, ClimateScale.OFF);
         RtfLap.Frame frame = RtfLap.getFrame();
         try (RtfLap.Frame.Scope lap = frame.bind(fold)) {
             for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -318,7 +320,7 @@ class RtfClimateCompressionTest {
 
     @Test
     void aSkewedLatticeFitsItsClimateAsTheTorusOfItsLaps() {
-        WorldFold torus = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(NARROW_CHUNKS)),
+        PeriodicFold torus = PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(NARROW_CHUNKS)),
                 ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.AUTO));
         assertEquals(factorInRouterBuild(torus, DEFAULT_SCALES),
                 factorInRouterBuild(skewed(NARROW_CHUNKS, ClimateScale.AUTO), DEFAULT_SCALES), EXACT);
@@ -327,7 +329,7 @@ class RtfClimateCompressionTest {
     @Test
     void theFrameIsLeftAsItWasFound() {
         RtfLap.Frame frame = RtfLap.getFrame();
-        WorldFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
+        PeriodicFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
         try (RtfLap.Frame.Scope lap = frame.bind(fold)) {
             try (RtfLap.Frame.Scope compressed = frame.compress(COMPRESSION);
                     RtfLap.Frame.Scope expanded = frame.expand()) {
@@ -343,7 +345,7 @@ class RtfClimateCompressionTest {
     @Test
     void theJoinBreaksWhereAFractionalFactorLeavesTheLapUncompressed() {
         ClimateModule module = defaultModule(MODULE_SEED);
-        WorldFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
+        PeriodicFold fold = shapes(NARROW_CHUNKS, ClimateScale.OFF)[0];
         int span = fold.getBlockLattice().getZ().domainLength;
         int crossMin = fold.getBlockLattice().getZ().lowerBound;
         RtfLap.Frame frame = RtfLap.getFrame();
@@ -368,7 +370,7 @@ class RtfClimateCompressionTest {
                 + " lines");
     }
 
-    private static void assertJoinedAt(ClimateModule module, RtfLap.Frame frame, WorldFold fold,
+    private static void assertJoinedAt(ClimateModule module, RtfLap.Frame frame, PeriodicFold fold,
             Direction.Axis axis, int join, double factor) {
         Direction.Axis crossAxis = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         int span = domain(fold, axis).domainLength;
@@ -463,24 +465,24 @@ class RtfClimateCompressionTest {
         return cell;
     }
 
-    private static WorldFold[] shapes(int chunks, ClimateScale scale) {
+    private static PeriodicFold[] shapes(int chunks, ClimateScale scale) {
         ShapeOptions options = ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), scale);
-        return new WorldFold[] {
-                WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(chunks)), options),
-                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, chunks)), options),
-                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.Z, chunks)), options)};
+        return new PeriodicFold[] {
+                PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(chunks)), options),
+                PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, chunks)), options),
+                PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.Z, chunks)), options)};
     }
 
-    private static WorldFold skewed(int chunks, ClimateScale scale) {
-        return WorldFolds.of(new FlatShape(WorldLoopBounds.ofWidth(chunks), SKEW_CHUNKS, null),
+    private static PeriodicFold skewed(int chunks, ClimateScale scale) {
+        return PeriodicFolds.of(new FlatShape(WorldLoopBounds.ofWidth(chunks), SKEW_CHUNKS, null),
                 ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), scale));
     }
 
-    private static WrapDomain domain(WorldFold fold, Direction.Axis axis) {
+    private static WrapDomain domain(PeriodicFold fold, Direction.Axis axis) {
         return axis == Direction.Axis.X ? fold.getBlockLattice().getX() : fold.getBlockLattice().getZ();
     }
 
-    private static double lapBlocks(WorldFold fold, Direction.Axis axis) {
+    private static double lapBlocks(PeriodicFold fold, Direction.Axis axis) {
         return fold.getBlockLattice().getAxis(axis).domainLength;
     }
 

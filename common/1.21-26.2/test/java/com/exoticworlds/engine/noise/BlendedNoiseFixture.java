@@ -2,7 +2,7 @@ package com.exoticworlds.engine.noise;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
@@ -143,7 +143,7 @@ final class BlendedNoiseFixture {
     }
 
     @SuppressWarnings("deprecation")
-    static double folded(Replica replica, Params params, WorldFold fold,
+    static double folded(Replica replica, Params params, PeriodicFold fold,
             double blockX, double blockY, double blockZ) {
         double limitY = blockY * params.yMultiplier();
         double mainY = limitY / params.yFactor();
@@ -184,21 +184,21 @@ final class BlendedNoiseFixture {
         return Mth.clampedLerp(factor, blendMin / LIMIT_DIVISOR, blendMax / LIMIT_DIVISOR) / DENSITY_DIVISOR;
     }
 
-    static double sample(Octave octave, WorldFold fold, double scale,
+    static double sample(Octave octave, PeriodicFold fold, double scale,
             double x, double y, double z, double yScale, double yFudge) {
         return sample(octave.permutations(), octave.xo(), octave.yo(), octave.zo(), fold, scale,
                 x, y, z, yScale, yFudge, UNDECLARED_SHARE);
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale,
+            PeriodicFold fold, double scale,
             double x, double y, double z, double yScale, double yFudge, double verticalShare) {
         return sample(permutations, xOffset, yOffset, zOffset, fold, scale, x, y, z, yScale, yFudge, verticalShare,
                 LapFloor.of(fold));
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale,
+            PeriodicFold fold, double scale,
             double x, double y, double z, double yScale, double yFudge, double verticalShare, LapFloor floor) {
         GenerationFoldContext.Context context = GenerationFoldContext.getContext();
 

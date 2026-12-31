@@ -2,6 +2,7 @@ package com.exoticworlds.compat.worldgen.terraforged;
 
 import java.lang.reflect.Field;
 import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -21,6 +22,7 @@ record RtfClimateRates(double lattice, double temperature, double moistureX, dou
     private static final double LATTICE_MAX_LAG = 3.0;
     private static final double CELL_LAG_STEP = 0.05;
     private static final double CELL_MAX_LAG = 40.0;
+    private static final int COARSE_STEPS = 8;
     private static final double PLANE_STRIDE = 0.618;
     private static final double PLANE_SPAN = 64.0;
 
@@ -66,29 +68,43 @@ record RtfClimateRates(double lattice, double temperature, double moistureX, dou
             sum += base[i];
         }
 
-        double mean = sum / LAG_SAMPLES;
+        double fieldMean = sum / LAG_SAMPLES;
         double variance = 0.0;
         for (double value : base) {
-            variance += (value - mean) * (value - mean);
+            variance += (value - fieldMean) * (value - fieldMean);
         }
 
-        double previousLag = 0.0;
-        double previousCorrelation = 1.0;
-        for (double lag = step; lag <= maxLag; lag += step) {
+        double fieldVariance = variance;
+        DoubleUnaryOperator correlationAt = lag -> {
             double covariance = 0.0;
             for (int i = 0; i < LAG_SAMPLES; i++) {
                 double x = isAlongX ? xs[i] + lag : xs[i];
                 double z = isAlongX ? zs[i] : zs[i] + lag;
-                covariance += (base[i] - mean) * (field.at(x, z) - mean);
+                covariance += (base[i] - fieldMean) * (field.at(x, z) - fieldMean);
             }
 
-            double correlation = covariance / variance;
+            return covariance / fieldVariance;
+        };
+
+        int steps = (int) Math.round(maxLag / step);
+        int start = 0;
+        double previousCorrelation = 1.0;
+        for (int coarse = COARSE_STEPS; coarse <= steps; coarse += COARSE_STEPS) {
+            double correlation = correlationAt.applyAsDouble(coarse * step);
             if (correlation <= HALF) {
-                return previousLag + (lag - previousLag) * (previousCorrelation - HALF)
-                        / (previousCorrelation - correlation);
+                break;
             }
 
-            previousLag = lag;
+            start = coarse;
+            previousCorrelation = correlation;
+        }
+
+        for (int index = start + 1; index <= steps; index++) {
+            double correlation = correlationAt.applyAsDouble(index * step);
+            if (correlation <= HALF) {
+                return (index - 1 + (previousCorrelation - HALF) / (previousCorrelation - correlation)) * step;
+            }
+
             previousCorrelation = correlation;
         }
 

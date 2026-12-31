@@ -9,10 +9,11 @@ import java.util.Random;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -50,17 +51,17 @@ class FoldedPlacementCountsTest {
             Double.MAX_VALUE
     };
 
-    private static final WorldFold DEFAULT = torus(-16, 16, -16, 16);
-    private static final WorldFold SMALL = torus(-8, 8, -8, 8);
-    private static final WorldFold UNEVEN = torus(-32, 32, 0, 16);
-    private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold DEFAULT = torus(-16, 16, -16, 16);
+    private static final PeriodicFold SMALL = torus(-8, 8, -8, 8);
+    private static final PeriodicFold UNEVEN = torus(-32, 32, 0, 16);
+    private static final PeriodicFold X_ONLY = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-16, 16), AxisBounds.Unbounded.INSTANCE)));
 
-    private static final List<WorldFold> BOTH_AXES = List.of(DEFAULT, SMALL, UNEVEN);
-    private static final List<WorldFold> WRAPPED_X = List.of(DEFAULT, SMALL, UNEVEN, X_ONLY);
+    private static final List<PeriodicFold> BOTH_AXES = List.of(DEFAULT, SMALL, UNEVEN);
+    private static final List<PeriodicFold> WRAPPED_X = List.of(DEFAULT, SMALL, UNEVEN, X_ONLY);
 
-    private static WorldFold torus(int xChunkMin, int xChunkMax, int zChunkMin, int zChunkMax) {
-        return WorldFolds.of(
+    private static PeriodicFold torus(int xChunkMin, int xChunkMax, int zChunkMin, int zChunkMax) {
+        return PeriodicFolds.of(
                 ShapeFixtures.torus(ShapeFixtures.loopedBounds(xChunkMin, xChunkMax, zChunkMin, zChunkMax)));
     }
 
@@ -76,7 +77,7 @@ class FoldedPlacementCountsTest {
         return domain.lowerBound + step * (domain.domainLength / LINE_SAMPLES) + random.nextInt(2);
     }
 
-    private static int lapBlocks(WorldFold fold, Direction.Axis axis) {
+    private static int lapBlocks(PeriodicFold fold, Direction.Axis axis) {
         return fold.getBlockLattice().getAxis(axis).domainLength;
     }
 
@@ -85,7 +86,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesOneWorldWidthApartAlongX() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.X);
                 for (double factor : NOISE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -103,7 +104,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesOneWorldWidthApartAlongZ() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double factor : NOISE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -121,7 +122,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesWhenBothAxesWrapAtOnce() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 int xPeriodBlocks = lapBlocks(fold, Direction.Axis.X);
                 int zPeriodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double factor : NOISE_FACTORS) {
@@ -142,7 +143,7 @@ class FoldedPlacementCountsTest {
             Random random = new Random(SEED);
             NoiseBasedCountPlacement vanilla =
                     NoiseBasedCountPlacement.of(BAMBOO_RATIO, UNCARRIED_FACTOR, BAMBOO_OFFSET);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 TranslationLattice lattice = fold.getBlockLattice();
                 int xPeriodBlocks = lapBlocks(fold, Direction.Axis.X);
                 int zPeriodBlocks = fold.getBlockLattice().getZ().isLooped() ? lapBlocks(fold, Direction.Axis.Z) : 0;
@@ -171,7 +172,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesOneWorldWidthApartAlongX() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.X);
                 for (double level : NOISE_LEVELS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -189,7 +190,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesOneWorldWidthApartAlongZ() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 int periodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double level : NOISE_LEVELS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -207,7 +208,7 @@ class FoldedPlacementCountsTest {
         @Test
         void agreesWhenBothAxesWrapAtOnce() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 int xPeriodBlocks = lapBlocks(fold, Direction.Axis.X);
                 int zPeriodBlocks = lapBlocks(fold, Direction.Axis.Z);
                 for (double level : NOISE_LEVELS) {
@@ -233,7 +234,7 @@ class FoldedPlacementCountsTest {
         @Test
         void reproducesVanillaOnAnUnboundedFold() {
             Random random = new Random(SEED);
-            WrapDomain unbounded = WorldFolds.NOOP.getBlockLattice().getX();
+            WrapDomain unbounded = PeriodicFolds.NOOP.getBlockLattice().getX();
             for (double factor : NOISE_FACTORS) {
                 NoiseBasedCountPlacement vanilla = NoiseBasedCountPlacement.of(BAMBOO_RATIO, factor, BAMBOO_OFFSET);
                 for (int i = 0; i < LINE_SAMPLES; i++) {
@@ -241,7 +242,7 @@ class FoldedPlacementCountsTest {
                     int z = lineCoord(random, unbounded, i);
 
                     assertEquals(vanilla.count(RandomSource.create(SEED), new BlockPos(x, 0, z)),
-                            FoldedPlacementCounts.noiseBased(new SimplexSlot(), WorldFolds.NOOP, x, z, factor,
+                            FoldedPlacementCounts.noiseBased(new SimplexSlot(), PeriodicFolds.NOOP, x, z, factor,
                                     BAMBOO_OFFSET, BAMBOO_RATIO),
                             () -> "noiseBased(" + x + ", " + z + ") vs vanilla with noise factor " + factor);
                 }
@@ -251,7 +252,7 @@ class FoldedPlacementCountsTest {
         @Test
         void reproducesVanillaThresholdOnAnUnboundedFold() {
             Random random = new Random(SEED);
-            WrapDomain unbounded = WorldFolds.NOOP.getBlockLattice().getX();
+            WrapDomain unbounded = PeriodicFolds.NOOP.getBlockLattice().getX();
             for (double level : NOISE_LEVELS) {
                 NoiseThresholdCountPlacement vanilla =
                         NoiseThresholdCountPlacement.of(level, GRASS_BELOW, GRASS_ABOVE);
@@ -260,7 +261,7 @@ class FoldedPlacementCountsTest {
                     int z = lineCoord(random, unbounded, i);
 
                     assertEquals(vanilla.count(RandomSource.create(SEED), new BlockPos(x, 0, z)),
-                            FoldedPlacementCounts.noiseThreshold(WorldFolds.NOOP, x, z, level, GRASS_BELOW,
+                            FoldedPlacementCounts.noiseThreshold(PeriodicFolds.NOOP, x, z, level, GRASS_BELOW,
                                     GRASS_ABOVE),
                             () -> "noiseThreshold(" + x + ", " + z + ") vs vanilla with noise level " + level);
                 }
@@ -273,7 +274,7 @@ class FoldedPlacementCountsTest {
         @Test
         void returnsForEveryFactorTheLatticeCannotExpress() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 for (double factor : UNFOLDABLE_FACTORS) {
                     for (int i = 0; i < LINE_SAMPLES; i++) {
                         int x = blockInDomain(random, fold.getBlockLattice().getX());

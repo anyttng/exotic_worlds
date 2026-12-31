@@ -2,7 +2,7 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.NoiseFrame;
 import com.exoticworlds.engine.noise.PerlinMath;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.synth.SmearedPerlinNoise;
 public final class PeriodicOctaveSampler {
     private static final String NOT_PERLIN_LEAF = "Periodic octaves sample Perlin leaves only, got ";
 
-    public static PeriodicOctaves compile(WorldFold fold, NoiseFrame frame, double scale,
+    public static PeriodicOctaves compile(PeriodicFold fold, NoiseFrame frame, double scale,
             double @Nullable [] layerFactors, NoiseStack stack) {
         LapFloor floor = LapFloor.of(fold);
         NoiseStack.Layer[] layers = stack.layers;
@@ -43,7 +43,7 @@ public final class PeriodicOctaveSampler {
     }
 
     @SuppressWarnings("deprecation")
-    private static PeriodicLattice lattice(WorldFold fold, NoiseFrame frame, double layerScale, LapFloor floor,
+    private static PeriodicLattice lattice(PeriodicFold fold, NoiseFrame frame, double layerScale, LapFloor floor,
             Noise leaf) {
         if (leaf.getClass() == PerlinNoise.class) {
             PerlinNoise perlin = (PerlinNoise) leaf;

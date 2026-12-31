@@ -1,8 +1,8 @@
 package com.exoticworlds.engine.noise;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.mix;
 import static com.exoticworlds.engine.noise.BlendedNoiseFixture.sample;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 final class LayeredNoise {
     static final int WORLD_BLOCKS = 512;
 
-    static final WorldFold WORLD = WorldFolds.of(
+    static final PeriodicFold WORLD = PeriodicFolds.of(
             ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
 
     private static final double DETUNE = NoiseConstants.SECOND_LAYER_DETUNE;

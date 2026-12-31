@@ -26,7 +26,7 @@ class SeamRegionTest {
     private static final int SAMPLES = 800;
     private static final int LAPS = 16;
 
-    private static final List<WorldFold> FOLDS = PER_AXIS;
+    private static final List<PeriodicFold> FOLDS = PER_AXIS;
 
     private static int reachCap(WrapDomain domain, int cap) {
         return domain instanceof WrapDomain.Noop ? cap : Math.min(domain.domainLength, cap);
@@ -82,19 +82,19 @@ class SeamRegionTest {
         return "in " + fold;
     }
 
-    private static WrapDomain blockX(WorldFold fold) {
+    private static WrapDomain blockX(PeriodicFold fold) {
         return fold.getBlockLattice().getX();
     }
 
-    private static WrapDomain blockZ(WorldFold fold) {
+    private static WrapDomain blockZ(PeriodicFold fold) {
         return fold.getBlockLattice().getZ();
     }
 
-    private static WrapDomain chunkX(WorldFold fold) {
+    private static WrapDomain chunkX(PeriodicFold fold) {
         return fold.getChunkLattice().getX();
     }
 
-    private static WrapDomain chunkZ(WorldFold fold) {
+    private static WrapDomain chunkZ(PeriodicFold fold) {
         return fold.getChunkLattice().getZ();
     }
 
@@ -108,7 +108,7 @@ class SeamRegionTest {
 
     @Nested
     class SplitAcrossBounds {
-        private AABB sampleBox(Random random, WorldFold fold) {
+        private AABB sampleBox(Random random, PeriodicFold fold) {
             double minX = sampleBlock(random, blockX(fold));
             double minY = sampleY(random);
             double minZ = sampleBlock(random, blockZ(fold));
@@ -124,7 +124,7 @@ class SeamRegionTest {
         @Test
         void partsCoverTheBoxVolumeCappedAtOneWorldPerAxis() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     AABB box = sampleBox(random, fold);
                     List<AABB> parts = splitAcrossBounds(fold, box);
@@ -145,7 +145,7 @@ class SeamRegionTest {
         @Test
         void everyPartLiesInsideTheBoundsAndKeepsTheBoxHeight() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     AABB box = sampleBox(random, fold);
                     for (AABB part : splitAcrossBounds(fold, box)) {
@@ -169,7 +169,7 @@ class SeamRegionTest {
         @Test
         void containmentAgreesWithTheLatticeOfBoxCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     AABB box = sampleBox(random, fold);
                     List<AABB> parts = splitAcrossBounds(fold, box);
@@ -195,7 +195,7 @@ class SeamRegionTest {
             }
         }
 
-        private AABB sampleEntityBox(Random random, WorldFold fold) {
+        private AABB sampleEntityBox(Random random, PeriodicFold fold) {
             double minX = blockX(fold).wrap(sampleBlock(random, blockX(fold)));
             double minY = sampleY(random);
             double minZ = blockZ(fold).wrap(sampleBlock(random, blockZ(fold)));
@@ -206,7 +206,7 @@ class SeamRegionTest {
         @Test
         void overlapsOfTheSplitFirstBoxAgreesWithTheLatticeOfBoxCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     AABB first = sampleBox(random, fold);
                     List<WorldFold.Folded<AABB>> pieces = fold.split(first);
@@ -224,7 +224,7 @@ class SeamRegionTest {
         @Test
         void aBoxInsideTheWorldComesBackAsTheSameInstance() {
             AABB box = new AABB(1, 0, 1, 5, 10, 5);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 List<AABB> parts = splitAcrossBounds(fold, box);
                 assertEquals(1, parts.size(), () -> in(fold));
                 assertSame(box, parts.getFirst(), () -> in(fold));
@@ -244,7 +244,7 @@ class SeamRegionTest {
 
     @Nested
     class SplitRegionAcrossBounds {
-        private BoundingBox sampleRegion(Random random, WorldFold fold) {
+        private BoundingBox sampleRegion(Random random, PeriodicFold fold) {
             int minX = sampleBlockInt(random, blockX(fold));
             int minY = random.nextInt(320) - 64;
             int minZ = sampleBlockInt(random, blockZ(fold));
@@ -281,7 +281,7 @@ class SeamRegionTest {
         @Test
         void partsCoverTheRegionCellsCappedAtOneWorldPerAxis() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BoundingBox region = sampleRegion(random, fold);
                     long expected = coveredCells(blockX(fold), region.minX(), region.maxX())
@@ -304,7 +304,7 @@ class SeamRegionTest {
         @Test
         void everyPartLiesInsideTheBoundsAndKeepsTheRegionHeight() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BoundingBox region = sampleRegion(random, fold);
                     for (BoundingBox part : splitAcrossBounds(fold, region)) {
@@ -322,7 +322,7 @@ class SeamRegionTest {
         @Test
         void containmentAgreesWithTheLatticeOfRegionCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BoundingBox region = sampleRegion(random, fold);
                     List<BoundingBox> parts = splitAcrossBounds(fold, region);
@@ -348,7 +348,7 @@ class SeamRegionTest {
         @Test
         void aSingleBlockNamesTheSamePhysicalBlockFromEveryCopy() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     int x = sampleBlockInt(random, blockX(fold));
                     int y = random.nextInt(320) - 64;
@@ -370,7 +370,7 @@ class SeamRegionTest {
         @Test
         void aRegionInsideTheWorldComesBackAsTheSameInstance() {
             BoundingBox region = new BoundingBox(1, 0, 1, 5, 10, 5);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 List<BoundingBox> parts = splitAcrossBounds(fold, region);
                 assertEquals(1, parts.size(), () -> in(fold));
                 assertSame(region, parts.getFirst(), () -> in(fold));
@@ -390,13 +390,13 @@ class SeamRegionTest {
                         () -> "part " + part + " leaves the X bounds " + in(EVEN));
             }
 
-            assertSame(region, splitAcrossBounds(WorldFolds.NOOP, region).getFirst());
+            assertSame(region, splitAcrossBounds(PeriodicFolds.NOOP, region).getFirst());
         }
     }
 
     @Nested
     class RegionFolding {
-        private BoundingBox sampleRegion(Random random, WorldFold fold) {
+        private BoundingBox sampleRegion(Random random, PeriodicFold fold) {
             int minX = sampleBlockInt(random, blockX(fold));
             int minZ = sampleBlockInt(random, blockZ(fold));
             int minY = random.nextInt(320) - 64;
@@ -407,7 +407,7 @@ class SeamRegionTest {
                     minZ + random.nextInt(2 * reachCap(blockZ(fold), 16_000) + 1));
         }
 
-        private boolean overlapNaive(WorldFold fold, BoundingBox first, BoundingBox second) {
+        private boolean overlapNaive(PeriodicFold fold, BoundingBox first, BoundingBox second) {
             if (first.minY() > second.maxY() || second.minY() > first.maxY()) return false;
             return axisOverlapOnLattice(blockX(fold), first.minX(), first.maxX(), second.minX(), second.maxX())
                     && axisOverlapOnLattice(blockZ(fold), first.minZ(), first.maxZ(), second.minZ(), second.maxZ());
@@ -424,7 +424,7 @@ class SeamRegionTest {
         @Test
         void regionsOverlapAgreesWithTheLatticeOfWorldCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BoundingBox first = sampleRegion(random, fold);
                     BoundingBox second = sampleRegion(random, fold);
@@ -441,10 +441,10 @@ class SeamRegionTest {
             BoundingBox pastTheTop = new BoundingBox(500, 0, 0, 515, 5, 5);
             BoundingBox atTheBottom = new BoundingBox(-512, 0, 0, -505, 5, 5);
             assertTrue(EVEN.areRegionsOverlapping(pastTheTop, atTheBottom));
-            assertFalse(WorldFolds.NOOP.areRegionsOverlapping(pastTheTop, atTheBottom));
+            assertFalse(PeriodicFolds.NOOP.areRegionsOverlapping(pastTheTop, atTheBottom));
         }
 
-        private AABB sampleBox(Random random, WorldFold fold) {
+        private AABB sampleBox(Random random, PeriodicFold fold) {
             double minX = sampleBlock(random, blockX(fold));
             double minZ = sampleBlock(random, blockZ(fold));
             double minY = sampleY(random);
@@ -459,7 +459,7 @@ class SeamRegionTest {
             return random.nextBoolean() ? 4.0 : 2 * reachCap(domain, 16_000);
         }
 
-        private boolean boxOverlapNaive(WorldFold fold, AABB first, AABB second) {
+        private boolean boxOverlapNaive(PeriodicFold fold, AABB first, AABB second) {
             if (first.minY >= second.maxY || second.minY >= first.maxY) return false;
             return axisBoxOverlapOnLattice(blockX(fold), first.minX, first.maxX, second.minX, second.maxX)
                     && axisBoxOverlapOnLattice(blockZ(fold), first.minZ, first.maxZ, second.minZ, second.maxZ);
@@ -476,7 +476,7 @@ class SeamRegionTest {
         @Test
         void boxesOverlapAgreesWithTheLatticeOfWorldCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     AABB first = sampleBox(random, fold);
                     AABB second = sampleBox(random, fold);
@@ -496,7 +496,7 @@ class SeamRegionTest {
             AABB query = new AABB(domain.lowerBound, 0, 0, domain.lowerBound + 0.6, 1, 1);
             assertTrue(EVEN.areBoxesOverlapping(query, straddler));
             assertFalse(EVEN.areBoxesOverlapping(query, touching));
-            assertFalse(WorldFolds.NOOP.areBoxesOverlapping(query, straddler));
+            assertFalse(PeriodicFolds.NOOP.areBoxesOverlapping(query, straddler));
         }
     }
 
@@ -522,7 +522,7 @@ class SeamRegionTest {
         @Test
         void chunkUnwrapPairsWithWrapAndLandsOnTheNearestCopy() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     ChunkPos ref = new ChunkPos(
                             sampleChunk(random, chunkX(fold)),
@@ -546,7 +546,7 @@ class SeamRegionTest {
         @Test
         void blockUnwrapPairsWithWrapKeepsYAndLandsOnTheNearestCopy() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BlockPos ref = new BlockPos(
                             sampleBlockInt(random, blockX(fold)),
@@ -577,7 +577,7 @@ class SeamRegionTest {
         @Test
         void wrapBlockNodeWrapsTheHorizontalsAndKeepsY() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     int x = sampleBlockInt(random, blockX(fold));
                     int y = random.nextInt(384) - 64;
@@ -598,7 +598,7 @@ class SeamRegionTest {
         @Test
         void anInBoundsNodeComesBackUnchanged() {
             long node = BlockPos.asLong(5, 70, 7);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 assertEquals(node, fold.foldBlockNode(node), () -> in(fold));
             }
         }
@@ -608,7 +608,7 @@ class SeamRegionTest {
             assertEquals(29, EVEN.limitViewDistance(32));
             assertEquals(8, EVEN.limitViewDistance(8));
             assertEquals(29, X_ONLY.limitViewDistance(64));
-            assertEquals(32, WorldFolds.NOOP.limitViewDistance(32));
+            assertEquals(32, PeriodicFolds.NOOP.limitViewDistance(32));
         }
     }
 }

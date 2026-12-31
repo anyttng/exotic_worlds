@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.resources.ResourceKey;
@@ -95,7 +96,7 @@ class MaterialNoisePeriodicityTest {
     }
 
     private static void assertPeriodic(String name, Read read) {
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             RandomState state = ClimateScanFixture.randomState(settings, fold, SEED);
             MaterialSystem surface = state.materialSystem();
             int widthX = fold.getBlockLattice().getX().domainLength;

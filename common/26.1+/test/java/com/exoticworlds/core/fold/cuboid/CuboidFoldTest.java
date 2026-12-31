@@ -3,8 +3,8 @@ package com.exoticworlds.core.fold.cuboid;
 import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.BLOCK_Y;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
@@ -16,10 +16,11 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -358,8 +359,6 @@ class CuboidFoldTest {
         assertSame(ShapeOptions.DEFAULT, fold.getOptions());
         assertTrue(fold.isWrapped());
         assertFalse(fold.isPreservingLocalIndices());
-        assertThrows(IllegalStateException.class, fold::getBounds);
-        assertThrows(IllegalStateException.class, fold::getBlockLattice);
-        assertThrows(IllegalStateException.class, fold::getChunkLattice);
+        assertNull(PeriodicFold.of(fold));
     }
 }

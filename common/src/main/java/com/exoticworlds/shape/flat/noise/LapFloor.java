@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 
 public enum LapFloor {
     FOUR_CELLS(4L),
@@ -13,7 +13,7 @@ public enum LapFloor {
         this.period = period;
     }
 
-    public static LapFloor of(WorldFold fold) {
+    public static LapFloor of(PeriodicFold fold) {
         return fold.getBlockLattice().areBothLooped() ? TWO_CELLS : HELD;
     }
 }

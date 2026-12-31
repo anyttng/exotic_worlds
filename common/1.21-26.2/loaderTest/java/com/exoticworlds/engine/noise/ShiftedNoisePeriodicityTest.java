@@ -1,6 +1,5 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.core.fold.WorldFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_XZ_SCALE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.NOISE_DATA;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SEED;
@@ -17,7 +16,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -83,7 +84,7 @@ class ShiftedNoisePeriodicityTest {
 
     private static void assertVanillaAtFoldedBlock(DensityFunction function) {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             TranslationLattice lattice = fold.getBlockLattice();
             int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
             int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
@@ -105,7 +106,7 @@ class ShiftedNoisePeriodicityTest {
     @Test
     void warpedNoiseAgreesOneWorldWidthApartInX() {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             int widthBlocks = fold.getBlockLattice().getX().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
                 int x = blockIn(random, fold.getBlockLattice().getX());
@@ -120,7 +121,7 @@ class ShiftedNoisePeriodicityTest {
     @Test
     void warpedNoiseAgreesOneWorldWidthApartInZ() {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (int i = 0; i < SAMPLES; i++) {
                 int x = blockIn(random, fold.getBlockLattice().getX());

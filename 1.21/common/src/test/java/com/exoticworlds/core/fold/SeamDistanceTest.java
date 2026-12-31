@@ -22,7 +22,7 @@ class SeamDistanceTest {
     private static final int SAMPLES = 1500;
     private static final int LAPS = 5;
 
-    private static final List<WorldFold> FOLDS = PER_AXIS;
+    private static final List<PeriodicFold> FOLDS = PER_AXIS;
 
     private static int sampleChunk(Random random, WrapDomain domain) {
         int reachChunks = 3 * (domain instanceof WrapDomain.Noop ? 1_000 : Math.min(domain.domainLength, 1_000));
@@ -46,7 +46,7 @@ class SeamDistanceTest {
         return random.nextInt(384) - 64;
     }
 
-    private static double coordSqrRef(WorldFold fold, double dx, double dy, double dz) {
+    private static double coordSqrRef(PeriodicFold fold, double dx, double dy, double dz) {
         double best = Double.MAX_VALUE;
         for (int xLaps = -LAPS; xLaps <= LAPS; xLaps++) {
             for (int zLaps = -LAPS; zLaps <= LAPS; zLaps++) {
@@ -58,7 +58,7 @@ class SeamDistanceTest {
         return best;
     }
 
-    private static long chunkSqrRef(WorldFold fold, int dx, int dz) {
+    private static long chunkSqrRef(PeriodicFold fold, int dx, int dz) {
         long best = Long.MAX_VALUE;
         for (int xLaps = -LAPS; xLaps <= LAPS; xLaps++) {
             for (int zLaps = -LAPS; zLaps <= LAPS; zLaps++) {
@@ -74,19 +74,19 @@ class SeamDistanceTest {
         return "in " + fold;
     }
 
-    private static WrapDomain blockX(WorldFold fold) {
+    private static WrapDomain blockX(PeriodicFold fold) {
         return fold.getBlockLattice().getX();
     }
 
-    private static WrapDomain blockZ(WorldFold fold) {
+    private static WrapDomain blockZ(PeriodicFold fold) {
         return fold.getBlockLattice().getZ();
     }
 
-    private static WrapDomain chunkX(WorldFold fold) {
+    private static WrapDomain chunkX(PeriodicFold fold) {
         return fold.getChunkLattice().getX();
     }
 
-    private static WrapDomain chunkZ(WorldFold fold) {
+    private static WrapDomain chunkZ(PeriodicFold fold) {
         return fold.getChunkLattice().getZ();
     }
 
@@ -95,7 +95,7 @@ class SeamDistanceTest {
         @Test
         void coordSqrDistIsTheMinimumOverWorldCopies() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     double xFrom = blockX(fold).wrap(sampleBlock(random, blockX(fold)));
                     double yFrom = sampleY(random);
@@ -114,7 +114,7 @@ class SeamDistanceTest {
         @Test
         void chunkSqrDistMatchesTheLattice() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     int xFrom = chunkX(fold).wrap(sampleChunk(random, chunkX(fold)));
                     int zFrom = chunkZ(fold).wrap(sampleChunk(random, chunkZ(fold)));
@@ -131,7 +131,7 @@ class SeamDistanceTest {
         @Test
         void chessboardDistanceIsTheMinimumOverWorldCopiesHoweverFarOutTheTarget() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     ChunkPos from = new ChunkPos(
                             chunkX(fold).wrap(sampleChunk(random, chunkX(fold))),
@@ -170,7 +170,7 @@ class SeamDistanceTest {
         @Test
         void overshootIsTheChessboardDistanceToTheNearestChunkStillInside() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     int x = sampleChunk(random, chunkX(fold));
                     int z = sampleChunk(random, chunkZ(fold));
@@ -186,7 +186,7 @@ class SeamDistanceTest {
 
         @Test
         void insideTheWorldOvershootIsZero() {
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 assertEquals(0, PeriodicFold.require(fold).chunkOvershoot(new ChunkPos(0, 0)), () -> in(fold));
                 assertEquals(0, PeriodicFold.require(fold).chunkOvershoot(new ChunkPos(
                         chunkX(fold).lowerBound,
@@ -200,7 +200,7 @@ class SeamDistanceTest {
         @Test
         void landsOnTheSamePositionNoFurtherThanAnyOtherCopyAndWithinHalfAWorld() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     Vec3 ref = new Vec3(
                             sampleBlock(random, blockX(fold)),
@@ -242,7 +242,7 @@ class SeamDistanceTest {
         @Test
         void blocksLandOnTheSameBlockNoFurtherThanAnyOtherCopyAndWithinHalfAWorld() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     BlockPos ref = new BlockPos(
                             sampleBlockCoord(random, blockX(fold)),
@@ -287,7 +287,7 @@ class SeamDistanceTest {
         @Test
         void movesByWholeWorldWidthsToTheCopyNearestTheReference() {
             Random random = new Random(SEED);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 for (int i = 0; i < SAMPLES; i++) {
                     double minX = sampleBlock(random, blockX(fold));
                     double minY = sampleY(random);
@@ -341,7 +341,7 @@ class SeamDistanceTest {
         void aBoxAlreadyNearestComesBackAsTheSameInstance() {
             AABB box = new AABB(3, 0, 3, 6, 2, 6);
             Vec3 ref = new Vec3(0, 1, 0);
-            for (WorldFold fold : FOLDS) {
+            for (PeriodicFold fold : FOLDS) {
                 assertSame(box, fold.nearestCopyOriented(ref, box).value(), () -> in(fold));
             }
         }
@@ -349,7 +349,7 @@ class SeamDistanceTest {
 
     @Nested
     class DisabledEverywhere {
-        private final WorldFold disabled = WorldFolds.NOOP;
+        private final PeriodicFold disabled = PeriodicFolds.NOOP;
 
         @Test
         void everyDistanceIsThePlainOne() {

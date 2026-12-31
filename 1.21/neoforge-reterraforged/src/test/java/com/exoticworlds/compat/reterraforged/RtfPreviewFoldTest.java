@@ -8,9 +8,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 
@@ -47,7 +47,8 @@ class RtfPreviewFoldTest {
 
     @Test
     void aPreviewBuiltUnderTheChosenShapeCarriesItsFold() {
-        WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-CHUNKS, CHUNKS, -CHUNKS, CHUNKS)));
+        PeriodicFold fold =
+                PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-CHUNKS, CHUNKS, -CHUNKS, CHUNKS)));
         GeneratorContext context = GenerationFoldContext.withRouterBuild(fold, LevelStem.OVERWORLD, List.of(), RtfPreviewFoldTest::preview);
 
         assertSame(fold, ((LapCarrier) (Object) context.generator.getHeightmap()).exotic_worlds$getFold());
@@ -55,7 +56,8 @@ class RtfPreviewFoldTest {
 
     @Test
     void aPreviewOfTheChosenShapeRepeatsAtTheLap() {
-        WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-CHUNKS, CHUNKS, -CHUNKS, CHUNKS)));
+        PeriodicFold fold =
+                PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-CHUNKS, CHUNKS, -CHUNKS, CHUNKS)));
         Heightmap heightmap = GenerationFoldContext.withRouterBuild(fold, LevelStem.OVERWORLD, List.of(), RtfPreviewFoldTest::preview)
                 .generator.getHeightmap();
         int xLap = fold.getBlockLattice().getX().domainLength;

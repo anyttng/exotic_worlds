@@ -7,10 +7,10 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WrapDomain;
 
 import net.minecraft.util.Interval;
@@ -23,7 +23,7 @@ class BlendedNoiseOverflowTest {
 
     private static final int HALF_SPAN_CHUNKS = 1 << 20;
 
-    private static final WorldFold WIDE = WorldFolds.of(ShapeFixtures.torus(
+    private static final PeriodicFold WIDE = PeriodicFolds.of(ShapeFixtures.torus(
             ShapeFixtures.loopedBounds(-HALF_SPAN_CHUNKS, HALF_SPAN_CHUNKS, -HALF_SPAN_CHUNKS, HALF_SPAN_CHUNKS)));
 
     private static final BlendedNoiseFixture.Params EXTREME_XZ_SCALE =

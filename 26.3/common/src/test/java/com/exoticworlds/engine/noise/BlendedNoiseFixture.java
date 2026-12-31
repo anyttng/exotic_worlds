@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.List;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.shape.flat.noise.LapFloor;
 import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
@@ -102,13 +103,13 @@ final class BlendedNoiseFixture {
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale, double x, double y, double z, double verticalShare) {
+            PeriodicFold fold, double scale, double x, double y, double z, double verticalShare) {
         return sample(permutations, xOffset, yOffset, zOffset, fold, scale, x, y, z, verticalShare,
                 LapFloor.of(fold));
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale, double x, double y, double z, double verticalShare, LapFloor floor) {
+            PeriodicFold fold, double scale, double x, double y, double z, double verticalShare, LapFloor floor) {
         return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(permutations, xOffset, yOffset, zOffset,
                 PerlinMath.NO_FUDGE, fold, frameOf(verticalShare), scale, floor), x, y, z, y);
     }

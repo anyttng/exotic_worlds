@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.engine.mechanics.SeamPassage;
@@ -64,7 +64,7 @@ class LapPassagesTest {
     }
 
     private static LapPassages passagesOf(FlatShape shape) {
-        return LapPassages.of(WorldFolds.of(shape).getBlockLattice());
+        return LapPassages.of(PeriodicFolds.of(shape).getBlockLattice());
     }
 
     private static SeamPoint quartOf(SeamPoint block) {

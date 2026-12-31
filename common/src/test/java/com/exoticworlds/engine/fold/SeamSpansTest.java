@@ -1,10 +1,11 @@
 package com.exoticworlds.engine.fold;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import static com.exoticworlds.core.fold.WorldFoldFixture.ODD_BOUNDS;
@@ -29,17 +30,17 @@ class SeamSpansTest {
     private static final int SAMPLES = 800;
     private static final int LAPS = 16;
 
-    private static final WorldFold EVEN = torus(SQUARE);
-    private static final WorldFold ODD = torus(ODD_BOUNDS);
-    private static final WorldFold UNEVEN = torus(UNEVEN_BOUNDS);
-    private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(X_ONLY_BOUNDS));
+    private static final PeriodicFold EVEN = torus(SQUARE);
+    private static final PeriodicFold ODD = torus(ODD_BOUNDS);
+    private static final PeriodicFold UNEVEN = torus(UNEVEN_BOUNDS);
+    private static final PeriodicFold X_ONLY = PeriodicFolds.of(ShapeFixtures.cylinder(X_ONLY_BOUNDS));
 
-    private static final List<WorldFold> FOLDS = List.of(EVEN, ODD, UNEVEN, X_ONLY, WorldFolds.NOOP);
+    private static final List<PeriodicFold> FOLDS = List.of(EVEN, ODD, UNEVEN, X_ONLY, PeriodicFolds.NOOP);
 
-    private static final WorldFold SKEWED = WorldFolds.of(FlatShape.latticeTorus(WorldLoopBounds.ofWidth(64), 5));
+    private static final PeriodicFold SKEWED = PeriodicFolds.of(FlatShape.latticeTorus(WorldLoopBounds.ofWidth(64), 5));
 
-    private static WorldFold torus(WorldLoopBounds bounds) {
-        return WorldFolds.of(ShapeFixtures.torus(bounds));
+    private static PeriodicFold torus(WorldLoopBounds bounds) {
+        return PeriodicFolds.of(ShapeFixtures.torus(bounds));
     }
 
     private record Axis(boolean looped, int lower, int widthBlocks) {
@@ -79,15 +80,15 @@ class SeamSpansTest {
         }
     }
 
-    private static Axis xAxis(WorldFold fold) {
+    private static Axis xAxis(PeriodicFold fold) {
         return Axis.of(fold.getBounds().x());
     }
 
-    private static Axis zAxis(WorldFold fold) {
+    private static Axis zAxis(PeriodicFold fold) {
         return Axis.of(fold.getBounds().z());
     }
 
-    private static BoundingBox sampleRegion(Random random, WorldFold fold) {
+    private static BoundingBox sampleRegion(Random random, PeriodicFold fold) {
         Axis x = xAxis(fold);
         Axis z = zAxis(fold);
         int minX = x.sampleBlock(random);
@@ -100,7 +101,7 @@ class SeamSpansTest {
                 minZ + random.nextInt(2 * (z.looped() ? Math.min(z.widthBlocks(), 16_000) : 16_000) + 1));
     }
 
-    private static BoundingBox sampleWrappedCornerRegion(Random random, WorldFold fold) {
+    private static BoundingBox sampleWrappedCornerRegion(Random random, PeriodicFold fold) {
         Axis x = xAxis(fold);
         Axis z = zAxis(fold);
         int x1 = x.wrap(x.sampleBlock(random));
@@ -120,7 +121,7 @@ class SeamSpansTest {
     @Test
     void crossesSeamIsTheDoubledWidthTestOnEitherHorizontalAxis() {
         Random random = new Random(SEED);
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int i = 0; i < SAMPLES; i++) {
                 BoundingBox region = sampleRegion(random, fold);
                 boolean expected = xAxis(fold).spansNaive(region.minX(), region.maxX())
@@ -134,7 +135,7 @@ class SeamSpansTest {
     @Test
     void aRegionOnNeitherSeamComesBackAsTheSameInstance() {
         BoundingBox region = new BoundingBox(0, 0, 0, 4, 4, 4);
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             assertSame(region, SeamSpans.foldAcrossSeam(fold, region), () -> in(fold));
         }
     }
@@ -142,7 +143,7 @@ class SeamSpansTest {
     @Test
     void foldingKeepsYFoldsOnlySpanningAxesAndCoversTheComplement() {
         Random random = new Random(SEED);
-        for (WorldFold fold : FOLDS) {
+        for (PeriodicFold fold : FOLDS) {
             for (int i = 0; i < SAMPLES; i++) {
                 BoundingBox region = sampleWrappedCornerRegion(random, fold);
                 BoundingBox folded = SeamSpans.foldAcrossSeam(fold, region);
@@ -196,7 +197,7 @@ class SeamSpansTest {
 
     @Test
     void whereBothDiagonalsFoldTheShorterRegionIsTaken() {
-        WorldFold longSkewed = WorldFolds.of(
+        PeriodicFold longSkewed = PeriodicFolds.of(
                 FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-256, 256, -96, 96), 200));
         BoundingBox region = new BoundingBox(-2032, 0, -1520, 2944, 0, 1520);
 

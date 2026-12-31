@@ -102,7 +102,7 @@ class WorldFoldsTest {
     @Test
     void aDecomposableShapeGetsAFoldOverItsOwnBounds() {
         for (FlatShape shape : decomposable()) {
-            assertEquals(shape.bounds(), WorldFolds.of(shape).getBounds(), shape.toString());
+            assertEquals(shape.bounds(), PeriodicFolds.of(shape).getBounds(), shape.toString());
         }
     }
 
@@ -124,8 +124,8 @@ class WorldFoldsTest {
     @Test
     void noopIsTheRectanglesFold() {
         assertFalse(WorldFolds.NOOP.isWrapped());
-        assertEquals(WorldLoopBounds.UNBOUNDED, WorldFolds.NOOP.getBounds());
-        assertTrue(PeriodicFold.require(WorldFolds.NOOP).isDecomposedPerAxis());
+        assertEquals(WorldLoopBounds.UNBOUNDED, PeriodicFolds.NOOP.getBounds());
+        assertTrue(PeriodicFolds.NOOP.isDecomposedPerAxis());
     }
 
     @Test
@@ -139,11 +139,11 @@ class WorldFoldsTest {
 
     @Test
     void aSkewedShapeGetsTheDeckGroupFoldOverItsLattice() {
-        WorldFold fold = WorldFolds.of(SKEWED, ShapeOptions.DEFAULT.with(OPTION, true));
+        PeriodicFold fold = PeriodicFolds.of(SKEWED, ShapeOptions.DEFAULT.with(OPTION, true));
 
         assertTrue(fold instanceof DeckGroupFold, fold.getClass().getName());
         assertEquals(SKEWED.bounds(), fold.getBounds());
-        assertFalse(PeriodicFold.require(fold).isDecomposedPerAxis());
+        assertFalse(fold.isDecomposedPerAxis());
         assertEquals(SKEWED.skewChunks(), fold.getChunkLattice().getSkew());
         assertTrue(fold.getOptions().get(OPTION));
     }

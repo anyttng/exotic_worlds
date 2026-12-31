@@ -104,7 +104,7 @@ class TranslationLatticeTest {
 
     @Test
     void anUnskewedNearestDeltaIsTheAxisFold() {
-        TranslationLattice plain = WorldFolds.of(ShapeFixtures.torus(BOUNDS)).getBlockLattice();
+        TranslationLattice plain = PeriodicFolds.of(ShapeFixtures.torus(BOUNDS)).getBlockLattice();
         WrapDomain xDomain = plain.getX();
         WrapDomain zDomain = plain.getZ();
         for (int x = -WIDTH_X + 1; x < WIDTH_X; x += STEP) {

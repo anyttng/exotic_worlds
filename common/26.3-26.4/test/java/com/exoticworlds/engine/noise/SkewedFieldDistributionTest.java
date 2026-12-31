@@ -16,11 +16,11 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
 
@@ -54,7 +54,7 @@ class SkewedFieldDistributionTest {
     @Test
     void aDampedOctaveKeepsTheVanillaWindowOnASkewedLattice() {
         List<Reading> readings = new ArrayList<>();
-        readings.addAll(measure("torus", WorldFolds.of(ShapeFixtures.torus(BOUNDS))));
+        readings.addAll(measure("torus", PeriodicFolds.of(ShapeFixtures.torus(BOUNDS))));
         for (int skewChunks : SKEW_CHUNKS) {
             readings.addAll(
                     measure("skew " + skewChunks,
@@ -89,13 +89,13 @@ class SkewedFieldDistributionTest {
     private record Grids(double[] vanilla, double[] corrected) {
     }
 
-    private static List<Reading> measure(String world, WorldFold fold) {
+    private static List<Reading> measure(String world, PeriodicFold fold) {
         return Arrays.stream(FRACTIONS).parallel()
                 .mapToObj(fraction -> reading(world, fold, fraction))
                 .toList();
     }
 
-    private static Reading reading(String world, WorldFold fold, double fraction) {
+    private static Reading reading(String world, PeriodicFold fold, double fraction) {
         double scale = fraction / WORLD_BLOCKS;
         Random windows = new Random(WINDOW_SEED);
         double vanillaVariance = 0.0;
@@ -117,7 +117,7 @@ class SkewedFieldDistributionTest {
                 Math.sqrt(variance(correctedMeans) / variance(vanillaMeans)));
     }
 
-    private static Grids grids(Octave octave, double windowX, double windowZ, WorldFold fold, double scale) {
+    private static Grids grids(Octave octave, double windowX, double windowZ, PeriodicFold fold, double scale) {
         double[] vanillaGrid = new double[GRID * GRID];
         double[] correctedGrid = new double[GRID * GRID];
         int k = 0;

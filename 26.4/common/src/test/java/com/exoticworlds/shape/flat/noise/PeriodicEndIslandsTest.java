@@ -11,12 +11,13 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -57,13 +58,13 @@ class PeriodicEndIslandsTest {
     private static final float MAX_HEIGHT_VALUE = 80.0F;
     private static final String ONLY_THE_END_ISLAND_RANDOM = "the End islands draw only the End island random";
 
-    private static final WorldFold TORUS = WorldFolds.of(
+    private static final PeriodicFold TORUS = PeriodicFolds.of(
             ShapeFixtures.torus(ShapeFixtures.loopedBounds(-128, 128, -96, 96)));
-    private static final WorldFold CYLINDER = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold CYLINDER = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-128, 128), AxisBounds.Unbounded.INSTANCE)));
 
-    private static final List<WorldFold> WRAPPED_X = List.of(TORUS, CYLINDER);
-    private static final List<WorldFold> WRAPPED_Z = List.of(TORUS);
+    private static final List<PeriodicFold> WRAPPED_X = List.of(TORUS, CYLINDER);
+    private static final List<PeriodicFold> WRAPPED_Z = List.of(TORUS);
 
     private static final SimplexNoise ISLAND_NOISE = islandNoise();
 
@@ -106,13 +107,13 @@ class PeriodicEndIslandsTest {
         @Test
         void aWrappedFoldReadsLikeNoFoldWhereTheSweepStaysClearOfTheSeam() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 int hits = 0;
                 for (int i = 0; i < SAMPLES; i++) {
                     int x = clearOfSeam(random, fold.getBlockLattice().getX());
                     int z = clearOfSeam(random, fold.getBlockLattice().getZ());
                     float folded = outerHeight(fold, x, z);
-                    assertEquals(outerHeight(WorldFolds.NOOP, x, z), folded,
+                    assertEquals(outerHeight(PeriodicFolds.NOOP, x, z), folded,
                             () -> "at (" + x + ", " + z + ") in " + fold);
                     hits += folded > NO_ISLAND_HEIGHT ? 1 : 0;
                 }
@@ -158,7 +159,7 @@ class PeriodicEndIslandsTest {
             for (int i = 0; i < SAMPLES; i++) {
                 int x = random.nextInt(UNBOUNDED_SPAN_BLOCKS);
                 int z = random.nextInt(UNBOUNDED_SPAN_BLOCKS);
-                float height = outerHeight(WorldFolds.NOOP, x, z);
+                float height = outerHeight(PeriodicFolds.NOOP, x, z);
                 assertEquals(vanilla.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z),
                         (float) EndIslandHeights.density(height), () -> "at (" + x + ", " + z + ")");
                 hits += height > NO_ISLAND_HEIGHT ? 1 : 0;
@@ -170,7 +171,7 @@ class PeriodicEndIslandsTest {
 
     @Nested
     class SkewedLattice {
-        private static final WorldFold SKEWED = new DeckGroupFold(
+        private static final PeriodicFold SKEWED = new DeckGroupFold(
                 FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-128, 128, -96, 96), 37), ShapeOptions.DEFAULT);
 
         private static final TranslationLattice LATTICE = SKEWED.getBlockLattice();
@@ -230,7 +231,7 @@ class PeriodicEndIslandsTest {
         @Test
         void outerIslandsKeepTheirValuesOnEveryFlatShape() {
             long hash = FNV_OFFSET;
-            for (WorldFold fold : List.of(TORUS, CYLINDER, SkewedLattice.SKEWED)) {
+            for (PeriodicFold fold : List.of(TORUS, CYLINDER, SkewedLattice.SKEWED)) {
                 DensitySampler islands = FoldedSamplers.endIslands(new FoldedCompileContext(SEEDED, fold, LevelStem.END,
                         List.of(), new NoiseOffsets(), NoiseScaleLadder.NONE, NoiseRouterFields.NONE));
                 Random random = new Random(SEED);
@@ -250,9 +251,9 @@ class PeriodicEndIslandsTest {
         }
     }
 
-    private static void mainIslandRepeats(List<WorldFold> folds, Direction.Axis axis) {
+    private static void mainIslandRepeats(List<PeriodicFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
-        for (WorldFold fold : folds) {
+        for (PeriodicFold fold : folds) {
             int widthBlocks = fold.getBlockLattice().getAxis(axis).domainLength;
             for (int i = 0; i < SAMPLES; i++) {
                 int along = random.nextInt(2 * MAIN_ISLAND_REACH_BLOCKS) - MAIN_ISLAND_REACH_BLOCKS;
@@ -266,9 +267,9 @@ class PeriodicEndIslandsTest {
         }
     }
 
-    private static void outerIslandsRepeat(List<WorldFold> folds, Direction.Axis axis) {
+    private static void outerIslandsRepeat(List<PeriodicFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
-        for (WorldFold fold : folds) {
+        for (PeriodicFold fold : folds) {
             WrapDomain domain = fold.getBlockLattice().getAxis(axis);
             WrapDomain other = fold.getBlockLattice()
                     .getAxis(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
@@ -287,13 +288,13 @@ class PeriodicEndIslandsTest {
         }
     }
 
-    private static float height(WorldFold fold, Direction.Axis axis, int along, int across) {
+    private static float height(PeriodicFold fold, Direction.Axis axis, int along, int across) {
         return axis == Direction.Axis.X
                 ? outerHeight(fold, along, across)
                 : outerHeight(fold, across, along);
     }
 
-    private static float outerHeight(WorldFold fold, int blockX, int blockZ) {
+    private static float outerHeight(PeriodicFold fold, int blockX, int blockZ) {
         return new PeriodicEndIslands(fold.getChunkLattice(), ISLAND_NOISE).outerHeightValue(blockX, blockZ);
     }
 

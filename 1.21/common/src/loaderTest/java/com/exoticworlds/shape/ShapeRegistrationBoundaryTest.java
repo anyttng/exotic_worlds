@@ -18,13 +18,13 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.gen.ShapedDimensions;
@@ -214,8 +214,8 @@ class ShapeRegistrationBoundaryTest {
         assertEquals(Optional.of(CYLINDER), WrappingSettingsPayload.STREAM_CODEC.decode(buffer).shape());
         assertEquals(0, buffer.readableBytes());
 
-        assertTrue(WorldFolds.of(CYLINDER).isWrapped());
-        assertTrue(WorldFolds.of(CYLINDER).getChunkLattice().getX().isOver(64));
-        assertTrue(!WorldFolds.of(CYLINDER).getChunkLattice().getZ().isOver(1_000_000));
+        assertTrue(PeriodicFolds.of(CYLINDER).isWrapped());
+        assertTrue(PeriodicFolds.of(CYLINDER).getChunkLattice().getX().isOver(64));
+        assertTrue(!PeriodicFolds.of(CYLINDER).getChunkLattice().getZ().isOver(1_000_000));
     }
 }

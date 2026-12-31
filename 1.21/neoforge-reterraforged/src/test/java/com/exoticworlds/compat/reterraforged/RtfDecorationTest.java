@@ -13,9 +13,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
@@ -74,7 +74,8 @@ class RtfDecorationTest {
 
     @Test
     void aNoiseReadOutsideEveryScopeJoinsOnTheGenerationLap() {
-        for (WorldFold fold : new WorldFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS), cylinder(NARROW_CHUNKS)}) {
+        for (PeriodicFold fold : new PeriodicFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS),
+                cylinder(NARROW_CHUNKS)}) {
             GenerationFoldContext.runWithFold(fold,
                     () -> assertEquals(0, jumps(fold, (x, z) -> VARIANCE.compute((float) x, (float) z, 0))));
         }
@@ -82,7 +83,7 @@ class RtfDecorationTest {
 
     @Test
     void aWarpedNoiseReadsTheSameBitsOneLapOn() {
-        WorldFold fold = torus(WIDE_CHUNKS);
+        PeriodicFold fold = torus(WIDE_CHUNKS);
         int min = fold.getBlockLattice().getX().lowerBound;
         int lap = fold.getBlockLattice().getX().domainLength;
         GenerationFoldContext.runWithFold(fold, () -> {
@@ -111,7 +112,7 @@ class RtfDecorationTest {
 
     @Test
     void poissonPointsOneLapOnAreThePointsShifted() {
-        WorldFold fold = torus(NARROW_CHUNKS);
+        PeriodicFold fold = torus(NARROW_CHUNKS);
         int lapChunks = 2 * NARROW_CHUNKS;
         GenerationFoldContext.runWithFold(fold, () -> {
             for (int chunk : new int[] {-NARROW_CHUNKS, NARROW_CHUNKS - 1}) {
@@ -154,7 +155,7 @@ class RtfDecorationTest {
         }
     }
 
-    private static int jumps(WorldFold fold, Sample sample) {
+    private static int jumps(PeriodicFold fold, Sample sample) {
         int jumps = 0;
         boolean isVarying = false;
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -222,12 +223,12 @@ class RtfDecorationTest {
         return new FastPoissonContext(POISSON_RADIUS, POISSON_JITTER, POISSON_FREQUENCY, Noises.one());
     }
 
-    private static WorldFold torus(int chunks) {
-        return WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
+    private static PeriodicFold torus(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
     }
 
-    private static WorldFold cylinder(int chunks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
+    private static PeriodicFold cylinder(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
                 AxisBounds.Unbounded.INSTANCE)));
     }
 }

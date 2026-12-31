@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.c2me;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
@@ -174,7 +175,7 @@ class C2meDfcAstTest {
                 withLiveNoise(DensityFunctions.shift(NOISE_DATA)),
                 withLiveNoise(DensityFunctions.shiftA(NOISE_DATA)),
                 withLiveNoise(DensityFunctions.shiftB(NOISE_DATA)))) {
-            for (WorldFold worldFold : WORLDS) {
+            for (PeriodicFold worldFold : WORLDS) {
                 AstNode folded = GenerationFoldContext.withRouterBuild(worldFold, LevelStem.OVERWORLD, List.of(), () -> McToAst.toAst(source));
                 int xWidthBlocks = worldFold.getBlockLattice().getX().domainLength;
                 int zWidthBlocks = worldFold.getBlockLattice().getZ().domainLength;
@@ -342,7 +343,7 @@ class C2meDfcAstTest {
                 "the climate fixture sits outside the compressed regime in " + fold + ", so the case proves nothing");
     }
 
-    private static void assertFoldMatchesVanillaOverGrid(DensityFunction source, WorldFold fold) {
+    private static void assertFoldMatchesVanillaOverGrid(DensityFunction source, PeriodicFold fold) {
         AstNode folded = GenerationFoldContext.withRouterBuild(fold, LevelStem.OVERWORLD, List.of(), () -> McToAst.toAst(source));
         Random random = new Random(SEED);
 

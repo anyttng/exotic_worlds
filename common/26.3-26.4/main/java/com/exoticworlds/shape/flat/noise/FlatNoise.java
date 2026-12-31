@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.synth.NoiseStack;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-public record FlatNoise(WorldFold fold) implements ShapeNoise {
+public record FlatNoise(PeriodicFold fold) implements ShapeNoise {
     private static final DensityFunction UNSHIFTED = DensityFunctions.zero();
 
     @Override

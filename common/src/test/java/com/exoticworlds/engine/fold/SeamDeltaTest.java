@@ -8,10 +8,10 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
@@ -26,8 +26,8 @@ class SeamDeltaTest {
     private static final int WIDTH_BLOCKS = 64 * 16;
     private static final int SKEW_BLOCKS = 5 * 16;
 
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(BOUNDS));
-    private static final WorldFold SKEWED = WorldFolds.of(FlatShape.latticeTorus(BOUNDS, 5));
+    private static final PeriodicFold TORUS = PeriodicFolds.of(ShapeFixtures.torus(BOUNDS));
+    private static final PeriodicFold SKEWED = PeriodicFolds.of(FlatShape.latticeTorus(BOUNDS, 5));
 
     @Test
     void onTheTorusEachAxisFoldsAsItsOwnDomainDoes() {

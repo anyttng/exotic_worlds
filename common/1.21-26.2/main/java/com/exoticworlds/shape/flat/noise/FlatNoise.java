@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.flat.noise;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-public record FlatNoise(WorldFold fold) implements ShapeNoise {
+public record FlatNoise(PeriodicFold fold) implements ShapeNoise {
     @Override
     public NoiseField compileNoise(Context context, NormalNoise noise) {
         return PeriodicNoiseField.compile(this.fold, context, noise);

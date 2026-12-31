@@ -11,10 +11,8 @@ import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.OutlinedFold;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -359,23 +357,9 @@ public final class CuboidFold implements OutlinedFold {
         return move.isIdentity() ? DeckTransformation.IDENTITY : new DeckTransformation(move);
     }
 
-    private static IllegalStateException noPeriod() {
-        return new IllegalStateException("A cuboid has no period");
-    }
-
-    @Override
-    public WorldLoopBounds getBounds() {
-        throw noPeriod();
-    }
-
     @Override
     public boolean isWrapped() {
         return true;
-    }
-
-    @Override
-    public boolean isDecomposedPerAxis() {
-        return false;
     }
 
     @Override
@@ -396,16 +380,6 @@ public final class CuboidFold implements OutlinedFold {
     @Override
     public FoldSlot getSlot() {
         return this.slot;
-    }
-
-    @Override
-    public TranslationLattice getBlockLattice() {
-        throw noPeriod();
-    }
-
-    @Override
-    public TranslationLattice getChunkLattice() {
-        throw noPeriod();
     }
 
     @Override

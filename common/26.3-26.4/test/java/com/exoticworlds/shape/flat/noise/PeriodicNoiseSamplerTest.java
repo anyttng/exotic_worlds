@@ -1,13 +1,13 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;
@@ -52,16 +52,16 @@ class PeriodicNoiseSamplerTest {
     private static final NoiseFrame FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED,
             GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
-    private static final WorldFold EVEN = torus(SQUARE);
-    private static final WorldFold ODD = torus(ODD_BOUNDS);
-    private static final WorldFold UNEVEN = torus(UNEVEN_BOUNDS);
-    private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(X_ONLY_BOUNDS));
+    private static final PeriodicFold EVEN = torus(SQUARE);
+    private static final PeriodicFold ODD = torus(ODD_BOUNDS);
+    private static final PeriodicFold UNEVEN = torus(UNEVEN_BOUNDS);
+    private static final PeriodicFold X_ONLY = PeriodicFolds.of(ShapeFixtures.cylinder(X_ONLY_BOUNDS));
 
-    private static final List<WorldFold> BOTH_AXES = List.of(EVEN, ODD, UNEVEN);
-    private static final List<WorldFold> WRAPPED_X = List.of(EVEN, ODD, UNEVEN, X_ONLY);
+    private static final List<PeriodicFold> BOTH_AXES = List.of(EVEN, ODD, UNEVEN);
+    private static final List<PeriodicFold> WRAPPED_X = List.of(EVEN, ODD, UNEVEN, X_ONLY);
 
-    private static WorldFold torus(WorldLoopBounds bounds) {
-        return WorldFolds.of(ShapeFixtures.torus(bounds));
+    private static PeriodicFold torus(WorldLoopBounds bounds) {
+        return PeriodicFolds.of(ShapeFixtures.torus(bounds));
     }
 
     @SuppressWarnings("ArrayRecordComponent")
@@ -73,7 +73,7 @@ class PeriodicNoiseSamplerTest {
                     vanilla.offsetZ);
         }
 
-        double sample(WorldFold fold, double scale, double x, double y, double z, double fudgeYScale) {
+        double sample(PeriodicFold fold, double scale, double x, double y, double z, double fudgeYScale) {
             return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(permutations, xo, yo, zo, fudgeYScale,
                     fold, FRAME, scale, LapFloor.of(fold)), x, y, z, y);
         }
@@ -144,7 +144,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void agreesOneWorldWidthApartAlongTheWholeSeamLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 double periodBlocks = fold.getBlockLattice().getX().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
@@ -173,7 +173,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void agreesOneWorldWidthApartAlongTheWholeSeamLine() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 double periodBlocks = fold.getBlockLattice().getZ().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
@@ -202,7 +202,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void agreesWhenBothAxesWrapAtOnce() {
             Random random = new Random(SEED);
-            for (WorldFold fold : BOTH_AXES) {
+            for (PeriodicFold fold : BOTH_AXES) {
                 double xPeriodBlocks = fold.getBlockLattice().getX().domainLength;
                 double zPeriodBlocks = fold.getBlockLattice().getZ().domainLength;
                 for (long worldSeed : WORLD_SEEDS) {
@@ -233,7 +233,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void reproducesVanillaBitForBitWhenThePeriodIsAMultipleOf256() {
             Random random = new Random(SEED);
-            for (WorldFold fold : List.of(EVEN, X_ONLY)) {
+            for (PeriodicFold fold : List.of(EVEN, X_ONLY)) {
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
                     for (double scale : PARITY_SCALES) {
@@ -459,8 +459,8 @@ class PeriodicNoiseSamplerTest {
 
         @Test
         void aSkewRoundingToNoWholeCellStillTiltsTheField() {
-            WorldFold torus = torus(SQUARE);
-            WorldFold skewed = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5), ShapeOptions.DEFAULT);
+            PeriodicFold torus = torus(SQUARE);
+            PeriodicFold skewed = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5), ShapeOptions.DEFAULT);
             double starved = 1.0 / 2048.0;
             NoiseInstance noise = NoiseInstance.of(SEED);
             double z = skewed.getBlockLattice().getZ().upperBound - 1.0;
@@ -468,13 +468,13 @@ class PeriodicNoiseSamplerTest {
                     != noise.sample(skewed, starved, 0.0, 0.0, z, NO_FUDGE));
         }
 
-        private static double shiftB(NoiseInstance noise, WorldFold fold, double scale, double x, double z) {
+        private static double shiftB(NoiseInstance noise, PeriodicFold fold, double scale, double x, double z) {
             return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(noise.permutations(), noise.xo(),
                     noise.yo(), noise.zo(), NO_FUDGE, fold, SHIFT_B, scale, LapFloor.of(fold)),
                     z, x, 0.0, x);
         }
 
-        private static double divided(NoiseInstance noise, WorldFold fold, double scale, double x, double y,
+        private static double divided(NoiseInstance noise, PeriodicFold fold, double scale, double x, double y,
                 double z) {
             return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(noise.permutations(), noise.xo(),
                     noise.yo(), noise.zo(), NO_FUDGE, fold, DIVIDED, scale, LapFloor.of(fold)),
@@ -490,7 +490,7 @@ class PeriodicNoiseSamplerTest {
 
         private static final double OPEN_SCALE = 1.0 / 512.0;
 
-        private static final List<WorldFold> CLOSED_FOLDS = List.of(EVEN, UNEVEN,
+        private static final List<PeriodicFold> CLOSED_FOLDS = List.of(EVEN, UNEVEN,
                 new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5), ShapeOptions.DEFAULT),
                 new DeckGroupFold(FlatShape.latticeTorus(UNEVEN_BOUNDS, -11), ShapeOptions.DEFAULT));
 
@@ -518,7 +518,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void agreesAtEveryCopy() {
             Random random = new Random(SEED);
-            for (WorldFold fold : CLOSED_FOLDS) {
+            for (PeriodicFold fold : CLOSED_FOLDS) {
                 TranslationLattice translations = fold.getBlockLattice();
                 double widthBlocks = translations.getX().domainLength;
                 double heightBlocks = translations.getZ().domainLength;
@@ -577,7 +577,7 @@ class PeriodicNoiseSamplerTest {
         @Test
         void outputVariesAlongTheSeamLineAndAroundTheWorld() {
             Random random = new Random(SEED);
-            for (WorldFold fold : WRAPPED_X) {
+            for (PeriodicFold fold : WRAPPED_X) {
                 for (long worldSeed : WORLD_SEEDS) {
                     NoiseInstance noise = NoiseInstance.of(worldSeed);
                     for (double scale : SCALES) {
@@ -595,7 +595,7 @@ class PeriodicNoiseSamplerTest {
             }
         }
 
-        private double spread(Random random, NoiseInstance noise, WorldFold fold, double scale,
+        private double spread(Random random, NoiseInstance noise, PeriodicFold fold, double scale,
                 boolean alongSeam) {
             double min = Double.MAX_VALUE;
             double max = -Double.MAX_VALUE;

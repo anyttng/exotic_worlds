@@ -1,7 +1,8 @@
 package com.exoticworlds.scan;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
@@ -101,7 +102,7 @@ class TerrainWallScan {
         List<SeedPasses> seeds = ScanSeeds.inOrder(WALL_SEEDS, s -> {
             long seed = WALL_SEED + s * SEED_STEP;
             Pass torus = pass("torus " + WIDTH_BLOCKS + " blocks", type, torusOfWidth(WIDTH_BLOCKS), seed);
-            Pass control = pass("control (unbounded vanilla)", type, WorldFolds.NOOP, seed);
+            Pass control = pass("control (unbounded vanilla)", type, PeriodicFolds.NOOP, seed);
             ScanReports.note(SCAN, "wall", "type=" + type.name() + " width=" + WIDTH_BLOCKS + " seed=" + seed
                     + " blades=" + torus.blades().size());
             return new SeedPasses(torus, control);
@@ -131,7 +132,7 @@ class TerrainWallScan {
                 .append("Every field row is read at sea level over the whole lap; grad = absolute change between")
                 .append(" corners ").append(CELL_WIDTH_BLOCKS).append(" blocks apart.").append(System.lineSeparator())
                 .append("per level = blades found at each level, lowest first.").append(System.lineSeparator())
-                .append("The control binds WorldFolds.NOOP, so it reads the same window of an unbounded vanilla")
+                .append("The control binds PeriodicFolds.NOOP, so it reads the same window of an unbounded vanilla")
                 .append(" world - the same seed, the same coordinates, no fold.").append(System.lineSeparator())
                 .append("Jaggedness is not a member of NoiseRouter and is not reported.")
                 .append(System.lineSeparator())
@@ -182,7 +183,7 @@ class TerrainWallScan {
 
     @Test
     void readsWhatTheFoldAppliesToEachOctaveOfEveryClimateField() {
-        WorldFold fold = torusOfWidth(WIDTH_BLOCKS);
+        PeriodicFold fold = torusOfWidth(WIDTH_BLOCKS);
         WrapDomain xDomain = fold.getBlockLattice().getX();
         WrapDomain zDomain = fold.getBlockLattice().getZ();
 

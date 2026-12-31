@@ -1,8 +1,8 @@
 package com.exoticworlds.engine.noise;
 
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.noise.BlendedNoiseFixture.Octave;
 import com.exoticworlds.engine.noise.LayeredNoise.CorrectedGrids;
@@ -185,7 +185,7 @@ final class OctaveCalibration {
 
     private double rectangularRatio(int zChunks, double scale, java.util.Random windows, int seeds, int grid) {
         double zBlocks = zChunks * 16.0;
-        WorldFold world = WorldFolds.of(
+        PeriodicFold world = PeriodicFolds.of(
                 ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -zChunks / 2, zChunks / 2)));
         double vanillaSum = 0.0;
         double wrappedSum = 0.0;
@@ -198,7 +198,7 @@ final class OctaveCalibration {
         return Math.sqrt(vanillaSum / wrappedSum);
     }
 
-    private static PairedGrids rectangularGrids(Draw draw, WorldFold world, double scale, double zBlocks, int grid) {
+    private static PairedGrids rectangularGrids(Draw draw, PeriodicFold world, double scale, double zBlocks, int grid) {
         Octave octave = draw.octave();
         double[] vanillaGrid = new double[grid * grid];
         double[] wrappedGrid = new double[grid * grid];
@@ -220,7 +220,7 @@ final class OctaveCalibration {
 
     void appendCylinderCalibration(StringBuilder report, int seeds) {
         double[] fractions = {0.125, 0.25, 0.375, 0.5, 0.75, 1.0, 1.25, 1.4375};
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 32)));
+        PeriodicFold cylinder = PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 32)));
         LapFloor[] floors = {LapFloor.FOUR_CELLS, LapFloor.of(cylinder)};
         java.util.Random windows = new java.util.Random(0x0153E);
         report.append("cylinder calibration (X lap 512 blocks, Z unbounded, window ").append((int) CYLINDER_Z_SPAN_BLOCKS)
@@ -242,7 +242,7 @@ final class OctaveCalibration {
         report.append('\n');
     }
 
-    private double[][] cylinderSums(double scale, WorldFold cylinder, LapFloor[] floors, java.util.Random windows,
+    private double[][] cylinderSums(double scale, PeriodicFold cylinder, LapFloor[] floors, java.util.Random windows,
             int seeds) {
         double[][] sums = new double[floors.length + 1][3];
         for (int s = 0; s < seeds; s++) {
@@ -255,7 +255,7 @@ final class OctaveCalibration {
         return sums;
     }
 
-    private static double[][][] cylinderGrids(Draw draw, double scale, WorldFold cylinder, LapFloor[] floors) {
+    private static double[][][] cylinderGrids(Draw draw, double scale, PeriodicFold cylinder, LapFloor[] floors) {
         Octave octave = draw.octave();
         double[][][] grids = new double[floors.length + 1][CYLINDER_GRID_X][CYLINDER_GRID_Z];
         for (int i = 0; i < CYLINDER_GRID_X; i++) {

@@ -14,10 +14,11 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
+import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -54,13 +55,13 @@ class NoiseScalePairTest {
 
     private static final double RUNG_DELTA = 1.0E-12;
 
-    static List<WorldFold> worlds() {
+    static List<PeriodicFold> worlds() {
         return List.of(torus(TINY_HALF_CHUNKS), torus(HUGE_HALF_CHUNKS));
     }
 
     @ParameterizedTest
     @MethodSource("worlds")
-    void twoScalesOfOneNoiseDriftApartAcrossTheLap(WorldFold fold) {
+    void twoScalesOfOneNoiseDriftApartAcrossTheLap(PeriodicFold fold) {
         DensityFunction gap = DensityFunctions.add(
                 DensityFunctions.noise(NOISE_DATA, NEAR_SCALE, FLAT),
                 DensityFunctions.mul(DensityFunctions.noise(NOISE_DATA, FAR_SCALE, FLAT),
@@ -84,7 +85,7 @@ class NoiseScalePairTest {
 
     @Test
     void scalesThatAlreadyKeepApartAreLeftAsTheyAre() {
-        WorldFold fold = torus(HUGE_HALF_CHUNKS);
+        PeriodicFold fold = torus(HUGE_HALF_CHUNKS);
         DensityFunction pair = DensityFunctions.add(DensityFunctions.noise(NOISE_DATA, WIDE_SCALE, FLAT),
                 DensityFunctions.noise(NOISE_DATA, NARROW_SCALE, FLAT));
         NoiseScaleLadder ladder = ladderOf(pair, fold);
@@ -95,11 +96,11 @@ class NoiseScalePairTest {
 
     static List<Arguments> rungs() {
         return List.of(
-                arguments(WorldFolds.of(ShapeFixtures.torus(32, 24)), 16.0 / 3.0, 8.0),
-                arguments(WorldFolds.of(ShapeFixtures.latticeTorus(32, 24, 7)), 16.0 / 3.0, 8.0),
-                arguments(WorldFolds.of(ShapeFixtures.torus(512)), 0.75, 0.875),
-                arguments(WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 40)), 3.2, 4.8),
-                arguments(WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.Z, 40)), 3.2, 4.8),
+                arguments(PeriodicFolds.of(ShapeFixtures.torus(32, 24)), 16.0 / 3.0, 8.0),
+                arguments(PeriodicFolds.of(ShapeFixtures.latticeTorus(32, 24, 7)), 16.0 / 3.0, 8.0),
+                arguments(PeriodicFolds.of(ShapeFixtures.torus(512)), 0.75, 0.875),
+                arguments(PeriodicFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 40)), 3.2, 4.8),
+                arguments(PeriodicFolds.of(ShapeFixtures.cylinder(Direction.Axis.Z, 40)), 3.2, 4.8),
                 arguments(CuboidFixtures.cuboidFold(CuboidAtlas.of(24, 16, 40, CuboidFixtures.MIN_CHUNK_X,
                         CuboidFixtures.MIN_CHUNK_Z)), 4.0, 8.0));
     }
@@ -115,8 +116,8 @@ class NoiseScalePairTest {
         assertEquals(nearRung, ladder.getSeparated(NOISE_DATA, NEAR_SCALE), RUNG_DELTA);
     }
 
-    private static WorldFold torus(int halfChunks) {
-        return WorldFolds.of(
+    private static PeriodicFold torus(int halfChunks) {
+        return PeriodicFolds.of(
                 ShapeFixtures.torus(ShapeFixtures.loopedBounds(-halfChunks, halfChunks, -halfChunks, halfChunks)));
     }
 }

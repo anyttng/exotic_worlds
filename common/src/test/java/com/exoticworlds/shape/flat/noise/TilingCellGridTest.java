@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.fold.WrapDomain;
@@ -35,8 +35,8 @@ class TilingCellGridTest {
         return TilingCellGrid.of(torus(widthChunks).getBlockLattice(), vanillaCellWidthBlocks);
     }
 
-    private static WorldFold torus(int widthChunks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks)));
+    private static PeriodicFold torus(int widthChunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks)));
     }
 
     @Nested
@@ -73,7 +73,7 @@ class TilingCellGridTest {
 
         @Test
         void anUnboundedAxisKeepsTheVanillaCellWidth() {
-            WorldFold fold = WorldFolds.of(ShapeFixtures.cylinder(
+            PeriodicFold fold = PeriodicFolds.of(ShapeFixtures.cylinder(
                     new WorldLoopBounds(new AxisBounds.Looped(-9, 9), AxisBounds.Unbounded.INSTANCE)));
             TilingCellGrid grid = TilingCellGrid.of(fold.getBlockLattice(), TYPE_CELL_WIDTH_BLOCKS);
 
@@ -110,7 +110,7 @@ class TilingCellGridTest {
 
         @Test
         void eachAxisTakesItsOwnWidth() {
-            WorldFold fold = WorldFolds.of(ShapeFixtures.torus(
+            PeriodicFold fold = PeriodicFolds.of(ShapeFixtures.torus(
                     new WorldLoopBounds(new AxisBounds.Looped(-9, 9), new AxisBounds.Looped(-16, 16))));
             TilingCellGrid grid = TilingCellGrid.of(fold.getBlockLattice(), TYPE_CELL_WIDTH_BLOCKS);
 
@@ -131,7 +131,7 @@ class TilingCellGridTest {
 
         @Test
         void theVanillaCellWidthIsNotPeriodicOnEighteenChunks() {
-            WorldFold fold = torus(18);
+            PeriodicFold fold = torus(18);
             WrapDomain domain = fold.getBlockLattice().getX();
             int widthBlocks = domain.domainLength;
             boolean differs = false;
@@ -144,7 +144,7 @@ class TilingCellGridTest {
         }
 
         private void assertPeriodic(int widthChunks, int vanillaCellWidthBlocks) {
-            WorldFold fold = torus(widthChunks);
+            PeriodicFold fold = torus(widthChunks);
             TilingCellGrid grid = TilingCellGrid.of(fold.getBlockLattice(), vanillaCellWidthBlocks);
             WrapDomain domain = fold.getBlockLattice().getX();
             int widthBlocks = domain.domainLength;
@@ -178,7 +178,7 @@ class TilingCellGridTest {
         @Test
         void aCellAndItsDeckCopyFoldOntoOneOrigin() {
             for (int skewChunks : SKEW_CHUNKS) {
-                WorldFold fold = skewed(skewChunks);
+                PeriodicFold fold = skewed(skewChunks);
                 TranslationLattice lattice = fold.getBlockLattice();
                 int widthBlocks = lattice.getX().domainLength;
                 int heightBlocks = lattice.getZ().domainLength;
@@ -208,7 +208,7 @@ class TilingCellGridTest {
             assertEquals(lattice.foldZ(originZ), lattice.foldZ(copyOriginZ), at);
         }
 
-        private WorldFold skewed(int skewChunks) {
+        private PeriodicFold skewed(int skewChunks) {
             return new DeckGroupFold(FlatShape.latticeTorus(WorldLoopBounds.ofWidth(32), skewChunks),
                     ShapeOptions.DEFAULT);
         }

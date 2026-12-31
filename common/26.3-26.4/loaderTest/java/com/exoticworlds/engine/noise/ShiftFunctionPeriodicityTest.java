@@ -1,6 +1,5 @@
 package com.exoticworlds.engine.noise;
 
-import com.exoticworlds.core.fold.WorldFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.NOISE_DATA;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SEED;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.SQUARE;
@@ -17,7 +16,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -52,7 +53,7 @@ class ShiftFunctionPeriodicityTest {
         Random random = new Random(SEED);
         for (ShiftFunction shift : UNINDEXABLE_SHIFTS) {
             DensitySampler vanilla = compileVanilla(shift.function());
-            for (WorldFold fold : WORLDS) {
+            for (PeriodicFold fold : WORLDS) {
                 DensitySampler folded = compile(shift.function(), fold);
                 TranslationLattice lattice = fold.getBlockLattice();
                 int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
@@ -76,7 +77,7 @@ class ShiftFunctionPeriodicityTest {
     @Test
     void everyShiftFunctionAgreesOneWorldWidthApartInX() {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             int widthBlocks = fold.getBlockLattice().getX().domainLength;
             for (ShiftFunction shift : SHIFTS) {
                 for (int i = 0; i < SAMPLES; i++) {
@@ -94,7 +95,7 @@ class ShiftFunctionPeriodicityTest {
     @Test
     void everyShiftFunctionAgreesOneWorldWidthApartInZ() {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             for (ShiftFunction shift : SHIFTS) {
                 for (int i = 0; i < SAMPLES; i++) {

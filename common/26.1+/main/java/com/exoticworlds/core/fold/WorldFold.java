@@ -6,9 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,11 +27,7 @@ public interface WorldFold {
         }
     }
 
-    WorldLoopBounds getBounds();
-
     boolean isWrapped();
-
-    boolean isDecomposedPerAxis();
 
     boolean isPreservingLocalIndices();
 
@@ -43,34 +36,6 @@ public interface WorldFold {
     ShapeOptions getOptions();
 
     FoldSlot getSlot();
-
-    default boolean isLooped(Direction.Axis axis) {
-        return axis != Direction.Axis.Y && getBounds().getAxis(axis) instanceof AxisBounds.Looped;
-    }
-
-    default int getMinChunk(Direction.Axis axis) {
-        return looped(axis).minChunk();
-    }
-
-    default int getWidthChunks(Direction.Axis axis) {
-        return looped(axis).getWidthChunks();
-    }
-
-    default int getMinBlock(Direction.Axis axis) {
-        return looped(axis).getMinBlock();
-    }
-
-    default int getMaxBlock(Direction.Axis axis) {
-        return looped(axis).getMaxBlock();
-    }
-
-    default int getWidthBlocks(Direction.Axis axis) {
-        return getWidthChunks(axis) * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
-    }
-
-    TranslationLattice getBlockLattice();
-
-    TranslationLattice getChunkLattice();
 
     @Nullable CuboidAtlas getCuboidAtlas();
 
@@ -214,10 +179,7 @@ public interface WorldFold {
 
     boolean isFoldedOntoItself(BoundingBox region);
 
-    default @Nullable AxisExtent getExtentBlocks(Direction.Axis axis) {
-        WrapDomain domain = getBlockLattice().getAxis(axis);
-        return domain.isLooped() ? new AxisExtent(domain.lowerBound, domain.upperBound - 1) : null;
-    }
+    @Nullable AxisExtent getExtentBlocks(Direction.Axis axis);
 
     int stepsToCoverTheWorld(int step);
 
@@ -226,12 +188,4 @@ public interface WorldFold {
     boolean canFitInHalfBlocks(Direction.Axis axis, double spanBlocks);
 
     boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks);
-
-    private AxisBounds.Looped looped(Direction.Axis axis) {
-        if (isLooped(axis) && getBounds().getAxis(axis) instanceof AxisBounds.Looped looped) {
-            return looped;
-        }
-
-        throw new IllegalArgumentException("Axis " + axis + " does not loop, check isLooped(axis) first");
-    }
 }

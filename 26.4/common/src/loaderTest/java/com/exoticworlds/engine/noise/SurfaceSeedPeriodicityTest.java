@@ -15,6 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -40,7 +41,7 @@ class SurfaceSeedPeriodicityTest {
 
     @Test
     void surfaceDepthAgreesOneWorldWidthApartInX() {
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             MaterialSystem surface = surfaceFor(fold);
             int widthBlocks = fold.getBlockLattice().getX().domainLength;
             Random random = new Random(SEED);
@@ -55,7 +56,7 @@ class SurfaceSeedPeriodicityTest {
 
     @Test
     void surfaceDepthAgreesOneWorldWidthApartInZ() {
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             MaterialSystem surface = surfaceFor(fold);
             int widthBlocks = fold.getBlockLattice().getZ().domainLength;
             Random random = new Random(SEED);
@@ -70,7 +71,7 @@ class SurfaceSeedPeriodicityTest {
 
     @Test
     void surfaceDepthVariesAcrossTheWorld() {
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             MaterialSystem surface = surfaceFor(fold);
             Random random = new Random(SEED);
             Set<Integer> depths = new HashSet<>();

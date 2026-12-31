@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
 
@@ -25,13 +25,14 @@ class DomainWarpTest {
 
     private static final double[] FACTORS = {1.0, 2.0, 6.24};
 
-    private static final WorldFold FOLD = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDTH_CHUNKS)));
+    private static final PeriodicFold FOLD =
+            PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WIDTH_CHUNKS)));
 
     private static final TranslationLattice LATTICE = FOLD.getBlockLattice();
 
     private static final WrapDomain DOMAIN = LATTICE.getX();
 
-    private static final WorldFold SKEWED = new DeckGroupFold(
+    private static final PeriodicFold SKEWED = new DeckGroupFold(
             FlatShape.latticeTorus(WorldLoopBounds.ofWidth(WIDTH_CHUNKS), 7), ShapeOptions.DEFAULT);
 
     @Test

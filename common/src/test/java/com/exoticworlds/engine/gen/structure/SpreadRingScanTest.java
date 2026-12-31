@@ -23,11 +23,12 @@ import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.shape.StartupRegistrations;
 
@@ -44,8 +45,8 @@ class SpreadRingScanTest {
     private static final long SEED = 0x5EEDL;
     private static final int CENTER_X = 8;
 
-    private static final WorldFold FOLD =
-            WorldFolds.of(FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-32, 32, -32, 32), SKEW_CHUNKS));
+    private static final PeriodicFold FOLD =
+            PeriodicFolds.of(FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-32, 32, -32, 32), SKEW_CHUNKS));
     private static final RandomSpreadStructurePlacement PLACEMENT =
             new RandomSpreadStructurePlacement(SPACING_CHUNKS, SEPARATION, RandomSpreadType.LINEAR, SALT);
     private static final int CUBOID_EDGE_CHUNKS = 16;
@@ -55,7 +56,7 @@ class SpreadRingScanTest {
 
     private static final int CYLINDER_SCAN_RADIUS = 20;
     private static final int CYLINDER_CENTER_Z = 100;
-    private static final WorldFold CYLINDER_FOLD = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold CYLINDER_FOLD = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-32, 32), AxisBounds.Unbounded.INSTANCE)));
 
     @BeforeAll

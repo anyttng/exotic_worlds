@@ -8,11 +8,11 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.shape.flat.noise.AxisDivisors;
@@ -30,18 +30,20 @@ class SamplerGoldenValuesTest {
     private static final long FNV_PRIME = 0x100000001B3L;
 
     private static final WorldLoopBounds SQUARE = ShapeFixtures.loopedBounds(-32, 32, -32, 32);
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(SQUARE));
-    private static final WorldFold SMALL = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-8, 8, -8, 8)));
-    private static final WorldFold UNEVEN = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, 0, 16)));
-    private static final WorldFold CYLINDER = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold TORUS = PeriodicFolds.of(ShapeFixtures.torus(SQUARE));
+    private static final PeriodicFold SMALL =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-8, 8, -8, 8)));
+    private static final PeriodicFold UNEVEN =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, 0, 16)));
+    private static final PeriodicFold CYLINDER = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-16, 16), AxisBounds.Unbounded.INSTANCE)));
-    private static final WorldFold SKEWED = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5),
+    private static final PeriodicFold SKEWED = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5),
             ShapeOptions.DEFAULT);
-    private static final WorldFold SKEWED_BACK = new DeckGroupFold(
+    private static final PeriodicFold SKEWED_BACK = new DeckGroupFold(
             FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-32, 32, 0, 16), -13), ShapeOptions.DEFAULT);
 
-    private static final List<WorldFold> PERLIN_FOLDS = List.of(TORUS, UNEVEN, CYLINDER, SKEWED, SKEWED_BACK);
-    private static final List<WorldFold> SIMPLEX_FOLDS = List.of(TORUS, SMALL, UNEVEN, CYLINDER, WorldFolds.NOOP,
+    private static final List<PeriodicFold> PERLIN_FOLDS = List.of(TORUS, UNEVEN, CYLINDER, SKEWED, SKEWED_BACK);
+    private static final List<PeriodicFold> SIMPLEX_FOLDS = List.of(TORUS, SMALL, UNEVEN, CYLINDER, PeriodicFolds.NOOP,
             SKEWED, SKEWED_BACK);
 
     private static final double[] PERLIN_SCALES = {1.0 / 2048.0, 0.0125, 0.05, 0.25, 1.0};
@@ -96,7 +98,7 @@ class SamplerGoldenValuesTest {
     void simplexKeepsItsValues() {
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
-        for (WorldFold fold : SIMPLEX_FOLDS) {
+        for (PeriodicFold fold : SIMPLEX_FOLDS) {
             for (double scale : SIMPLEX_SCALES) {
                 SimplexLattice lattice = SimplexLattice.of(fold, scale);
                 for (int i = 0; i < POINTS; i++) {
@@ -115,7 +117,7 @@ class SamplerGoldenValuesTest {
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
         GenerationFoldContext.Context context = GenerationFoldContext.getContext();
-        for (WorldFold fold : PERLIN_FOLDS) {
+        for (PeriodicFold fold : PERLIN_FOLDS) {
             for (double scale : PERLIN_SCALES) {
                 for (double[] fudge : fudges) {
                     try (GenerationFoldContext.Context.BindingScope bindingScope = context.bind(fold, axes, scale,

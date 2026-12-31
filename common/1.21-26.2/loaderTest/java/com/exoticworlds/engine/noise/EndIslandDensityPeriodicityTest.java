@@ -16,6 +16,7 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WrapDomain;
 
@@ -35,9 +36,9 @@ class EndIslandDensityPeriodicityTest {
         repeatsAcrossTheSeam(List.of(TORUS), Direction.Axis.Z);
     }
 
-    private static void repeatsAcrossTheSeam(List<WorldFold> folds, Direction.Axis axis) {
+    private static void repeatsAcrossTheSeam(List<PeriodicFold> folds, Direction.Axis axis) {
         Random random = new Random(SEED);
-        for (WorldFold fold : folds) {
+        for (PeriodicFold fold : folds) {
             WrapDomain domain = fold.getBlockLattice().getAxis(axis);
             WrapDomain other = fold.getBlockLattice()
                     .getAxis(axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);

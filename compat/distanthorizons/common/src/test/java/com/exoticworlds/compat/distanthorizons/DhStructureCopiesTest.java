@@ -8,8 +8,9 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.map.WorldCopies.Copy;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.ShapeFixtures;
 
 import net.minecraft.core.Direction;
@@ -18,7 +19,7 @@ class DhStructureCopiesTest {
     private static final int WINDOW = 64;
     private static final int REACH = 128;
     private static final Copy HERE = new Copy(0, 0);
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(128));
+    private static final PeriodicFold TORUS = PeriodicFolds.of(ShapeFixtures.torus(128));
 
     @Test
     void aWindowInlandAsksTheWorldOnce() {
@@ -55,14 +56,14 @@ class DhStructureCopiesTest {
 
     @Test
     void aSkewedLapMovesBothAxes() {
-        WorldFold skewed = WorldFolds.of(ShapeFixtures.latticeTorus(128, 128, 32));
+        PeriodicFold skewed = PeriodicFolds.of(ShapeFixtures.latticeTorus(128, 128, 32));
 
         assertEquals(Set.of(HERE, new Copy(512, 2048)), copies(skewed, 0, 1024 - WINDOW));
     }
 
     @Test
     void aCylinderHasNoCopyAlongItsOpenAxis() {
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 128));
+        PeriodicFold cylinder = PeriodicFolds.of(ShapeFixtures.cylinder(Direction.Axis.X, 128));
 
         assertEquals(Set.of(HERE), copies(cylinder, 0, 1024 - WINDOW));
         assertEquals(Set.of(HERE, new Copy(2048, 0)), copies(cylinder, 1024 - WINDOW, 5000));
@@ -70,7 +71,7 @@ class DhStructureCopiesTest {
 
     @Test
     void aWideWorldOffTheSectionGridStillAsksTwoCopiesAtAnEdge() {
-        WorldFold wide = WorldFolds.of(ShapeFixtures.torus(1875));
+        PeriodicFold wide = PeriodicFolds.of(ShapeFixtures.torus(1875));
         int min = wide.getMinBlock(Direction.Axis.X);
 
         assertEquals(Set.of(HERE, new Copy(-30000, 0)), copies(wide, min, 0));

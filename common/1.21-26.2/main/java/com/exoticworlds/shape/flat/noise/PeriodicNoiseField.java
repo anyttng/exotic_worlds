@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.accessors.NoiseOriginHolder;
 import com.exoticworlds.core.feature.NoiseOffset;
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseField;
@@ -17,7 +17,7 @@ record PeriodicNoiseField(TranslationLattice lattice, NormalNoise noise, Periodi
         NoiseOffset offset) implements NoiseField {
     private static final double UNSMEARED = 0.0;
 
-    static PeriodicNoiseField compile(WorldFold fold, Context context, NormalNoise noise) {
+    static PeriodicNoiseField compile(PeriodicFold fold, Context context, NormalNoise noise) {
         PeriodicOctaveSampler first = PeriodicOctaveSampler.compile(fold, context, noise.first);
         PeriodicOctaveSampler second;
         try (Context.ScaleScope scope = context.openScale()) {

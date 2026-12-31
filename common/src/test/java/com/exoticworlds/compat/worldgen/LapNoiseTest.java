@@ -5,11 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.fold.WrapDomain;
 
@@ -34,17 +35,17 @@ class LapNoiseTest {
 
     @Test
     void aConditionReadRepeatsOneLapOnOnATinyTorus() {
-        assertRepeatsOnLoopingAxes(WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16))));
+        assertRepeatsOnLoopingAxes(PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16))));
     }
 
     @Test
     void aConditionReadRepeatsOneLapOnOnUnevenAxes() {
-        assertRepeatsOnLoopingAxes(WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-75, 75, -41, 41))));
+        assertRepeatsOnLoopingAxes(PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-75, 75, -41, 41))));
     }
 
     @Test
     void aCylinderClosesTheLoopingAxisAndLeavesTheOtherOpen() {
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X,
+        PeriodicFold cylinder = PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X,
                 CYLINDER_WIDTH)));
         assertRepeatsOnLoopingAxes(cylinder);
         for (double scale : CONDITION_SCALES) {
@@ -54,7 +55,7 @@ class LapNoiseTest {
 
     @Test
     void onASkewedNetherAConditionReadRepeatsAlongBothLatticeVectors() {
-        WorldFold fold = WorldFolds.of(
+        PeriodicFold fold = PeriodicFolds.of(
                 FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-40, 40, -24, 24), SKEW_CHUNKS));
         TranslationLattice lattice = fold.getBlockLattice();
         OpenSimplexStandIn noise = new OpenSimplexStandIn(SEED);
@@ -85,15 +86,15 @@ class LapNoiseTest {
             for (int block = -200; block < 200; block += BLOCK_STEP) {
                 double x = block * scale;
                 double z = -2 * block * scale;
-                assertEquals(LapNoise.eval(noise, WorldFolds.NOOP, x, z, scale, scale),
+                assertEquals(LapNoise.eval(noise, PeriodicFolds.NOOP, x, z, scale, scale),
                         LapNoise.eval(noise, cuboid, x, z, scale, scale));
-                assertEquals(LapNoise.eval(noise, WorldFolds.NOOP, x, SURFACE_Y * scale, z, scale, scale),
+                assertEquals(LapNoise.eval(noise, PeriodicFolds.NOOP, x, SURFACE_Y * scale, z, scale, scale),
                         LapNoise.eval(noise, cuboid, x, SURFACE_Y * scale, z, scale, scale));
             }
         }
     }
 
-    private static void assertRepeatsOnLoopingAxes(WorldFold fold) {
+    private static void assertRepeatsOnLoopingAxes(PeriodicFold fold) {
         OpenSimplexStandIn noise = new OpenSimplexStandIn(SEED);
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
             WrapDomain domain = fold.getBlockLattice().getAxis(axis);

@@ -12,8 +12,8 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.shape.flat.noise.AxisDivisors;
@@ -62,7 +62,7 @@ class NoiseVolumeEqualityTest {
     private static final List<Scales> SCALES = List.of(new Scales(0.25, 0.0), new Scales(1.0, 1.0),
             new Scales(0.5, 0.25));
 
-    private record World(String name, WorldFold fold) {
+    private record World(String name, PeriodicFold fold) {
     }
 
     private record Frame(String name, NoiseFrame frame) {
@@ -126,7 +126,7 @@ class NoiseVolumeEqualityTest {
     private static List<World> worlds() {
         return List.of(new World("torus", torusOfWidth(WIDTH_BLOCKS)),
                 new World("cylinder", cylinderOfWidth(WIDTH_BLOCKS)),
-                new World("lattice torus", WorldFolds.of(FlatShape.latticeTorus(
+                new World("lattice torus", PeriodicFolds.of(FlatShape.latticeTorus(
                         WorldLoopBounds.ofWidth(WIDTH_BLOCKS / 16), SKEW_CHUNKS))));
     }
 

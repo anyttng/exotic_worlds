@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.SmearedField;
 
@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 record PeriodicSmearedStack(TranslationLattice blockLattice, @Nullable ImprovedNoise[] leaves,
         @Nullable PeriodicLattice[] lattices, boolean isIndexable, double xzMultiplier, double xzFactor)
         implements SmearedField {
-    static PeriodicSmearedStack compile(WorldFold fold, Context context, PerlinNoise stack, int octaveCount,
+    static PeriodicSmearedStack compile(PeriodicFold fold, Context context, PerlinNoise stack, int octaveCount,
             double xzMultiplier, double xzFactor) {
         @Nullable ImprovedNoise[] leaves = new ImprovedNoise[octaveCount];
         @Nullable PeriodicLattice[] lattices = new PeriodicLattice[octaveCount];

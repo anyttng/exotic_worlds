@@ -7,10 +7,11 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.accessors.FoldedCompileSource;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
+import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WrapDomain;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
@@ -54,13 +55,13 @@ public final class DensityFunctionFixture {
     public static final Holder<NormalNoise> CLIMATE_NOISE_DATA =
             Holder.direct(NormalNoise.createParity(CLIMATE_FIRST_OCTAVE, CLIMATE_AMPLITUDES));
 
-    public static final WorldFold SQUARE =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
+    public static final PeriodicFold SQUARE =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
 
-    public static final WorldFold RECTANGULAR =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
+    public static final PeriodicFold RECTANGULAR =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
 
-    public static final List<WorldFold> WORLDS = List.of(SQUARE, RECTANGULAR);
+    public static final List<PeriodicFold> WORLDS = List.of(SQUARE, RECTANGULAR);
 
     private static final DensityFunction.CompileContext SEEDED = new DensityFunction.CompileContext() {
         private final Upscaler.Cache upscalerCache = new Upscaler.Cache();

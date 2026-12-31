@@ -5,8 +5,9 @@ import java.util.List;
 import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.feature.GenerationFeature;
+import com.exoticworlds.core.fold.PeriodicFold;
+import com.exoticworlds.core.fold.PeriodicFolds;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
@@ -71,32 +72,32 @@ public final class ClimateScanFixture {
         return MultiNoiseBiomeSource.createFromPreset(preset);
     }
 
-    public static WorldFold torusOfWidth(int widthBlocks) {
-        return WorldFolds.of(
+    public static PeriodicFold torusOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(
                 ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)));
     }
 
-    public static WorldFold strongTorusOfWidth(int widthBlocks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
+    public static PeriodicFold strongTorusOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
                 ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.STRONG));
     }
 
-    public static WorldFold guaranteedTorusOfWidth(int widthBlocks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
+    public static PeriodicFold guaranteedTorusOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
                 ShapeOptions.DEFAULT.with(GuaranteedLand.FEATURE.getOption(), true));
     }
 
-    public static WorldFold uncompressedTorusOfWidth(int widthBlocks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
+    public static PeriodicFold uncompressedTorusOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthBlocks / 16)),
                 ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.OFF));
     }
 
-    public static WorldFold cylinderOfWidth(int widthBlocks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, widthBlocks / 16)));
+    public static PeriodicFold cylinderOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, widthBlocks / 16)));
     }
 
-    public static WorldFold uncompressedCylinderOfWidth(int widthBlocks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, widthBlocks / 16)),
+    public static PeriodicFold uncompressedCylinderOfWidth(int widthBlocks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, widthBlocks / 16)),
                 ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.OFF));
     }
 

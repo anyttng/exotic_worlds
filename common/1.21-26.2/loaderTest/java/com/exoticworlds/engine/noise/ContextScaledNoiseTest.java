@@ -10,8 +10,8 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -29,7 +29,7 @@ class ContextScaledNoiseTest {
     @Test
     void aNoiseWhosePeriodOverflowsTheCellIndexSamplesVanillaAtTheFoldedBlock() {
         Random random = new Random(SEED);
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             TranslationLattice lattice = fold.getBlockLattice();
             int xWidthBlocks = fold.getBlockLattice().getX().domainLength;
             int zWidthBlocks = fold.getBlockLattice().getZ().domainLength;
