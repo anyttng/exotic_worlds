@@ -10,8 +10,18 @@ public record CornerStretch(double farWeight) {
     private static final double NEAR_WIDENING = 1.0 / 3.0;
 
     public static CornerStretch at(double distance) {
-        double share = Math.clamp((distance - NEAR_BLOCKS) / (FAR_BLOCKS - NEAR_BLOCKS), 0.0, 1.0);
-        return new CornerStretch(share * share * (3.0 - 2.0 * share));
+        return new CornerStretch(smoothed((distance - NEAR_BLOCKS) / (FAR_BLOCKS - NEAR_BLOCKS)));
+    }
+
+    static double smoothed(double value) {
+        double share = Math.clamp(value, 0.0, 1.0);
+        return share * share * (3.0 - 2.0 * share);
+    }
+
+    static Vector2d turned(Vector2dc vector, double angle) {
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        return new Vector2d(vector.x() * cos - vector.y() * sin, vector.x() * sin + vector.y() * cos);
     }
 
     public static double angleBetween(Vector2dc from, Vector2dc to) {
@@ -33,9 +43,6 @@ public record CornerStretch(double farWeight) {
     }
 
     public Vector2d drawnOffset(Vector2dc towardPlayer, Vector2dc fromVertex) {
-        double rotation = rotationAt(angleBetween(towardPlayer, fromVertex));
-        double cos = Math.cos(rotation);
-        double sin = Math.sin(rotation);
-        return new Vector2d(fromVertex.x() * cos - fromVertex.y() * sin, fromVertex.x() * sin + fromVertex.y() * cos);
+        return turned(fromVertex, rotationAt(angleBetween(towardPlayer, fromVertex)));
     }
 }

@@ -10,11 +10,12 @@ import com.exoticworlds.engine.client.HeldChunkSeats;
 import com.exoticworlds.shape.cuboid.stretch.CornerStretch;
 import com.exoticworlds.shape.cuboid.stretch.CutSeat;
 import com.exoticworlds.shape.cuboid.stretch.DrawnBounds;
+import com.exoticworlds.shape.cuboid.stretch.DrawnPlace;
 
-import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -27,6 +28,9 @@ final class StretchFrame {
     record Placement(Vector2dc vertex, Vector2dc towardPlayer, double farWeight) {
     }
 
+    private record ChunkSeat(CutSeat seat, boolean isGroundHeld) {
+    }
+
     private final ClientLevel level;
     private final WorldFold fold;
     private final Vector2dc vertex;
@@ -34,8 +38,11 @@ final class StretchFrame {
     private final Vector2dc cameraFromVertex;
     private final CornerStretch stretch;
     private final Vector2dc drawnCamera;
-    private final Long2BooleanOpenHashMap drawnElsewhere = new Long2BooleanOpenHashMap();
+    private final Long2ObjectOpenHashMap<ChunkSeat> chunkSeats = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<DrawnBounds> drawnSections = new Long2ObjectOpenHashMap<>();
+
+    private @Nullable Frustum culled;
+    private @Nullable EntityFrustum entityFrustum;
 
     StretchFrame(ClientLevel level, WorldFold fold, Vector2dc vertex, Vector2dc towardPlayer, Vector2dc cameraFromVertex,
             CornerStretch stretch) {
@@ -67,6 +74,17 @@ final class StretchFrame {
         return new AABB(drawn.minX(), box.minY, drawn.minZ(), drawn.maxX(), box.maxY, drawn.maxZ());
     }
 
+    EntityFrustum entityFrustum(Frustum frustum) {
+        EntityFrustum held = this.entityFrustum;
+        if (held == null || this.culled != frustum) {
+            held = new EntityFrustum(frustum, this);
+            this.entityFrustum = held;
+            this.culled = frustum;
+        }
+
+        return held;
+    }
+
     private DrawnBounds drawnBounds(DrawnBounds ground) {
         return DrawnBounds.of(this.stretch, this.towardPlayer, ground.moved(-this.vertex.x(), -this.vertex.y()))
                 .moved(this.vertex.x() + this.cameraFromVertex.x() - this.drawnCamera.x(),
@@ -74,20 +92,47 @@ final class StretchFrame {
     }
 
     boolean isDrawnElsewhere(int chunkX, int chunkZ) {
-        return this.drawnElsewhere.computeIfAbsent(ChunkPositions.pack(chunkX, chunkZ), this::isGroundElsewhere);
+        ChunkSeat chunkSeat = chunkSeatOf(chunkX, chunkZ);
+        return !chunkSeat.isGroundHeld() || chunkSeat.seat() != CutSeat.HELD;
     }
 
-    private boolean isGroundElsewhere(long chunkKey) {
+    DrawnPlace placeAt(double x, double z) {
+        int chunkX = SectionPos.blockToSectionCoord(Mth.floor(x));
+        int chunkZ = SectionPos.blockToSectionCoord(Mth.floor(z));
+        return DrawnPlace.of(this.stretch, this.towardPlayer, new Vector2d(x, z).sub(this.vertex),
+                centerFromVertex(new ChunkPos(chunkX, chunkZ)), chunkSeatOf(chunkX, chunkZ).seat())
+                .moved(this.vertex, this.vertex.add(this.cameraFromVertex, new Vector2d()).sub(this.drawnCamera));
+    }
+
+    private ChunkSeat chunkSeatOf(int chunkX, int chunkZ) {
+        return this.chunkSeats.computeIfAbsent(ChunkPositions.pack(chunkX, chunkZ), this::findChunkSeat);
+    }
+
+    private ChunkSeat findChunkSeat(long chunkKey) {
         ChunkPos chunk = ChunkPositions.unpack(chunkKey);
-        Vector2d fromVertex = new Vector2d(chunk.getMinBlockX(), chunk.getMinBlockZ())
+        ChunkPos canonical = heldGround(chunk);
+        if (canonical == null) {
+            return new ChunkSeat(CutSeat.HELD, false);
+        }
+
+        Vector2d fromVertex = centerFromVertex(chunk);
+        for (CutSeat seat : CutSeat.values()) {
+            if (seat != CutSeat.HELD && isTwinDrawn(fromVertex, canonical, seat)) {
+                return new ChunkSeat(seat, true);
+            }
+        }
+
+        return new ChunkSeat(CutSeat.HELD, true);
+    }
+
+    private Vector2d centerFromVertex(ChunkPos chunk) {
+        return new Vector2d(chunk.getMinBlockX(), chunk.getMinBlockZ())
                 .add(CHUNK_CENTER_BLOCKS, CHUNK_CENTER_BLOCKS)
                 .sub(this.vertex);
-        ChunkPos canonical = heldGround(chunk);
-        return canonical == null || isTwinDrawn(fromVertex, canonical, true) || isTwinDrawn(fromVertex, canonical, false);
     }
 
-    private boolean isTwinDrawn(Vector2dc fromVertex, ChunkPos canonical, boolean isClockwise) {
-        Vector2d twin = CutSeat.twinOf(fromVertex, isClockwise);
+    private boolean isTwinDrawn(Vector2dc fromVertex, ChunkPos canonical, CutSeat seat) {
+        Vector2d twin = seat.apply(fromVertex);
         if (!CutSeat.isTwinDrawn(this.towardPlayer, fromVertex, twin)) {
             return false;
         }

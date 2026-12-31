@@ -71,7 +71,7 @@ class CornerStretchTest {
                 Vector2d point = new Vector2d(RADIUS * Math.cos(Math.toRadians(degrees)),
                         RADIUS * Math.sin(Math.toRadians(degrees)));
                 Vector2d drawn = stretch.drawnOffset(toward, point);
-                Vector2d twin = stretch.drawnOffset(toward, CutSeat.twinOf(point, true));
+                Vector2d twin = stretch.drawnOffset(toward, CutSeat.CLOCKWISE_TWIN.apply(point));
                 assertEquals(0.0, drawn.distance(twin), TOLERANCE, degrees + " from " + distance + " blocks");
             }
         }
@@ -83,8 +83,8 @@ class CornerStretchTest {
         for (int x = -40; x < 0; x += 16) {
             for (int z = 8; z <= 40; z += 16) {
                 Vector2d chunk = new Vector2d(x, z);
-                Vector2d twin = CutSeat.twinOf(chunk, true);
-                assertEquals(chunk, CutSeat.twinOf(twin, false));
+                Vector2d twin = CutSeat.CLOCKWISE_TWIN.apply(chunk);
+                assertEquals(chunk, CutSeat.COUNTERCLOCKWISE_TWIN.apply(twin));
                 assertTrue(CutSeat.isTwinDrawn(toward, chunk, twin) != CutSeat.isTwinDrawn(toward, twin, chunk));
             }
         }

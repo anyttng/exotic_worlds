@@ -3,11 +3,27 @@ package com.exoticworlds.shape.cuboid.stretch;
 import org.joml.Vector2d;
 import org.joml.Vector2dc;
 
-public final class CutSeat {
-    public static Vector2d twinOf(Vector2dc fromVertex, boolean isClockwise) {
-        return isClockwise
-                ? new Vector2d(-fromVertex.y(), fromVertex.x())
-                : new Vector2d(fromVertex.y(), -fromVertex.x());
+public enum CutSeat {
+    HELD(0),
+    CLOCKWISE_TWIN(1),
+    COUNTERCLOCKWISE_TWIN(-1);
+
+    private final int quarterTurns;
+
+    CutSeat(int quarterTurns) {
+        this.quarterTurns = quarterTurns;
+    }
+
+    int quarterTurns() {
+        return this.quarterTurns;
+    }
+
+    public Vector2d apply(Vector2dc fromVertex) {
+        return switch (this) {
+            case HELD -> new Vector2d(fromVertex);
+            case CLOCKWISE_TWIN -> new Vector2d(-fromVertex.y(), fromVertex.x());
+            case COUNTERCLOCKWISE_TWIN -> new Vector2d(fromVertex.y(), -fromVertex.x());
+        };
     }
 
     public static boolean isTwinDrawn(Vector2dc towardPlayer, Vector2dc fromVertex, Vector2dc twin) {
@@ -15,8 +31,5 @@ public final class CutSeat {
         double twinAngle = CornerStretch.angleBetween(towardPlayer, twin);
         double nearer = Math.abs(twinAngle) - Math.abs(angle);
         return nearer < 0.0 || (nearer == 0.0 && twinAngle < angle);
-    }
-
-    private CutSeat() {
     }
 }

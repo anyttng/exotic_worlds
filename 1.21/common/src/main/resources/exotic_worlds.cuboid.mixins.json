@@ -6,7 +6,15 @@
   "plugin": "com.exoticworlds.shape.cuboid.stretch.StretchMixinPlugin",
   "client": [
     "CameraMixin",
+    "DisplayRendererMixin",
+    "EndCrystalRendererMixin",
+    "EnderDragonRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "FishingHookRendererMixin",
+    "GuardianRendererMixin",
+    "LeashRendererMixin",
     "LevelRendererMixin",
+    "RenderEntityMixin",
     "RenderSectionMixin"
   ],
   "injectors": {

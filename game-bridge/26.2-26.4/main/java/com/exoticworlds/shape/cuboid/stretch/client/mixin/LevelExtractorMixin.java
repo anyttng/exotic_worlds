@@ -9,13 +9,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.shape.cuboid.stretch.client.CuboidStretch;
+import com.exoticworlds.shape.cuboid.stretch.client.EntityStatePlacer;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.world.entity.Entity;
 
 @Mixin(LevelExtractor.class)
 public class LevelExtractorMixin {
@@ -45,5 +49,12 @@ public class LevelExtractorMixin {
                     target = "Lnet/minecraft/client/renderer/SectionOcclusionGraph;consumeFrustumUpdate()Z"))
     private boolean exotic_worlds$listSectionsOfMovedPicture(boolean isUpdateNeeded) {
         return CuboidStretch.tryTakePictureMove() || isUpdateNeeded;
+    }
+
+    @ModifyReturnValue(method = "extractEntity", at = @At("RETURN"))
+    private EntityRenderState exotic_worlds$placeInPicture(EntityRenderState state, Entity entity,
+            float partialTicks) {
+        EntityStatePlacer.place(state, entity, partialTicks);
+        return state;
     }
 }

@@ -8,10 +8,13 @@
     "CameraMixin",
     "ChunkSectionDrawMixin",
     "ChunkSectionsToRenderMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRenderStateMixin",
     "LevelExtractorMixin",
     "LevelRendererMixin",
     "SectionOcclusionGraphMixin",
-    "SectionUpdateTrackerMixin"
+    "SectionUpdateTrackerMixin",
+    "SubmitEntitiesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

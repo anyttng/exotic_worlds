@@ -7,8 +7,11 @@
   "client": [
     "CameraMixin",
     "ChunkSectionsToRenderMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRenderStateMixin",
     "LevelRendererMixin",
-    "RenderSectionMixin"
+    "RenderSectionMixin",
+    "SubmitEntitiesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

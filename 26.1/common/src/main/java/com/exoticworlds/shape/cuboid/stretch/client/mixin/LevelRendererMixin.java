@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.exoticworlds.shape.cuboid.stretch.client.CuboidStretch;
 import com.exoticworlds.shape.cuboid.stretch.client.CutSections;
+import com.exoticworlds.shape.cuboid.stretch.client.EntityStatePlacer;
 import com.exoticworlds.shape.cuboid.stretch.client.StretchPipelines;
 import com.exoticworlds.shape.cuboid.stretch.client.StretchedFrustum;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -23,6 +24,8 @@ import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.SectionMesh;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Entity;
 
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
@@ -69,5 +72,12 @@ public class LevelRendererMixin {
     private SectionMesh exotic_worlds$drawCutChunkOnce(SectionMesh mesh,
             @Local SectionRenderDispatcher.RenderSection section) {
         return CutSections.drawnMesh(section, mesh);
+    }
+
+    @ModifyReturnValue(method = "extractEntity", at = @At("RETURN"))
+    private EntityRenderState exotic_worlds$placeInPicture(EntityRenderState state, Entity entity,
+            float partialTicks) {
+        EntityStatePlacer.place(state, entity, partialTicks);
+        return state;
     }
 }
