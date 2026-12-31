@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.shape.cuboid.stretch.client.CuboidStretch;
 import com.exoticworlds.shape.cuboid.stretch.client.StretchShaders;
-import com.exoticworlds.shape.cuboid.stretch.client.WholeViewFrustum;
+import com.exoticworlds.shape.cuboid.stretch.client.StretchedFrustum;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -44,9 +44,17 @@ public class LevelRendererMixin {
         return isCulling && !CuboidStretch.isActive();
     }
 
+    @ModifyExpressionValue(
+            method = "setupRender",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/SectionOcclusionGraph;consumeFrustumUpdate()Z"))
+    private boolean exotic_worlds$listSectionsOfMovedPicture(boolean isUpdateNeeded) {
+        return CuboidStretch.tryTakePictureMove() || isUpdateNeeded;
+    }
+
     @ModifyReturnValue(method = "offsetFrustum", at = @At("RETURN"))
     private static Frustum exotic_worlds$keepStretchedSections(Frustum original) {
-        return WholeViewFrustum.whileStretched(original);
+        return StretchedFrustum.whileStretched(original);
     }
 
     @ModifyExpressionValue(

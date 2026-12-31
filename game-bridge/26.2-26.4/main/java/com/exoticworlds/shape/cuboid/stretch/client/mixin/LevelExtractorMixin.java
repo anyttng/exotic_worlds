@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.shape.cuboid.stretch.client.CuboidStretch;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -36,5 +37,13 @@ public class LevelExtractorMixin {
         if (CuboidStretch.isActive()) {
             this.levelRenderState.cameraRenderState.smartCull = false;
         }
+    }
+
+    @ModifyExpressionValue(
+            method = "extract",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/SectionOcclusionGraph;consumeFrustumUpdate()Z"))
+    private boolean exotic_worlds$listSectionsOfMovedPicture(boolean isUpdateNeeded) {
+        return CuboidStretch.tryTakePictureMove() || isUpdateNeeded;
     }
 }

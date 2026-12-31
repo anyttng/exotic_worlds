@@ -1,5 +1,6 @@
 package com.exoticworlds.shape.cuboid.stretch.client;
 
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 import org.joml.Vector2d;
@@ -32,6 +33,7 @@ public final class CuboidStretch {
     private static boolean isDrawable = true;
     private static @Nullable Approach approach;
     private static volatile @Nullable StretchFrame frame;
+    private static StretchFrame.@Nullable Placement listedPlacement;
 
     private record Approach(WorldFold fold, VertexApproach toVertex, Vector2d vertex, Vector2d towardPlayer) {
     }
@@ -119,6 +121,17 @@ public final class CuboidStretch {
     public static @Nullable StretchValues getValues() {
         StretchFrame current = frame;
         return current == null ? null : current.values();
+    }
+
+    static @Nullable StretchFrame getFrame() {
+        return frame;
+    }
+
+    public static boolean tryTakePictureMove() {
+        StretchFrame current = frame;
+        StretchFrame.Placement before = listedPlacement;
+        listedPlacement = current == null ? null : current.placement();
+        return !Objects.equals(before, listedPlacement);
     }
 
     public static boolean isActive() {
