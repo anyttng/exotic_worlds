@@ -1,4 +1,4 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +7,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
 
 import net.minecraft.core.Direction;

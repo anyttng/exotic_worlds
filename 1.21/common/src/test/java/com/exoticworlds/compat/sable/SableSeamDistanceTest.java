@@ -8,7 +8,7 @@ import org.joml.Vector3dc;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.JomlVectors;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.fold.NearestCopy;

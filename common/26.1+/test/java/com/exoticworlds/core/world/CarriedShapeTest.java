@@ -13,6 +13,9 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;

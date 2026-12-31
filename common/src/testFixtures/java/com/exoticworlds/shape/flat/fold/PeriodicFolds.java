@@ -2,7 +2,7 @@ package com.exoticworlds.shape.flat.fold;
 
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 
 public final class PeriodicFolds {
     public static final PeriodicFold NOOP = PeriodicFold.require(WorldFolds.NOOP);

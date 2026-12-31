@@ -3,7 +3,7 @@ package com.exoticworlds.engine.gen;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.LevelStem;

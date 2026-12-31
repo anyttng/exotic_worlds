@@ -1,8 +1,9 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 
 public final class LegacyDerivation {
 

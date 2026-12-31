@@ -11,10 +11,10 @@ import java.awt.Color;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.seibel.distanthorizons.core.pos.DhChunkPos;
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;

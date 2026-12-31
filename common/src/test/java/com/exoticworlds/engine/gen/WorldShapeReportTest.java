@@ -10,7 +10,7 @@ import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.world.StemTerrain;
 

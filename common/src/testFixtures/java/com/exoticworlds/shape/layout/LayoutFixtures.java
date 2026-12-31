@@ -2,9 +2,9 @@ package com.exoticworlds.shape.layout;
 
 import java.util.Map;
 
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.StartupRegistrations;

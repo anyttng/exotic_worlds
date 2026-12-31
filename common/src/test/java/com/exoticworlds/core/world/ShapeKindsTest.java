@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.StartupRegistrations;

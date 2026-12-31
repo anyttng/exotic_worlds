@@ -1,7 +1,7 @@
 package com.exoticworlds.engine.gen;
 
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.shape.StartupRegistrations;

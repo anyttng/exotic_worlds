@@ -20,7 +20,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.exoticworlds.shape.StartupRegistrations;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.ShapeReport;
 import com.exoticworlds.core.world.StemTerrain;

@@ -1,4 +1,4 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import net.minecraft.core.Direction;
 

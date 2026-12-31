@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.exoticworlds.shape.flat.fold.TranslationLattice;
 

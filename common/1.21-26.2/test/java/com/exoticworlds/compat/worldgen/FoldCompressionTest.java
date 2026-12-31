@@ -13,7 +13,7 @@ import com.exoticworlds.core.FoldGenerators;
 import com.exoticworlds.core.feature.GenerationFeature;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.engine.level.CurrentServer;
 import com.exoticworlds.engine.noise.GenerationFoldContext;

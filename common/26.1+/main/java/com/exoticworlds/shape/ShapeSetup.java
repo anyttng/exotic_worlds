@@ -8,7 +8,7 @@ import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.registry.RegistrationBoundary;
 import com.exoticworlds.core.world.CuboidShape;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.ShapeKinds;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.engine.mechanics.ShapeMechanicsRegistry;

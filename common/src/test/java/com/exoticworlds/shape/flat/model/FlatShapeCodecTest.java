@@ -1,4 +1,4 @@
-package com.exoticworlds.shape;
+package com.exoticworlds.shape.flat.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,12 +12,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.FlatShape.Identification;
-import com.exoticworlds.core.world.FlatShape.Mirror;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.FlatShape.Identification;
+import com.exoticworlds.shape.flat.model.FlatShape.Mirror;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;

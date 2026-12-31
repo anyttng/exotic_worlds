@@ -4,7 +4,7 @@ import com.exoticworlds.api.v2.feature.OptionFeatureV2;
 import com.exoticworlds.api.v2.feature.client.LineViewV2;
 import com.exoticworlds.bridge.v2.feature.FeatureBridge;
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.feature.client.FeatureViews;
 import com.exoticworlds.shape.feature.client.LineView;
 

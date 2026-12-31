@@ -1,7 +1,8 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import java.util.Optional;
 
+import com.exoticworlds.core.world.CoordinateConstants;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;

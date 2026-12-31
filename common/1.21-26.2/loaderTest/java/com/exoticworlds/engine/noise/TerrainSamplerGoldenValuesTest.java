@@ -25,7 +25,7 @@ import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.gen.RouterField;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.shape.cuboid.noise.BoxDivisors;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;

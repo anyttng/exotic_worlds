@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 public interface ShapeReport {
     record Note(boolean isBroken, String text) {
-        static final Note NONE = new Note(false, "");
+        public static final Note NONE = new Note(false, "");
     }
 
     String describe();

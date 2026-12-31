@@ -16,7 +16,7 @@ import com.exoticworlds.core.feature.NoiseOffset;
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.dimension.LevelStem;

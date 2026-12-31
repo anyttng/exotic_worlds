@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 
 class OutlinedFoldTest {
     @Test

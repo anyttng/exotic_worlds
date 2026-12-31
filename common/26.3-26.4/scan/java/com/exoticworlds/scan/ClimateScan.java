@@ -1,7 +1,8 @@
 package com.exoticworlds.scan;
 
+import com.exoticworlds.shape.flat.model.FlatNetherScales;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
@@ -70,7 +71,7 @@ class ClimateScan {
             int blocks = this.widthChunks * CoordinateConstants.CHUNK_WIDTH_BLOCKS;
             return type.nether()
                     ? blocks / NetherScales.normalize(this.netherScale,
-                            NetherScales.allowedFor(this.widthChunks, this.widthChunks, FlatShape.NO_SKEW))
+                            FlatNetherScales.allowedFor(this.widthChunks, this.widthChunks, FlatShape.NO_SKEW))
                     : blocks;
         }
     }

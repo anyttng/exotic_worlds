@@ -24,11 +24,11 @@ import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.ForeignFrameSource;
 import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.ForeignSpan;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.fold.ForeignFrameLoopFold;
 import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 

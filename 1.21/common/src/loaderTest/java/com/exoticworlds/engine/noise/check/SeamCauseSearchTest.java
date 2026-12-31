@@ -22,11 +22,11 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.InterpretedDensity;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.shape.cuboid.seam.EdgePassage;

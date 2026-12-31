@@ -10,7 +10,7 @@ import com.exoticworlds.api.v2.geometry.SeamShiftV2;
 import com.exoticworlds.api.v2.geometry.WorldGeometryV2;
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
 import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;

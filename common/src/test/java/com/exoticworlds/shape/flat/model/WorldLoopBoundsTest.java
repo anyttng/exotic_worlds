@@ -1,4 +1,4 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,7 +13,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;

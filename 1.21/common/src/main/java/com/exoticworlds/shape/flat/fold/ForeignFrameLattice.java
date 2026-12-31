@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;

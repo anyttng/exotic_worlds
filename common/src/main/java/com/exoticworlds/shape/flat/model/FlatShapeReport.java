@@ -1,11 +1,17 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import java.util.List;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.core.world.CoordinateConstants;
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.google.common.math.IntMath;
 import com.google.common.math.LongMath;
 

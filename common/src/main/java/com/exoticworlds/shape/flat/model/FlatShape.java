@@ -1,4 +1,4 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.flat.model;
 
 import java.util.List;
 import java.util.Locale;
@@ -6,9 +6,15 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.PeriodicShape;
+import com.exoticworlds.core.world.ShapeKind;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 import com.mojang.serialization.Codec;
@@ -216,7 +222,7 @@ public record FlatShape(WorldLoopBounds bounds, int skewChunks, @Nullable Mirror
 
     @Override
     public List<Integer> getNetherScales() {
-        return canDeriveDimensions() ? NetherScales.allowedFor(this) : List.of();
+        return canDeriveDimensions() ? FlatNetherScales.allowedFor(this) : List.of();
     }
 
     @Override

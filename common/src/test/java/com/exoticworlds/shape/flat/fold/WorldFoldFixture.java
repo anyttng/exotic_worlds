@@ -3,9 +3,9 @@ package com.exoticworlds.shape.flat.fold;
 import java.util.List;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 
 public final class WorldFoldFixture {
     public static final WorldLoopBounds SQUARE = ShapeFixtures.loopedBounds(-32, 32, -32, 32);
