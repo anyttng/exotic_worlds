@@ -111,7 +111,8 @@ class IdentityFastPathTest {
 
             if (fold.isDecomposedPerAxis()) {
                 assertEquals(new ChunkPos(
-                        chunkX(fold).wrap(ChunkPositions.getX(pos)), chunkZ(fold).wrap(ChunkPositions.getZ(pos))), folded,
+                        chunkX(fold).wrap(ChunkPositions.getX(pos)), chunkZ(fold).wrap(ChunkPositions.getZ(pos))),
+                                folded,
                         () -> "fold(" + pos + ") " + in(fold));
             }
 

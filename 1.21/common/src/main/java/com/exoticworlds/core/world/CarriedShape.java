@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.mojang.serialization.Codec;
@@ -68,6 +69,10 @@ public final class CarriedShape {
 
     public WorldFold getFold() {
         return this.fold;
+    }
+
+    public WorldFold getFoldBeforeLevel() {
+        return ForeignFrames.frameFoldBeforeLevel(this.fold);
     }
 
     public @Nullable ShapeModel deriveShape(DerivedDimension dimension) {

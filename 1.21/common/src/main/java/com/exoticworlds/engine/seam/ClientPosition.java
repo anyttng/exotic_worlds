@@ -411,7 +411,8 @@ public final class ClientPosition {
 
     // The sub-level pose carries a rotation, so the world X of a foreign value depends on all three of its axes.
     private static boolean isForeign(WorldFold fold, Vec3 position) {
-        return fold.isForeignBlock(Direction.Axis.X, position.x) || fold.isForeignBlock(Direction.Axis.Z, position.z);
+        return ForeignFrames.isForeignBlock(fold, Direction.Axis.X, position.x)
+                || ForeignFrames.isForeignBlock(fold, Direction.Axis.Z, position.z);
     }
 
     // destinationOf unwraps a server value already, but it bails on a foreign one, so a seated value arrives raw.

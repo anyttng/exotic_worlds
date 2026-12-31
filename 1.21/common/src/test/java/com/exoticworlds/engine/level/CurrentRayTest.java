@@ -16,6 +16,8 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.world.WorldLoopBounds;
 
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +35,8 @@ class CurrentRayTest {
 
     private static final FlatShape SHAPE = ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_CHUNKS));
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
-    private static final WorldFold FRAMED = WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+    private static final WorldFold FRAMED = new ForeignFrameLoopFold(
+            (WorldLoopFold) WorldFolds.of(SHAPE), List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final WorldFold BARE = WorldFolds.of(SHAPE);
     private static final WorldFold CUBOID = CuboidFixtures.cuboidFold(CuboidAtlas.of(16, 16, 16, 0, 0));
 

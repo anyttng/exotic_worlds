@@ -5,8 +5,11 @@ import java.util.Optional;
 
 import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.deck.ForeignFrameDeckGroupFold;
+import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
 import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.registry.RegistrationBoundary;
 import com.exoticworlds.core.world.CuboidShape;
@@ -60,6 +63,10 @@ public final class ShapeSetup {
     private static void registerMechanics() {
         ShapeMechanicsRegistry.register(WorldLoopFold.class, FlatMechanics::new);
         ShapeMechanicsRegistry.register(DeckGroupFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(ForeignFrameLoopFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(ForeignFrameDeckGroupFold.class, FlatMechanics::new);
+        ForeignFrames.registerFold(WorldLoopFold.class, ForeignFrameLoopFold::new);
+        ForeignFrames.registerFold(DeckGroupFold.class, ForeignFrameDeckGroupFold::new);
         ShapeMechanicsRegistry.register(CuboidFold.class, CuboidMechanics::new);
         RegistrationBoundary.STARTUP.atFirstClose(
                 () -> ShapeMechanicsRegistry.requireRegistered(ShapeKinds.getFoldTypes()));

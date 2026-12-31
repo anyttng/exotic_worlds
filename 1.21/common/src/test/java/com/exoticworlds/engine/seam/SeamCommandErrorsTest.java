@@ -20,6 +20,8 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -55,9 +57,8 @@ class SeamCommandErrorsTest {
     private static final WorldFold TORUS = WorldFolds.of(
             ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, -32, 32)));
 
-    private static final WorldFold FRAMED = WorldFolds.of(
-            ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, -32, 32)))
-            .withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+    private static final WorldFold FRAMED = new ForeignFrameLoopFold(
+            (WorldLoopFold) TORUS, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
 
     private static final WorldFold X_ONLY = WorldFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-32, 32), AxisBounds.Unbounded.INSTANCE)));

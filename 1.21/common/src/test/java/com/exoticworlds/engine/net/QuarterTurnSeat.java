@@ -33,7 +33,6 @@ final class QuarterTurnSeat {
             new Class<?>[] {WorldFold.class},
             (proxy, method, arguments) -> switch (method.getName()) {
                 case "isPreservingLocalIndices" -> false;
-                case "isForeignChunk", "isForeignBlock" -> false;
                 case "nearestCopy" -> SEAT_CHUNK;
                 case "nearestCopyTransformation" -> new DeckTransformation(CLOCKWISE_TO_THE_SEAT);
                 case "nearestCopyTransformationsInView" -> List.of(new DeckTransformation(CLOCKWISE_TO_THE_SEAT));

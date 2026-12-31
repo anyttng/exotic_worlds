@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.accessors.BorderWallOrienter;
 import com.exoticworlds.accessors.FoldHolder;
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.fold.SeamBorder;
@@ -97,7 +98,8 @@ public class WorldBorderMixin implements FoldHolder, BorderWallOrienter {
 
     @Unique
     private static boolean exotic_worlds$isForeign(WorldFold fold, double x, double z) {
-        return fold.isForeignBlock(Direction.Axis.X, x) || fold.isForeignBlock(Direction.Axis.Z, z);
+        return ForeignFrames.isForeignBlock(fold, Direction.Axis.X, x)
+                || ForeignFrames.isForeignBlock(fold, Direction.Axis.Z, z);
     }
 
     @Unique

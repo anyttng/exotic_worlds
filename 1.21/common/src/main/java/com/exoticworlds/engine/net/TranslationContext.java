@@ -6,6 +6,7 @@ import java.util.function.IntFunction;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
@@ -311,7 +312,8 @@ public record TranslationContext(
     }
 
     private boolean isForeign(ChunkPos chunkPos) {
-        return fold.isForeignChunk(Direction.Axis.X, chunkPos.x) || fold.isForeignChunk(Direction.Axis.Z, chunkPos.z);
+        return ForeignFrames.isForeignChunk(fold, Direction.Axis.X, chunkPos.x)
+                || ForeignFrames.isForeignChunk(fold, Direction.Axis.Z, chunkPos.z);
     }
 
     static boolean isWithinView(ChunkPos pos, ChunkPos center, int viewReachChunks) {
@@ -410,7 +412,7 @@ public record TranslationContext(
 
     private void guardReach(PacketReach reach, Direction.Axis axis, double serverValue, double clientValue,
             double anchor) {
-        if (!isWithinReach(clientValue, anchor, reach) && !fold.isForeignBlock(axis, serverValue)
+        if (!isWithinReach(clientValue, anchor, reach) && !ForeignFrames.isForeignBlock(fold, axis, serverValue)
                 && fold.canFitInHalfBlocks(axis, reachSpanBlocks(reach))) {
             warnings().warnCoordFarFromAnchor(reach, axis, serverValue, clientValue, anchor);
         }

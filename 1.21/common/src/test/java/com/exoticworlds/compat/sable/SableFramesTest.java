@@ -9,6 +9,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.ForeignSpan;
+import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.ShapeFixtures;
@@ -38,8 +40,8 @@ class SableFramesTest {
         ChunkPos plotChunk = new ChunkPos(1_280_064, 1_280_064);
 
         assertNotEquals(plotChunk, carried.getFold().fold(plotChunk));
-        assertSame(plotChunk, carried.getFold()
-                .withForeignFrames(List.of(new SableFrames().getFrameBeforeLevel().orElseThrow()))
+        assertSame(plotChunk, new ForeignFrameLoopFold((WorldLoopFold) carried.getFold(),
+                List.of(new SableFrames().getFrameBeforeLevel().orElseThrow()))
                 .fold(plotChunk));
     }
 

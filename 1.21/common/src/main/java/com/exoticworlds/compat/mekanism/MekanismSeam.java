@@ -29,7 +29,8 @@ public final class MekanismSeam {
             return target;
         }
 
-        return WorldLoopAttachments.getFoldOfReader(level).nearestCopyBlockNode(anchor, target);
+        return WorldLoopAttachments.getFoldOfReader(level)
+                .nearestCopy(BlockPos.of(anchor), BlockPos.of(target)).asLong();
     }
 
     public static BlockPos nearestCopy(@Nullable Level level, BlockPos anchor, BlockPos target) {

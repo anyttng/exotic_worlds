@@ -29,7 +29,7 @@ public final class WorldLoopClientNetwork {
         PublishedShapes.publish(dimension, fold);
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && level.dimension() == dimension) {
-            ((ClientBoundsHolder) level).exotic_worlds$setClientBounds(fold.withForeignFrames(ForeignFrames.of(level)));
+            ((ClientBoundsHolder) level).exotic_worlds$setClientBounds(ForeignFrames.frameFold(fold, level));
             CurrentClientLevel.publish(() -> Minecraft.getInstance().level);
         }
     }

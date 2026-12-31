@@ -11,9 +11,14 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.ForeignFrameDomain;
 import com.exoticworlds.core.fold.PeriodicFold;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.deck.DeckGroupFold;
+import com.exoticworlds.core.fold.deck.ForeignFrameDeckGroupFold;
+import com.exoticworlds.core.fold.loop.ForeignFrameLoopFold;
+import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -44,13 +49,13 @@ class ForeignFrameFoldTest {
     private static final FlatShape SHAPE = ShapeFixtures.torus(WorldLoopBounds.ofWidth(WORLD_CHUNKS));
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
     private static final PeriodicFold FRAMED = PeriodicFold.of(
-            WorldFolds.of(SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
+            new ForeignFrameLoopFold((WorldLoopFold) WorldFolds.of(SHAPE), List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
     private static final PeriodicFold BARE = PeriodicFold.of(WorldFolds.of(SHAPE));
     private static final int LATTICE_SKEW_CHUNKS = 7;
     private static final FlatShape LATTICE_SHAPE =
             FlatShape.latticeTorus(WorldLoopBounds.ofWidth(WORLD_CHUNKS), LATTICE_SKEW_CHUNKS);
     private static final PeriodicFold LATTICE = PeriodicFold.of(
-            WorldFolds.of(LATTICE_SHAPE).withForeignFrames(List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
+            new ForeignFrameDeckGroupFold((DeckGroupFold) WorldFolds.of(LATTICE_SHAPE), List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS))));
     private static final PeriodicFold BARE_LATTICE = PeriodicFold.of(WorldFolds.of(LATTICE_SHAPE));
 
     private static final ChunkPos PLOT_CHUNK_POS = new ChunkPos(PLOT_CHUNK, PLOT_CHUNK);
@@ -180,8 +185,8 @@ class ForeignFrameFoldTest {
     void aFramedFoldHandsBackTheWorldsOptions() {
         ShapeOptions options = ShapeOptions.DEFAULT.with(CompactBiomes.FEATURE.getOption(), ClimateScale.OFF);
         List<ForeignFrame> frames = List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS));
-        assertSame(options, WorldFolds.of(SHAPE, options).withForeignFrames(frames).getOptions());
-        assertSame(options, WorldFolds.of(LATTICE_SHAPE, options).withForeignFrames(frames).getOptions());
+        assertSame(options, new ForeignFrameLoopFold((WorldLoopFold) WorldFolds.of(SHAPE, options), frames).getOptions());
+        assertSame(options, new ForeignFrameDeckGroupFold((DeckGroupFold) WorldFolds.of(LATTICE_SHAPE, options), frames).getOptions());
     }
 
     @Test
@@ -259,11 +264,11 @@ class ForeignFrameFoldTest {
 
     @Test
     void theLatticeDomainsNameTheFrame() {
-        assertTrue(LATTICE.getBlockLattice().getX().isForeign(PLOT_BLOCK));
-        assertTrue(LATTICE.getBlockLattice().getZ().isForeign(PLOT_BLOCK));
-        assertTrue(LATTICE.getChunkLattice().getX().isForeign(PLOT_CHUNK));
-        assertTrue(LATTICE.getChunkLattice().getZ().isForeign(PLOT_CHUNK));
-        assertFalse(LATTICE.getBlockLattice().getX().isForeign(WORLD_BLOCK_POS.getX()));
+        assertTrue(ForeignFrameDomain.isForeign(LATTICE.getBlockLattice().getX(), PLOT_BLOCK));
+        assertTrue(ForeignFrameDomain.isForeign(LATTICE.getBlockLattice().getZ(), PLOT_BLOCK));
+        assertTrue(ForeignFrameDomain.isForeign(LATTICE.getChunkLattice().getX(), PLOT_CHUNK));
+        assertTrue(ForeignFrameDomain.isForeign(LATTICE.getChunkLattice().getZ(), PLOT_CHUNK));
+        assertFalse(ForeignFrameDomain.isForeign(LATTICE.getBlockLattice().getX(), WORLD_BLOCK_POS.getX()));
     }
 
     @Test
@@ -297,14 +302,6 @@ class ForeignFrameFoldTest {
         assertEquals(raw, LATTICE.sqrDistanceChunks(world, PLOT_CHUNK_POS));
         assertEquals(raw, LATTICE.sqrDistanceChunks(PLOT_CHUNK_POS, world));
         assertEquals(FRAMED.sqrDistanceChunks(world, PLOT_CHUNK_POS), LATTICE.sqrDistanceChunks(world, PLOT_CHUNK_POS));
-    }
-
-    @Test
-    void theLatticeNearestBlockNodeLeavesThePlotWhereItIs() {
-        long plotNode = PLOT_BLOCK_POS.asLong();
-        long worldNode = WORLD_BLOCK_POS.asLong();
-        assertEquals(plotNode, LATTICE.nearestCopyBlockNode(worldNode, plotNode));
-        assertEquals(worldNode, LATTICE.nearestCopyBlockNode(plotNode, worldNode));
     }
 
     @Test
