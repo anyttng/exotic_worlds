@@ -1,12 +1,12 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.noise.AquiferCellWidth;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 public record CuboidCellGrid(CuboidAtlas atlas, int aCellWidth, int bCellWidth, int cCellWidth,
         BoxDivisors divisors, CuboidAskingFace asking) implements AquiferCellGrid {

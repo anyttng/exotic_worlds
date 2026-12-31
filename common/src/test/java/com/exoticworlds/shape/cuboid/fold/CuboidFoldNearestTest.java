@@ -1,6 +1,6 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.BLOCK_Y;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.BLOCK_Y;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,9 +14,9 @@ import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.Side;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

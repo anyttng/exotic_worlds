@@ -6,14 +6,14 @@ import java.util.Locale;
 import java.util.function.Supplier;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.fold.FoldedQuart;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidEdge;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;

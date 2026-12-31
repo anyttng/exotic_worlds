@@ -1,9 +1,9 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 final class BoxGeodesics {
     private static final int AXES = 3;

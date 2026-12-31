@@ -2,9 +2,6 @@ package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.core.fold.SeamTransform;
 
 import net.minecraft.core.Direction;

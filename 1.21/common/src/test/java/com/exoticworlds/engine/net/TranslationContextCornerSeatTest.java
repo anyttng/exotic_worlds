@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.cuboid.CornerLine;
+import com.exoticworlds.shape.cuboid.fold.CornerLine;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.seam.ClientPosition;

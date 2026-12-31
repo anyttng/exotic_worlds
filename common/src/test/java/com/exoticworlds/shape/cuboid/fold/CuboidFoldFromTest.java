@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.compat.CompatFoldFixture;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -38,7 +38,7 @@ class CuboidFoldFromTest {
     private static final int TORUS_REACH_BLOCKS = 640;
     private static final int TORUS_STEP_BLOCKS = 97;
     private static final WorldFold CUBE_32 = CuboidFixtures.cuboidFold(new CuboidShape(32, 32, 32).atlas());
-    private static final List<WorldFold> PLAYABLE = List.of(
+    private static final List<CuboidFold> PLAYABLE = List.of(
             CuboidFixtures.cuboidFold(new CuboidShape(16, 16, 16).atlas()),
             CuboidFixtures.cuboidFold(new CuboidShape(16, 24, 40).atlas()));
 
@@ -50,9 +50,9 @@ class CuboidFoldFromTest {
         return !fold.isOver(ChunkPositions.unpack(chunkKey));
     }
 
-    private static List<Long> netChunksBesideAnEdge(WorldFold fold) {
+    private static List<Long> netChunksBesideAnEdge(CuboidFold fold) {
         List<Long> chunks = new ArrayList<>();
-        for (CuboidFace face : fold.getCuboidAtlas().faces()) {
+        for (CuboidFace face : fold.getAtlas().faces()) {
             int minChunkX = SectionPos.blockToSectionCoord(face.minBlockX());
             int minChunkZ = SectionPos.blockToSectionCoord(face.minBlockZ());
             int widthChunks = SectionPos.blockToSectionCoord(face.widthBlocks());
@@ -132,7 +132,7 @@ class CuboidFoldFromTest {
 
     @Test
     void everySlotOfAGenerationSquareLandsOnAFaceTheGraphReachesInTime() {
-        for (WorldFold fold : PLAYABLE) {
+        for (CuboidFold fold : PLAYABLE) {
             Long2ObjectOpenHashMap<List<Long>> neighbors = new Long2ObjectOpenHashMap<>();
             for (long center : netChunksBesideAnEdge(fold)) {
                 assertGenerationSquare(fold, center, graphDistances(fold, center, neighbors));
@@ -158,7 +158,7 @@ class CuboidFoldFromTest {
 
     @Test
     void everyNeighborOfANetChunkIsOnTheNetAndSeesItBack() {
-        for (WorldFold fold : PLAYABLE) {
+        for (CuboidFold fold : PLAYABLE) {
             for (long chunk : netChunksBesideAnEdge(fold)) {
                 for (long neighbor : neighborsOf(fold, chunk)) {
                     String where = ChunkPositions.unpack(neighbor) + " beside " + ChunkPositions.unpack(chunk);
@@ -187,7 +187,7 @@ class CuboidFoldFromTest {
 
     @Test
     void everyNeighborFoldsAsAChunkPosAndAsASectionWhereItsKeyFolds() {
-        for (WorldFold fold : PLAYABLE) {
+        for (CuboidFold fold : PLAYABLE) {
             for (long chunk : netChunksBesideAnEdge(fold)) {
                 ChunkPos center = ChunkPositions.unpack(chunk);
                 long centerSection = SectionPos.asLong(ChunkPositions.getX(center), REF_SECTION_Y,
@@ -213,7 +213,7 @@ class CuboidFoldFromTest {
 
     @Test
     void everyChunkOfASquareIsCarriedOntoTheChunkItFoldsTo() {
-        for (WorldFold fold : PLAYABLE) {
+        for (CuboidFold fold : PLAYABLE) {
             for (long chunk : netChunksBesideAnEdge(fold)) {
                 ChunkPos center = ChunkPositions.unpack(chunk);
                 for (int x = ChunkPositions.getX(center) - SOURCE_RADIUS_CHUNKS; x <= ChunkPositions.getX(center)

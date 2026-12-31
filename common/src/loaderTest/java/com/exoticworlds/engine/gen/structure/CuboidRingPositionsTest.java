@@ -12,12 +12,12 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.FoldHolder;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.engine.gen.FlatStructureStates;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;

@@ -1,12 +1,12 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_X;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.acrossBlocks;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.atlases;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.carried;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.edgeBlocks;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.pointBy;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_X;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_Z;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.acrossBlocks;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.atlases;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.carried;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.edgeBlocks;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.pointBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,13 +18,13 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidEdge;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidVertex;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoiseSampler.Part;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;

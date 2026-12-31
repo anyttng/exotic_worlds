@@ -2,9 +2,9 @@ package com.exoticworlds.shape.cuboid.noise;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.SmearedField;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;

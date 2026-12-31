@@ -3,11 +3,11 @@ package com.exoticworlds.shape;
 import java.util.List;
 import java.util.Optional;
 
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.registry.RegistrationBoundary;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.ShapeKinds;
 import com.exoticworlds.core.world.ShapeModel;

@@ -7,12 +7,12 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.ShapeReport;
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.dimension.LevelStem;

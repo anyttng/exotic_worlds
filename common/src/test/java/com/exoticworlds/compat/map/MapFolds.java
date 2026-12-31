@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;

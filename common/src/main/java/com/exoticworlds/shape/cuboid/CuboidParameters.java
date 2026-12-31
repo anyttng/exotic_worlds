@@ -20,8 +20,9 @@ public final class CuboidParameters implements ShapeParameters {
     private static final String A_EDGE_KEY = "size_a";
     private static final String B_EDGE_KEY = "size_b";
     private static final String C_EDGE_KEY = "size_c";
+    private static final int MAX_EDGE_CHUNKS = WorldLoopSizes.MAX_WIDTH_CHUNKS / 4;
     private static final NumberRange EDGE_RANGE =
-            new NumberRange(WorldLoopSizes.MIN_WIDTH_CHUNKS, WorldLoopSizes.MAX_CUBOID_EDGE_CHUNKS);
+            new NumberRange(WorldLoopSizes.MIN_WIDTH_CHUNKS, MAX_EDGE_CHUNKS);
 
     public static final ShapeOption<CuboidSize> SIZE = new ShapeOption<>(SIZE_KEY, SIZE_POSITION, CuboidSize.CODEC,
             CuboidSize.cube(WorldLoopSizes.DEFAULT_WIDTH_CHUNKS));

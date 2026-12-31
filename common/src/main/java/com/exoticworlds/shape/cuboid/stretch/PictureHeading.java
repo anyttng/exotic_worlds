@@ -2,7 +2,7 @@ package com.exoticworlds.shape.cuboid.stretch;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 public final class PictureHeading {
     private static final double FULL_TURN = 2.0 * Math.PI;

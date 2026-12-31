@@ -3,10 +3,10 @@ package com.exoticworlds.shape.cuboid.stretch.client;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.engine.client.HeldChunkSeats;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongLists;

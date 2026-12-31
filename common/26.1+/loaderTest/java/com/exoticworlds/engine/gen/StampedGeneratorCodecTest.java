@@ -1,5 +1,6 @@
 package com.exoticworlds.engine.gen;
 
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.accessors.ShapeStamp;
@@ -10,7 +11,6 @@ import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.migration.FormerNamespace;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;

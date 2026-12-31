@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;

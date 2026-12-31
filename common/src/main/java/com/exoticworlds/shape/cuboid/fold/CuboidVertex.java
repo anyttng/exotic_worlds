@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.List;
 

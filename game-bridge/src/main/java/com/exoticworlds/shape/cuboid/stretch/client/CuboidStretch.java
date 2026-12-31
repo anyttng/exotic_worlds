@@ -8,9 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.engine.client.HeldChunkSeats;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.exoticworlds.shape.cuboid.stretch.CornerStretch;
 import com.exoticworlds.shape.cuboid.stretch.PictureHeading;
 import com.exoticworlds.shape.cuboid.stretch.VertexApproach;
@@ -40,7 +41,7 @@ public final class CuboidStretch {
 
     public static void beginCamera(Entity viewer, float partialTicks) {
         WorldFold fold = ClientFrame.getFold();
-        CuboidAtlas atlas = fold == null ? null : fold.getCuboidAtlas();
+        CuboidAtlas atlas = fold instanceof CuboidFold cuboid ? cuboid.getAtlas() : null;
         isCuboid = atlas != null;
         approach = fold != null && atlas != null && viewer.level() instanceof ClientLevel level
                 ? approachOf(level, fold, atlas, viewer.getPosition(partialTicks)) : null;

@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
 import com.exoticworlds.engine.noise.PerlinMath;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 import net.minecraft.util.Mth;
 

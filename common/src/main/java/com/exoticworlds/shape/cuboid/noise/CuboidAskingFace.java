@@ -2,11 +2,11 @@ package com.exoticworlds.shape.cuboid.noise;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
 import com.exoticworlds.shape.cuboid.fold.CuboidCrossings;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 
 import net.minecraft.world.level.ChunkPos;
 

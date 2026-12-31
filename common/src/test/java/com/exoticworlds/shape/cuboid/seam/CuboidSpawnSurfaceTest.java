@@ -6,11 +6,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.mechanics.SpawnSurface;
 import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.BlockPos;
 

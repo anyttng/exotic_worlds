@@ -14,9 +14,10 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
@@ -24,13 +25,13 @@ import net.minecraft.world.level.ChunkPos;
 class CountedNeighborsTest {
     private static final int MAX_NEIGHBORS = 26;
     private static final int SECTION_Y = 4;
-    private static final List<WorldFold> CUBOIDS = List.of(
+    private static final List<CuboidFold> CUBOIDS = List.of(
             CuboidFixtures.cuboidFold(new CuboidShape(16, 16, 16).atlas()),
             CuboidFixtures.cuboidFold(new CuboidShape(16, 24, 40).atlas()));
 
-    private static List<Long> netChunks(WorldFold fold) {
+    private static List<Long> netChunks(CuboidFold fold) {
         List<Long> chunks = new ArrayList<>();
-        for (CuboidFace face : fold.getCuboidAtlas().faces()) {
+        for (CuboidFace face : fold.getAtlas().faces()) {
             int minChunkX = SectionPos.blockToSectionCoord(face.minBlockX());
             int minChunkZ = SectionPos.blockToSectionCoord(face.minBlockZ());
             int widthChunks = SectionPos.blockToSectionCoord(face.widthBlocks());
@@ -69,7 +70,7 @@ class CountedNeighborsTest {
 
     @Test
     void everySectionOfAFilledNetIsCountedOnceByEachNeighborAndAtMostTwentySixTimes() {
-        for (WorldFold fold : CUBOIDS) {
+        for (CuboidFold fold : CUBOIDS) {
             Map<Long, Integer> counts = new HashMap<>();
             Map<Long, Set<Long>> namers = new HashMap<>();
             for (long chunk : netChunks(fold)) {
@@ -85,7 +86,7 @@ class CountedNeighborsTest {
             for (long chunk : netChunks(fold)) {
                 long section = SectionPos.asLong(ChunkPos.getX(chunk), SECTION_Y, ChunkPos.getZ(chunk));
                 int count = counts.getOrDefault(section, 0);
-                String where = SectionPos.of(section) + " on " + fold.getCuboidAtlas();
+                String where = SectionPos.of(section) + " on " + fold.getAtlas();
 
                 assertTrue(count <= MAX_NEIGHBORS, where + " counted " + count);
                 assertEquals(namers.get(section).size(), count, where);
@@ -95,7 +96,7 @@ class CountedNeighborsTest {
 
     @Test
     void everyCountedNeighborOfANetSectionIsOnTheNetAndNotTheSectionItself() {
-        for (WorldFold fold : CUBOIDS) {
+        for (CuboidFold fold : CUBOIDS) {
             for (long chunk : netChunks(fold)) {
                 long section = SectionPos.asLong(ChunkPos.getX(chunk), SECTION_Y, ChunkPos.getZ(chunk));
                 for (long neighbor : countedNeighbors(fold, section)) {

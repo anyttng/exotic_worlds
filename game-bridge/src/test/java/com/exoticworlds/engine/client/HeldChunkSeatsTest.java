@@ -8,9 +8,9 @@ import com.exoticworlds.accessors.SeatedChunk;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 
 import net.minecraft.world.level.ChunkPos;

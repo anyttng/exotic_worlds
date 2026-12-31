@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

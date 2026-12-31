@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.OutlinedFold.Segment;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.Side;
 
 import net.minecraft.core.Direction;
 

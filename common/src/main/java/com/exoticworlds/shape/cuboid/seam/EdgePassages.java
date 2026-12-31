@@ -4,18 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPassages;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidEdge;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 public record EdgePassages(List<EdgePassage> edges) implements SeamPassages {
     private static final String LIST_SEPARATOR = ",";
 
     public static EdgePassages of(CuboidFold fold) {
-        CuboidAtlas atlas = fold.getCuboidAtlas();
+        CuboidAtlas atlas = fold.getAtlas();
         List<EdgePassage> edges = new ArrayList<>();
         for (CuboidEdge edge : atlas.edges()) {
             if (!edge.transform().isIdentity()) {

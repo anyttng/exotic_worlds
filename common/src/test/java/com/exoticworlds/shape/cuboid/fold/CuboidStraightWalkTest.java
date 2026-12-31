@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 class CuboidStraightWalkTest {
     private static final int EDGE_CHUNKS = 16;

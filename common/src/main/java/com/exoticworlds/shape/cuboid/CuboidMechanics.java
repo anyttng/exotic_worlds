@@ -2,7 +2,6 @@ package com.exoticworlds.shape.cuboid;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.fold.SeamBorder;
 import com.exoticworlds.engine.gen.structure.SectorCells;
 import com.exoticworlds.engine.mechanics.ArrivalMapper;
@@ -17,6 +16,7 @@ import com.exoticworlds.engine.mechanics.SpawnSurface;
 import com.exoticworlds.engine.noise.AquiferCellGrid;
 import com.exoticworlds.engine.seam.SpreadArea;
 import com.exoticworlds.shape.cuboid.border.CuboidBorder;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.exoticworlds.shape.cuboid.noise.CuboidCellGrid;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoise;
 import com.exoticworlds.shape.cuboid.noise.CuboidScaleSpan;
@@ -44,12 +44,12 @@ public record CuboidMechanics(CuboidFold fold, ShapeNoise noise, LapMeter lapMet
 
     @Override
     public Optional<NoiseScaleSpan> getNoiseScaleSpan() {
-        return Optional.of(CuboidScaleSpan.of(this.fold.getCuboidAtlas()));
+        return Optional.of(CuboidScaleSpan.of(this.fold.getAtlas()));
     }
 
     @Override
     public AquiferCellGrid createAquiferCellGrid(int vanillaCellWidthBlocks) {
-        return CuboidCellGrid.of(this.fold.getCuboidAtlas(), vanillaCellWidthBlocks);
+        return CuboidCellGrid.of(this.fold.getAtlas(), vanillaCellWidthBlocks);
     }
 
     @Override

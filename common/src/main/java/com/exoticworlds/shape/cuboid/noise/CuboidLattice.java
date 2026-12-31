@@ -1,8 +1,8 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 @SuppressWarnings("ArrayRecordComponent")
 public record CuboidLattice(byte[] permutations, double yOffset, double fudgeYScale, Face[] faces) {

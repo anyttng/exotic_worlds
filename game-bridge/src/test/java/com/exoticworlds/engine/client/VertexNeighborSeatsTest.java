@@ -14,10 +14,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;

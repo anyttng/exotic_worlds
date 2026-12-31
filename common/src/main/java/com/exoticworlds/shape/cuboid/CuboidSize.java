@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.cuboid;
 
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

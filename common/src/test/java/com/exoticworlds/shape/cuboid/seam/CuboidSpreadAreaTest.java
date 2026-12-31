@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.seam.SpreadArea;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 class CuboidSpreadAreaTest {
     private static final CuboidFold CUBOID = CuboidFixtures.cuboidFold(CuboidAtlas.of(2, 3, 2, 0, 0));

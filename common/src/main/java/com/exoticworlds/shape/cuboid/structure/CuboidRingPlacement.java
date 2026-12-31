@@ -2,10 +2,10 @@ package com.exoticworlds.shape.cuboid.structure;
 
 import java.util.function.UnaryOperator;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.gen.structure.RingPositions;
 import com.exoticworlds.engine.mechanics.RingPlacement;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.exoticworlds.shape.cuboid.fold.CuboidStraightWalk;
 
 import net.minecraft.core.BlockPos;
@@ -23,7 +23,7 @@ public record CuboidRingPlacement(CuboidFold fold) implements RingPlacement {
 
     @Override
     public ChunkPos placeFirst(ChunkPos first, UnaryOperator<ChunkPos> searchAt) {
-        ChunkPos carried = ChunkPositions.containing(CuboidStraightWalk.of(this.fold.getCuboidAtlas()).landedBlock(
+        ChunkPos carried = ChunkPositions.containing(CuboidStraightWalk.of(this.fold.getAtlas()).landedBlock(
                 RING_ORIGIN,
                 SectionPos.sectionToBlockCoord(ChunkPositions.getX(first), RingPositions.RING_CHUNK_CENTER_BLOCKS),
                 SectionPos.sectionToBlockCoord(ChunkPositions.getZ(first), RingPositions.RING_CHUNK_CENTER_BLOCKS)));

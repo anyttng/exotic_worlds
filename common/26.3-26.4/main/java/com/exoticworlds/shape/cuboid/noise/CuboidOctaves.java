@@ -2,11 +2,11 @@ package com.exoticworlds.shape.cuboid.noise;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.PerlinMath;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidCrossings.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 import com.exoticworlds.shape.cuboid.noise.CuboidNoiseSampler.Part;
 
 import net.minecraft.util.Mth;

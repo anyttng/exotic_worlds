@@ -1,10 +1,10 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_X;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.NOISE_DATA;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.foldedContext;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_X;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_Z;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.cuboidFold;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,10 +13,10 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.noise.AquiferCells;
 import com.exoticworlds.engine.noise.NoiseConstants;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;

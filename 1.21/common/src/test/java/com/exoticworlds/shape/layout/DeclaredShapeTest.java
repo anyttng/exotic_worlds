@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;

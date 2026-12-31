@@ -10,7 +10,6 @@ import com.exoticworlds.core.fold.FoldSlot;
 import com.exoticworlds.core.fold.PackedCells;
 import com.exoticworlds.core.fold.PositionFold;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
@@ -309,11 +308,6 @@ public class DeckGroupFold extends PositionFold implements PeriodicFold {
     @Override
     public boolean canFitInHalfChunks(Direction.Axis axis, double spanChunks) {
         return getChunkLattice().getAxis(axis).canFitInHalf(spanChunks);
-    }
-
-    @Override
-    public @Nullable CuboidAtlas getCuboidAtlas() {
-        return null;
     }
 
     private static boolean areIntersectingHorizontally(BoundingBox first, BoundingBox second) {

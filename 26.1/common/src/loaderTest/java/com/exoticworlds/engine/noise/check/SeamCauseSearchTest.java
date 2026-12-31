@@ -1,13 +1,13 @@
 package com.exoticworlds.engine.noise.check;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_X;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.MIN_CHUNK_Z;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.SEED_BASE;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.biomeSource;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.randomState;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.settingsOf;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.torusOfWidth;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_X;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.MIN_CHUNK_Z;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.cuboidFold;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -21,11 +21,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.InterpretedDensity;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.ClimateScanFixture;

@@ -2,8 +2,8 @@ package com.exoticworlds.shape.cuboid.seam;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.seam.SpreadArea;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 import net.minecraft.core.Direction;
 

@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.core.option.ShapeOptions;
 
 import net.minecraft.core.BlockPos;
@@ -36,8 +35,6 @@ public interface WorldFold {
     ShapeOptions getOptions();
 
     FoldSlot getSlot();
-
-    @Nullable CuboidAtlas getCuboidAtlas();
 
     // mc/26.3: Create Fly folds a track node key through it, up to this line.
     boolean isOver(Vec3 pos);

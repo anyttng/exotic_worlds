@@ -75,7 +75,7 @@ class UnreachedMembersTest {
             "compat.gate.ModPresence.optional",
             "core.fold.FoldOrientation.getStateMirror",
             "core.fold.FoldOrientation.getStateRotation",
-            "core.fold.cuboid.CuboidFace.boxPoint");
+            "shape.cuboid.fold.CuboidFace.boxPoint");
     private static final Set<String> MAIN_FORM_FOR_SHARED_TESTS = Set.of(
             "core.feature.ShapeFeatures.registeredAt",
             "shape.flat.fold.DeckGroupFold.<init>",

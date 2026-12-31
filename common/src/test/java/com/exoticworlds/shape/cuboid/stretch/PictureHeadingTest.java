@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 class PictureHeadingTest {
     private static final BoxVector VERTEX = new BoxVector(0, 0, 0);

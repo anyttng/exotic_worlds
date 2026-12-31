@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 

@@ -2,8 +2,8 @@ package com.exoticworlds.shape.cuboid.seam;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.CommandRefusals;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;

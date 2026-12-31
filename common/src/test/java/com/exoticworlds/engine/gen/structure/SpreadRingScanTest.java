@@ -18,13 +18,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.shape.StartupRegistrations;

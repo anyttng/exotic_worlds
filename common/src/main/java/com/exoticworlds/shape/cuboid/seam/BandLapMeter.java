@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.exoticworlds.core.fold.WorldFold.Folded;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.LapGain;
 import com.exoticworlds.engine.mechanics.LapMeter;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -46,13 +46,13 @@ public final class BandLapMeter implements LapMeter {
 
     public BandLapMeter(CuboidFold fold) {
         this.fold = fold;
-        this.lapBlocks = lapBlocksOf(fold.getCuboidAtlas());
+        this.lapBlocks = lapBlocksOf(fold.getAtlas());
     }
 
     @Override
     public List<LapGain> measure(Vec3 from, Vec3 step) {
         Folded<Vec3> seat = this.fold.foldOriented(from);
-        CuboidFace face = this.fold.getCuboidAtlas()
+        CuboidFace face = this.fold.getAtlas()
                 .faceAt(Mth.floor(seat.value().x), Mth.floor(seat.value().z));
         if (face == null) {
             return List.of();

@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;

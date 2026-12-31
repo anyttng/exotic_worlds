@@ -1,6 +1,5 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.EndIslandField;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
@@ -14,6 +13,7 @@ import com.exoticworlds.engine.noise.SlotAxes;
 import com.exoticworlds.engine.noise.SmearedField;
 import com.exoticworlds.engine.noise.WarpField;
 import com.exoticworlds.engine.noise.WarpSlot;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -24,49 +24,49 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
     @Override
     public NoiseField compileNoise(Context context, NormalNoise noise) {
-        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
+        return CuboidOctaves.compile(this.fold.getAtlas(), context.getHorizontalScale(),
                 divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public OctaveField compileOctaves(Context context, PerlinNoise noise) {
-        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
+        return CuboidOctaves.compile(this.fold.getAtlas(), context.getHorizontalScale(),
                 divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public OctaveField compileLeaf(Context context, ImprovedNoise noise) {
-        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), context.getHorizontalScale(),
+        return CuboidOctaves.compile(this.fold.getAtlas(), context.getHorizontalScale(),
                 divisorsOfDefaultAxes(context), noise);
     }
 
     @Override
     public SmearedField compileSmearedStack(Context context, PerlinNoise stack, int octaveCount,
             double xzMultiplier, double xzFactor) {
-        return CuboidSmearedStack.compile(this.fold.getCuboidAtlas(), divisorsOfDefaultAxes(context), stack,
+        return CuboidSmearedStack.compile(this.fold.getAtlas(), divisorsOfDefaultAxes(context), stack,
                 octaveCount, xzMultiplier / xzFactor);
     }
 
     @Override
     public ShiftField compileTransposedShift(NormalNoise noise) {
-        CuboidOctaves octaves = CuboidOctaves.compile(this.fold.getCuboidAtlas(), NoiseConstants.SHIFT_SCALE,
+        CuboidOctaves octaves = CuboidOctaves.compile(this.fold.getAtlas(), NoiseConstants.SHIFT_SCALE,
                 BoxDivisors.UNDIVIDED, noise);
         return (context, blockX, blockZ) -> octaves.sampleSecond(blockX, 0.0, blockZ);
     }
 
     @Override
     public WarpField compileWarp(WarpSlot.Request request) {
-        return CuboidWarpedNoise.compile(this.fold.getCuboidAtlas(), request);
+        return CuboidWarpedNoise.compile(this.fold.getAtlas(), request);
     }
 
     @Override
     public SimplexField createSimplexField(double scale, SimplexNoise noise) {
-        return CuboidSimplexStandIn.of(this.fold.getCuboidAtlas(), scale, noise);
+        return CuboidSimplexStandIn.of(this.fold.getAtlas(), scale, noise);
     }
 
     @Override
     public EndIslandField createEndIslandField(SimplexNoise islandNoise) {
-        CuboidEndIslands islands = CuboidEndIslands.of(this.fold.getCuboidAtlas());
+        CuboidEndIslands islands = CuboidEndIslands.of(this.fold.getAtlas());
         return (blockX, blockZ) -> islands.outerHeightValue(islandNoise, blockX, blockZ);
     }
 

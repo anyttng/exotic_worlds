@@ -1,9 +1,9 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.carried;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.edgeBlocks;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.pointBy;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.carried;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.cuboidFold;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.edgeBlocks;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.pointBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,15 +13,15 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.cuboid.CuboidVertex;
-import com.exoticworlds.core.world.CuboidShape;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.EndIslandHeights;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidEdge;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidVertex;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;

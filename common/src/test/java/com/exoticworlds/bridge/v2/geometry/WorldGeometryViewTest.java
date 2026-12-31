@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.api.v2.geometry.WorldGeometryV2;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 
 class WorldGeometryViewTest {
     @Test

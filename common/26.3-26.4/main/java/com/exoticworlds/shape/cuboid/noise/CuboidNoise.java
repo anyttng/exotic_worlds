@@ -3,7 +3,6 @@ package com.exoticworlds.shape.cuboid.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.EndIslandField;
@@ -17,6 +16,7 @@ import com.exoticworlds.engine.noise.ShiftKind;
 import com.exoticworlds.engine.noise.ShiftSampler;
 import com.exoticworlds.engine.noise.SimplexField;
 import com.exoticworlds.engine.noise.SlotAxes;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -72,7 +72,7 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
         }
 
         double shiftBlocks = ShiftKind.AMPLITUDE_BLOCKS / xzScale;
-        return CuboidWarp.of(this.fold.getCuboidAtlas(), alongX.octaves(), shiftBlocks,
+        return CuboidWarp.of(this.fold.getAtlas(), alongX.octaves(), shiftBlocks,
                 Math.abs(shiftBlocks) * alongX.range() * WARP_DIAGONAL);
     }
 
@@ -117,17 +117,17 @@ public record CuboidNoise(CuboidFold fold) implements ShapeNoise {
             throw new IllegalArgumentException("A cuboid samples noise on the default slot axes only, got " + frame);
         }
 
-        return CuboidOctaves.compile(this.fold.getCuboidAtlas(), scale, BoxDivisors.of(frame.divisors()), stack);
+        return CuboidOctaves.compile(this.fold.getAtlas(), scale, BoxDivisors.of(frame.divisors()), stack);
     }
 
     @Override
     public SimplexField createSimplexField(double scale, SimplexNoise noise) {
-        return CuboidSimplexStandIn.of(this.fold, this.fold.getCuboidAtlas(), scale, noise);
+        return CuboidSimplexStandIn.of(this.fold, this.fold.getAtlas(), scale, noise);
     }
 
     @Override
     public EndIslandField createEndIslandField(SimplexNoise islandNoise) {
-        CuboidEndIslands islands = CuboidEndIslands.of(this.fold.getCuboidAtlas());
+        CuboidEndIslands islands = CuboidEndIslands.of(this.fold.getAtlas());
         return (blockX, blockZ) -> islands.outerHeightValue(islandNoise, blockX, blockZ);
     }
 }

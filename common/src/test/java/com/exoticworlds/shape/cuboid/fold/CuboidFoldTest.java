@@ -1,6 +1,6 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.BLOCK_Y;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.BLOCK_Y;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,9 +18,9 @@ import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.CuboidShape;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.Side;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.BlockPos;
@@ -356,9 +356,9 @@ class CuboidFoldTest {
     @Test
     void theFoldCarriesItsAtlasAndOptionsAndNoPeriod() {
         CuboidAtlas atlas = CuboidAtlas.of(16, 16, 16, 0, 0);
-        WorldFold fold = new CuboidFold(atlas, ShapeOptions.DEFAULT);
+        CuboidFold fold = new CuboidFold(atlas, ShapeOptions.DEFAULT);
 
-        assertSame(atlas, fold.getCuboidAtlas());
+        assertSame(atlas, fold.getAtlas());
         assertSame(ShapeOptions.DEFAULT, fold.getOptions());
         assertTrue(fold.isWrapped());
         assertFalse(fold.isPreservingLocalIndices());

@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -11,9 +11,9 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.SeamBoxes;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.fold.cuboid.CuboidFold.Crossing;
-import com.exoticworlds.core.fold.cuboid.CuboidFold.Rect;
 import com.exoticworlds.core.fold.WorldFold.Folded;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold.Crossing;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold.Rect;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;

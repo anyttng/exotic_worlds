@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -378,8 +378,7 @@ public final class CuboidFold extends PositionFold implements OutlinedFold {
         return this.slot;
     }
 
-    @Override
-    public CuboidAtlas getCuboidAtlas() {
+    public CuboidAtlas getAtlas() {
         return this.atlas;
     }
 

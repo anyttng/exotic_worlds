@@ -13,12 +13,14 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
@@ -161,7 +163,7 @@ class CarriedShapeTest {
 
             assertEquals(carried, read, written.toString());
             assertEquals(CUBOID, read.getShape(), written.toString());
-            assertFrontAtTheOrigin(read.getFold().getCuboidAtlas());
+            assertFrontAtTheOrigin(((CuboidFold) read.getFold()).getAtlas());
         }
     }
 

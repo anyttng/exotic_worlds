@@ -1,4 +1,4 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.cuboid.model;
 
 import java.util.List;
 import java.util.Optional;
@@ -6,9 +6,14 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFold;
 import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.ShapeKind;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

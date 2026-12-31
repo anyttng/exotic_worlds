@@ -24,7 +24,7 @@ import com.exoticworlds.core.gen.StructureStartSet;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.registry.ResourceKeys;
 import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.CuboidShape;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;

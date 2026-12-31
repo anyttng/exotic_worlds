@@ -17,10 +17,10 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.engine.seam.ClientPosition;
 
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.mojang.serialization.Lifecycle;
 
 import io.netty.buffer.Unpooled;

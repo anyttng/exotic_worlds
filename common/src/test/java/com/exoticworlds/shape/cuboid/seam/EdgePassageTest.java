@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.cuboid.seam;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.atlases;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.atlases;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.cuboidFold;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -10,11 +10,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
 import com.exoticworlds.engine.mechanics.SeamPassage;
 import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;

@@ -1,9 +1,9 @@
 package com.exoticworlds.shape.cuboid.noise;
 
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.carried;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.cuboidFold;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.edgeBlocks;
-import static com.exoticworlds.core.fold.cuboid.CuboidFixtures.pointBy;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.carried;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.cuboidFold;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.edgeBlocks;
+import static com.exoticworlds.shape.cuboid.fold.CuboidFixtures.pointBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,12 +14,6 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidEdge;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
-import com.exoticworlds.core.fold.cuboid.CuboidVertex;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.noise.EndIslandHeights;
@@ -27,6 +21,12 @@ import com.exoticworlds.engine.noise.FoldedCompileContext;
 import com.exoticworlds.engine.noise.FoldedSamplers;
 import com.exoticworlds.engine.noise.NoiseRouterFields;
 import com.exoticworlds.engine.noise.NoiseScaleLadder;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidEdge;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidVertex;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;

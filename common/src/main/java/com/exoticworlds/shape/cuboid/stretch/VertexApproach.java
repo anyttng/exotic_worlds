@@ -6,11 +6,11 @@ import org.joml.Vector2d;
 import org.joml.Vector2dc;
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.Side;
-import com.exoticworlds.core.fold.cuboid.CuboidVertex;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.Side;
+import com.exoticworlds.shape.cuboid.fold.CuboidVertex;
 
 import net.minecraft.util.Mth;
 

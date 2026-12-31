@@ -3,10 +3,10 @@ package com.exoticworlds.engine.seam;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
-import com.exoticworlds.core.fold.cuboid.CuboidFace;
-import com.exoticworlds.core.fold.cuboid.CuboidFixtures;
 import com.exoticworlds.engine.net.TranslationContext;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.Level;

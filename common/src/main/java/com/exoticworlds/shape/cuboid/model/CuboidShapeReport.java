@@ -1,8 +1,14 @@
-package com.exoticworlds.core.world;
+package com.exoticworlds.shape.cuboid.model;
 
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
+
+import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.WorldLoopSizes;
 
 record CuboidShapeReport(CuboidShape shape) implements ShapeReport {
     private static final String IDENTIFICATION = "CUBOID";

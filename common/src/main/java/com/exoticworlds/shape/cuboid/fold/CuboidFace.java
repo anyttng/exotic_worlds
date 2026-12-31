@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 public record CuboidFace(Side side, int minBlockX, int minBlockZ, int widthBlocks, int depthBlocks,
         BoxVector origin, BoxVector alongX, BoxVector alongZ) {

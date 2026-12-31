@@ -3,11 +3,11 @@ package com.exoticworlds.shape.cuboid.noise;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.WrappedNormalNoise;
-import com.exoticworlds.core.fold.cuboid.CuboidAtlas;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.WarpField;
 import com.exoticworlds.engine.noise.WarpSlot;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;

@@ -1,4 +1,4 @@
-package com.exoticworlds.core.fold.cuboid;
+package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,7 +6,7 @@ import java.util.Set;
 
 import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.fold.cuboid.CuboidFace.BoxVector;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
