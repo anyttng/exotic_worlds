@@ -4,6 +4,8 @@ A NeoForge and Fabric mod that gives the Minecraft world a fixed size that wraps
 
 How the shape is made to work (terrain, distances and crossing the edge) is in [docs/how-it-works.md](docs/how-it-works.md).
 
+> **AI disclosure:** the code of Exotic Worlds is written with the help of AI.
+
 ## Versions
 
 - Minecraft **26.4.1**, **26.3**, **26.2**, **26.1.2** and **1.21.1**
