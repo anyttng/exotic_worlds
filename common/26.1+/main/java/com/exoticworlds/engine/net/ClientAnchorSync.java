@@ -129,6 +129,7 @@ public final class ClientAnchorSync {
             return;
         }
 
+        SeatSync.reseat(player, view);
         ChunkPos want = TranslationContext.nearestCopy(fold, clientPosition, view.center());
         if (want.equals(held)) {
             return;

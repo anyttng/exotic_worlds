@@ -10,14 +10,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.core.Direction;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
@@ -141,10 +141,10 @@ class RtfLapClosureTest {
     // The control: with no lap bound ReTerraForged's own lattice runs, and its seam is a cut the measure must see.
     @Test
     void theSeamJumpsWhereNoLapIsBound() {
-        WorldFold fold = torus(NARROW_CHUNKS);
+        PeriodicFold fold = torus(NARROW_CHUNKS);
         Noise noise = CONTINUOUS.get("perlin");
-        int seam = fold.getBlockDomain(Direction.Axis.X).lowerBound;
-        int span = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        int seam = fold.getBlockLattice().getX().lowerBound;
+        int span = fold.getBlockLattice().getX().domainLength;
         int jumps = 0;
         for (int line = 0; line < LINES; line++) {
             float cross = seam + line * span / (float) LINES;
@@ -208,7 +208,7 @@ class RtfLapClosureTest {
         assertFalse(frame.isBound());
     }
 
-    private static void assertJoined(WorldFold fold) {
+    private static void assertJoined(PeriodicFold fold) {
         try (RtfLap.Frame.Scope lap = RtfLap.getFrame().bind(fold)) {
             for (Map.Entry<String, Noise> entry : CONTINUOUS.entrySet()) {
                 boolean isVarying = false;
@@ -228,7 +228,7 @@ class RtfLapClosureTest {
         }
     }
 
-    private static boolean assertJoinedAlong(WorldFold fold, Direction.Axis axis, int join, String name,
+    private static boolean assertJoinedAlong(PeriodicFold fold, Direction.Axis axis, int join, String name,
             Noise noise) {
         Direction.Axis crossAxis = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         TranslationLattice lattice = fold.getBlockLattice();
@@ -263,20 +263,21 @@ class RtfLapClosureTest {
         return isVarying;
     }
 
-    private static WrapDomain domain(WorldFold fold, Direction.Axis axis) {
+    private static WrapDomain domain(PeriodicFold fold, Direction.Axis axis) {
         return axis == Direction.Axis.X ? fold.getBlockLattice().getX() : fold.getBlockLattice().getZ();
     }
 
-    private static WorldFold skewed(int chunks) {
-        return WorldFolds.of(new FlatShape(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks), SKEW_CHUNKS, null));
+    private static PeriodicFold skewed(int chunks) {
+        return PeriodicFolds.of(
+                new FlatShape(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks), SKEW_CHUNKS, null));
     }
 
-    private static WorldFold torus(int chunks) {
-        return WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
+    private static PeriodicFold torus(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
     }
 
-    private static WorldFold cylinder(int chunks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
+    private static PeriodicFold cylinder(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
                 AxisBounds.Unbounded.INSTANCE)));
     }
 }

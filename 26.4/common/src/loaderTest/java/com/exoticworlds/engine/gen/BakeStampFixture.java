@@ -13,11 +13,11 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -131,7 +131,7 @@ final class BakeStampFixture {
 
     static @Nullable FlatShape shapeOf(Registry<LevelStem> baked, ResourceKey<LevelStem> key) {
         CarriedShape carried = carriedShapeOf(baked, key);
-        return carried == null ? null : carried.getShape();
+        return carried != null && carried.getShape() instanceof FlatShape flat ? flat : null;
     }
 
     static @Nullable CarriedShape carriedShapeOf(Registry<LevelStem> baked, ResourceKey<LevelStem> key) {

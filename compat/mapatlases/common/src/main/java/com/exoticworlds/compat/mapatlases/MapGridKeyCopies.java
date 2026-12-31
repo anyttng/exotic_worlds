@@ -8,6 +8,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.AtlasTileCopies;
+import com.exoticworlds.compat.map.AxisCopies;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 
@@ -102,8 +103,8 @@ public final class MapGridKeyCopies {
     }
 
     private static boolean isInside(@Nullable WorldFold fold, Direction.Axis axis, int coord) {
-        return fold == null || !fold.isLooped(axis)
-                || (coord >= fold.getMinBlock(axis) && coord < fold.getMinBlock(axis) + fold.getWidthBlocks(axis));
+        AxisCopies copies = AxisCopies.of(fold, axis);
+        return !copies.isLooped() || (coord >= copies.getMin() && coord < copies.getMax());
     }
 
     private static MapGridKey moved(MapGridKey key, AtlasTileCopies.TileCenter center) {

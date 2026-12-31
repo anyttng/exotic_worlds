@@ -13,12 +13,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.Direction;
@@ -74,7 +74,8 @@ class RtfDecorationTest {
 
     @Test
     void aNoiseReadOutsideEveryScopeJoinsOnTheGenerationLap() {
-        for (WorldFold fold : new WorldFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS), cylinder(NARROW_CHUNKS)}) {
+        for (PeriodicFold fold : new PeriodicFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS),
+                cylinder(NARROW_CHUNKS)}) {
             GenerationFoldContext.runWithFold(fold,
                     () -> assertEquals(0, jumps(fold, (x, z) -> VARIANCE.compute((float) x, (float) z, 0))));
         }
@@ -82,9 +83,9 @@ class RtfDecorationTest {
 
     @Test
     void aWarpedNoiseReadsTheSameBitsOneLapOn() {
-        WorldFold fold = torus(WIDE_CHUNKS);
-        int min = fold.getBlockDomain(Direction.Axis.X).lowerBound;
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus(WIDE_CHUNKS);
+        int min = fold.getBlockLattice().getX().lowerBound;
+        int lap = fold.getBlockLattice().getX().domainLength;
         GenerationFoldContext.runWithFold(fold, () -> {
             for (int x = min; x < min + lap; x += lap / WARP_SAMPLES) {
                 assertEquals(WARPED.compute(x, min, 0), WARPED.compute(x + lap, min, 0), "at " + x);
@@ -111,7 +112,7 @@ class RtfDecorationTest {
 
     @Test
     void poissonPointsOneLapOnAreThePointsShifted() {
-        WorldFold fold = torus(NARROW_CHUNKS);
+        PeriodicFold fold = torus(NARROW_CHUNKS);
         int lapChunks = 2 * NARROW_CHUNKS;
         GenerationFoldContext.runWithFold(fold, () -> {
             for (int chunk : new int[] {-NARROW_CHUNKS, NARROW_CHUNKS - 1}) {
@@ -154,20 +155,20 @@ class RtfDecorationTest {
         }
     }
 
-    private static int jumps(WorldFold fold, Sample sample) {
+    private static int jumps(PeriodicFold fold, Sample sample) {
         int jumps = 0;
         boolean isVarying = false;
         for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-            if (!fold.getBlockDomain(axis).isLooped()) {
+            if (!fold.getBlockLattice().getAxis(axis).isLooped()) {
                 continue;
             }
 
             Direction.Axis crossAxis = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-            int min = fold.getBlockDomain(axis).lowerBound;
-            int span = fold.getBlockDomain(axis).domainLength;
-            boolean isCrossLooped = fold.getBlockDomain(crossAxis).isLooped();
-            int crossMin = isCrossLooped ? fold.getBlockDomain(crossAxis).lowerBound : -span / 2;
-            int crossSpan = isCrossLooped ? fold.getBlockDomain(crossAxis).domainLength : span;
+            int min = fold.getBlockLattice().getAxis(axis).lowerBound;
+            int span = fold.getBlockLattice().getAxis(axis).domainLength;
+            boolean isCrossLooped = fold.getBlockLattice().getAxis(crossAxis).isLooped();
+            int crossMin = isCrossLooped ? fold.getBlockLattice().getAxis(crossAxis).lowerBound : -span / 2;
+            int crossSpan = isCrossLooped ? fold.getBlockLattice().getAxis(crossAxis).domainLength : span;
             double[] values = new double[2 * STRIP + 1];
             for (int line = 0; line < LINES; line++) {
                 int cross = crossMin + line * crossSpan / LINES;
@@ -222,12 +223,12 @@ class RtfDecorationTest {
         return new FastPoissonContext(POISSON_RADIUS, POISSON_JITTER, POISSON_FREQUENCY, Noises.one());
     }
 
-    private static WorldFold torus(int chunks) {
-        return WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
+    private static PeriodicFold torus(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
     }
 
-    private static WorldFold cylinder(int chunks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
+    private static PeriodicFold cylinder(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
                 AxisBounds.Unbounded.INSTANCE)));
     }
 }

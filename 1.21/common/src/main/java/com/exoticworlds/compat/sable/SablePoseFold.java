@@ -98,6 +98,10 @@ public final class SablePoseFold {
             pipeline.addLinearAndAngularVelocity(body, linearLost, angularLost);
         }
 
+        for (SableStaticJoint joint : SableConstraintGraph.staticsOf(pipeline, body)) {
+            joint.exotic_worlds$followLap(seat);
+        }
+
         if (body == self && readback != null) {
             readback.position().set(target);
         }

@@ -11,12 +11,14 @@ import com.exoticworlds.api.v2.shape.ShapeV2;
 import com.exoticworlds.api.v2.shape.ShapeValuesV2;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.LegacyDerivation;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.LegacyDerivation;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.dimension.AbstractDimensionShape;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.ShapeLogic;
+import com.exoticworlds.shape.dimension.ShapeStage;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -43,6 +45,11 @@ final class BridgedShape extends AbstractDimensionShape {
     }
 
     @Override
+    public ShapeStage getStage() {
+        return ShapeStage.STABLE;
+    }
+
+    @Override
     public Component describe(ShapeOptions options) {
         return this.shape.describe(new Values(this.parameters, options));
     }
@@ -64,8 +71,12 @@ final class BridgedShape extends AbstractDimensionShape {
         }
 
         @Override
-        public @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension) {
-            LoopSpansV2 derived = this.shape.derivedSpans(new Derived(overworld, dimension));
+        public @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension) {
+            if (!(overworld instanceof FlatShape flat)) {
+                return ShapeLogic.super.derive(overworld, dimension);
+            }
+
+            LoopSpansV2 derived = this.shape.derivedSpans(new Derived(flat, dimension));
             return derived == null ? null : ShapeSpansAdapter.flatShape(derived);
         }
     }
@@ -90,8 +101,9 @@ final class BridgedShape extends AbstractDimensionShape {
 
         @Override
         public @Nullable LoopSpansV2 getOverworld() {
-            FlatShape overworld = this.context.overworld();
-            return overworld == null ? null : ShapeSpansAdapter.loopSpans(overworld);
+            return this.context.overworld() instanceof FlatShape overworld
+                    ? ShapeSpansAdapter.loopSpans(overworld)
+                    : null;
         }
 
         @Override

@@ -143,28 +143,3 @@ Vec3 heading = shift.getOrientation().applyToDelta(contraption.velocity());
 A shift is not a vector, so subtracting the anchor's nearest copy from the original and adding that difference to the rest is wrong. `getOrientation().applyToDelta` carries a velocity or a facing through the same move.
 
 `WorldGeometryV2.nearestCopy(ref, box)` is the same rigid move for a single box you do not need a shift object for.
-
-## Anchors the client already has
-
-`ClientAnchors` lives in `api.v1` alone.
-
-```java
-BlockPos nearest = ClientAnchors.nearestToCamera(marker);
-```
-
-`nearestToPlayer` comes in `BlockPos`, `Vec3` and `ChunkPos` forms, and `nearestToCamera` takes a point. Something drawn folds toward the camera, and in third person or a spectator's view that is not where the player is.
-
-With no level, no player or no folding world every member hands the argument straight back, so a call needs no guard of its own.
-
-`ClientAnchors.heldCopy` answers a different question, which copy of a position the client is *holding*, not which is nearest. Anything you key by a block position on the client (a block entity, a rendered overlay, a cached state) has to be keyed by the copy that is actually there.
-
-```java
-BlockPos held = ClientAnchors.heldCopy(canonical);
-if (held == null) {
-    return;
-}
-```
-
-`null` means the client holds none of them. Treat it as "not loaded", because using the canonical position instead puts your entry on a chunk that is not there.
-
-`heldCopy(chunkPos, holds)` asks the same for a chunk of your own storage. `holds` is your test of whether a given copy is the one present, and the answer is that copy or `null`.

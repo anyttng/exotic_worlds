@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
 
@@ -24,7 +24,8 @@ class FoldedRegionsTest {
     @ParameterizedTest(name = "{0} chunks")
     @ValueSource(ints = {1875, 1899})
     void aTileCutByTheLapEdgeIsPlannedForTheRegionPastTheEdge(int widthChunks) {
-        WorldFold worldFold = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks)));
+        PeriodicFold worldFold = PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks))));
         CellFold fold = CellFold.of(worldFold);
         int minChunkX = worldFold.getMinChunk(Direction.Axis.X);
         int pastLap = minChunkX + widthChunks;
@@ -43,7 +44,8 @@ class FoldedRegionsTest {
     @ParameterizedTest(name = "{0} chunks")
     @ValueSource(ints = {1899})
     void noFirstChunkOfTheRegionReachesTheEdgeRegionWhenTheCutTileIsItsLast(int widthChunks) {
-        WorldFold worldFold = WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks)));
+        PeriodicFold worldFold = PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks))));
         CellFold fold = CellFold.of(worldFold);
         int minChunkX = worldFold.getMinChunk(Direction.Axis.X);
         int tileX = Math.floorDiv(minChunkX + widthChunks - 1, TILE_CHUNKS) * TILE_CHUNKS;

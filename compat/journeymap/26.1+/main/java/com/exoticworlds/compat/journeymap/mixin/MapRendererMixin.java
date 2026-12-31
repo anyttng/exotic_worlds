@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.compat.journeymap.NetPose;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -98,10 +102,10 @@ public abstract class MapRendererMixin implements JourneyMapSeams {
     private static boolean exotic_worlds$isAnchorPass;
 
     @Unique
-    private String exotic_worlds$lastLevelDimension;
+    private @Nullable String exotic_worlds$lastLevelDimension;
 
     @Unique
-    private File exotic_worlds$lastWorldDir;
+    private @Nullable File exotic_worlds$lastWorldDir;
 
     @Inject(method = CENTER, at = @At("HEAD"))
     private void exotic_worlds$dropTilesOnWorldChange(File worldDir, MapType mapType, double blockX, double blockZ,
@@ -144,6 +148,11 @@ public abstract class MapRendererMixin implements JourneyMapSeams {
         }
 
         return sets.stream().filter(set -> dir.equals(set.getRegionCoord().worldDir)).toList();
+    }
+
+    @ModifyExpressionValue(method = "<init>*", at = @At(value = "INVOKE", target = InjectionTargets.CAMERA_BLOCK_POSITION))
+    private BlockPos exotic_worlds$firstCenterOnTheNet(BlockPos camera) {
+        return NetPose.blockPosition(camera);
     }
 
     @WrapMethod(method = CENTER)

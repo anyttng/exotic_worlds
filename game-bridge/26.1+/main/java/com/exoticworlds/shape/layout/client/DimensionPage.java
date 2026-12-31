@@ -19,8 +19,10 @@ import com.ascendiacore.gui.widget.heading.Heading;
 import com.ascendiacore.gui.widget.label.Label;
 import com.ascendiacore.gui.widget.label.model.LabelRole;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.DimensionTable;
 import com.exoticworlds.core.world.NetherScales;
+import com.exoticworlds.core.world.PeriodicShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
@@ -58,9 +60,11 @@ final class DimensionPage {
         this.facts = facts;
         this.overworld = overworld;
         this.options = shown.options();
-        this.parameters = new OptionControls(theme, fill, facts.terrainOf(offer.dimension()), getParameters(), this::getChosenShape,
+        OptionControls.PageDimension dimension = new OptionControls.PageDimension(facts.terrainOf(offer.dimension()),
+                offer.title(), facts.getStructures(offer.dimension()), this::isKeepingOptions);
+        this.parameters = new OptionControls(theme, fill, dimension, getParameters(), this::getChosenShape,
                 this::getResolvedSpans, creation);
-        this.declared = new OptionControls(theme, fill, facts.terrainOf(offer.dimension()), getAdditionalOptions(offer.dimension()),
+        this.declared = new OptionControls(theme, fill, dimension, getAdditionalOptions(offer.dimension()),
                 this::getResolvedShape, this::getResolvedSpans, creation);
         this.build(theme, fill, lockReason);
         this.show(shown);
@@ -129,7 +133,8 @@ final class DimensionPage {
     private void build(Theme theme, FillStyle fill, @Nullable Component lockReason) {
         CycleButton<ShapeChoice> shape = new CycleButton<>(theme.button(),
                 Component.translatable(SettingsLines.SHAPE_KEY), this::getChoices, this.chosen, ShapeChoice::getName);
-        shape.setValueHints(theme.tooltip(), SettingsLines.SHAPE_KEY, ShapeChoice::getHint);
+        int warningColor = theme.tooltip().alerts().warning();
+        shape.setValueHints(theme.tooltip(), SettingsLines.SHAPE_KEY, choice -> choice.getHint(warningColor));
 
         Column additional = new Column();
         additional.setGapPixels(GAP_PIXELS);
@@ -156,7 +161,9 @@ final class DimensionPage {
     private List<ShapeChoice> getChoices() {
         List<ShapeChoice> choices = new ArrayList<>();
         this.offer.modes().forEach(mode -> choices.add(ShapeChoice.of(mode)));
-        DeclaredShapes.getAll().forEach(shape -> choices.add(ShapeChoice.of(shape)));
+        DeclaredShapes.getAll().stream()
+                .filter(shape -> shape.isOfferedIn(this.offer.dimension()))
+                .forEach(shape -> choices.add(ShapeChoice.of(shape)));
         return choices;
     }
 
@@ -187,14 +194,14 @@ final class DimensionPage {
 
     private Component getSizeError() {
         DimensionShape shape = this.chosen.get().shape();
-        FlatShape spans = shape == null ? null : this.getShapeSpans(shape);
+        PeriodicShape spans = shape == null ? null : PeriodicShape.of(this.getShapeSpans(shape));
         if (spans == null) {
             return Component.empty();
         }
 
         for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
-            if (spans.bounds().isLooped(axis) && !this.isAllowed(spans.bounds().getWidthChunks(axis))) {
-                return SettingsLines.shapeSizeError(spans.bounds().getWidthChunks(axis),
+            if (spans.isLooped(axis) && !this.isAllowed(spans.getWidthChunks(axis))) {
+                return SettingsLines.shapeSizeError(spans.getWidthChunks(axis),
                         WorldLoopSizes.getMinWidthChunks(this.facts.terrainOf(this.offer.dimension())));
             }
         }
@@ -208,11 +215,12 @@ final class DimensionPage {
     }
 
     private List<Integer> getNetherScales() {
-        FlatShape spans = this.overworld.get().spans();
-        return spans == null ? List.of(this.netherScale.get()) : NetherScales.allowedFor(spans);
+        ShapeModel spans = this.overworld.get().spans();
+        List<Integer> scales = spans == null ? List.of() : spans.getNetherScales();
+        return scales.isEmpty() ? List.of(this.netherScale.get()) : scales;
     }
 
-    private @Nullable FlatShape getResolvedSpans() {
+    private @Nullable ShapeModel getResolvedSpans() {
         ShapeChoice choice = this.chosen.get();
         DimensionShape shape = choice.shape();
         if (shape != null) {
@@ -227,7 +235,7 @@ final class DimensionPage {
         return derivation == null ? null : derivation.apply(this.overworld.get(), this.netherScale.get());
     }
 
-    private @Nullable FlatShape getShapeSpans(DimensionShape shape) {
+    private @Nullable ShapeModel getShapeSpans(DimensionShape shape) {
         ShapeOptions additional = this.declared.commit(this.options);
         ShapeOptions chosenOptions = additional == null ? null : this.parameters.commit(additional);
         if (chosenOptions == null) {
@@ -245,6 +253,10 @@ final class DimensionPage {
         return shape != null && shape.getParameters().isEmpty();
     }
 
+    private boolean isKeepingOptions() {
+        return this.getMode() != DimensionMode.FROM_OVERWORLD || DimensionTable.isVanillaStem(this.offer.dimension());
+    }
+
     private @Nullable DimensionMode getMode() {
         return this.chosen.get().mode();
     }
@@ -259,7 +271,7 @@ final class DimensionPage {
     }
 
     private ShapeOptions getShownParameters(DimensionLayout layout) {
-        FlatShape spans = layout.spans();
+        ShapeModel spans = layout.spans();
         ShapeOptions shown = ShapeOptions.DEFAULT;
         for (DimensionShape shape : DeclaredShapes.getAll()) {
             ShapeOptions source = (spans == null ? Optional.<ShapeOptions>empty() : shape.optionsFor(spans))

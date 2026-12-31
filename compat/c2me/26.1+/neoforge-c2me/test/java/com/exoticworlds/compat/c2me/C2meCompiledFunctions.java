@@ -2,6 +2,7 @@ package com.exoticworlds.compat.c2me;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_NOISE_DATA;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_XZ_SCALE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.NOISE_DATA;
@@ -18,7 +19,6 @@ import java.util.Random;
 import com.ishland.c2me.opts.dfc.common.gen.jvm.AbstractCompiledDensityFunction;
 import com.ishland.c2me.opts.dfc.common.gen.jvm.BytecodeGen;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -29,16 +29,16 @@ final class C2meCompiledFunctions {
 
     @SuppressWarnings("ArrayRecordComponent")
     record Points(int[] xs, int[] ys, int[] zs) implements DensityFunction.ContextProvider {
-        static Points over(WorldFold fold, int count) {
+        static Points over(PeriodicFold fold, int count) {
             Random random = new Random(SEED);
             int[] xs = new int[count];
             int[] ys = new int[count];
             int[] zs = new int[count];
 
             for (int i = 0; i < count; i++) {
-                xs[i] = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+                xs[i] = blockIn(random, fold.getBlockLattice().getX());
                 ys[i] = blockY(random);
-                zs[i] = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                zs[i] = blockIn(random, fold.getBlockLattice().getZ());
             }
 
             return new Points(xs, ys, zs);

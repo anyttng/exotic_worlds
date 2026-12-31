@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 import com.ascendiacore.client.createworld.WorldTabRows;
+import com.exoticworlds.core.gen.StructureSection;
+import com.exoticworlds.engine.gen.structure.StructureOffers;
 import com.exoticworlds.shape.client.WorldShapeRow;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.registry.ResourceKeys;
@@ -56,7 +58,12 @@ public final class LayoutShapeSetup {
                 .forEach(stem -> addFacts(stem.getKey(), stem.getValue(), scales, endTerrain));
         settings.selectedDimensions().dimensions()
                 .forEach((key, stem) -> addFacts(key, stem, scales, endTerrain));
-        return new StemFacts(scales, endTerrain);
+        Map<ResourceKey<LevelStem>, List<StructureSection>> structures = new HashMap<>();
+        settings.datapackDimensions().entrySet()
+                .forEach(stem -> structures.put(stem.getKey(), structuresOf(settings, stem.getValue())));
+        settings.selectedDimensions().dimensions()
+                .forEach((key, stem) -> structures.put(key, structuresOf(settings, stem)));
+        return new StemFacts(scales, endTerrain, structures);
     }
 
     private static void addFacts(ResourceKey<LevelStem> key, LevelStem stem, Map<ResourceKey<LevelStem>, Double> scales,
@@ -65,6 +72,10 @@ public final class LayoutShapeSetup {
         if (EndTerrain.isEndTerrain(key, stem.generator())) {
             endTerrain.add(key);
         }
+    }
+
+    private static List<StructureSection> structuresOf(WorldCreationContext settings, LevelStem stem) {
+        return StructureOffers.of(settings.worldgenLoadContext(), stem.generator());
     }
 
     private static double getCoordinateScale(LevelStem stem) {

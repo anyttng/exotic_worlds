@@ -4,14 +4,13 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.IntFunction;
 
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,12 +42,17 @@ public final class LoaderlessPlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, FlatShape shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
         throw new UnsupportedOperationException(NO_LOADER);
     }
 
     @Override
     public void sendPositionRows(ServerPlayer player, PositionRowsPayload rows) {
+        throw new UnsupportedOperationException(NO_LOADER);
+    }
+
+    @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
         throw new UnsupportedOperationException(NO_LOADER);
     }
 

@@ -89,7 +89,7 @@ public class SaveImportMixin {
         return original.call(fold.foldChunkX(chunkX, chunkZ), fold.foldChunkZ(chunkZ));
     }
 
-    @WrapMethod(method = "inView")
+    @WrapMethod(method = "isInView")
     private boolean exotic_worlds$inViewAtTheNearestCopy(int chunkX, int chunkZ, Operation<Boolean> original) {
         long copy = CellFoldHolder.getFold(coverage).copyNearChunk(chunkX, chunkZ, centerChunkX, centerChunkZ);
         return original.call(ChunkPos.getX(copy), ChunkPos.getZ(copy));
@@ -117,7 +117,7 @@ public class SaveImportMixin {
         return ChunkPos.getZ(CellFoldHolder.getFold(coverage).copyNearChunk(centerChunkX, viewZ, chunkX, chunkZ));
     }
 
-    @ModifyVariable(method = "wanted", at = @At("STORE"), name = "inView")
+    @ModifyVariable(method = "wanted", at = @At("STORE"), name = "isInView")
     private boolean exotic_worlds$anotherCopyCountsAsSeen(boolean isInView, @Local(name = "chunkX") int chunkX,
             @Local(name = "chunkZ") int chunkZ) {
         long chunk = ChunkPositions.pack(chunkX, chunkZ);

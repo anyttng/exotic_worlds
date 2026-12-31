@@ -25,12 +25,11 @@ import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
-import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
-import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
+import com.exoticworlds.shape.feature.guaranteedstructures.GuaranteedStructures;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -43,7 +42,7 @@ class WorldLoopPresetsJsonTest {
     private static final String TORUS_PRESET_PREFIX = "torus_";
     private static final String PRESET_FILE_EXTENSION = ".json";
     private static final List<ShapeOption<?>> TORUS_OPTIONS =
-            List.of(CompactBiomes.FEATURE.getOption(), GuaranteedLand.FEATURE.getOption(), GuaranteedNetherComplexes.FEATURE.getOption());
+            List.of(CompactBiomes.FEATURE.getOption(), GuaranteedLand.FEATURE.getOption(), GuaranteedStructures.FEATURE.getOption());
     private static final List<ShapeOption<?>> CYLINDER_OPTIONS = List.of(CompactBiomes.FEATURE.getOption());
 
     @Test

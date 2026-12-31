@@ -14,7 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.api.v1.net.PacketRewriters;
+import com.exoticworlds.api.v2.net.PacketRewritersV2;
 import com.exoticworlds.engine.net.RecordPayloadFold.ComponentRole;
 import com.exoticworlds.engine.net.RecordPayloadFold.Role;
 
@@ -136,13 +136,13 @@ class ModPacketTranslatorTest {
 
     @BeforeAll
     static void registerTheRewrittenProbeThroughThePublicSeamAlone() {
-        PacketRewriters.registerClientboundPacket(RewrittenProbePacket.class,
+        PacketRewritersV2.registerClientboundPacket(RewrittenProbePacket.class,
                 (packet, context) -> new RewrittenProbePacket(BlockPos.ZERO));
         com.exoticworlds.api.v2.net.PacketRewritersV2.registerClientboundPacket(GeometryProbePacket.class,
                 (packet, context) -> new GeometryProbePacket(
                         context.getGeometry().fold(context.toClient(packet.pos()))));
-        PacketRewriters.registerClientboundPacket(TwiceRegisteredProbePacket.class, (packet, context) -> packet);
-        PacketRewriters.registerParticle(ProbeParticle.class,
+        PacketRewritersV2.registerClientboundPacket(TwiceRegisteredProbePacket.class, (packet, context) -> packet);
+        PacketRewritersV2.registerParticle(ProbeParticle.class,
                 (particle, context, clientOrigin) -> new ProbeParticle(context.toClient(particle.target())));
         com.exoticworlds.api.v2.net.PacketRewritersV2.registerParticle(GeometryProbeParticle.class,
                 (particle, context, clientOrigin) -> new GeometryProbeParticle(

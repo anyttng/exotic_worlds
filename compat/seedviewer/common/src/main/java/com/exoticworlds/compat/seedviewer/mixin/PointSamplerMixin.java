@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.exoticworlds.BinderOrder;
 import com.exoticworlds.compat.seedviewer.FoldedNoiseSampler;
+import com.exoticworlds.compat.seedviewer.FoldedSampleCache;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -24,12 +25,13 @@ public class PointSamplerMixin {
     private float exotic_worlds$sampleTheFoldedField(NoiseMapType type, int blockX, int blockY, int blockZ,
             Operation<Float> original) {
         FoldedNoiseSampler sampler = (FoldedNoiseSampler) (Object) this.this$0;
-        WorldFold fold = sampler.exotic_worlds$getFold();
-        if (!fold.isWrapped()) {
+        FoldedSampleCache<Float> cache = sampler.exotic_worlds$getCache(type);
+        if (cache == null) {
             return original.call(type, blockX, blockY, blockZ);
         }
 
-        return sampler.exotic_worlds$getCache(type).computeIfAbsent(blockX, blockY, blockZ, () -> GenerationFoldContext.withFold(
+        WorldFold fold = sampler.exotic_worlds$getFold();
+        return cache.computeIfAbsent(blockX, blockY, blockZ, () -> GenerationFoldContext.withFold(
                 fold, () -> original.call(type, blockX, blockY, blockZ)));
     }
 }

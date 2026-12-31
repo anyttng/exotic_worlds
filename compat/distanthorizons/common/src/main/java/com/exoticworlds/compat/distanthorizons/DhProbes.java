@@ -5,11 +5,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.LongAdder;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.exoticworlds.compat.lod.AlignedPeriod;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import com.seibel.distanthorizons.core.level.IDhLevel;
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos;
@@ -43,7 +44,7 @@ public final class DhProbes {
     }
 
     public static void keyPeriod(DhLattice lattice, byte leafDetailLevel) {
-        WorldFold fold = lattice.fold();
+        PeriodicFold fold = lattice.fold();
         String widthX = widthValue(fold, Direction.Axis.X);
         String widthZ = widthValue(fold, Direction.Axis.Z);
         if (!SEEN_KEY_PERIODS.add(widthX + ":" + widthZ + ":" + lattice.skewBlocks())) {
@@ -60,24 +61,24 @@ public final class DhProbes {
                 lattice.skewBlocks(), period.xShiftBlocks());
     }
 
-    static String widthValue(WorldFold fold, Direction.Axis axis) {
+    static String widthValue(PeriodicFold fold, Direction.Axis axis) {
         return fold.isLooped(axis) ? String.valueOf(fold.getWidthBlocks(axis)) : NONE;
     }
 
-    static String periodValue(WorldFold fold, Direction.Axis axis, long periodBlocks) {
+    static String periodValue(PeriodicFold fold, Direction.Axis axis, long periodBlocks) {
         return fold.isLooped(axis) ? String.valueOf(periodBlocks) : NONE;
     }
 
-    static String lapsValue(WorldFold fold, Direction.Axis axis, AlignedPeriod period) {
+    static String lapsValue(PeriodicFold fold, Direction.Axis axis, AlignedPeriod period) {
         return fold.isLooped(axis) ? String.valueOf(period.laps(fold, axis)) : NONE;
     }
 
-    public static void repoShape(Object repo, IDhLevel level, boolean isPresent) {
+    public static void repoShape(Object repo, @Nullable IDhLevel level, boolean isPresent) {
         LOGGER.info("[ew/dh-compat] repo_shape repo={} level={} fold={}",
                 repo.getClass().getSimpleName(), levelName(level), isPresent ? "present" : "absent");
     }
 
-    private static String levelName(IDhLevel level) {
+    private static String levelName(@Nullable IDhLevel level) {
         return level == null ? NONE : level.getLevelWrapper().getDhIdentifier();
     }
 

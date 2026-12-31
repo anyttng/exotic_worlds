@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.torus;
 
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

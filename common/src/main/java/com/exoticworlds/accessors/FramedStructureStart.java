@@ -18,8 +18,6 @@ public interface FramedStructureStart {
             return self;
         }
 
-        ChunkPos startPos = self.getChunkPos();
-        ChunkPos nearest = fold.nearestCopy(center, startPos);
-        return exotic_worlds$framedBy(level, fold.deckTransformation(startPos, nearest));
+        return exotic_worlds$framedBy(level, fold.nearestCopyTransformation(center, self.getChunkPos()));
     }
 }

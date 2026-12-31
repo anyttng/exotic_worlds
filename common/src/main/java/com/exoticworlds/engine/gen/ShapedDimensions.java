@@ -9,12 +9,10 @@ import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.DerivedDimension;
 import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeDerivations;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.registry.RegistryReads;
-import com.exoticworlds.core.world.WorldLoopBounds;
 import com.exoticworlds.engine.gen.DatapackStemOverrides.Outcome;
 import com.exoticworlds.engine.gen.DatapackStemOverrides.StemOverride;
 import com.exoticworlds.platform.Platforms;
@@ -172,8 +170,7 @@ public final class ShapedDimensions {
             return null;
         }
 
-        FlatShape derived = ShapeDerivations.derive(overworld.getShapeId().orElse(null), overworld.getShape(),
-                dimension);
+        ShapeModel derived = overworld.deriveShape(dimension);
         return derived == null ? null : overworld.withShape(derived);
     }
 
@@ -207,11 +204,6 @@ public final class ShapedDimensions {
     public static @Nullable CarriedShape getCarriedShape(WorldDimensions dimensions, ResourceKey<LevelStem> key) {
         LevelStem stem = dimensions.get(key).orElse(null);
         return stem == null ? null : GeneratorShapes.getCarriedShape(stem.generator());
-    }
-
-    public static @Nullable FlatShape getShape(WorldDimensions dimensions, ResourceKey<LevelStem> key) {
-        CarriedShape carried = getCarriedShape(dimensions, key);
-        return carried == null ? null : carried.getShape();
     }
 
     private static @Nullable ChunkGenerator shapedGeneratorFor(ChunkGenerator generator, CarriedShape carried) {

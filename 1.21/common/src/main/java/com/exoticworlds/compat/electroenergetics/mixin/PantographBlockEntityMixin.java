@@ -2,6 +2,7 @@ package com.exoticworlds.compat.electroenergetics.mixin;
 
 import java.util.function.UnaryOperator;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,7 +42,8 @@ public abstract class PantographBlockEntityMixin {
 
     @ModifyExpressionValue(method = "handleOnServer",
             at = @At(value = "INVOKE", target = ElectroEnergeticsInjectionTargets.NODE_GET_POSITION, ordinal = 1))
-    private Vec3 exotic_worlds$wireEndBesideStart(Vec3 end, @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$wireEndBesideStart(@Nullable Vec3 end,
+            @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatIfPresent(((BlockEntity) (Object) this).getLevel(), seated.get(), end);
     }
 
@@ -57,7 +59,8 @@ public abstract class PantographBlockEntityMixin {
 
     @ModifyExpressionValue(method = "handleOnClient",
             at = @At(value = "INVOKE", target = ElectroEnergeticsInjectionTargets.NODE_GET_POSITION, ordinal = 1))
-    private Vec3 exotic_worlds$clientWireEndBesideStart(Vec3 end, @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$clientWireEndBesideStart(@Nullable Vec3 end,
+            @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatOnClientIfPresent(this.exotic_worlds$level(), seated.get(), end);
     }
 
@@ -71,7 +74,8 @@ public abstract class PantographBlockEntityMixin {
     }
 
     @ModifyExpressionValue(method = "handleOnClient", at = @At(value = "INVOKE", target = CATENARY_END))
-    private Vec3 exotic_worlds$clientCatenaryEndBesideStart(Vec3 end, @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$clientCatenaryEndBesideStart(@Nullable Vec3 end,
+            @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatOnClientIfPresent(this.exotic_worlds$level(), seated.get(), end);
     }
 
@@ -88,7 +92,8 @@ public abstract class PantographBlockEntityMixin {
     }
 
     @ModifyExpressionValue(method = "handleOnServer", at = @At(value = "INVOKE", target = CATENARY_END))
-    private Vec3 exotic_worlds$catenaryEndBesideStart(Vec3 end, @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$catenaryEndBesideStart(@Nullable Vec3 end,
+            @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatIfPresent(((BlockEntity) (Object) this).getLevel(), seated.get(), end);
     }
 }

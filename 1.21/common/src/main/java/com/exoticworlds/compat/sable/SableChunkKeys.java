@@ -4,9 +4,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelRegionFile;
 
@@ -34,7 +35,12 @@ public final class SableChunkKeys {
     }
 
     public static List<ChunkPos> rawAliases(WorldFold fold, ChunkPos physical) {
-        TranslationLattice lattice = fold.getChunkLattice();
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return List.of();
+        }
+
+        TranslationLattice lattice = periodic.getChunkLattice();
         long first = lattice.nearFirst(0.0, 0.0);
         long second = lattice.nearSecond(0.0, 0.0);
         int count = lattice.getNearCount();

@@ -7,6 +7,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.core.fold.WorldFold;
+
 import net.minecraft.world.phys.Vec2;
 
 class CloudLatticeTest {
@@ -19,6 +22,24 @@ class CloudLatticeTest {
     private static final float MIN_STRETCH = 0.1F;
     private static final double RELATIVE_TOLERANCE = 1.0E-4;
     private static final double WHOLE_TOLERANCE = 1.0E-6;
+
+    @Test
+    void theLatticeIsTheWorldsPeriodInCloudUnits() {
+        CloudLattice lattice = latticeOf(MapFolds.latticeTorus(0, 64, 8));
+        assertEquals(CloudLattice.of(128.0F, 128.0F, 16.0F, 1.0F, 0.0F, 0.0F, 1.0F), lattice,
+                "1024 blocks a lap and 128 blocks of skew at 8 blocks a cloud unit");
+        assertEquals(CloudLattice.of(128.0F, 0.0F, NO_SKEW, 1.0F, 0.0F, 0.0F, 1.0F),
+                latticeOf(MapFolds.cylinder(0, 64)), "a cylinder closes along X alone");
+    }
+
+    @Test
+    void aCuboidHasNoCloudLattice() {
+        assertEquals(CloudLattice.NONE, latticeOf(MapFolds.cuboid(2, 3, 2)), "a cuboid built a lattice");
+    }
+
+    private static CloudLattice latticeOf(WorldFold fold) {
+        return SimpleCloudsShapes.latticeOf(CloudShape.of(fold), 1.0F, 0.0F, 0.0F, 1.0F);
+    }
 
     @Test
     void anUnwrappedWorldLeavesTheQueryWhereItIs() {

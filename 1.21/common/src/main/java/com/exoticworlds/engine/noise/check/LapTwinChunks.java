@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.SeamPassage;
+import com.exoticworlds.engine.mechanics.SeamPoint;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.mixin.NoiseBasedChunkGeneratorAccessor;
 import com.exoticworlds.mixin.StructureManagerAccessor;
@@ -62,7 +64,7 @@ final class LapTwinChunks {
     private static final ChunkStatus FEATURES_INPUT_STATUS = ChunkStatus.FEATURES.getParent();
 
     record Inputs(ServerLevel level, NoiseBasedChunkGenerator generator, RandomState randomState,
-            BiomeManager biomeManager, WorldFold fold, SeamCauseSearch.Lap lap) {
+            BiomeManager biomeManager, WorldFold fold, SeamPassage passage) {
     }
 
     record Reading(boolean isRead, List<SeamVerdict.Break> breaks) {
@@ -194,7 +196,7 @@ final class LapTwinChunks {
     }
 
     private static Reading readFolded(Inputs inputs, ChunkPos herePos) {
-        ChunkPos therePos = lapAway(inputs.lap(), herePos);
+        ChunkPos therePos = lapAway(inputs.passage(), herePos);
         SurfaceRules.RuleSource rule = inputs.generator().generatorSettings().value().surfaceRule();
         List<SeamVerdict.Break> breaks = new ArrayList<>();
         Twin here = new Twin(inputs, herePos);
@@ -205,28 +207,28 @@ final class LapTwinChunks {
 
         here.surface(rule);
         there.surface(rule);
-        SeamCauseSearch.Point surfaceAt = differenceOf(here.chunk, there.chunk);
+        SeamPoint surfaceAt = differenceOf(here.chunk, there.chunk);
         SeamCause carvers = CarverCauseSearch.causeOf(here.runCarvers().getCarved(), there.runCarvers().getCarved(),
                 inputs.level().registryAccess().registryOrThrow(Registries.CONFIGURED_CARVER));
         if (carvers != null) {
-            breaks.add(new SeamVerdict.Break(SeamField.CARVERS.getId(), carvers));
+            breaks.add(new SeamVerdict.Break(SeamField.CARVERS.getId(), carvers, inputs.passage()));
         } else if (surfaceAt == null) {
             SeamCause features = featuresCause(inputs, here, there);
             if (features != null) {
-                breaks.add(new SeamVerdict.Break(SeamField.FEATURES.getId(), features));
+                breaks.add(new SeamVerdict.Break(SeamField.FEATURES.getId(), features, inputs.passage()));
             }
         }
 
         if (surfaceAt != null) {
-            breaks.addFirst(new SeamVerdict.Break(SeamField.SURFACE.getId(), surfaceCause(inputs, herePos, rule,
-                    surfaceAt)));
+            breaks.addFirst(new SeamVerdict.Break(SeamField.SURFACE.getId(),
+                    surfaceCause(inputs, herePos, rule, surfaceAt), inputs.passage()));
         }
 
         return new Reading(true, breaks);
     }
 
     private static @Nullable SeamCause featuresCause(Inputs inputs, Twin here, Twin there) {
-        SeamCauseSearch.Point carvedAt = differenceOf(here.chunk, there.chunk);
+        SeamPoint carvedAt = differenceOf(here.chunk, there.chunk);
         if (carvedAt != null) {
             LOGGER.warn("[ew/world-loop] features_unread level={} chunk_x={} chunk_z={} reason=carved_blocks x={} y={} z={}",
                     inputs.level().dimension().location(), here.chunk.getPos().x, here.chunk.getPos().z,
@@ -282,11 +284,11 @@ final class LapTwinChunks {
     }
 
     private static SeamCause surfaceCause(Inputs inputs, ChunkPos herePos, SurfaceRules.RuleSource rule,
-            SeamCauseSearch.Point at) {
+            SeamPoint at) {
         MaterialCauseSearch.Recorder hereRecorder = new MaterialCauseSearch.Recorder(rule, at);
-        MaterialCauseSearch.Recorder thereRecorder = new MaterialCauseSearch.Recorder(rule, inputs.lap().away(at));
+        MaterialCauseSearch.Recorder thereRecorder = new MaterialCauseSearch.Recorder(rule, inputs.passage().away(at));
         new Twin(inputs, herePos).surface(hereRecorder);
-        new Twin(inputs, lapAway(inputs.lap(), herePos)).surface(thereRecorder);
+        new Twin(inputs, lapAway(inputs.passage(), herePos)).surface(thereRecorder);
         return MaterialCauseSearch.causeOf(rule, hereRecorder.getAnswers(), thereRecorder.getAnswers());
     }
 
@@ -295,7 +297,7 @@ final class LapTwinChunks {
                 null);
     }
 
-    private static SeamCauseSearch.@Nullable Point differenceOf(ProtoChunk here, ProtoChunk there) {
+    private static @Nullable SeamPoint differenceOf(ProtoChunk here, ProtoChunk there) {
         BlockPos.MutableBlockPos herePos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos therePos = new BlockPos.MutableBlockPos();
         int hereX = here.getPos().getMinBlockX();
@@ -308,7 +310,7 @@ final class LapTwinChunks {
                     BlockState hereState = here.getBlockState(herePos.set(hereX + x, y, hereZ + z));
                     BlockState thereState = there.getBlockState(therePos.set(thereX + x, y, thereZ + z));
                     if (hereState != thereState) {
-                        return new SeamCauseSearch.Point(hereX + x, y, hereZ + z);
+                        return new SeamPoint(hereX + x, y, hereZ + z);
                     }
                 }
             }
@@ -338,8 +340,8 @@ final class LapTwinChunks {
         return true;
     }
 
-    private static ChunkPos lapAway(SeamCauseSearch.Lap lap, ChunkPos pos) {
-        SeamCauseSearch.Point away = lap.away(new SeamCauseSearch.Point(pos.getMinBlockX(), 0, pos.getMinBlockZ()));
+    private static ChunkPos lapAway(SeamPassage passage, ChunkPos pos) {
+        SeamPoint away = passage.away(new SeamPoint(pos.getMinBlockX(), 0, pos.getMinBlockZ()));
         return new ChunkPos(new BlockPos(away.x(), away.y(), away.z()));
     }
 

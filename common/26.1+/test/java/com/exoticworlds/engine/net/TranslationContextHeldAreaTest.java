@@ -8,10 +8,10 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.HeldArea;
 
@@ -51,7 +51,7 @@ class TranslationContextHeldAreaTest {
                 entityId -> null,
                 entityId -> null,
                 () -> {
-                });
+                }, false);
     }
 
     private static TranslationContext contextHoldingTheAntipode() {

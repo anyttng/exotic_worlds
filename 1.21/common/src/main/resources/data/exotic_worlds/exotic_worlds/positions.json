@@ -19,6 +19,15 @@
     "create:relocate_train": {
       "lookAngle": "untouched"
     },
+    "loconautics:place_stored_train": {
+      "lookAngle": "untouched"
+    },
+    "loconautics:relocate_preview": {
+      "lookAngle": "untouched"
+    },
+    "loconautics:sable_train_relocate": {
+      "lookAngle": "untouched"
+    },
     "create:controls_input": {
       "controlsPos": "untouched"
     },

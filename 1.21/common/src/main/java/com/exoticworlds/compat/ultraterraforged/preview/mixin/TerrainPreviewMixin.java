@@ -90,7 +90,7 @@ public abstract class TerrainPreviewMixin extends AbstractWidget {
     @Unique
     private double exotic_worlds$pressedY;
 
-    private TerrainPreviewMixin(int x, int y, int width, int height, Component message) {
+    protected TerrainPreviewMixin(int x, int y, int width, int height, Component message) {
         super(x, y, width, height, message);
     }
 

@@ -110,12 +110,12 @@ public abstract class AtlasSingleViewMixin implements AtlasViews {
         this.exotic_worlds$view = view;
         this.exotic_worlds$singleWorld = null;
         this.exotic_worlds$tileBeforeHold = 0.0F;
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        String dimension = this.getSelectedDimension();
+        WorldFold fold = AtlasTileFold.getFold(dimension);
+        if (MapCopies.of(fold) != MapCopies.SINGLE) {
             return viewport;
         }
 
-        String dimension = this.getSelectedDimension();
-        WorldFold fold = AtlasTileFold.getFold(dimension);
         int blocksPerTile = AtlasTileFold.getBlocksPerTile(Minecraft.getInstance().level,
                 AtlasTileFold.firstOf(this.tiles, dimension));
         if (fold == null || blocksPerTile == 0) {
@@ -180,11 +180,12 @@ public abstract class AtlasSingleViewMixin implements AtlasViews {
         float pixelsPerBlock = tile / blocksPerTile;
         float worldX = view.contentX();
         float worldWidth = view.contentWidth();
-        if (fold.isLooped(Direction.Axis.X)) {
-            worldWidth = fold.getWidthBlocks(Direction.Axis.X) * pixelsPerBlock;
+        AxisCopies x = AxisCopies.of(fold, Direction.Axis.X);
+        if (x.isLooped()) {
+            worldWidth = x.getWidth() * pixelsPerBlock;
             float start = exotic_worlds$worldStart(originX + (float) this.panX, this.localTileX(dimension, first),
-                    first.centerX(), fold.getMinBlock(Direction.Axis.X), tile, blocksPerTile);
-            float shift = AtlasView.panInside(AxisCopies.of(fold, Direction.Axis.X), start, view.contentX(),
+                    first.centerX(), x.getMin(), tile, blocksPerTile);
+            float shift = AtlasView.panInside(x, start, view.contentX(),
                     view.contentWidth(), pixelsPerBlock);
             this.panX += shift;
             worldX = start + shift;
@@ -192,11 +193,12 @@ public abstract class AtlasSingleViewMixin implements AtlasViews {
 
         float worldY = view.contentY();
         float worldHeight = view.contentHeight();
-        if (fold.isLooped(Direction.Axis.Z)) {
-            worldHeight = fold.getWidthBlocks(Direction.Axis.Z) * pixelsPerBlock;
+        AxisCopies z = AxisCopies.of(fold, Direction.Axis.Z);
+        if (z.isLooped()) {
+            worldHeight = z.getWidth() * pixelsPerBlock;
             float start = exotic_worlds$worldStart(originY + (float) this.panY, this.localTileY(dimension, first),
-                    first.centerZ(), fold.getMinBlock(Direction.Axis.Z), tile, blocksPerTile);
-            float shift = AtlasView.panInside(AxisCopies.of(fold, Direction.Axis.Z), start, view.contentY(),
+                    first.centerZ(), z.getMin(), tile, blocksPerTile);
+            float shift = AtlasView.panInside(z, start, view.contentY(),
                     view.contentHeight(), pixelsPerBlock);
             this.panY += shift;
             worldY = start + shift;

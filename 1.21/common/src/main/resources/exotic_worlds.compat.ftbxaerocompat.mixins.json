@@ -5,8 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.exoticworlds.compat.ftbxaerocompat.FtbXaeroMixinPlugin",
   "client": [
-    "ClaimsHighlighterMixin",
-    "FtbClaimMenuMixin"
+    "ClaimMenuMixin",
+    "ClaimsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

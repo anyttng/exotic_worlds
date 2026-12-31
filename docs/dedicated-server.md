@@ -180,7 +180,15 @@ Next to `wrapping`, the `exotic_worlds:shape` object takes the options the world
 
 **`guaranteed_land`** (toroidal only) keeps a world from coming out all ocean. Where a lap would leave nowhere to stand, `true` raises the land level just enough for one island. A world that already has land is left as it is. It defaults to `false`.
 
-**`guaranteed_nether_complexes`** (toroidal only) keeps a small Nether from coming out without a nether fortress or a bastion remnant. With `true`, each one the world did not place on its own is placed in the chunk nearest the world's center whose biome allows it. A dimension that places neither is left alone. Where no biome in the Nether allows one, it stays missing and the server log names it. It defaults to `false`.
+**`guaranteed_structures`** (toroidal only) lists the structures this dimension must have at least one of. Each one the world did not place on its own is placed in the chunk nearest the world's center whose biome allows it.
+
+```json
+"guaranteed_structures": ["minecraft:fortress", "minecraft:bastion_remnant"]
+```
+
+It takes structure ids, a mod's or a datapack's included, as `/locate structure` spells them. A structure whose set spreads by any rule but `minecraft:random_spread` is left as it is, and so is the stronghold. A structure this dimension has no biome for is passed over. Where the biome exists but no chunk of the world suits the structure, it stays missing, the server log names it, and an operator is told once in chat. It defaults to an empty list.
+
+A world made with the older `"guaranteed_nether_complexes": true` keeps its fortress and bastion.
 
 **`spawn`** (toroidal and cylinder) sets where a new world starts looking for its spawn, in chunks. With `"spawn": { "x": 25, "z": -24 }` the search starts at block 400, -384 instead of 0, 0, and the player appears near there. The world, its edges and its terrain stay as they are. A point past the world's edge is taken at its copy inside the world. It is read on the Overworld alone. Without it the world looks for its spawn as it would without Exotic Worlds, and `{ "x": 0, "z": 0 }` is a point like any other. A terrain mod that picks the spawn its own way may ignore it.
 

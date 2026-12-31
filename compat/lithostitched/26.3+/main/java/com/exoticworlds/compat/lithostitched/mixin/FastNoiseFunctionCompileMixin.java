@@ -39,6 +39,7 @@ public class FastNoiseFunctionCompileMixin {
             return config;
         }
 
-        return LapFastNoise.of(fastNoise, folded.fold(), function.xzScale());
+        LapFastNoise closed = LapFastNoise.of(fastNoise, folded.fold(), function.xzScale());
+        return closed == null ? config : closed;
     }
 }

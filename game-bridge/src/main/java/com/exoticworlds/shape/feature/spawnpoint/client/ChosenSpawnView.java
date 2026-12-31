@@ -19,7 +19,7 @@ import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.PeriodicShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.dimension.LoopSizeLines;
@@ -62,7 +62,7 @@ public final class ChosenSpawnView implements FeatureView<SpawnPoint> {
         section.add(modeButton);
         section.add(new Label(fill, LabelRole.NORMAL, POINT));
         section.add(point);
-        section.setVisible(() -> panel.isOffered() && panel.getSpans() != null);
+        section.setVisible(() -> panel.isOffered() && PeriodicShape.of(panel.getSpans()) != null);
         panel.addComponent(section);
 
         panel.onShow(shown -> {
@@ -85,21 +85,19 @@ public final class ChosenSpawnView implements FeatureView<SpawnPoint> {
 
     private static NumberField chunkField(FeaturePanel<SpawnPoint> panel, Direction.Axis axis) {
         NumberField field = new NumberField(panel.getFill(), panel.getTheme().textField(), LoopSizeLines.axisName(axis),
-                () -> boundsOf(panel.getSpans(), axis), () -> {
+                () -> boundsOf(PeriodicShape.of(panel.getSpans()), axis), () -> {
                 });
         field.setSigned(true);
         field.setMaxCharacterCount(MAX_LENGTH);
         return field;
     }
 
-    private static Optional<Bounds> boundsOf(@Nullable FlatShape spans, Direction.Axis axis) {
+    private static Optional<Bounds> boundsOf(@Nullable PeriodicShape spans, Direction.Axis axis) {
         if (spans == null) {
             return Optional.empty();
         }
 
-        int widthChunks = spans.bounds().isLooped(axis)
-                ? spans.bounds().getWidthChunks(axis)
-                : WorldLoopSizes.ENDLESS_AXIS_WIDTH;
+        int widthChunks = spans.isLooped(axis) ? spans.getWidthChunks(axis) : WorldLoopSizes.ENDLESS_AXIS_WIDTH;
         return Optional.of(new Bounds(WorldLoopSizes.minSpawnChunk(widthChunks), WorldLoopSizes.maxSpawnChunk(widthChunks)));
     }
 

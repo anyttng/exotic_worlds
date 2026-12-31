@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+
 import org.junit.jupiter.api.Test;
 
 class LogRateGateTest {
@@ -26,12 +29,15 @@ class LogRateGateTest {
     }
 
     @Test
-    void theGateReopensAfterTheInterval() throws InterruptedException {
-        LogRateGate gate = new LogRateGate();
+    void theGateReopensAfterTheInterval() {
+        AtomicLong nanos = new AtomicLong();
+        LogRateGate gate = new LogRateGate(nanos::get);
         assertTrue(gate.tryPass());
+
+        nanos.set(TimeUnit.SECONDS.toNanos(1) - 1);
         assertFalse(gate.tryPass());
 
-        Thread.sleep(1100);
+        nanos.set(TimeUnit.SECONDS.toNanos(1));
         assertTrue(gate.tryPass());
     }
 }

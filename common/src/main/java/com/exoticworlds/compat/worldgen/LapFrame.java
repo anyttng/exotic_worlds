@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.worldgen;
 
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 public final class LapFrame {
     private static final double UNSHEARED = 0.0;

@@ -1,8 +1,6 @@
 package com.exoticworlds.shape;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -19,20 +18,18 @@ import org.junit.jupiter.api.Test;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.api.v1.client.ShapeCustomizers;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.gen.ShapedDimensions;
+import com.exoticworlds.engine.gen.StampedShapes;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.Direction;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -75,6 +72,7 @@ class ShapeRegistrationBoundaryTest {
     static void registerTheShapeThroughThePublicSeamsAlone() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        StartupRegistrations.options();
         registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         worldgen = VanillaRegistries.createLookup();
         cylinder = WorldShape.of(
@@ -83,10 +81,9 @@ class ShapeRegistrationBoundaryTest {
                         new CarriedShape(null, CYLINDER, ShapeOptions.DEFAULT)),
                 () -> settingsWereReset = true,
                 (registries, dimensions) ->
-                        CYLINDER.equals(ShapedDimensions.getShape(dimensions, LevelStem.OVERWORLD)));
+                        CYLINDER.equals(StampedShapes.getShape(dimensions, LevelStem.OVERWORLD)));
 
         WorldShapes.register(cylinder);
-        ShapeCustomizers.register(CYLINDER_ID, parent -> parent);
     }
 
     @AfterEach
@@ -130,12 +127,12 @@ class ShapeRegistrationBoundaryTest {
     @Test
     void creatingAWorldThroughTheRegistryLeavesTheShapeInTheGenerator() {
         WorldDimensions plain = vanillaOverworld();
-        assertNull(ShapedDimensions.getShape(plain, LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(plain, LevelStem.OVERWORLD));
 
         WorldShapes.select(cylinder);
         WorldDimensions created = WorldShapes.applyAtCreation(registries, plain);
 
-        assertEquals(CYLINDER, ShapedDimensions.getShape(created, LevelStem.OVERWORLD));
+        assertEquals(CYLINDER, StampedShapes.getShape(created, LevelStem.OVERWORLD));
     }
 
     @Test
@@ -158,7 +155,7 @@ class ShapeRegistrationBoundaryTest {
         WorldDimensions created = WorldShapes.applyAtCreation(registries, inherited);
 
         ChunkGenerator generator = created.dimensions().get(LevelStem.OVERWORLD).generator();
-        assertNull(ShapedDimensions.getShape(created, LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(created, LevelStem.OVERWORLD));
         assertEquals(NoiseBasedChunkGenerator.class, generator.getClass());
         assertEquals(vanilla.generatorSettings(), ((NoiseBasedChunkGenerator) generator).generatorSettings());
     }
@@ -173,8 +170,8 @@ class ShapeRegistrationBoundaryTest {
         WorldShapes.select(cylinder);
         WorldDimensions created = WorldShapes.applyAtCreation(registries, inherited);
 
-        assertEquals(CYLINDER, ShapedDimensions.getShape(created, LevelStem.OVERWORLD));
-        assertNull(ShapedDimensions.getShape(created, LevelStem.NETHER));
+        assertEquals(CYLINDER, StampedShapes.getShape(created, LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(created, LevelStem.NETHER));
     }
 
     @Test
@@ -186,7 +183,7 @@ class ShapeRegistrationBoundaryTest {
         WorldShapes.select(cylinder);
         WorldDimensions created = WorldShapes.applyAtCreation(registries, inherited);
 
-        assertEquals(CYLINDER, ShapedDimensions.getShape(created, LevelStem.OVERWORLD));
+        assertEquals(CYLINDER, StampedShapes.getShape(created, LevelStem.OVERWORLD));
     }
 
     @Test
@@ -199,14 +196,8 @@ class ShapeRegistrationBoundaryTest {
         assertTrue(settingsWereReset);
     }
 
-    @Test
-    void onlyAShapeWithAScreenLightsUpTheCustomizeButton() {
-        assertNotNull(ShapeCustomizers.of(cylinder.id()));
-        assertNull(ShapeCustomizers.of(WorldShapes.NORMAL.id()));
-    }
-
     private static @Nullable FlatShape createdOverworldShape() {
-        return ShapedDimensions.getShape(WorldShapes.applyAtCreation(registries, vanillaOverworld()), LevelStem.OVERWORLD);
+        return StampedShapes.getShape(WorldShapes.applyAtCreation(registries, vanillaOverworld()), LevelStem.OVERWORLD);
     }
 
     @Test
@@ -216,12 +207,13 @@ class ShapeRegistrationBoundaryTest {
                 stored.toString());
 
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
-        WrappingSettingsPayload.STREAM_CODEC.encode(buffer, new WrappingSettingsPayload(Level.OVERWORLD, CYLINDER));
-        assertEquals(CYLINDER, WrappingSettingsPayload.STREAM_CODEC.decode(buffer).shape());
+        WrappingSettingsPayload.STREAM_CODEC.encode(buffer,
+                new WrappingSettingsPayload(Level.OVERWORLD, Optional.of(CYLINDER)));
+        assertEquals(Optional.of(CYLINDER), WrappingSettingsPayload.STREAM_CODEC.decode(buffer).shape());
         assertEquals(0, buffer.readableBytes());
 
-        assertTrue(WorldFolds.of(CYLINDER).isWrapped());
-        assertTrue(WorldFolds.of(CYLINDER).getChunkDomain(Direction.Axis.X).isOver(64));
-        assertTrue(!WorldFolds.of(CYLINDER).getChunkDomain(Direction.Axis.Z).isOver(1_000_000));
+        assertTrue(PeriodicFolds.of(CYLINDER).isWrapped());
+        assertTrue(PeriodicFolds.of(CYLINDER).getChunkLattice().getX().isOver(64));
+        assertTrue(!PeriodicFolds.of(CYLINDER).getChunkLattice().getZ().isOver(1_000_000));
     }
 }

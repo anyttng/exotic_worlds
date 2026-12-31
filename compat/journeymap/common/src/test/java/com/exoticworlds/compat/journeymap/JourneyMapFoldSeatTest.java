@@ -31,6 +31,14 @@ class JourneyMapFoldSeatTest {
     }
 
     @Test
+    void aMarkerOnACuboidStaysWhereTheNetPutsIt() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        assertEquals(new Vec3(-60, 0, 250), JourneyMapFold.seatPixel(cuboid, 40, 40, -60, 250, MapCopies.REPEATED),
+                "a cuboid moved a marker onto another copy of the net");
+        assertEquals(new Vec3(-60, 0, 250), JourneyMapFold.seatPixel(cuboid, 40, 40, -60, 250, MapCopies.SINGLE));
+    }
+
+    @Test
     void aMarkerPastTheZSeamOfALatticeTorusSitsOnTheCopyNearestTheCenter() {
         assertEquals(new Vec3(-156, 0, 262),
                 JourneyMapFold.seatPixel(LATTICE, 0, 200, 100, -250, MapCopies.REPEATED),

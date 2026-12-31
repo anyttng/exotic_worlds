@@ -11,9 +11,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
@@ -36,7 +36,8 @@ class StemFactsTest {
     private static final double SAME_SCALE = 1.0;
 
     private static final StemFacts FACTS = new StemFacts(
-            Map.of(LevelStem.OVERWORLD, SAME_SCALE, ISLANDS, SAME_SCALE, PLAINS, SAME_SCALE), Set.of(ISLANDS));
+            Map.of(LevelStem.OVERWORLD, SAME_SCALE, ISLANDS, SAME_SCALE, PLAINS, SAME_SCALE), Set.of(ISLANDS),
+            Map.of());
 
     @BeforeAll
     static void registerShapes() {

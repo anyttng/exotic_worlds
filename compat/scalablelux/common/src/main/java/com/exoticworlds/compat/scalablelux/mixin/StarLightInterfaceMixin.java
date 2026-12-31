@@ -7,14 +7,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.compat.scalablelux.LightLockFolds;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.level.BoundLevelFold;
-import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -46,16 +44,6 @@ public class StarLightInterfaceMixin implements FoldSource {
         if (!this.isClientSide) {
             LightLockFolds.register(this.instanceId, this.lightEngine, this);
         }
-    }
-
-    @ModifyVariable(method = "getAnyChunkNow", at = @At("HEAD"), argsOnly = true, index = 1)
-    private int exotic_worlds$wrapChunkX(int chunkX, @Local(argsOnly = true, ordinal = 1) int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldX(chunkX, chunkZ);
-    }
-
-    @ModifyVariable(method = "getAnyChunkNow", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int exotic_worlds$wrapChunkZ(int chunkZ) {
-        return this.exotic_worlds$bound.getFold().getChunkLattice().foldZ(chunkZ);
     }
 
     @Override

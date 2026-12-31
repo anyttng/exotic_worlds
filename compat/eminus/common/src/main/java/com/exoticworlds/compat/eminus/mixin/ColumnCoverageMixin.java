@@ -27,7 +27,7 @@ public class ColumnCoverageMixin implements CellFoldHolder {
     }
 
     @WrapOperation(
-            method = {"cover", "covers", "persist", "fill"},
+            method = {"tryCover", "isCovering", "persist", "fill"},
             at = @At(value = "INVOKE", target = EminusInjectionTargets.COVERAGE_PACK))
     private long exotic_worlds$packFoldedChunk(int chunkX, int chunkZ, Operation<Long> original) {
         CellFold fold = exotic_worlds$fold;

@@ -1,13 +1,13 @@
 package com.exoticworlds.compat;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import net.minecraft.core.Direction;
 
@@ -16,6 +16,7 @@ public final class CompatFoldFixture {
     public static final int WORLD_BLOCKS = WORLD_CHUNKS * 2 * 16;
     public static final int SKEW_CHUNKS = 4;
     public static final int MIRROR_LINE_CHUNK = 3;
+    public static final int MIRROR_LINE_BLOCKS = MIRROR_LINE_CHUNK * 16;
 
     public static final WorldLoopBounds BOUNDS =
             ShapeFixtures.loopedBounds(-WORLD_CHUNKS, WORLD_CHUNKS, -WORLD_CHUNKS, WORLD_CHUNKS);

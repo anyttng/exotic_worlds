@@ -3,9 +3,9 @@ package com.exoticworlds.bridge.v2.geometry;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 
 public final class ShapeSpansAdapter {
 

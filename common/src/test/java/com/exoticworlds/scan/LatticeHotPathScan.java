@@ -13,15 +13,23 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.sun.management.ThreadMXBean;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 class LatticeHotPathScan {
@@ -32,11 +40,15 @@ class LatticeHotPathScan {
     private static final int MEASURED_CALLS = 2_000_000;
 
     private static final int POINTS = 16;
-    private static final int CHUNK_BLOCKS = 16;
     private static final double SPREAD_BLOCKS = 8.0;
     private static final double SEAM_INSET_BLOCKS = 3.5;
     private static final double LAP_OVERSHOOT_BLOCKS = 5.5;
     private static final double FLOOR_Y = 64.0;
+    private static final int SECTION_Y = 4;
+    private static final int HASH_FACTOR = 31;
+    private static final double BOX_RADIUS_BLOCKS = 0.5;
+    private static final int CUBOID_EDGE_CHUNKS = 32;
+    private static final String CUBOID_NAME = "cuboid";
 
     private static final String ROW_FORMAT =
             "path=%s world=%s fold=%s case=%s bytes_per_call=%.1f ns_per_call=%.1f checksum=%d";
@@ -55,34 +67,129 @@ class LatticeHotPathScan {
                     new Named("skewed", WorldFolds.of(FlatShape.latticeTorus(world.bounds(), world.skewChunks()))));
             for (Inputs inputs : List.of(Inputs.sameHalf(world), Inputs.acrossTheSeam(world))) {
                 for (Named named : folds) {
-                    rows.addAll(rows(threads, world, named, inputs));
+                    rows.addAll(rows(threads, world.name(), named, inputs));
                 }
             }
+        }
+
+        CuboidAtlas atlas = CuboidAtlas.of(CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS,
+                CuboidFixtures.MIN_CHUNK_X, CuboidFixtures.MIN_CHUNK_Z);
+        Named cuboid = new Named(CUBOID_NAME, CuboidFixtures.cuboidFold(atlas));
+        for (Inputs inputs : List.of(Inputs.sameFace(atlas), Inputs.acrossTheEdge(atlas))) {
+            rows.addAll(rows(threads, CUBOID_NAME, cuboid, inputs));
         }
 
         write(rows);
     }
 
-    private static List<String> rows(ThreadMXBean threads, World world, Named named, Inputs in) {
-        WorldFold fold = named.fold();
+    private static List<String> rows(ThreadMXBean threads, String world, Named named, Inputs in) {
         List<String> rows = new ArrayList<>();
-        rows.add(row(threads, "fold_vec3", world, named, in, index -> (int) fold.fold(in.foldPoints[index]).x));
-        rows.add(row(threads, "fold_chunk_key", world, named, in,
-                index -> (int) fold.foldChunkKey(in.chunkKeys[index])));
-        rows.add(row(threads, "nearest_copy_vec3", world, named, in,
-                index -> (int) fold.nearestCopy(in.refs[index], in.targets[index]).x));
-        rows.add(row(threads, "nearest_copy_block", world, named, in,
-                index -> fold.nearestCopy(in.refBlocks[index], in.targetBlocks[index]).getX()));
-        rows.add(
-                row(threads, "sqr_distance", world, named, in,
-                        index -> (int) fold.sqrDistanceBlocks(in.refs[index].x, in.refs[index].y, in.refs[index].z,
-                                in.targets[index].x, in.targets[index].y, in.targets[index].z)));
-        rows.add(row(threads, "sqr_chunk_distance", world, named, in,
-                index -> fold.sqrDistanceChunks(in.refChunks[index], in.targetChunks[index])));
+        for (MeasuredPath path : paths(named.fold(), in)) {
+            rows.add(row(threads, path.name(), world, named, in, path.hotPath()));
+        }
+
         return rows;
     }
 
-    private static String row(ThreadMXBean threads, String path, World world, Named named, Inputs inputs,
+    private static List<MeasuredPath> paths(WorldFold fold, Inputs in) {
+        return List.of(
+                new MeasuredPath("fold_vec3",
+                        index -> xz(fold.fold(in.foldPoints[index]))),
+                new MeasuredPath("fold_block",
+                        index -> xz(fold.fold(in.foldBlocks[index]))),
+                new MeasuredPath("fold_chunk",
+                        index -> xz(fold.fold(in.foldChunks[index]))),
+                new MeasuredPath("fold_section",
+                        index -> xz(fold.fold(in.foldSections[index]))),
+                new MeasuredPath("fold_block_node",
+                        index -> Long.hashCode(fold.foldBlockNode(in.blockNodes[index]))),
+                new MeasuredPath("fold_chunk_key",
+                        index -> Long.hashCode(fold.foldChunkKey(in.chunkKeys[index]))),
+                new MeasuredPath("fold_section_node",
+                        index -> Long.hashCode(fold.foldSectionNode(in.sectionNodes[index]))),
+                new MeasuredPath("fold_oriented_vec3",
+                        index -> xz(fold.foldOriented(in.foldPoints[index]))),
+                new MeasuredPath("fold_oriented_block",
+                        index -> blockXz(fold.foldOriented(in.foldBlocks[index]))),
+                new MeasuredPath("fold_oriented_chunk",
+                        index -> chunkXz(fold.foldOriented(in.foldChunks[index]))),
+                new MeasuredPath("fold_transformation",
+                        index -> shift(fold.foldTransformation(in.foldPoints[index]))),
+                new MeasuredPath("nearest_copy_vec3",
+                        index -> xz(fold.nearestCopy(in.refs[index], in.targets[index]))),
+                new MeasuredPath("nearest_copy_block",
+                        index -> xz(fold.nearestCopy(in.refBlocks[index], in.targetBlocks[index]))),
+                new MeasuredPath("nearest_copy_chunk",
+                        index -> xz(fold.nearestCopy(in.refChunks[index], in.targetChunks[index]))),
+                new MeasuredPath("nearest_copy_chunk_key",
+                        index -> Long.hashCode(fold.nearestCopyChunkKey(in.refKeys[index], in.targetKeys[index]))),
+                new MeasuredPath("nearest_copy_oriented_vec3",
+                        index -> xz(fold.nearestCopyOriented(in.refs[index], in.targets[index]))),
+                new MeasuredPath("nearest_copy_oriented_block",
+                        index -> blockXz(fold.nearestCopyOriented(in.refBlocks[index], in.targetBlocks[index]))),
+                new MeasuredPath("nearest_copy_oriented_box",
+                        index -> boxXz(fold.nearestCopyOriented(in.refs[index], in.targetBoxes[index]))),
+                new MeasuredPath("nearest_transformation_vec3",
+                        index -> shift(fold.nearestCopyTransformation(in.refs[index], in.targets[index]))),
+                new MeasuredPath("nearest_transformation_block",
+                        index -> shift(fold.nearestCopyTransformation(in.refBlocks[index], in.targetBlocks[index]))),
+                new MeasuredPath("nearest_transformation_chunk",
+                        index -> shift(fold.nearestCopyTransformation(in.refChunks[index], in.targetChunks[index]))),
+                new MeasuredPath("sqr_distance",
+                        index -> (int) fold.sqrDistanceBlocks(in.refs[index].x, in.refs[index].y, in.refs[index].z,
+                                in.targets[index].x, in.targets[index].y, in.targets[index].z)),
+                new MeasuredPath("sqr_chunk_distance",
+                        index -> fold.sqrDistanceChunks(in.refChunks[index], in.targetChunks[index])));
+    }
+
+    private static int hash(int x, int z) {
+        return x * HASH_FACTOR + z;
+    }
+
+    private static int turn(FoldOrientation orientation) {
+        return (orientation.isSwappingAxes() ? 4 : 0) + (orientation.isXFlipped() ? 2 : 0)
+                + (orientation.isZFlipped() ? 1 : 0);
+    }
+
+    private static int xz(Vec3 pos) {
+        return hash((int) pos.x, (int) pos.z);
+    }
+
+    private static int xz(BlockPos pos) {
+        return hash(pos.getX(), pos.getZ());
+    }
+
+    private static int xz(ChunkPos pos) {
+        return hash(ChunkPositions.getX(pos), ChunkPositions.getZ(pos));
+    }
+
+    private static int xz(SectionPos pos) {
+        return hash(pos.x(), pos.z());
+    }
+
+    private static int xz(WorldFold.Folded<Vec3> folded) {
+        return xz(folded.value()) * HASH_FACTOR + turn(folded.orientation());
+    }
+
+    private static int blockXz(WorldFold.Folded<BlockPos> folded) {
+        return xz(folded.value()) * HASH_FACTOR + turn(folded.orientation());
+    }
+
+    private static int chunkXz(WorldFold.Folded<ChunkPos> folded) {
+        return xz(folded.value()) * HASH_FACTOR + turn(folded.orientation());
+    }
+
+    private static int boxXz(WorldFold.Folded<AABB> folded) {
+        AABB box = folded.value();
+        return hash((int) box.minX, (int) box.minZ) * HASH_FACTOR + turn(folded.orientation());
+    }
+
+    private static int shift(DeckTransformation move) {
+        return hash(move.blockTransform().xShift(), move.blockTransform().zShift()) * HASH_FACTOR
+                + turn(move.getOrientation());
+    }
+
+    private static String row(ThreadMXBean threads, String path, String world, Named named, Inputs inputs,
             HotPath hotPath) {
         int total = 0;
         for (int index = 0; index < WARM_UP_CALLS; index++) {
@@ -97,7 +204,7 @@ class LatticeHotPathScan {
 
         long elapsed = System.nanoTime() - started;
         long bytes = threads.getCurrentThreadAllocatedBytes() - bytesBefore;
-        return String.format(Locale.ROOT, ROW_FORMAT, path, world.name(), named.name(), inputs.name(),
+        return String.format(Locale.ROOT, ROW_FORMAT, path, world, named.name(), inputs.name(),
                 (double) bytes / MEASURED_CALLS, (double) elapsed / MEASURED_CALLS, total);
     }
 
@@ -113,6 +220,9 @@ class LatticeHotPathScan {
     @FunctionalInterface
     private interface HotPath {
         int call(int index);
+    }
+
+    private record MeasuredPath(String name, HotPath hotPath) {
     }
 
     private record Named(String name, WorldFold fold) {
@@ -138,6 +248,14 @@ class LatticeHotPathScan {
         private final ChunkPos[] refChunks = new ChunkPos[POINTS];
         private final ChunkPos[] targetChunks = new ChunkPos[POINTS];
         private final long[] chunkKeys = new long[POINTS];
+        private final long[] blockNodes = new long[POINTS];
+        private final long[] sectionNodes = new long[POINTS];
+        private final long[] refKeys = new long[POINTS];
+        private final long[] targetKeys = new long[POINTS];
+        private final BlockPos[] foldBlocks = new BlockPos[POINTS];
+        private final ChunkPos[] foldChunks = new ChunkPos[POINTS];
+        private final SectionPos[] foldSections = new SectionPos[POINTS];
+        private final AABB[] targetBoxes = new AABB[POINTS];
 
         private Inputs(String name) {
             this.name = name;
@@ -180,6 +298,41 @@ class LatticeHotPathScan {
             return inputs;
         }
 
+        static Inputs sameFace(CuboidAtlas atlas) {
+            Inputs inputs = new Inputs("same_face");
+            CuboidFace face = CuboidFixtures.face(atlas, CuboidFace.Side.FRONT);
+            double centerX = face.minBlockX() + face.widthBlocks() / 2.0;
+            double centerZ = face.minBlockZ() + face.depthBlocks() / 2.0;
+            for (int index = 0; index < POINTS; index++) {
+                double offset = spread(index);
+                inputs.fill(index, new Vec3(centerX + 0.5, FLOOR_Y, centerZ + 0.5),
+                        new Vec3(centerX + offset, FLOOR_Y, centerZ - offset),
+                        new Vec3(centerX - offset, FLOOR_Y, centerZ + offset));
+            }
+
+            return inputs;
+        }
+
+        static Inputs acrossTheEdge(CuboidAtlas atlas) {
+            Inputs inputs = new Inputs("across_the_edge");
+            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+            CuboidFace top = CuboidFixtures.face(atlas, CuboidFace.Side.TOP);
+            for (int index = 0; index < POINTS; index++) {
+                Direction side = (index & 1) == 0 ? Direction.WEST : Direction.EAST;
+                double along = CuboidFixtures.edgeBlocks(top, side) / 4.0 + spread(index);
+                double outward = LAP_OVERSHOOT_BLOCKS + Math.abs(spread(index));
+                Vec3 inside = at(CuboidFixtures.pointBy(top, side, along, -SEAM_INSET_BLOCKS));
+                Vec3 outside = at(CuboidFixtures.pointBy(top, side, along, outward));
+                inputs.fill(index, inside, fold.fold(outside), outside);
+            }
+
+            return inputs;
+        }
+
+        private static Vec3 at(double[] flat) {
+            return new Vec3(flat[0], FLOOR_Y, flat[1]);
+        }
+
         private static double spread(int index) {
             return (index - POINTS / 2.0) / POINTS * SPREAD_BLOCKS;
         }
@@ -192,9 +345,17 @@ class LatticeHotPathScan {
             this.targetBlocks[index] = BlockPos.containing(target);
             this.refChunks[index] = ChunkPositions.containing(this.refBlocks[index]);
             this.targetChunks[index] = ChunkPositions.containing(this.targetBlocks[index]);
-            BlockPos foldedBlock = BlockPos.containing(folded);
-            this.chunkKeys[index] = ChunkPositions.pack(
-                    Math.floorDiv(foldedBlock.getX(), CHUNK_BLOCKS), Math.floorDiv(foldedBlock.getZ(), CHUNK_BLOCKS));
+            this.foldBlocks[index] = BlockPos.containing(folded);
+            this.foldChunks[index] = ChunkPositions.containing(this.foldBlocks[index]);
+            this.foldSections[index] = SectionPos.of(ChunkPositions.getX(this.foldChunks[index]), SECTION_Y,
+                    ChunkPositions.getZ(this.foldChunks[index]));
+            this.chunkKeys[index] = ChunkPositions.pack(this.foldChunks[index]);
+            this.blockNodes[index] = this.foldBlocks[index].asLong();
+            this.sectionNodes[index] = this.foldSections[index].asLong();
+            this.refKeys[index] = ChunkPositions.pack(this.refChunks[index]);
+            this.targetKeys[index] = ChunkPositions.pack(this.targetChunks[index]);
+            this.targetBoxes[index] = new AABB(target.x - BOX_RADIUS_BLOCKS, target.y, target.z - BOX_RADIUS_BLOCKS,
+                    target.x + BOX_RADIUS_BLOCKS, target.y + 1.0, target.z + BOX_RADIUS_BLOCKS);
         }
     }
 }

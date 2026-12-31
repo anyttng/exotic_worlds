@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.compat.worldgen.terraforged.RtfLap;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import net.minecraft.core.Direction;
 
@@ -31,8 +31,8 @@ class BandingLatticeTest {
 
     @Test
     void aBlockAndItsCopyOneLapOnReadOneRegion() {
-        WorldFold fold = torus();
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus();
+        int lap = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             for (double compression : new double[] {ClimateScaleCompression.NO_COMPRESSION, COMPACT_FACTOR}) {
@@ -50,7 +50,7 @@ class BandingLatticeTest {
 
     @Test
     void aBlockAndItsCopyOneSkewedLapOnReadOneRegion() {
-        WorldFold fold = WorldFolds.of(new FlatShape(
+        PeriodicFold fold = PeriodicFolds.of(new FlatShape(
                 ShapeFixtures.loopedBounds(-NARROW_CHUNKS, NARROW_CHUNKS, -NARROW_CHUNKS, NARROW_CHUNKS), SKEW_CHUNKS, null));
         int lap = fold.getBlockLattice().getZ().domainLength;
         int skew = fold.getBlockLattice().getSkew();
@@ -78,8 +78,8 @@ class BandingLatticeTest {
 
     @Test
     void aRegionIsNeverLargerThanFreeTerraForgedsAndShrinksWithCompactBiomes() {
-        WorldFold fold = torus();
-        int lap = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus();
+        int lap = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame frame = RtfLap.getFrame();
             double plain = lap / BandingLattice.x(frame, ClimateScaleCompression.NO_COMPRESSION, lap - 1, 0,
@@ -110,8 +110,8 @@ class BandingLatticeTest {
     @Test
     void anOpenAxisShrinksByTheLoopingAxisFactorOnACylinder() {
         for (Direction.Axis loop : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
-            WorldFold fold = cylinder(loop);
-            int lap = fold.getBlockDomain(loop).domainLength;
+            PeriodicFold fold = cylinder(loop);
+            int lap = fold.getBlockLattice().getAxis(loop).domainLength;
             try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
                 RtfLap.Frame frame = RtfLap.getFrame();
                 double regionsPerBlock = (double) frame.cells(loop, 1.0 / REGION_BLOCKS) / lap;
@@ -136,15 +136,15 @@ class BandingLatticeTest {
         }
     }
 
-    private static WorldFold cylinder(Direction.Axis loop) {
+    private static PeriodicFold cylinder(Direction.Axis loop) {
         AxisBounds looped = new AxisBounds.Looped(-NARROW_CHUNKS, NARROW_CHUNKS);
-        return WorldFolds.of(ShapeFixtures.cylinder(loop == Direction.Axis.X
+        return PeriodicFolds.of(ShapeFixtures.cylinder(loop == Direction.Axis.X
                 ? new WorldLoopBounds(looped, AxisBounds.Unbounded.INSTANCE)
                 : new WorldLoopBounds(AxisBounds.Unbounded.INSTANCE, looped)));
     }
 
-    private static WorldFold torus() {
-        return WorldFolds.of(ShapeFixtures.torus(
+    private static PeriodicFold torus() {
+        return PeriodicFolds.of(ShapeFixtures.torus(
                 ShapeFixtures.loopedBounds(-NARROW_CHUNKS, NARROW_CHUNKS, -NARROW_CHUNKS, NARROW_CHUNKS)));
     }
 }

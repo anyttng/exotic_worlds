@@ -8,14 +8,15 @@ import com.google.common.collect.MapMaker;
 import com.exoticworlds.compat.worldgen.FoldCompression;
 import com.exoticworlds.compat.worldgen.LapCells;
 import com.exoticworlds.compat.worldgen.LapFrame;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.level.CurrentServer;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseConstants;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -59,7 +60,7 @@ public final class ClimateLap {
 
     private static final double OPEN = 0.0;
 
-    private static final Map<WorldFold, ClimateLap> BY_FOLD = new MapMaker().weakKeys().makeMap();
+    private static final Map<PeriodicFold, ClimateLap> BY_FOLD = new MapMaker().weakKeys().makeMap();
 
     private final TranslationLattice lattice;
 
@@ -81,9 +82,10 @@ public final class ClimateLap {
         return of(WorldLoopAttachments.getWrappedFold(CurrentServer.get(), Level.OVERWORLD));
     }
 
-    private static @Nullable ClimateLap of(@Nullable WorldFold fold) {
-        return fold == null ? null
-                : BY_FOLD.computeIfAbsent(fold, key -> new ClimateLap(key.getBlockLattice(), FoldCompression.of(key)));
+    static @Nullable ClimateLap of(@Nullable WorldFold fold) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        return periodic == null ? null
+                : BY_FOLD.computeIfAbsent(periodic, key -> new ClimateLap(key.getBlockLattice(), FoldCompression.of(key)));
     }
 
     public int x(int blockX, int blockZ) {

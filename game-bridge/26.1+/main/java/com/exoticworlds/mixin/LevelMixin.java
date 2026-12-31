@@ -74,7 +74,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
             "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z";
 
     @Unique
-    private WorldFold exotic_worlds$fold;
+    private @Nullable WorldFold exotic_worlds$fold;
 
     @Unique
     private @Nullable List<GenerationFeature> exotic_worlds$activeFeatures;

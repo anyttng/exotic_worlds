@@ -9,12 +9,14 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 
@@ -64,7 +66,7 @@ class SquareLapMapTest {
     void aCylinderRepeatsOnItsLoopedAxisAndKeepsTheOtherOpen() {
         WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 256)));
         SquareLapMap<Integer> map = map(cylinder, DEFAULT_SIZE);
-        int lapBlocks = cylinder.getBlockDomain(Direction.Axis.X).domainLength;
+        int lapBlocks = PeriodicFold.require(cylinder).getBlockLattice().getX().domainLength;
         Set<Integer> seen = new HashSet<>();
         for (int z = -16384; z < 16384; z += 97) {
             for (int x = -2 * lapBlocks; x < 2 * lapBlocks; x += 101) {
@@ -76,6 +78,22 @@ class SquareLapMapTest {
 
         assertFalse(map.getAxis(Direction.Axis.Z).isLooped(), "the open axis was given a lap");
         assertTrue(seen.size() > 1, "the map laid one biome over the whole cylinder: " + seen);
+    }
+
+    @Test
+    void aCuboidReadsTheMapOfAWorldThatDoesNotLoop() {
+        SquareLapMap<Integer> cuboid = map(MapFolds.cuboid(2, 3, 2), DEFAULT_SIZE);
+        SquareLapMap<Integer> open = map(WorldFolds.NOOP, DEFAULT_SIZE);
+        Set<Integer> seen = new HashSet<>();
+        for (int x = -4096; x < 4096; x += 173) {
+            for (int z = -4096; z < 4096; z += 179) {
+                int biome = open.biomeAt(x, z);
+                seen.add(biome);
+                assertEquals(biome, cuboid.biomeAt(x, z), "x " + x + " z " + z);
+            }
+        }
+
+        assertTrue(seen.size() > 1, "the map laid one biome over the whole window: " + seen);
     }
 
     @Test

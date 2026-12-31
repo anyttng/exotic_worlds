@@ -6,6 +6,7 @@ import java.util.function.Function;
 import com.exoticworlds.core.JomlVectors;
 import com.exoticworlds.core.fold.WorldFold;
 
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.util.iterator.ListBackedFilterIterator;
 
@@ -45,10 +46,19 @@ public final class SableSeamQuery {
             return false;
         }
 
-        AABB subLevelAabb = new AABB(subLevelBox.minX(), subLevelBox.minY(), subLevelBox.minZ(),
-                subLevelBox.maxX(), subLevelBox.maxY(), subLevelBox.maxZ());
+        AABB subLevelAabb = asAabb(subLevelBox);
         AABB nearest = fold.nearestCopyOriented(queryCenter, subLevelAabb).value();
         return nearest != subLevelAabb && query.intersects(nearest);
+    }
+
+    public static BoundingBox3dc nearestCopy(WorldFold fold, BoundingBox3dc anchor, BoundingBox3dc box) {
+        AABB raw = asAabb(box);
+        AABB nearest = fold.nearestCopyOriented(centerOf(anchor), raw).value();
+        return nearest == raw ? box : new BoundingBox3d(nearest);
+    }
+
+    private static AABB asAabb(BoundingBox3dc box) {
+        return new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
     }
 
     private SableSeamQuery() {

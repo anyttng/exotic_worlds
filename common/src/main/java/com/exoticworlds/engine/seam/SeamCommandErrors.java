@@ -1,10 +1,14 @@
 package com.exoticworlds.engine.seam;
 
+import java.util.Optional;
+import java.util.OptionalDouble;
+
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.fold.SeamSpans;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -23,23 +27,42 @@ public final class SeamCommandErrors {
     private static final SimpleCommandExceptionType REGION_ACROSS_SEAM = new SimpleCommandExceptionType(
             Component.translatable("commands.exotic_worlds.region.across_seam"));
 
-    public static void requireInsideWorld(WorldFold fold, Direction.Axis axis, WorldCoordinate coordinate)
+    public static void requireInsideWorld(WorldFold fold, WorldCoordinate x, WorldCoordinate z)
             throws CommandSyntaxException {
-        if (coordinate.isRelative()) {
-            return;
-        }
-
-        requireInsideWorld(fold, axis, WorldCoordinates.getAbsoluteValue(coordinate));
+        requireInsideWorld(fold, typedValueOf(x), typedValueOf(z));
     }
 
-    public static void requireInsideWorld(WorldFold fold, Direction.Axis axis, double coord)
+    private static OptionalDouble typedValueOf(WorldCoordinate coordinate) {
+        return coordinate.isRelative() ? OptionalDouble.empty() : OptionalDouble.of(WorldCoordinates.getAbsoluteValue(coordinate));
+    }
+
+    public static void requireInsideWorld(WorldFold fold, OptionalDouble x, OptionalDouble z)
             throws CommandSyntaxException {
-        WrapDomain domain = fold.getBlockLattice().getAxis(axis);
-        if (!domain.isOver(coord)) {
+        if (x.isPresent()) {
+            requireInsideExtent(fold, Direction.Axis.X, x.getAsDouble());
+        }
+
+        if (z.isPresent()) {
+            requireInsideExtent(fold, Direction.Axis.Z, z.getAsDouble());
+        }
+
+        if (x.isPresent() && z.isPresent()) {
+            Optional<CommandSyntaxException> refusal =
+                    ShapeMechanics.of(fold).getCommandRefusals().refusePoint(x.getAsDouble(), z.getAsDouble());
+            if (refusal.isPresent()) {
+                throw refusal.get();
+            }
+        }
+    }
+
+    private static void requireInsideExtent(WorldFold fold, Direction.Axis axis, double coord)
+            throws CommandSyntaxException {
+        AxisExtent extent = fold.getExtentBlocks(axis);
+        if (extent == null || !extent.isOutside(coord) || ForeignSpans.isForeign(fold, axis, coord)) {
             return;
         }
 
-        throw COORDINATE_OUTSIDE_WORLD.create(blockOf(coord), domain.lowerBound, domain.upperBound - 1);
+        throw COORDINATE_OUTSIDE_WORLD.create(blockOf(coord), extent.minBlock(), extent.maxBlock());
     }
 
     private static long blockOf(double coord) {
@@ -48,11 +71,16 @@ public final class SeamCommandErrors {
 
     public static @Nullable CommandSyntaxException refusalForAmbiguousRegion(
             @Nullable WorldFold fold, BoundingBox region) {
-        if (fold == null || !SeamSpans.isCrossingSeam(fold, region)) {
+        if (fold == null) {
             return null;
         }
 
-        return REGION_ACROSS_SEAM.create();
+        Optional<CommandSyntaxException> refusal = ShapeMechanics.of(fold).getCommandRefusals().refuseRegion(region);
+        if (refusal.isPresent()) {
+            return refusal.get();
+        }
+
+        return SeamSpans.isCrossingSeam(fold, region) ? REGION_ACROSS_SEAM.create() : null;
     }
 
     public static void requireUnambiguousRegion(@Nullable WorldFold fold, BoundingBox region)

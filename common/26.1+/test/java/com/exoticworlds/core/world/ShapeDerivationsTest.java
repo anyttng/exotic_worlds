@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 
@@ -35,19 +39,19 @@ class ShapeDerivationsTest {
         FlatShape overworld = FlatShape.latticeTorus(WorldLoopBounds.ofWidths(256, 128), 16);
 
         assertEquals(FlatShape.latticeTorus(WorldLoopBounds.ofWidths(32, 16), 2),
-                ShapeDerivations.derive(null, overworld, DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
+                ShapeDerivations.deriveShape(null, overworld, DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
     }
 
     @Test
     void aSkewThatScalesToNoWholeChunkDerivesNothing() {
         FlatShape overworld = FlatShape.latticeTorus(WorldLoopBounds.ofWidths(256, 128), 12);
 
-        assertNull(ShapeDerivations.derive(null, overworld, DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
+        assertNull(ShapeDerivations.deriveShape(null, overworld, DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
     }
 
     @Test
     void aWorldWithoutAStoredShapeIdKeepsTheOldEndOfTheOverworldsWidth() {
-        assertEquals(OVERWORLD, ShapeDerivations.derive(null, OVERWORLD,
+        assertEquals(OVERWORLD, ShapeDerivations.deriveShape(null, OVERWORLD,
                 DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
     }
 
@@ -56,7 +60,7 @@ class ShapeDerivationsTest {
         int endWidthChunks = WorldLoopSizes.endWidthChunksFor(64);
 
         assertEquals(FlatShape.unskewed(WorldLoopBounds.ofWidths(endWidthChunks, endWidthChunks)),
-                ShapeDerivations.derive(DeclaredShapes.TORUS, OVERWORLD,
+                ShapeDerivations.deriveShape(DeclaredShapes.TORUS, OVERWORLD,
                         DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
     }
 
@@ -65,7 +69,7 @@ class ShapeDerivationsTest {
         FlatShape cylinder = ShapeFixtures.cylinder(Direction.Axis.X, 64);
 
         assertEquals(FlatShape.unskewed(WorldLoopBounds.ofWidth(Direction.Axis.X, WorldLoopSizes.endWidthChunksFor(64))),
-                ShapeDerivations.derive(DeclaredShapes.CYLINDER, cylinder,
+                ShapeDerivations.deriveShape(DeclaredShapes.CYLINDER, cylinder,
                         DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
     }
 
@@ -74,28 +78,42 @@ class ShapeDerivationsTest {
         int endWidthChunks = WorldLoopSizes.endWidthChunksFor(64);
 
         assertEquals(FlatShape.unskewed(WorldLoopBounds.ofWidths(endWidthChunks, endWidthChunks)),
-                ShapeDerivations.derive(DeclaredShapes.TORUS, OVERWORLD,
+                ShapeDerivations.deriveShape(DeclaredShapes.TORUS, OVERWORLD,
                         new DerivedDimension(MOD_STEM, IS_END_TERRAIN, 1.0, 1.0)));
     }
 
     @Test
     void aModDimensionWithoutEndTerrainTakesTheScaledCopy() {
-        assertEquals(OVERWORLD, ShapeDerivations.derive(DeclaredShapes.TORUS, OVERWORLD,
+        assertEquals(OVERWORLD, ShapeDerivations.deriveShape(DeclaredShapes.TORUS, OVERWORLD,
                 new DerivedDimension(MOD_STEM, !IS_END_TERRAIN, 1.0, 1.0)));
     }
 
     @Test
     void aShapeWithNoRuleOfItsOwnTakesTheScaledCopy() {
         assertEquals(ShapeFixtures.torus(16),
-                ShapeDerivations.derive(UNREGISTERED, ShapeFixtures.torus(128),
+                ShapeDerivations.deriveShape(UNREGISTERED, ShapeFixtures.torus(128),
                         DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
-        assertEquals(OVERWORLD, ShapeDerivations.derive(UNREGISTERED, OVERWORLD,
+        assertEquals(OVERWORLD, ShapeDerivations.deriveShape(UNREGISTERED, OVERWORLD,
+                DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
+    }
+
+    @Test
+    void aCuboidOverworldDerivesNothing() {
+        assertNull(ShapeDerivations.deriveShape(DeclaredShapes.CUBOID, new CuboidShape(16, 24, 40),
+                DerivedDimension.ofKey(LevelStem.NETHER, 1.0, 8.0)));
+    }
+
+    @Test
+    void aMirroredOverworldDerivesNothing() {
+        FlatShape mirrored = ShapeFixtures.mirrored(WorldLoopBounds.ofWidth(Direction.Axis.Z, 64), Direction.Axis.X, 0);
+
+        assertNull(ShapeDerivations.deriveShape(DeclaredShapes.CYLINDER, mirrored,
                 DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
     }
 
     @Test
     void anOverworldThatLoopsNoAxisDerivesNothing() {
-        assertNull(ShapeDerivations.derive(DeclaredShapes.TORUS, FlatShape.rectangle(),
+        assertNull(ShapeDerivations.deriveShape(DeclaredShapes.TORUS, FlatShape.rectangle(),
                 DerivedDimension.ofKey(LevelStem.END, 1.0, 1.0)));
     }
 }

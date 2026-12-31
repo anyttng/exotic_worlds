@@ -182,7 +182,7 @@ class ApprenticeCodexPayloadTranslationTest {
         mirror.rebase(PAST_THE_EAST_BOUND, PLAYER_Z, Level.OVERWORLD, null, PER_AXIS);
         TranslationContext context = new TranslationContext(PER_AXIS, mirror,
                 ApprenticeCodexPayloadTranslationTest::buffer, Level.OVERWORLD, VIEW_DISTANCE, VIEW_DISTANCE,
-                entityId -> null, entityId -> null, () -> {});
+                entityId -> null, entityId -> null, () -> {}, false);
         ClientboundCustomPayloadPacket sent = new ClientboundCustomPayloadPacket(payload);
         return ((ClientboundCustomPayloadPacket) PacketTranslator.toClient(sent, context)).payload();
     }

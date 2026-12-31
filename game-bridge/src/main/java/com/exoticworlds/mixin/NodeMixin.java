@@ -28,6 +28,7 @@ public class NodeMixin implements PathCarry {
     @Final
     public int z;
 
+    @SuppressWarnings("UnusedVariable")
     @Mutable
     @Shadow
     @Final

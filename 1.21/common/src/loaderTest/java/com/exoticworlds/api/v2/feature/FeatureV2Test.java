@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,14 +35,17 @@ import com.exoticworlds.core.feature.SpawnMoment;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.world.SpawnPoint;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
+import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.OptionFeature;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.nbt.CompoundTag;
@@ -59,6 +63,8 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure;
 
@@ -78,11 +84,19 @@ class FeatureV2Test {
 
     private static final int CHOSEN_VALUE = 7;
 
+    private static final int CUBOID_EDGE_CHUNKS = 16;
+
     private static final int RING_DISTANCE = 4;
 
     private static final int RING_SPREAD = 2;
 
     private static final int RING_COUNT = 3;
+
+    private static final int SPARSE_SPACING_CHUNKS = 64;
+
+    private static final int EVERY_CHUNK_SPACING_CHUNKS = 1;
+
+    private static final int SPREAD_SALT = 14357617;
 
     private static final ChunkPos ADDED_CHUNK = new ChunkPos(3, -5);
 
@@ -133,6 +147,18 @@ class FeatureV2Test {
     }
 
     @Test
+    void aCuboidRunsNoFeatureAttachedToAnotherShape() {
+        CarriedShape cuboid = new CarriedShape(DeclaredShapes.CUBOID,
+                new CuboidShape(CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS, CUBOID_EDGE_CHUNKS),
+                ShapeOptions.DEFAULT.with(optionOf(COUNTED), CHOSEN_VALUE));
+
+        randomState(settingsOf(ClimateScanFixture.TYPES.getFirst()), cuboid.getFold(), SEED_BASE, LevelStem.OVERWORLD,
+                ShapeFeatures.activeFeatures(cuboid, LevelStem.OVERWORLD));
+
+        assertTrue(SEEN.isEmpty());
+    }
+
+    @Test
     void aWorldSavedBeforeTheFeatureReadsItsStoredDefault() {
         CarriedShape carried = torus(ShapeOptions.DEFAULT.with(optionOf(SWITCH), true));
 
@@ -154,25 +180,31 @@ class FeatureV2Test {
 
     @Test
     void aStructureStartsMomentIsAskedPerSetAndItsStartIsAccepted() {
-        Holder<Biome> plains = ClimateScanFixture.biome(Biomes.PLAINS);
-        HolderSet<Biome> biomes = HolderSet.direct(plains);
-        Holder<Structure> structure =
-                Holder.direct(new BuriedTreasureStructure(new Structure.StructureSettings(biomes)));
-        StructurePlacement rings = new ConcentricRingsStructurePlacement(RING_DISTANCE, RING_SPREAD, RING_COUNT,
-                biomes);
-        Holder<StructureSet> set = Holder.direct(new StructureSet(structure, rings));
-        TEST_SETS.add(set);
-        CarriedShape carried = torus(ShapeOptions.DEFAULT.with(optionOf(COUNTED), CHOSEN_VALUE));
-        RandomState state = randomState(settingsOf(ClimateScanFixture.TYPES.getFirst()), carried.getFold(), SEED_BASE,
-                List.of());
-        ChunkGeneratorStructureState structures = ChunkGeneratorStructureState.createForFlat(state, SEED_BASE,
-                new FixedBiomeSource(plains), Stream.of(set));
+        HolderSet<Biome> biomes = HolderSet.direct(ClimateScanFixture.biome(Biomes.PLAINS));
+        Holder<StructureSet> set = testSet(
+                new ConcentricRingsStructurePlacement(RING_DISTANCE, RING_SPREAD, RING_COUNT, biomes));
 
-        List<StructureSet.StructureSelectionEntry> added =
-                AddedStructureStarts.of(structures, null, carried, Level.OVERWORLD).getEntriesAt(ADDED_CHUNK);
+        List<StructureSet.StructureSelectionEntry> added = addedStarts(torus(countedOn()), set);
 
         assertEquals(1, added.size());
-        assertSame(structure, added.get(0).structure());
+        assertSame(set.value().structures().get(0).structure(), added.get(0).structure());
+    }
+
+    @Test
+    void aStartIsAddedToASpreadSetInAWorldWithAnOpenAxis() {
+        Holder<StructureSet> set = testSet(spreadOf(SPARSE_SPACING_CHUNKS));
+
+        List<StructureSet.StructureSelectionEntry> added = addedStarts(cylinder(countedOn()), set);
+
+        assertEquals(1, added.size());
+        assertSame(set.value().structures().get(0).structure(), added.get(0).structure());
+    }
+
+    @Test
+    void aStartOnAChunkThePlacementPickedIsDroppedInAWorldWithAnOpenAxis() {
+        Holder<StructureSet> set = testSet(spreadOf(EVERY_CHUNK_SPACING_CHUNKS));
+
+        assertEquals(List.of(), addedStarts(cylinder(countedOn()), set));
     }
 
     @Test
@@ -260,6 +292,36 @@ class FeatureV2Test {
     @SuppressWarnings("unchecked")
     private static <T> ShapeOption<T> optionOf(OptionFeatureV2<T> feature) {
         return ((OptionFeature<T>) FeatureBridge.internalOf(feature)).getOption();
+    }
+
+    private static Holder<StructureSet> testSet(StructurePlacement placement) {
+        HolderSet<Biome> biomes = HolderSet.direct(ClimateScanFixture.biome(Biomes.PLAINS));
+        Holder<Structure> structure =
+                Holder.direct(new BuriedTreasureStructure(new Structure.StructureSettings(biomes)));
+        Holder<StructureSet> set = Holder.direct(new StructureSet(structure, placement));
+        TEST_SETS.add(set);
+        return set;
+    }
+
+    private static StructurePlacement spreadOf(int spacingChunks) {
+        return new RandomSpreadStructurePlacement(spacingChunks, 0, RandomSpreadType.LINEAR, SPREAD_SALT);
+    }
+
+    private static List<StructureSet.StructureSelectionEntry> addedStarts(CarriedShape carried,
+            Holder<StructureSet> set) {
+        RandomState state = randomState(settingsOf(ClimateScanFixture.TYPES.getFirst()), carried.getFold(), SEED_BASE,
+                List.of());
+        ChunkGeneratorStructureState structures = ChunkGeneratorStructureState.createForFlat(state, SEED_BASE,
+                new FixedBiomeSource(ClimateScanFixture.biome(Biomes.PLAINS)), Stream.of(set));
+        return AddedStructureStarts.of(structures, null, carried, Level.OVERWORLD).getEntriesAt(ADDED_CHUNK);
+    }
+
+    private static ShapeOptions countedOn() {
+        return ShapeOptions.DEFAULT.with(optionOf(COUNTED), CHOSEN_VALUE);
+    }
+
+    private static CarriedShape cylinder(ShapeOptions options) {
+        return new CarriedShape(SHAPE, ShapeFixtures.cylinder(Direction.Axis.X, TORUS_WIDTH_CHUNKS), options);
     }
 
     private static CarriedShape torus(ShapeOptions options) {

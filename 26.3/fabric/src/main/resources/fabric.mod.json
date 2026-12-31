@@ -24,6 +24,7 @@
   "mixins": [
     "exotic_worlds.mixins.json",
     "exotic_worlds.shape.mixins.json",
+    "exotic_worlds.cuboid.mixins.json",
     "exotic_worlds.migration.mixins.json",
     "exotic_worlds.fabric.mixins.json",
     "exotic_worlds.compat.journeymap.mixins.json",
@@ -45,12 +46,14 @@
     "exotic_worlds.compat.eminus.mixins.json",
     "exotic_worlds.compat.mapfrontiers.mixins.json",
     "exotic_worlds.compat.ultimatemapatlases.mixins.json",
+    "exotic_worlds.compat.mapstitch.mixins.json",
     "exotic_worlds.compat.immersiveoverlays.mixins.json",
     "exotic_worlds.compat.naturaltemperature.mixins.json",
     "exotic_worlds.compat.lithostitched.mixins.json",
     "exotic_worlds.compat.tectonic.mixins.json",
     "exotic_worlds.compat.adlods.mixins.json",
     "exotic_worlds.compat.create.mixins.json",
+    "exotic_worlds.compat.railways.mixins.json",
     "exotic_worlds.compat.spiders.mixins.json"
   ],
   "accessWidener": "exotic_worlds.accesswidener",

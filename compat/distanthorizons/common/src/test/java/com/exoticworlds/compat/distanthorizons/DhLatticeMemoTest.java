@@ -7,11 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 
 import net.minecraft.core.Direction;
 
@@ -51,5 +52,10 @@ class DhLatticeMemoTest {
     @Test
     void noFoldGivesNoLattice() {
         assertNull(new DhLatticeMemo().latticeOf(null));
+    }
+
+    @Test
+    void aCuboidHasNoPeriodAndGivesNoLattice() {
+        assertNull(new DhLatticeMemo().latticeOf(MapFolds.cuboid(2, 3, 2)));
     }
 }

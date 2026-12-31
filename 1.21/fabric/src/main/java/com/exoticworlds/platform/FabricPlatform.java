@@ -5,14 +5,14 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
 
 import io.netty.buffer.Unpooled;
-
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -21,7 +21,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,7 +57,7 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, FlatShape shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
         if (ServerPlayNetworking.canSend(player, WrappingSettingsPayload.TYPE)) {
             ServerPlayNetworking.send(player, new WrappingSettingsPayload(dimension, shape));
         }
@@ -69,6 +68,11 @@ public final class FabricPlatform implements Platform {
         if (ServerPlayNetworking.canSend(player, PositionRowsPayload.TYPE)) {
             ServerPlayNetworking.send(player, rows);
         }
+    }
+
+    @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, ChunkSeatPayload.TYPE);
     }
 
     @Override

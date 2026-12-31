@@ -14,7 +14,7 @@ import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
-import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
+import com.exoticworlds.shape.feature.guaranteedstructures.GuaranteedStructures;
 import com.exoticworlds.shape.feature.spawnpoint.ChosenSpawn;
 import com.exoticworlds.shape.option.DimensionOption;
 import com.exoticworlds.shape.option.OptionPart;
@@ -39,7 +39,7 @@ class AttachedFeaturesTest {
     @Test
     void eachShapeHoldsItsOwnOptionsInTheOrderTheyAreAttached() {
         assertEquals(List.of(ChosenSpawn.FEATURE.getShown(), CompactBiomes.FEATURE.getShown(),
-                GuaranteedLand.FEATURE.getShown(), GuaranteedNetherComplexes.FEATURE.getShown()),
+                GuaranteedLand.FEATURE.getShown(), GuaranteedStructures.FEATURE.getShown()),
                 optionsOf(DeclaredShapes.TORUS));
         assertEquals(List.of(ChosenSpawn.FEATURE.getShown(), CompactBiomes.FEATURE.getShown()),
                 optionsOf(DeclaredShapes.CYLINDER));
@@ -58,10 +58,10 @@ class AttachedFeaturesTest {
         assertTrue(scopeOf(DeclaredShapes.TORUS, GuaranteedLand.FEATURE.getShown()).contains(LevelStem.OVERWORLD));
         assertFalse(scopeOf(DeclaredShapes.TORUS, GuaranteedLand.FEATURE.getShown()).contains(LevelStem.NETHER));
 
-        assertTrue(scopeOf(DeclaredShapes.TORUS, GuaranteedNetherComplexes.FEATURE.getShown())
+        assertTrue(scopeOf(DeclaredShapes.TORUS, GuaranteedStructures.FEATURE.getShown())
                 .contains(LevelStem.NETHER));
-        assertFalse(scopeOf(DeclaredShapes.TORUS, GuaranteedNetherComplexes.FEATURE.getShown())
-                .contains(LevelStem.OVERWORLD));
+        assertTrue(scopeOf(DeclaredShapes.TORUS, GuaranteedStructures.FEATURE.getShown())
+                .contains(MOD_DIMENSION));
     }
 
     @Test

@@ -9,24 +9,22 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v1.option.WorldOptions;
-import com.exoticworlds.bridge.v1.option.OptionBridge;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
-import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
+import com.exoticworlds.shape.feature.guaranteedstructures.GuaranteedStructures;
 
 import net.minecraft.core.Direction;
 
 class ShapeSetupTest {
     private static final List<ShapeOption<?>> OWN = List.of(SpawnPoint.OPTION, CompactBiomes.FEATURE.getOption(),
-            GuaranteedLand.FEATURE.getOption(), GuaranteedNetherComplexes.FEATURE.getOption());
+            GuaranteedLand.FEATURE.getOption(), GuaranteedStructures.FEATURE.getOption());
 
     @BeforeAll
     static void registerOptions() {
@@ -34,10 +32,9 @@ class ShapeSetupTest {
     }
 
     @Test
-    void theModsOwnOptionsAreKnownInsideAndShownToV1() {
+    void theModsOwnOptionsAreRegistered() {
         for (ShapeOption<?> key : OWN) {
             assertTrue(ShapeOptionRegistry.getAll().contains(key), key.key());
-            assertTrue(WorldOptions.all().contains(OptionBridge.twin(key)), key.key());
         }
     }
 

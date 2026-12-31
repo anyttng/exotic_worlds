@@ -24,11 +24,13 @@ import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.ForeignFrameSource;
 import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.ForeignSpan;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.fold.ForeignFrameLoopFold;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -48,8 +50,8 @@ class ClientPositionTest {
     private static final int PLOT_MAX_CHUNK = 1_296_384;
     private static final ForeignSpan PLOT_CHUNKS = new ForeignSpan(PLOT_MIN_CHUNK, PLOT_MAX_CHUNK);
     private static final ForeignSpan PLOT_BLOCKS = PLOT_CHUNKS.scaled(CoordinateConstants.CHUNK_WIDTH_BLOCKS);
-    private static final WorldFold FRAMED =
-            WorldFolds.of(TORUS_SHAPE, List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
+    private static final WorldFold FRAMED = new ForeignFrameLoopFold(
+            (WorldLoopFold) WorldFolds.of(TORUS_SHAPE), List.of(new ForeignFrame(PLOT_CHUNKS, PLOT_CHUNKS)));
     private static final double PLOT_X = 20_481_032.0;
     private static final double PLOT_Z = 20_481_032.0;
     private static final double PLOT_Y = 128.0;
@@ -366,6 +368,11 @@ class ClientPositionTest {
     private static final class PlotFrameSource implements ForeignFrameSource {
         @Override
         public Optional<ForeignFrame> frameOf(Level level) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<ForeignFrame> getFrameBeforeLevel() {
             return Optional.empty();
         }
 

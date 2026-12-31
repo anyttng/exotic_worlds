@@ -2,14 +2,14 @@ package com.exoticworlds.engine.net;
 
 import java.util.function.IntFunction;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.seam.ClientPosition;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -65,14 +65,14 @@ final class PacketTranslatorFixture {
         ClientPosition mirror = new ClientPosition();
         mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, MIRRORED_FOLD);
         return new TranslationContext(MIRRORED_FOLD, mirror, BUFFERS, REGISTRIES, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
     }
 
     static TranslationContext contextAt(double x, double z) {
         ClientPosition receiver = new ClientPosition();
         receiver.rebase(x, z, Level.OVERWORLD, FOLD);
         return new TranslationContext(FOLD, receiver, BUFFERS, REGISTRIES, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityId -> null, entityId -> null, () -> {}, false);
     }
 
     static TranslationContext context(IntFunction<Vec3> entityPosition) {
@@ -83,7 +83,7 @@ final class PacketTranslatorFixture {
         ClientPosition mirror = new ClientPosition();
         mirror.rebase(MIRROR_X, MIRROR_Z, Level.OVERWORLD, FOLD);
         return new TranslationContext(FOLD, mirror, BUFFERS, REGISTRIES, Level.OVERWORLD,
-                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entity, () -> {});
+                VIEW_DISTANCE_CHUNKS, VIEW_DISTANCE_CHUNKS, entityPosition, entity, () -> {}, false);
     }
 
     private PacketTranslatorFixture() {

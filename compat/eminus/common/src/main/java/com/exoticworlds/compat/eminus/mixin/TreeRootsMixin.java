@@ -42,10 +42,10 @@ public class TreeRootsMixin implements CellFoldHolder {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void exotic_worlds$foldOfTheRuntime(CallbackInfo ci) {
-        exotic_worlds$fold = CellFoldHolder.getFold(ClientSession.runtime());
+        exotic_worlds$fold = CellFoldHolder.getFold(ClientSession.getRuntime());
     }
 
-    @WrapMethod(method = "inDisc")
+    @WrapMethod(method = "isInDisc")
     private boolean exotic_worlds$withinOneLap(int cellX, int cellZ, Operation<Boolean> original) {
         if (!original.call(cellX, cellZ)) {
             return false;

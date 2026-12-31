@@ -3,6 +3,7 @@ package com.exoticworlds.shape.layout.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -21,11 +22,12 @@ import com.ascendiacore.gui.widget.numberfield.NumberField;
 import com.ascendiacore.gui.widget.numberfield.model.Bounds;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.ascendiacore.gui.widget.toggleswitch.ToggleSwitch;
+import com.exoticworlds.core.gen.StructureSection;
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.option.DimensionOption;
 import com.exoticworlds.shape.option.NumberRange;
@@ -43,20 +45,26 @@ final class OptionControls {
     private final Theme theme;
     private final FillStyle fill;
     private final StemTerrain stem;
+    private final PageDimension dimension;
     private final Supplier<@Nullable Identifier> shape;
-    private final Supplier<@Nullable FlatShape> spans;
+    private final Supplier<@Nullable ShapeModel> spans;
     private final @Nullable Screen creation;
     private final List<Bound<?>> bound = new ArrayList<>();
     private final Column section = new Column();
 
+    record PageDimension(StemTerrain terrain, Component title, List<StructureSection> structures,
+            BooleanSupplier isKeepingOptions) {
+    }
+
     record Offer(DimensionOption<?> option, Predicate<Identifier> isForShape) {
     }
 
-    OptionControls(Theme theme, FillStyle fill, StemTerrain stem, List<Offer> offered,
-            Supplier<@Nullable Identifier> shape, Supplier<@Nullable FlatShape> spans, @Nullable Screen creation) {
+    OptionControls(Theme theme, FillStyle fill, PageDimension dimension, List<Offer> offered,
+            Supplier<@Nullable Identifier> shape, Supplier<@Nullable ShapeModel> spans, @Nullable Screen creation) {
         this.theme = theme;
         this.fill = fill;
-        this.stem = stem;
+        this.stem = dimension.terrain();
+        this.dimension = dimension;
         this.shape = shape;
         this.spans = spans;
         this.creation = creation;
@@ -128,7 +136,7 @@ final class OptionControls {
         }
 
         @Override
-        public @Nullable FlatShape getSpans() {
+        public @Nullable ShapeModel getSpans() {
             if (this.isResolvingSpans) {
                 return OptionControls.this.spans.get();
             }
@@ -144,6 +152,21 @@ final class OptionControls {
         @Override
         public @Nullable Screen getCreationScreen() {
             return OptionControls.this.creation;
+        }
+
+        @Override
+        public Component getDimensionTitle() {
+            return OptionControls.this.dimension.title();
+        }
+
+        @Override
+        public boolean isKeepingOptions() {
+            return OptionControls.this.dimension.isKeepingOptions().getAsBoolean();
+        }
+
+        @Override
+        public List<StructureSection> getStructures() {
+            return OptionControls.this.dimension.structures();
         }
 
         @Override

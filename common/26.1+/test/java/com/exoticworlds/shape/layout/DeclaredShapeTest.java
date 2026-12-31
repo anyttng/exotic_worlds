@@ -2,6 +2,7 @@ package com.exoticworlds.shape.layout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,15 +19,19 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
 import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.cuboid.Cuboid;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.DimensionShape;
+import com.exoticworlds.shape.dimension.ShapeStage;
 import com.exoticworlds.shape.option.DimensionOption;
 import com.mojang.serialization.Codec;
 
@@ -64,7 +69,7 @@ class DeclaredShapeTest {
 
     @Test
     void aShapeWorksItsSpansOutFromTheOptionsOnTheOverworldAndFromTheOverworldElsewhere() {
-        FlatShape overworld = DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, WIDE, null));
+        FlatShape overworld = (FlatShape) DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, WIDE, null));
 
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, 128), overworld);
         assertEquals(ShapeFixtures.cylinder(Direction.Axis.X, 16),
@@ -75,13 +80,19 @@ class DeclaredShapeTest {
 
     @Test
     void aShapeThatLoopsNoAxisLeavesTheDimensionAsTheGameMakesIt() {
-        FlatShape none = DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, PLAIN.with(WIDTH, 0), null));
+        FlatShape none = (FlatShape) DeclaredShapes.resolve(band(), context(LevelStem.OVERWORLD, PLAIN.with(WIDTH, 0), null));
         DimensionLayout layout = DimensionLayout.shaped(BAND.getId(), none, PLAIN);
 
         assertNull(none);
         assertEquals(DimensionMode.SHAPED, layout.mode());
         assertNull(layout.spans());
         assertEquals(BAND.getId(), layout.shape());
+    }
+
+    @Test
+    void aCuboidResolvesToItsOwnShape() {
+        assertInstanceOf(CuboidShape.class,
+                DeclaredShapes.resolve(Cuboid.SHAPE, context(LevelStem.OVERWORLD, PLAIN, null)));
     }
 
     @Test
@@ -160,6 +171,11 @@ class DeclaredShapeTest {
         }
 
         @Override
+        public final ShapeStage getStage() {
+            return ShapeStage.STABLE;
+        }
+
+        @Override
         public final Component describe(ShapeOptions options) {
             return getName();
         }
@@ -185,7 +201,7 @@ class DeclaredShapeTest {
         }
 
         @Override
-        public final Optional<ShapeOptions> optionsFor(FlatShape spans) {
+        public final Optional<ShapeOptions> optionsFor(ShapeModel spans) {
             return Optional.empty();
         }
     }
@@ -197,7 +213,7 @@ class DeclaredShapeTest {
 
         @Override
         public FlatShape spans(DimensionContext context) {
-            FlatShape overworld = context.overworld();
+            FlatShape overworld = context.overworld() instanceof FlatShape flat ? flat : null;
             int widthChunks = overworld == null
                     ? context.options().get(WIDTH)
                     : (int) (ShapeSpansAdapter.loopSpans(overworld).getWidthChunks(Direction.Axis.X) * context.overworldScale()

@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.DimensionMapping;
 import com.exoticworlds.engine.fold.NearestCopy;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -48,7 +48,8 @@ public class CommandSourceStackMixin {
 
         double declaredScale = DimensionType.getTeleportationScale(
                 this.level.dimensionType(), newLevel.dimensionType());
-        Vec3 mapped = DimensionMapping.map(source, destination, this.worldPosition, declaredScale);
+        Vec3 mapped = ShapeMechanics.of(destination).getArrivalMapper()
+                .map(source, this.worldPosition, declaredScale);
         return original.call(mapped.x, y, mapped.z);
     }
 

@@ -83,6 +83,7 @@ public class LodQuadTreeMixin {
                 : DhKeys.isContainingACopy(lattice, sectionPos, genPos);
     }
 
+    @SuppressWarnings("NonApiType")
     @WrapOperation(
             method = "refreshRenderingBeacons",
             at = @At(

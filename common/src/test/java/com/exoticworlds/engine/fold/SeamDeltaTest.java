@@ -8,14 +8,13 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 class SeamDeltaTest {
@@ -27,8 +26,8 @@ class SeamDeltaTest {
     private static final int WIDTH_BLOCKS = 64 * 16;
     private static final int SKEW_BLOCKS = 5 * 16;
 
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(BOUNDS));
-    private static final WorldFold SKEWED = WorldFolds.of(FlatShape.latticeTorus(BOUNDS, 5));
+    private static final PeriodicFold TORUS = PeriodicFolds.of(ShapeFixtures.torus(BOUNDS));
+    private static final PeriodicFold SKEWED = PeriodicFolds.of(FlatShape.latticeTorus(BOUNDS, 5));
 
     @Test
     void onTheTorusEachAxisFoldsAsItsOwnDomainDoes() {
@@ -38,9 +37,9 @@ class SeamDeltaTest {
 
             Vec3 folded = SeamDelta.fold(TORUS, delta);
 
-            assertEquals(TORUS.getBlockDomain(Direction.Axis.X).unwrapAround(0.0, delta.x), folded.x);
+            assertEquals(TORUS.getBlockLattice().getX().nearestCopy(0.0, delta.x), folded.x);
             assertEquals(delta.y, folded.y);
-            assertEquals(TORUS.getBlockDomain(Direction.Axis.Z).unwrapAround(0.0, delta.z), folded.z);
+            assertEquals(TORUS.getBlockLattice().getZ().nearestCopy(0.0, delta.z), folded.z);
         }
     }
 

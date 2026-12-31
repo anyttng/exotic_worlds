@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.exoticworlds.compat.ultraterraforged.LapCarrier;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import com.pandaismyname1.ultraterraforged.world.worldgen.cell.Cell;
 import com.pandaismyname1.ultraterraforged.world.worldgen.heightmap.Levels;
@@ -22,7 +22,7 @@ public abstract class WorldLookupMixin {
 
     @WrapMethod(method = "apply(Lcom/pandaismyname1/ultraterraforged/world/worldgen/cell/Cell;IIZ)Z")
     private boolean exotic_worlds$foldLookup(Cell cell, int x, int z, boolean shouldLoad, Operation<Boolean> original) {
-        WorldFold fold = LapCarrier.getFold(this.levels);
+        PeriodicFold fold = PeriodicFold.of(LapCarrier.getFold(this.levels));
         if (fold == null) {
             return original.call(cell, x, z, shouldLoad);
         }
@@ -34,7 +34,7 @@ public abstract class WorldLookupMixin {
     @WrapMethod(method = "getGenerationHeight")
     private int exotic_worlds$foldChunk(int chunkX, int chunkZ, NoiseGeneratorSettings settings, boolean shouldLoad,
             Operation<Integer> original) {
-        WorldFold fold = LapCarrier.getFold(this.levels);
+        PeriodicFold fold = PeriodicFold.of(LapCarrier.getFold(this.levels));
         if (fold == null) {
             return original.call(chunkX, chunkZ, settings, shouldLoad);
         }

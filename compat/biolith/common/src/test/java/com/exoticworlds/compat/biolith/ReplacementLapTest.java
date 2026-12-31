@@ -7,9 +7,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
 class ReplacementLapTest {
     private static final WrapDomain LAP_512 = new WrapDomain(-256, 256);

@@ -2,7 +2,7 @@ package com.exoticworlds.compat.wover;
 
 import com.exoticworlds.compat.worldgen.LapCells;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 record LapAxis(WrapDomain blocks, double cellBlocks, int cells) {
     private static final int MIN_LOOPED_CELLS = 2;
@@ -25,7 +25,7 @@ record LapAxis(WrapDomain blocks, double cellBlocks, int cells) {
 
     double toLattice(double block) {
         return isLooped()
-                ? (this.blocks.wrap(block) - this.blocks.lowerBound) * this.cells / this.blocks.domainLength
+                ? (this.blocks.fold(block) - this.blocks.lowerBound) * this.cells / this.blocks.domainLength
                 : block / this.cellBlocks;
     }
 

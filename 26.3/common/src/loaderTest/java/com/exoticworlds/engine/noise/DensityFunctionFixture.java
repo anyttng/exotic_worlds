@@ -7,11 +7,12 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.accessors.FoldedCompileSource;
-import com.exoticworlds.shape.StartupRegistrations;
-import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
@@ -30,6 +31,10 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class DensityFunctionFixture {
     public static final long SEED = 0x0153EL;
 
+    static {
+        StartupRegistrations.options();
+    }
+
     private static final int WORLD_HEIGHT_BLOCKS = 384;
     private static final int LOWEST_Y = -64;
 
@@ -47,13 +52,13 @@ public final class DensityFunctionFixture {
     public static final Holder<NormalNoise> CLIMATE_NOISE_DATA =
             Holder.direct(NormalNoise.createParity(CLIMATE_FIRST_OCTAVE, CLIMATE_AMPLITUDES));
 
-    public static final WorldFold SQUARE =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
+    public static final PeriodicFold SQUARE =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -16, 16)));
 
-    public static final WorldFold RECTANGULAR =
-            WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
+    public static final PeriodicFold RECTANGULAR =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-16, 16, -8, 8)));
 
-    public static final List<WorldFold> WORLDS = List.of(SQUARE, RECTANGULAR);
+    public static final List<PeriodicFold> WORLDS = List.of(SQUARE, RECTANGULAR);
 
     private static final DensityFunction.CompileContext SEEDED = new DensityFunction.CompileContext() {
         @Override
@@ -87,11 +92,20 @@ public final class DensityFunctionFixture {
     }
 
     private static DensitySampler compileFolded(DensityFunction function, WorldFold fold, NoiseScaleLadder ladder) {
+        return new DensityFunctionCompiler(foldedContext(fold, ladder).vanilla()).getSampler(function);
+    }
+
+    public static FoldedCompileContext foldedContext(WorldFold fold) {
+        return foldedContext(fold, NoiseScaleLadder.NONE);
+    }
+
+    private static FoldedCompileContext foldedContext(WorldFold fold, NoiseScaleLadder ladder) {
         FoldedSeeded context = new FoldedSeeded();
-        context.exotic_worlds$setFoldedCompile(new FoldedCompileContext(context, fold, LevelStem.OVERWORLD,
+        FoldedCompileContext folded = new FoldedCompileContext(context, fold, LevelStem.OVERWORLD,
                 StartupRegistrations.noiseFeaturesFor(fold.getOptions()), new NoiseOffsets(), ladder,
-                NoiseRouterFields.NONE));
-        return new DensityFunctionCompiler(context).getSampler(function);
+                NoiseRouterFields.NONE);
+        context.exotic_worlds$setFoldedCompile(folded);
+        return folded;
     }
 
     public static NoiseScaleLadder ladderOf(DensityFunction function, WorldFold fold) {

@@ -2,9 +2,10 @@ package com.exoticworlds.compat.wover;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.compat.worldgen.LapLattice;
 import com.exoticworlds.compat.worldgen.OpenSimplexStandIn;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -60,7 +61,7 @@ public abstract class LapMap<T> {
 
     LapMap(WorldFold fold, double factor, LapGrid grid, Style style, long seed, LapPicker<T> picker) {
         this.fold = fold;
-        this.lattice = fold.getBlockLattice();
+        this.lattice = LapLattice.ofBlocks(fold);
         this.factor = factor;
         this.grid = grid;
         this.style = style;

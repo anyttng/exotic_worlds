@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.electroenergetics.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,8 +32,8 @@ public abstract class PantographMovementBehaviourMixin {
     }
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = BLOCK_BOTTOM_CENTER, ordinal = 1))
-    private Vec3 exotic_worlds$catenaryEndBesideStart(Vec3 end, @Local(argsOnly = true) MovementContext context,
-            @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$catenaryEndBesideStart(@Nullable Vec3 end,
+            @Local(argsOnly = true) MovementContext context, @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatOnClientIfPresent(context.world, seated.get(), end);
     }
 
@@ -46,8 +47,8 @@ public abstract class PantographMovementBehaviourMixin {
 
     @ModifyExpressionValue(method = "tick",
             at = @At(value = "INVOKE", target = ElectroEnergeticsInjectionTargets.NODE_GET_POSITION, ordinal = 1))
-    private Vec3 exotic_worlds$wireEndBesideStart(Vec3 end, @Local(argsOnly = true) MovementContext context,
-            @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$wireEndBesideStart(@Nullable Vec3 end,
+            @Local(argsOnly = true) MovementContext context, @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatOnClientIfPresent(context.world, seated.get(), end);
     }
 }

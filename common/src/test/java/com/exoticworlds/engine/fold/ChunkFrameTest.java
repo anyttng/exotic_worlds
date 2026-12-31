@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.SeamTransform;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -145,6 +145,13 @@ class ChunkFrameTest {
         }
 
         @Test
+        void aStateWrittenThroughTheMovesOrientationLandsTurnedIntoTheChunk() {
+            assertEquals(facing(Direction.NORTH),
+                    ChunkFrame.toChunk(facing(Direction.WEST), CLOCKWISE_OVER_THE_EAST_EDGE.getOrientation()),
+                    "the written state kept the writer's frame");
+        }
+
+        @Test
         void aStateWrittenAndReadBackIsTheStateWritten() {
             BlockState written = facing(Direction.SOUTH);
             BlockState[] cells = chunkHolding(SEATED, ChunkFrame.toChunk(TURNED, PAST_THE_EDGE, written));
@@ -191,6 +198,21 @@ class ChunkFrameTest {
 
             assertEquals(ONE_LAP_AWAY.getX(), BlockPos.getX(column), "a torus column moved on x");
             assertEquals(ONE_LAP_AWAY.getZ(), BlockPos.getZ(column), "a torus column moved on z");
+        }
+
+        @Test
+        void aKeyLandsWhereTheTorusFoldsIt() {
+            BlockPos beforeTheSeam = ONE_LAP_AWAY.offset(-2 * TORUS_WIDTH_BLOCKS, 0, -TORUS_WIDTH_BLOCKS);
+
+            assertEquals(TORUS.fold(ONE_LAP_AWAY), ChunkFrame.sameCellIn(TORUS_OWN, ONE_LAP_AWAY),
+                    "a key one lap past the seam named another block");
+            assertEquals(TORUS.fold(beforeTheSeam), ChunkFrame.sameCellIn(TORUS_OWN, beforeTheSeam),
+                    "a key at negative coordinates named another block");
+        }
+
+        @Test
+        void aKeyOfTheChunkItselfIsHandedBack() {
+            assertSame(OWN_BLOCK, ChunkFrame.sameCellIn(OWN, OWN_BLOCK), "a key of the chunk itself was rebuilt");
         }
 
         @Test

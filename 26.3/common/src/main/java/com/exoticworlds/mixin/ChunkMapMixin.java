@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.jspecify.annotations.Nullable;
@@ -27,6 +28,7 @@ import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.RouterBuild;
 import com.exoticworlds.engine.gen.SeamDriveRequest;
+import com.exoticworlds.engine.net.SeatSync;
 import com.exoticworlds.engine.noise.FoldedCompileContexts;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -70,6 +72,10 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
     @Unique
     private static final String exotic_worlds$SECTION_POS_OF_ENTITY =
             "Lnet/minecraft/core/SectionPos;of(Lnet/minecraft/world/level/entity/EntityAccess;)Lnet/minecraft/core/SectionPos;";
+
+    @Unique
+    private static final String exotic_worlds$IS_CHUNK_TRACKED =
+            "Lnet/minecraft/server/level/ChunkMap;isChunkTracked(Lnet/minecraft/server/level/ServerPlayer;II)Z";
 
     @Shadow
     @Final
@@ -138,6 +144,17 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         }
     }
 
+    @Inject(
+            method = "applyChunkTrackingView",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/level/ServerPlayer;getChunkTrackingView()Lnet/minecraft/server/level/ChunkTrackingView;",
+                    ordinal = 0))
+    private void exotic_worlds$reseatBeforeCacheCenter(CallbackInfo ci, @Local(argsOnly = true) ServerPlayer player,
+            @Local(argsOnly = true) ChunkTrackingView next) {
+        SeatSync.reseat(player, next);
+    }
+
     @Override
     public void exotic_worlds$refreshTrackedEntities(ServerPlayer player) {
         if (WorldLoopAttachments.getWrappedFold(this.level) == null) {
@@ -185,8 +202,10 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
     @WrapOperation(
             method = "getChunkRangeFuture",
             at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
-    private long exotic_worlds$rangeOverPhysicalChunks(int chunkX, int chunkZ, Operation<Long> original) {
-        long folded = WorldLoopAttachments.getFold(this.level).foldChunkKey(ChunkPos.pack(chunkX, chunkZ));
+    private long exotic_worlds$rangeOverPhysicalChunks(int chunkX, int chunkZ, Operation<Long> original,
+            @Local(argsOnly = true) ChunkHolder centerChunk) {
+        long folded = WorldLoopAttachments.getFold(this.level)
+                .foldChunkKeyFrom(centerChunk.getPos().pack(), ChunkPos.pack(chunkX, chunkZ));
         return original.call(ChunkPos.getX(folded), ChunkPos.getZ(folded));
     }
 
@@ -207,6 +226,7 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(key);
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     @Inject(method = "runGenerationTasks", at = @At("HEAD"))
     private void exotic_worlds$driveWaitedOnHolders(CallbackInfo ci) {
         ChunkMap scheduler = (ChunkMap) (Object) this;
@@ -363,6 +383,34 @@ public class ChunkMapMixin implements LevelHolder, ChunkResender, SeamDriveSched
     @ModifyExpressionValue(method = "isChunkTracked", at = @At(value = "INVOKE", target = InjectionTargets.CHUNK_POS_PACK))
     private long exotic_worlds$pendingPhysicalChunk(long chunkKey) {
         return WorldLoopAttachments.getFold(this.level).foldChunkKey(chunkKey);
+    }
+
+    @ModifyArg(
+            method = "isChunkOnTrackedBorder",
+            at = @At(value = "INVOKE", target = exotic_worlds$IS_CHUNK_TRACKED, ordinal = 1),
+            index = 1)
+    private int exotic_worlds$borderNeighborXFromItsChunk(int neighborX,
+            @Local(argsOnly = true, ordinal = 0) int chunkX,
+            @Local(argsOnly = true, ordinal = 1) int chunkZ, @Local(ordinal = 3) int stepZ) {
+        WorldFold fold = WorldLoopAttachments.getFold(this.level);
+        return fold.isPreservingLocalIndices()
+                ? neighborX
+                : ChunkPos.getX(fold.foldChunkKeyFrom(
+                        ChunkPos.pack(chunkX, chunkZ), ChunkPos.pack(neighborX, chunkZ + stepZ)));
+    }
+
+    @ModifyArg(
+            method = "isChunkOnTrackedBorder",
+            at = @At(value = "INVOKE", target = exotic_worlds$IS_CHUNK_TRACKED, ordinal = 1),
+            index = 2)
+    private int exotic_worlds$borderNeighborZFromItsChunk(int neighborZ,
+            @Local(argsOnly = true, ordinal = 0) int chunkX,
+            @Local(argsOnly = true, ordinal = 1) int chunkZ, @Local(ordinal = 2) int stepX) {
+        WorldFold fold = WorldLoopAttachments.getFold(this.level);
+        return fold.isPreservingLocalIndices()
+                ? neighborZ
+                : ChunkPos.getZ(fold.foldChunkKeyFrom(
+                        ChunkPos.pack(chunkX, chunkZ), ChunkPos.pack(chunkX + stepX, neighborZ)));
     }
 
     @ModifyReturnValue(method = "getPlayerViewDistance", at = @At("RETURN"))

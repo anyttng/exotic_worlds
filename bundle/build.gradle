@@ -1,0 +1,279 @@
+import java.security.MessageDigest
+import java.time.LocalDateTime
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+plugins {
+    id 'java'
+}
+
+def modId = mod_id
+def baseVersion = property("${modId}_version".toString())
+def bundleId = "${modId}_bundle"
+def commonId = "${modId}_common".toString()
+def counter = findProperty("${modId}_build".toString())
+def buildSuffix = counter == null ? '' : "-${counter}"
+def modVersion = "${baseVersion}${buildSuffix}".toString()
+
+def lineOrder = { folder ->
+    def (major, minor) = folder.tokenize('.')*.toInteger()
+    major * 1000 + minor
+}
+def inOrder = { names -> names.split(',').sort(false, lineOrder) }
+def rangeOf = { folders -> [folders.first(), folders.last()].unique().join('-') }
+def propertiesOf = { folder ->
+    new Properties().tap { loaded -> file("$folder/gradle.properties").withInputStream { loaded.load(it) } }
+}
+def lineFolders = inOrder(bundle_lines)
+def gameRange = rangeOf(lineFolders)
+def lines = lineFolders.collect { folder ->
+    def pins = propertiesOf("../$folder")
+    def jarName = "${modId}-${baseVersion}+mc${pins.minecraft_version}${buildSuffix}.jar".toString()
+    [game: pins.minecraft_version, neoforge: pins.neo_version, fabricLoader: pins.fabric_loader_version,
+     pins: pins, jarName: jarName, jar: file("../$folder/build/libs/$jarName"), path: "META-INF/jars/$jarName".toString()]
+}
+
+def carried = carried_bundles.tokenize(',').collect { folder ->
+    def settings = propertiesOf(folder)
+    def id = settings.mod_id
+    def pinned = lines.collect { it.pins.getProperty("${id}_version".toString()) }.unique()
+    if (pinned.size() != 1) {
+        throw new GradleException("The bundle carries one ${id} for every line, and the lines pin ${pinned.join(', ')}.")
+    }
+    def jarName = "${id}-${pinned.first()}+mc${rangeOf(inOrder(settings.bundle_lines))}.jar".toString()
+    [id: id, jar: file("$folder/build/libs/$jarName"), path: "META-INF/jars/$jarName".toString()]
+}
+
+def commonJarName = "${commonId}-${modVersion}.jar".toString()
+
+version = modVersion
+group = mod_group_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+    }
+    maven {
+        name = 'Minecraft'
+        url = 'https://libraries.minecraft.net'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly("net.neoforged.fancymodloader:loader:${fml_version}") { transitive = false }
+    compileOnly "org.slf4j:slf4j-api:${slf4j_version}"
+    testImplementation "net.neoforged.fancymodloader:loader:${fml_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.dir('test-run').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def requireLineJars = tasks.register('requireLineJars') {
+    def jars = lines*.jar + carried*.jar
+    doLast {
+        def missing = jars.findAll { !it.file }
+        if (missing) {
+            throw new GradleException("The bundle lacks ${missing.size()} of the ${jars.size()} jars it packs. Build them first:\n" + missing.join('\n'))
+        }
+    }
+}
+
+def carriedIndex = { mod ->
+    new ZipFile(mod.jar).withCloseable { zip ->
+        new Properties().tap { load(zip.getInputStream(zip.getEntry("META-INF/${mod.id}_bundle.properties".toString()))) }
+    }
+}
+def carriedPart = { mod, game ->
+    def path = carriedIndex(mod).getProperty("${game}.jar".toString())
+    if (path == null) {
+        throw new GradleException("${mod.jar.name} has no build for Minecraft ${game}.")
+    }
+    path
+}
+
+def splitLines = tasks.register('splitLines') {
+    dependsOn(requireLineJars)
+    def outputDir = layout.buildDirectory.dir('parts')
+    def sources = lines.collectEntries { [it.jarName, it.jar] }
+    def shared = [id: commonId, name: mod_name, jar: commonJarName, version: modVersion, license: mod_license, environment: mod_environment,
+                  requires: [(modId): ["=${modVersion}".toString()]]]
+    def games = lines.collectEntries { [it.jarName, it.game] }
+    def carriedMods = carried
+    inputs.files(sources.values())
+    inputs.files(carriedMods*.jar)
+    inputs.property('shared', shared)
+    outputs.dir(outputDir)
+
+    doLast {
+        def root = outputDir.get().asFile
+        root.listFiles().each { it.delete() }
+        def read = { jar ->
+            def entries = new LinkedHashMap<String, byte[]>()
+            new ZipFile(jar).withCloseable { zip ->
+                zip.entries().findAll { !it.directory }.each { entries[it.name] = zip.getInputStream(it).bytes }
+            }
+            entries
+        }
+        def carriedParts = { name -> carriedMods.collect { carriedPart(it, games[name]) } }
+        def contents = sources.collectEntries { name, source ->
+            def entries = read(source)
+            carriedParts(name).each { path ->
+                if (entries.remove(path) == null) {
+                    throw new GradleException("$name does not nest $path, which the bundle carries for it.")
+                }
+            }
+            [name, entries]
+        }
+        def isLoaderFile = { path ->
+            (path.startsWith('META-INF/') && !path.endsWith('.jar')) || path.endsWith('.accesswidener') || path in ['fabric.mod.json', 'logo.png']
+        }
+        def isPackFile = { path -> path.startsWith('resourcepacks/') }
+        def first = contents.values().first()
+        def common = first.findAll { path, bytes ->
+            !isLoaderFile(path) && !isPackFile(path) && contents.values().every { it[path] != null && Arrays.equals(it[path], bytes) }
+        }
+
+        def write = { name, entries ->
+            new ZipOutputStream(new File(root, name).newOutputStream()).withCloseable { zip ->
+                zip.method = ZipOutputStream.STORED
+                entries.each { path, bytes ->
+                    def entry = new ZipEntry(path)
+                    entry.timeLocal = LocalDateTime.of(1980, 2, 1, 0, 0)
+                    entry.size = bytes.length
+                    entry.crc = new CRC32().tap { update(bytes) }.value
+                    zip.putNextEntry(entry)
+                    zip.write(bytes)
+                    zip.closeEntry()
+                }
+            }
+        }
+        def toBytes = { json -> groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)).getBytes('UTF-8') }
+
+        def sharedJars = common.keySet().findAll { it.startsWith('META-INF/jars/') }
+        write(shared.jar, ['fabric.mod.json': toBytes([
+                schemaVersion: 1,
+                id           : shared.id,
+                version      : shared.version,
+                name         : shared.name,
+                description  : "What the ${shared.name} builds of all Minecraft versions in this file have in common.".toString(),
+                license      : shared.license,
+                environment  : shared.environment,
+                depends      : shared.requires,
+                jars         : sharedJars.sort().collect { [file: it] }])] + common.sort())
+
+        contents.each { name, entries ->
+            def own = entries.findAll { path, bytes -> !common.containsKey(path) }
+            def manifest = new groovy.json.JsonSlurper().parse(own['fabric.mod.json'], 'UTF-8')
+            manifest.depends[shared.id] = "=${shared.version}".toString()
+            manifest.jars = manifest.jars.findAll { !(it.file in sharedJars) && !(it.file in carriedParts(name)) }
+            write(name, own + ['fabric.mod.json': toBytes(manifest)])
+
+            def joined = read(new File(root, shared.jar)) + read(new File(root, name))
+            def changed = (joined.keySet() + entries.keySet()).findAll { path ->
+                path != 'fabric.mod.json' && !Arrays.equals(joined[path] as byte[], entries[path] as byte[])
+            }
+            if (changed) {
+                throw new GradleException("The parts of $name do not join back into the line's jar: ${changed.take(10).join(', ')}")
+            }
+        }
+
+        carriedMods.each { new File(root, it.jar.name).bytes = it.jar.bytes }
+    }
+}
+
+def bundleMetadata = tasks.register('bundleMetadata') {
+    def outputDir = layout.buildDirectory.dir('metadata')
+    def nestedJars = files(splitLines).asFileTree
+    def commonName = commonJarName
+    def license = mod_license
+    def name = mod_name
+    def environment = mod_environment
+    def acceptedFrom = nested_by_other_mods.toBoolean() ? '>=' : '='
+    def carriedMods = carried
+    inputs.files(nestedJars)
+    inputs.files(carriedMods*.jar)
+    inputs.property('lines', lines.collect { [it.game, it.neoforge, it.fabricLoader, it.path].join(' ') })
+    inputs.property('version', modVersion)
+    inputs.property('license', license)
+    inputs.property('name', name)
+    inputs.property('environment', environment)
+    inputs.property('acceptedFrom', acceptedFrom)
+    outputs.dir(outputDir)
+
+    doLast {
+        def root = outputDir.get().asFile
+        new File(root, 'META-INF').mkdirs()
+        def parts = nestedJars.files.collectEntries { [it.name, it.bytes] }
+        def hashOf = { jarName ->
+            def digest = MessageDigest.getInstance('SHA-256')
+            digest.update(parts[jarName])
+            digest.update(parts[commonName])
+            carriedMods.each { digest.update(parts[it.jar.name]) }
+            digest.digest().encodeHex().toString()
+        }
+        def description = "Carries the ${name} build of each Minecraft version it supports; the loader takes the one for its game.".toString()
+
+        new File(root, "META-INF/${bundleId}.properties").text = (lines.collectMany { line ->
+            def carriedPaths = carriedMods.collect { [it.path, carriedPart(it, line.game), carriedIndex(it).getProperty('common')].join('|') }
+            ["${line.game}.jar=${line.path}", "${line.game}.sha256=${hashOf(line.jarName)}"] +
+                    (carriedPaths ? ["${line.game}.carried=${carriedPaths.join(',')}"] : [])
+        } + "newest=${lines.last().game}" + "common=META-INF/jars/${commonName}").join('\n') + '\n'
+
+        new File(root, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+                schemaVersion: 1,
+                id           : bundleId,
+                version      : modVersion,
+                name         : name,
+                description  : description,
+                license      : license,
+                environment  : environment,
+                depends      : [fabricloader: ">=${lines.last().fabricLoader}".toString(), minecraft: lines*.game,
+                                (modId)     : ["${acceptedFrom}${modVersion}".toString()]],
+                jars         : lines.collect { [file: it.path] } + [file: "META-INF/jars/${commonName}".toString()] + carriedMods.collect { [file: it.path] }]))
+
+        def dependency = { id, range ->
+            """
+[[dependencies.${bundleId}]]
+    modId="${id}"
+    type="required"
+    versionRange="${range}"
+    ordering="NONE"
+    side="BOTH"
+"""
+        }
+        new File(root, 'META-INF/neoforge.mods.toml').text = """\
+license="${license}"
+
+[[mods]]
+modId="${bundleId}"
+version="${modVersion}"
+displayName="${name}"
+description='''${description}'''
+""" + dependency('neoforge', "[${lines.first().neoforge},)") + dependency('minecraft', lines.collect { "[${it.game}]" }.join(','))
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "${modId}-${modVersion}+mc${gameRange}.jar"
+    manifest.attributes('Automatic-Module-Name': bundleId)
+    from(bundleMetadata)
+    into('META-INF/jars') {
+        from(splitLines)
+    }
+}

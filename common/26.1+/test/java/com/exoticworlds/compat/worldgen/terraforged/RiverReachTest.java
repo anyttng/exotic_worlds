@@ -4,13 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-
-import net.minecraft.core.Direction;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 class RiverReachTest {
     private static final int NARROW_CHUNKS = 256;
@@ -47,16 +46,17 @@ class RiverReachTest {
 
     @Test
     void aRootStopsItsCarveWidthShortOfHalfTheNarrowestLap() {
-        WorldFold fold = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-NARROW_CHUNKS, NARROW_CHUNKS,
+        PeriodicFold fold =
+                PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-NARROW_CHUNKS, NARROW_CHUNKS,
                 -HALF_NARROW_CHUNKS, HALF_NARROW_CHUNKS)));
-        int lapZ = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+        int lapZ = fold.getBlockLattice().getZ().domainLength;
         try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(fold)) {
             assertEquals(lapZ / 2.0F - CARVE_BLOCKS, REACH.clamp(RtfLap.getFrame(), Float.MAX_VALUE),
                     "the narrower lap caps a root on every direction");
         }
 
-        WorldFold cylinder = cylinder(NARROW_CHUNKS);
-        int lapX = cylinder.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold cylinder = cylinder(NARROW_CHUNKS);
+        int lapX = cylinder.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope _ = RtfLap.getFrame().bind(cylinder)) {
             assertEquals(lapX / 2.0F - CARVE_BLOCKS, REACH.clamp(RtfLap.getFrame(), Float.MAX_VALUE),
                     "a cylinder caps a root by its looping lap alone");
@@ -117,12 +117,12 @@ class RiverReachTest {
         }
     }
 
-    private static WorldFold torus(int chunks) {
-        return WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
+    private static PeriodicFold torus(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
     }
 
-    private static WorldFold cylinder(int chunks) {
-        return WorldFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
+    private static PeriodicFold cylinder(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.cylinder(new WorldLoopBounds(new AxisBounds.Looped(-chunks, chunks),
                 AxisBounds.Unbounded.INSTANCE)));
     }
 }

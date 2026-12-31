@@ -14,6 +14,7 @@ import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
 
 public final class SableConstraintGraph {
     private final List<SableConstraintEdge> edges = new ArrayList<>();
+    private final IdentityHashMap<PhysicsPipelineBody, List<SableStaticJoint>> statics = new IdentityHashMap<>();
     private @Nullable IdentityHashMap<PhysicsPipelineBody, List<PhysicsPipelineBody>> groups;
 
     public static List<PhysicsPipelineBody> groupOf(PhysicsPipeline pipeline, PhysicsPipelineBody start) {
@@ -24,6 +25,12 @@ public final class SableConstraintGraph {
 
     public static boolean isAlone(PhysicsPipeline pipeline, PhysicsPipelineBody body) {
         return !(pipeline instanceof SableConstraintGraphHolder holder) || holder.exotic_worlds$constraintGraph().isAlone(body);
+    }
+
+    static List<SableStaticJoint> staticsOf(PhysicsPipeline pipeline, PhysicsPipelineBody body) {
+        return pipeline instanceof SableConstraintGraphHolder holder
+                ? holder.exotic_worlds$constraintGraph().staticsOf(body)
+                : List.of();
     }
 
     public SableConstraintEdge record(PhysicsPipelineBody first, PhysicsPipelineBody second) {
@@ -39,7 +46,23 @@ public final class SableConstraintGraph {
         }
     }
 
+    public void recordStatic(PhysicsPipelineBody body, SableStaticJoint joint) {
+        this.statics.computeIfAbsent(body, key -> new ArrayList<>()).add(joint);
+    }
+
+    public void dropStatic(PhysicsPipelineBody body, SableStaticJoint joint) {
+        this.statics.computeIfPresent(body, (key, joints) -> {
+            joints.removeIf(candidate -> candidate == joint);
+            return joints.isEmpty() ? null : joints;
+        });
+    }
+
+    List<SableStaticJoint> staticsOf(PhysicsPipelineBody body) {
+        return this.statics.getOrDefault(body, List.of());
+    }
+
     public void dropBody(PhysicsPipelineBody body) {
+        this.statics.remove(body);
         if (this.edges.removeIf(edge -> edge.isTouching(body))) {
             this.groups = null;
         }

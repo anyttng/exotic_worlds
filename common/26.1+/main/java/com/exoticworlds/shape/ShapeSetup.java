@@ -3,10 +3,17 @@ package com.exoticworlds.shape;
 import java.util.List;
 import java.util.Optional;
 
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.feature.compactbiomes.client.CompactBiomesView;
 import com.exoticworlds.shape.feature.spawnpoint.client.ChosenSpawnView;
 import com.exoticworlds.core.registry.RegistrationBoundary;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.core.world.ShapeKinds;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.mechanics.ShapeMechanicsRegistry;
+import com.exoticworlds.shape.cuboid.Cuboid;
+import com.exoticworlds.shape.cuboid.CuboidMechanics;
 import com.exoticworlds.core.world.LegacyShapeIds;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 import com.exoticworlds.shape.cylinder.Cylinder;
@@ -16,8 +23,12 @@ import com.exoticworlds.shape.dimension.DimensionShape;
 import com.exoticworlds.core.feature.DimensionScope;
 import com.exoticworlds.shape.feature.floatingcrumbs.FloatingCrumbs;
 import com.exoticworlds.shape.feature.guaranteedland.GuaranteedLand;
-import com.exoticworlds.shape.feature.guaranteednethercomplexes.GuaranteedNetherComplexes;
+import com.exoticworlds.shape.feature.guaranteedstructures.GuaranteedStructures;
+import com.exoticworlds.shape.feature.guaranteedstructures.client.GuaranteedStructuresView;
 import com.exoticworlds.shape.feature.spawnpoint.ChosenSpawn;
+import com.exoticworlds.shape.flat.FlatMechanics;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 import com.exoticworlds.shape.layout.LayoutShape;
 import com.exoticworlds.shape.layout.client.LayoutShapeSetup;
 import com.exoticworlds.shape.torus.Torus;
@@ -28,7 +39,9 @@ import net.minecraft.world.level.dimension.LevelStem;
 public final class ShapeSetup {
 
     public static void registerAll(boolean isClient) {
+        registerKinds();
         LegacyShapeIds.register(ShapeSetup::recognizeLegacy);
+        registerMechanics();
         registerFeatures();
         if (isClient) {
             registerFeatureViews();
@@ -36,20 +49,35 @@ public final class ShapeSetup {
 
         registerTorus();
         registerCylinder();
+        registerCuboid();
         registerLayout(isClient);
+    }
+
+    private static void registerKinds() {
+        ShapeKinds.register(FlatShape.KIND);
+        ShapeKinds.register(CuboidShape.KIND);
+    }
+
+    private static void registerMechanics() {
+        ShapeMechanicsRegistry.register(WorldLoopFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(DeckGroupFold.class, FlatMechanics::new);
+        ShapeMechanicsRegistry.register(CuboidFold.class, CuboidMechanics::new);
+        RegistrationBoundary.STARTUP.atFirstClose(
+                () -> ShapeMechanicsRegistry.requireRegistered(ShapeKinds.getFoldTypes()));
     }
 
     private static void registerFeatures() {
         ChosenSpawn.FEATURE.register();
         CompactBiomes.FEATURE.register();
         GuaranteedLand.FEATURE.register();
-        GuaranteedNetherComplexes.FEATURE.register();
+        GuaranteedStructures.FEATURE.register();
         FloatingCrumbs.FEATURE.register();
     }
 
     private static void registerFeatureViews() {
         ChosenSpawnView.register();
         CompactBiomesView.register();
+        GuaranteedStructuresView.register();
     }
 
     static void registerLayout(boolean isClient) {
@@ -69,7 +97,7 @@ public final class ShapeSetup {
         AttachedFeatures.attach(DeclaredShapes.TORUS, ChosenSpawn.FEATURE, DimensionScope.of(List.of(LevelStem.OVERWORLD)));
         AttachedFeatures.attach(DeclaredShapes.TORUS, CompactBiomes.FEATURE, DimensionScope.ALL);
         AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedLand.FEATURE, DimensionScope.of(List.of(LevelStem.OVERWORLD)));
-        AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedNetherComplexes.FEATURE, DimensionScope.of(List.of(LevelStem.NETHER)));
+        AttachedFeatures.attach(DeclaredShapes.TORUS, GuaranteedStructures.FEATURE, DimensionScope.ALL);
         AttachedFeatures.attach(DeclaredShapes.TORUS, FloatingCrumbs.FEATURE, DimensionScope.ALL);
     }
 
@@ -80,7 +108,16 @@ public final class ShapeSetup {
         AttachedFeatures.attach(DeclaredShapes.CYLINDER, FloatingCrumbs.FEATURE, DimensionScope.ALL);
     }
 
-    private static Optional<Identifier> recognizeLegacy(FlatShape spans) {
+    private static void registerCuboid() {
+        DeclaredShapes.register(Cuboid.SHAPE);
+        AttachedFeatures.attach(DeclaredShapes.CUBOID, FloatingCrumbs.FEATURE, DimensionScope.ALL);
+    }
+
+    private static Optional<Identifier> recognizeLegacy(ShapeModel spans) {
+        if (!(spans instanceof FlatShape)) {
+            return Optional.empty();
+        }
+
         return DeclaredShapes.getAll().stream()
                 .filter(shape -> shape.optionsFor(spans).isPresent())
                 .map(DimensionShape::getId)

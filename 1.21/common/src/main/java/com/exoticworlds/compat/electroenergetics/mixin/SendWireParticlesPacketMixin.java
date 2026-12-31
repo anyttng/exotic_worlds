@@ -2,6 +2,7 @@ package com.exoticworlds.compat.electroenergetics.mixin;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,7 +41,7 @@ public abstract class SendWireParticlesPacketMixin {
     }
 
     @WrapOperation(method = "handle", at = @At(value = "INVOKE", target = LIST_GET, ordinal = 1))
-    private Object exotic_worlds$nextPointBesideIt(List<Vec3> points, int index, Operation<Object> original,
+    private @Nullable Object exotic_worlds$nextPointBesideIt(List<Vec3> points, int index, Operation<Object> original,
             @Local(name = "point") Vec3 point) {
         return ClientFrame.nearestCopy(point, (Vec3) original.call(points, index));
     }

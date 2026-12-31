@@ -1,65 +1,61 @@
 package com.exoticworlds.engine.seam.circumnavigation;
 
-import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.exoticworlds.accessors.SeamTravelHolder;
-import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.engine.mechanics.LapGain;
+import com.exoticworlds.engine.mechanics.ShapeMechanics;
 
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class SeamTravel {
-    public record LapProgress(double x, double z) {
-        public static final LapProgress ZERO = new LapProgress(0.0, 0.0);
+    public record LapProgress(Map<String, Double> laps) {
+        public static final LapProgress ZERO = new LapProgress(Map.of());
 
-        private static final String X_KEY = "x";
+        static final Codec<LapProgress> CODEC =
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).xmap(LapProgress::new, LapProgress::laps);
 
-        private static final String Z_KEY = "z";
-
-        static final Codec<LapProgress> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.DOUBLE.fieldOf(X_KEY).forGetter(LapProgress::x),
-                Codec.DOUBLE.fieldOf(Z_KEY).forGetter(LapProgress::z))
-                .apply(instance, LapProgress::new));
-
-        public double on(Direction.Axis axis) {
-            return axis == Direction.Axis.X ? x : z;
+        public LapProgress {
+            laps = Map.copyOf(laps);
         }
 
-        LapProgress with(Direction.Axis axis, double traveled) {
-            return axis == Direction.Axis.X ? new LapProgress(traveled, z) : new LapProgress(x, traveled);
+        public double getBlocks(String lap) {
+            return this.laps.getOrDefault(lap, 0.0);
         }
     }
 
-    public record Step(Vec3 folded, Set<Direction.Axis> closed) {
+    public record Step(Vec3 folded, Set<String> closed) {
+        static final Step NONE = new Step(Vec3.ZERO, Set.of());
+
+        public boolean isLapClosed() {
+            return !closed.isEmpty();
+        }
     }
 
     public static final Codec<SeamTravel> CODEC = Codec.unboundedMap(Level.RESOURCE_KEY_CODEC, LapProgress.CODEC)
-            .xmap(SeamTravel::new, travel -> travel.progress);
+            .xmap(SeamTravel::fromStored, travel -> travel.progress);
 
-    private final Map<ResourceKey<Level>, LapProgress> progress;
+    private final Map<ResourceKey<Level>, LapProgress> progress = new HashMap<>();
 
     private @Nullable ResourceKey<Level> lastSpace;
 
     private @Nullable Vec3 lastPosition;
 
-    public SeamTravel() {
-        this(Map.of());
-    }
-
-    private SeamTravel(Map<ResourceKey<Level>, LapProgress> progress) {
-        this.progress = new HashMap<>(progress);
+    private static SeamTravel fromStored(Map<ResourceKey<Level>, LapProgress> stored) {
+        SeamTravel travel = new SeamTravel();
+        travel.progress.putAll(stored);
+        return travel;
     }
 
     public static SeamTravel of(ServerPlayer player) {
@@ -82,36 +78,33 @@ public final class SeamTravel {
         this.lastPosition = position;
 
         if (fold == null || previousPosition == null || !space.equals(previousSpace)) {
-            return new Step(Vec3.ZERO, Set.of());
+            return Step.NONE;
         }
 
-        return travel(fold, space, fold.foldDelta(previousPosition, position));
+        Vec3 folded = fold.foldDelta(previousPosition, position);
+        List<LapGain> gains = ShapeMechanics.of(fold).getLapMeter().measure(previousPosition, folded);
+        return new Step(folded, addUp(space, gains));
     }
 
-    private Step travel(WorldFold fold, ResourceKey<Level> space, Vec3 folded) {
-        TranslationLattice lattice = fold.getBlockLattice();
-        double alongX = lattice.isSkewed()
-                ? folded.x - folded.z * lattice.getSkew() / lattice.getZ().domainLength
-                : folded.x;
-        Set<Direction.Axis> closed = EnumSet.noneOf(Direction.Axis.class);
-        LapProgress after = getProgressIn(space);
-
-        for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
-            if (!fold.getBounds().isLooped(axis)) {
-                continue;
-            }
-
-            int widthBlocks = lattice.getAxis(axis).domainLength;
-            double traveled = after.on(axis) + (axis == Direction.Axis.X ? alongX : folded.z);
-            if (Math.abs(traveled) >= widthBlocks) {
-                traveled -= Math.signum(traveled) * widthBlocks;
-                closed.add(axis);
-            }
-
-            after = after.with(axis, traveled);
+    private Set<String> addUp(ResourceKey<Level> space, List<LapGain> gains) {
+        if (gains.isEmpty()) {
+            return Set.of();
         }
 
-        progress.put(space, after);
-        return new Step(folded, closed);
+        LapProgress before = getProgressIn(space);
+        Map<String, Double> after = new HashMap<>(before.laps());
+        Set<String> closed = new HashSet<>();
+        for (LapGain gain : gains) {
+            double traveled = gain.isAtZero() ? 0.0 : before.getBlocks(gain.lap()) + gain.blocks();
+            if (!gain.isAtZero() && Math.abs(traveled) >= gain.lapBlocks()) {
+                traveled -= Math.signum(traveled) * gain.lapBlocks();
+                closed.add(gain.lap());
+            }
+
+            after.put(gain.lap(), traveled);
+        }
+
+        progress.put(space, new LapProgress(after));
+        return closed;
     }
 }

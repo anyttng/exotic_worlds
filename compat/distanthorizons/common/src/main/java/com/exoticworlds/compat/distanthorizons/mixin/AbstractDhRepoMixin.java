@@ -18,10 +18,10 @@ import com.seibel.distanthorizons.core.sql.repo.AbstractDhRepo;
 @Mixin(AbstractDhRepo.class)
 public class AbstractDhRepoMixin implements DhRepoLevel {
     @Unique
-    private IDhLevel exotic_worlds$level;
+    private @Nullable IDhLevel exotic_worlds$level;
 
     @Unique
-    private Boolean exotic_worlds$isShapePresent;
+    private @Nullable Boolean exotic_worlds$isShapePresent;
 
     @Override
     public void exotic_worlds$bindLevel(IDhLevel level) {

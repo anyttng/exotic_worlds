@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -66,7 +67,7 @@ public final class JourneyMapFold {
     }
 
     public static MapCopies getCopies(Context.UI ui) {
-        return ui == Context.UI.Fullscreen ? MapCopies.getCurrent() : MapCopies.REPEATED;
+        return ui == Context.UI.Fullscreen ? MapCopies.of(ClientFolds.getCurrent()) : MapCopies.REPEATED;
     }
 
     public static double clampedMove(Direction.Axis axis, double center, double delta, int zoom, int windowPixels) {
@@ -130,10 +131,12 @@ public final class JourneyMapFold {
         return ClientFolds.getCurrent() != null;
     }
 
+    @Contract("!null -> !null")
     public static @Nullable BlockPos foldUiBlock(@Nullable BlockPos pos) {
         return foldUiBlock(ClientFolds.getCurrent(), pos);
     }
 
+    @Contract("_, !null -> !null")
     static @Nullable BlockPos foldUiBlock(@Nullable WorldFold fold, @Nullable BlockPos pos) {
         return pos == null ? null : ClientFolds.fold(fold, pos);
     }
@@ -147,12 +150,7 @@ public final class JourneyMapFold {
     }
 
     public static int loopedAxes() {
-        WorldFold fold = ClientFolds.getCurrent();
-        if (fold == null) {
-            return 0;
-        }
-
-        return (fold.isLooped(Direction.Axis.X) ? 1 : 0) + (fold.isLooped(Direction.Axis.Z) ? 1 : 0);
+        return (axisCopies(Direction.Axis.X).isLooped() ? 1 : 0) + (axisCopies(Direction.Axis.Z).isLooped() ? 1 : 0);
     }
 
     public static int zoomFloor() {
@@ -166,7 +164,7 @@ public final class JourneyMapFold {
             return 0;
         }
 
-        if (MapCopies.getCurrent() != MapCopies.SINGLE) {
+        if (MapCopies.of(fold) != MapCopies.SINGLE) {
             return FullscreenZoomFloor.journeyMapZoom(fold);
         }
 
@@ -175,7 +173,7 @@ public final class JourneyMapFold {
     }
 
     public static int seatFullscreenZoom(int zoom) {
-        return FullscreenZoomFloor.journeyMapSeatedZoom(zoom, fullscreenZoomFloor(), MapCopies.getCurrent());
+        return FullscreenZoomFloor.journeyMapSeatedZoom(zoom, fullscreenZoomFloor(), getCopies(Context.UI.Fullscreen));
     }
 
     public static int[] viewSpanBlocks(double centerBlock, int windowPixels, int zoom) {

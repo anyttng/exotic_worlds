@@ -45,7 +45,8 @@ public final class CreateSeamFold {
             return clientFoldOf(dimension);
         }
 
-        return WorldLoopAttachments.getFoldIfLevel(server.getLevel(dimension));
+        WorldFold fold = WorldLoopAttachments.getWrappedFold(server, dimension);
+        return fold == null ? WorldFolds.NOOP : fold;
     }
 
     private static WorldFold clientFoldOf(ResourceKey<Level> dimension) {

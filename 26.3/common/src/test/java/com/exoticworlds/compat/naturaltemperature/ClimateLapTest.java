@@ -1,6 +1,7 @@
 package com.exoticworlds.compat.naturaltemperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -8,11 +9,13 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.WrapDomain;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.NoiseStack;
@@ -31,8 +34,8 @@ class ClimateLapTest {
 
     private static final TranslationLattice TORUS = TranslationLattice.unskewed(LAP_DOMAIN, LAP_DOMAIN);
 
-    private static final TranslationLattice SKEWED = WorldFolds.of(FlatShape.latticeTorus(
-            ShapeFixtures.loopedBounds(-LAP_CHUNKS / 2, LAP_CHUNKS / 2, -LAP_CHUNKS / 2, LAP_CHUNKS / 2), SKEW_CHUNKS))
+    private static final TranslationLattice SKEWED = PeriodicFold.require(WorldFolds.of(FlatShape.latticeTorus(
+            ShapeFixtures.loopedBounds(-LAP_CHUNKS / 2, LAP_CHUNKS / 2, -LAP_CHUNKS / 2, LAP_CHUNKS / 2), SKEW_CHUNKS)))
             .getBlockLattice();
 
     private static final TranslationLattice CYLINDER_X = TranslationLattice.unskewed(LAP_DOMAIN, new WrapDomain.Noop());
@@ -141,6 +144,11 @@ class ClimateLapTest {
     private static final double NOISE_CELLS_PER_BLOCK = 0.046875;
 
     private static final double NOISE_SLACK = 1.0E-5;
+
+    @Test
+    void aCuboidHasNoLap() {
+        assertNull(ClimateLap.of(MapFolds.cuboid(2, 3, 2)));
+    }
 
     @Test
     void xTakesTheSameValueOneLapAwayOnEveryLattice() {

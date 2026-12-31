@@ -7,6 +7,6 @@ import com.eminus.render.tree.TreeNode;
 
 @Mixin(TreeNode.class)
 public interface TreeNodeAccessor {
-    @Invoker("gaveWay")
+    @Invoker("hasGivenWay")
     boolean exotic_worlds$hasGivenWay();
 }

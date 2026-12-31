@@ -134,7 +134,7 @@ public class SerializableChunkDataMixin {
             Optional<Holder.Reference<Structure>> structure = structureId == null
                     ? Optional.empty()
                     : structures.get(ResourceKey.create(Registries.STRUCTURE, structureId));
-            if (structure.isEmpty()) {
+            if (structureId == null || structure.isEmpty()) {
                 exotic_worlds$LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", structureId, pos);
                 return;
             }

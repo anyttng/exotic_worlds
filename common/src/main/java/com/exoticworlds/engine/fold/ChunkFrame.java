@@ -6,6 +6,7 @@ import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -24,6 +25,13 @@ public final class ChunkFrame {
         return seated == null ? pos : seated.value();
     }
 
+    public static BlockPos sameCellIn(ChunkPos own, BlockPos pos) {
+        return ChunkSeat.isSittingIn(own, pos.getX(), pos.getZ())
+                ? pos
+                : own.getBlockAt(SectionPos.sectionRelative(pos.getX()), pos.getY(),
+                        SectionPos.sectionRelative(pos.getZ()));
+    }
+
     public static long seatColumn(WorldFold fold, ChunkPos own, int x, int z) {
         long raw = BlockPos.asLong(x, 0, z);
         if (ChunkSeat.isSittingIn(own, x, z) || fold.isPreservingLocalIndices()) {
@@ -39,7 +47,11 @@ public final class ChunkFrame {
     }
 
     public static BlockState toChunk(WorldFold fold, BlockPos pos, BlockState state) {
-        return fold.isPreservingLocalIndices() ? state : fold.foldOriented(pos).orientation().applyToState(state);
+        return fold.isPreservingLocalIndices() ? state : toChunk(state, fold.foldOriented(pos).orientation());
+    }
+
+    public static BlockState toChunk(BlockState state, FoldOrientation orientation) {
+        return orientation.applyToState(state);
     }
 
     private ChunkFrame() {

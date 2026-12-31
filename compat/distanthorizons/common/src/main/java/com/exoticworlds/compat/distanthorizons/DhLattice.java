@@ -1,10 +1,18 @@
 package com.exoticworlds.compat.distanthorizons;
 
-import com.exoticworlds.core.fold.WorldFold;
+import org.jspecify.annotations.Nullable;
 
-public record DhLattice(WorldFold fold, int skewBlocks, String seamDistance) {
-    public static DhLattice of(WorldFold fold) {
-        int skewBlocks = fold.getBlockLattice().getSkew();
-        return new DhLattice(fold, skewBlocks, DhSeamSql.seamDistance(fold, skewBlocks));
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+
+public record DhLattice(PeriodicFold fold, int skewBlocks, String seamDistance) {
+    public static @Nullable DhLattice of(WorldFold fold) {
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        if (periodic == null) {
+            return null;
+        }
+
+        int skewBlocks = periodic.getBlockLattice().getSkew();
+        return new DhLattice(periodic, skewBlocks, DhSeamSql.seamDistance(periodic, skewBlocks));
     }
 }

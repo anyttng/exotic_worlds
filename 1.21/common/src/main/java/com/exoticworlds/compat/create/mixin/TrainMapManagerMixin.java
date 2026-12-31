@@ -2,6 +2,7 @@ package com.exoticworlds.compat.create.mixin;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -83,15 +84,15 @@ public abstract class TrainMapManagerMixin {
     }
 
     @WrapMethod(method = "renderAndPick")
-    private static List<FormattedText> exotic_worlds$pickAcrossCopies(GuiGraphics graphics, int mouseX, int mouseY,
-            boolean isLinearFiltering, Rect2i bounds, Operation<List<FormattedText>> original) {
+    private static @Nullable List<FormattedText> exotic_worlds$pickAcrossCopies(GuiGraphics graphics, int mouseX,
+            int mouseY, boolean isLinearFiltering, Rect2i bounds, Operation<List<FormattedText>> original) {
         return TrainMapFrame.during(TrainMapRenderer.INSTANCE.trackingDim,
                 () -> exotic_worlds$pickOnEachCopy(graphics, mouseX, mouseY, isLinearFiltering, bounds, original));
     }
 
     @Unique
-    private static List<FormattedText> exotic_worlds$pickOnEachCopy(GuiGraphics graphics, int mouseX, int mouseY,
-            boolean isLinearFiltering, Rect2i bounds, Operation<List<FormattedText>> original) {
+    private static @Nullable List<FormattedText> exotic_worlds$pickOnEachCopy(GuiGraphics graphics, int mouseX,
+            int mouseY, boolean isLinearFiltering, Rect2i bounds, Operation<List<FormattedText>> original) {
         if (!TrainMapViewFold.getFold().isWrapped()) {
             return original.call(graphics, mouseX, mouseY, isLinearFiltering, bounds);
         }

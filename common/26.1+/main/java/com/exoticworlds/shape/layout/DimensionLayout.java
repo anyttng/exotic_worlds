@@ -2,12 +2,12 @@ package com.exoticworlds.shape.layout;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.core.world.ShapeModel;
 
 import net.minecraft.resources.Identifier;
 
-public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @Nullable FlatShape spans,
+public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @Nullable ShapeModel spans,
         ShapeOptions options) {
     public DimensionLayout {
         if (mode == DimensionMode.SHAPED ? shape == null : shape != null || spans != null) {
@@ -15,8 +15,8 @@ public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @N
                     + " and the spans " + spans);
         }
 
-        if (spans != null && spans.mirror() != null) {
-            throw new IllegalArgumentException("A dimension layout holds no mirrored shape: " + spans);
+        if (spans != null && spans.verifyFoldable().isError()) {
+            throw new IllegalArgumentException("A dimension layout holds no shape without a fold: " + spans);
         }
     }
 
@@ -28,9 +28,9 @@ public record DimensionLayout(DimensionMode mode, @Nullable Identifier shape, @N
         return new DimensionLayout(DimensionMode.FROM_OVERWORLD, null, null, options);
     }
 
-    public static DimensionLayout shaped(Identifier shape, @Nullable FlatShape spans, ShapeOptions options) {
-        boolean isLooping = spans != null && spans.getIdentification() != FlatShape.Identification.RECTANGLE;
-        return new DimensionLayout(DimensionMode.SHAPED, shape, isLooping ? spans : null, options);
+    public static DimensionLayout shaped(Identifier shape, @Nullable ShapeModel spans, ShapeOptions options) {
+        return new DimensionLayout(DimensionMode.SHAPED, shape, spans != null && spans.isWrapped() ? spans : null,
+                options);
     }
 
     public DimensionLayout withOptions(ShapeOptions chosen) {

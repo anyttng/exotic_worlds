@@ -135,6 +135,13 @@ project(':common').lineSourceRoots.each { root ->
     sourceSets.test.java.srcDir new File(root, 'scan/java')
 }
 
+project(':common').lineSourceRoots.each { root ->
+    sourceSets.main.java.srcDir new File(root, 'neoforge/main/java')
+    sourceSets.main.resources.srcDir new File(root, 'neoforge/main/resources')
+    sourceSets.test.java.srcDir new File(root, 'neoforge/test/java')
+    sourceSets.test.resources.srcDir new File(root, 'neoforge/test/resources')
+}
+
 test {
     useJUnitPlatform()
     filter {
@@ -143,8 +150,10 @@ test {
         // The scans are measurements, not the gate: test leaves them out, -Pscans runs nothing else.
         if (project.hasProperty('scans')) {
             includeTestsMatching 'com.exoticworlds.scan.*'
+            includeTestsMatching '*Scan'
         } else {
             excludeTestsMatching 'com.exoticworlds.scan.*'
+            excludeTestsMatching '*Scan'
         }
     }
     if (project.hasProperty('scans')) {

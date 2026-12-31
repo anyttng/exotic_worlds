@@ -3,6 +3,7 @@ package com.exoticworlds.compat.eminus;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -22,13 +23,14 @@ import com.eminus.cell.CellFrame;
 import com.eminus.cell.CellKey;
 import com.eminus.cell.DetailLevel;
 import com.exoticworlds.compat.lod.AlignedPeriod;
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,17 +54,20 @@ class CellFoldTest {
     private static final int OFF_GRID_CHUNKS = 1875;
     private static final int CHUNK_SAMPLES = 40;
 
-    private static WorldFold torus(int widthChunks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks)));
+    private static PeriodicFold torus(int widthChunks) {
+        return PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidths(widthChunks, widthChunks))));
     }
 
-    private static WorldFold skewed(int widthChunks, int skewChunks) {
-        return WorldFolds.of(FlatShape.latticeTorus(WorldLoopBounds.ofWidths(widthChunks, widthChunks), skewChunks));
+    private static PeriodicFold skewed(int widthChunks, int skewChunks) {
+        return PeriodicFold.require(WorldFolds.of(
+                FlatShape.latticeTorus(WorldLoopBounds.ofWidths(widthChunks, widthChunks), skewChunks)));
     }
 
-    private static WorldFold cylinder(int widthChunks) {
+    private static PeriodicFold cylinder(int widthChunks) {
         AxisBounds.Looped looped = new AxisBounds.Looped(-widthChunks / 2, widthChunks - widthChunks / 2);
-        return WorldFolds.of(ShapeFixtures.torus(new WorldLoopBounds(looped, AxisBounds.Unbounded.INSTANCE)));
+        return PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.torus(new WorldLoopBounds(looped, AxisBounds.Unbounded.INSTANCE))));
     }
 
     static Stream<Arguments> shapes() {
@@ -82,7 +87,7 @@ class CellFoldTest {
         return new Voxel(fold.foldKey(key), CellFrame.voxelX(blockX, level), CellFrame.voxelZ(blockZ, level));
     }
 
-    private static List<int[]> latticeMoves(WorldFold worldFold, int skewBlocks) {
+    private static List<int[]> latticeMoves(PeriodicFold worldFold, int skewBlocks) {
         int widthX = worldFold.isLooped(Direction.Axis.X) ? worldFold.getWidthBlocks(Direction.Axis.X) : 0;
         int widthZ = worldFold.isLooped(Direction.Axis.Z) ? worldFold.getWidthBlocks(Direction.Axis.Z) : 0;
         List<int[]> moves = new ArrayList<>();
@@ -99,7 +104,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void aSectionWrittenOnOneSideReadsAtEveryLapOnEveryLevel(String name, WorldFold worldFold) {
+    void aSectionWrittenOnOneSideReadsAtEveryLapOnEveryLevel(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         int sectionX = worldFold.isLooped(Direction.Axis.X) ? worldFold.getMaxBlock(Direction.Axis.X) - SECTION : 0;
         int sectionZ = worldFold.isLooped(Direction.Axis.Z) ? worldFold.getMinBlock(Direction.Axis.Z) : 0;
@@ -133,7 +138,7 @@ class CellFoldTest {
         }
     }
 
-    private static void assertInsideAlignedWindow(WorldFold worldFold, AlignedPeriod period, long storedKey,
+    private static void assertInsideAlignedWindow(PeriodicFold worldFold, AlignedPeriod period, long storedKey,
             String name) {
         if (worldFold.isLooped(Direction.Axis.X)) {
             long x = CellFrame.originXOf(storedKey);
@@ -159,7 +164,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void theWindowHoldsOneCopyOfEveryPlaceAroundTheCamera(String name, WorldFold worldFold) {
+    void theWindowHoldsOneCopyOfEveryPlaceAroundTheCamera(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         double eyeX = worldFold.isLooped(Direction.Axis.X) ? worldFold.getMaxBlock(Direction.Axis.X) - EYE_OFFSET : EYE_OFFSET;
         double eyeZ = worldFold.isLooped(Direction.Axis.Z) ? worldFold.getMinBlock(Direction.Axis.Z) + EYE_OFFSET : EYE_OFFSET;
@@ -183,7 +188,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void twoListedNodesShareAStoredKeyOnlyWhenBothCrossTheEdge(String name, WorldFold worldFold) {
+    void twoListedNodesShareAStoredKeyOnlyWhenBothCrossTheEdge(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         int skew = worldFold.getBlockLattice().getSkew();
         double eyeX = worldFold.isLooped(Direction.Axis.X) ? worldFold.getMaxBlock(Direction.Axis.X) - EYE_OFFSET : EYE_OFFSET;
@@ -223,7 +228,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void everyLapCopyOfABlockFoldsToOneStoredBlock(String name, WorldFold worldFold) {
+    void everyLapCopyOfABlockFoldsToOneStoredBlock(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         List<int[]> moves = latticeMoves(worldFold, worldFold.getBlockLattice().getSkew());
 
@@ -241,7 +246,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void theCopyNearTheEyeIsTheOneCopyTheLapHolds(String name, WorldFold worldFold) {
+    void theCopyNearTheEyeIsTheOneCopyTheLapHolds(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         double eyeX = worldFold.isLooped(Direction.Axis.X) ? worldFold.getMaxBlock(Direction.Axis.X) - EYE_OFFSET : EYE_OFFSET;
         double eyeZ = worldFold.isLooped(Direction.Axis.Z) ? worldFold.getMinBlock(Direction.Axis.Z) + EYE_OFFSET : EYE_OFFSET;
@@ -266,7 +271,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapes")
-    void aChunkReadsEveryBlockBackFromTheFoldedChunks(String name, WorldFold worldFold) {
+    void aChunkReadsEveryBlockBackFromTheFoldedChunks(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         int chunkX = worldFold.isLooped(Direction.Axis.X)
                 ? SectionPos.blockToSectionCoord(worldFold.getMaxBlock(Direction.Axis.X)) + FAR_LAPS * TINY_CHUNKS
@@ -299,7 +304,7 @@ class CellFoldTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shapesAndAnOffGridTorus")
-    void theChunkCopyNearTheCenterIsTheSameStoredChunkWithinTheLap(String name, WorldFold worldFold) {
+    void theChunkCopyNearTheCenterIsTheSameStoredChunkWithinTheLap(String name, PeriodicFold worldFold) {
         CellFold fold = CellFold.of(worldFold);
         int centerX = worldFold.isLooped(Direction.Axis.X) ? SectionPos.blockToSectionCoord(worldFold.getMaxBlock(Direction.Axis.X)) : 0;
         int centerZ = worldFold.isLooped(Direction.Axis.Z) ? SectionPos.blockToSectionCoord(worldFold.getMinBlock(Direction.Axis.Z)) : 0;
@@ -344,7 +349,12 @@ class CellFoldTest {
         assertEquals(CellFold.of(torus(TINY_CHUNKS)), CellFold.of(torus(TINY_CHUNKS)));
     }
 
-    private static int farReachBlocks(WorldFold worldFold) {
+    @Test
+    void aCuboidFoldsNothing() {
+        assertSame(CellFold.NONE, CellFold.of(MapFolds.cuboid(2, 3, 2)));
+    }
+
+    private static int farReachBlocks(PeriodicFold worldFold) {
         int widest = 0;
         for (Direction.Axis axis : List.of(Direction.Axis.X, Direction.Axis.Z)) {
             if (worldFold.isLooped(axis)) {
@@ -355,7 +365,7 @@ class CellFoldTest {
         return widest * LAPS_AROUND;
     }
 
-    private static boolean whollyInside(WorldFold worldFold, int skew, double minX, double minZ, int sideBlocks, double eyeX,
+    private static boolean whollyInside(PeriodicFold worldFold, int skew, double minX, double minZ, int sideBlocks, double eyeX,
             double eyeZ) {
         for (double cornerX : new double[] {minX, minX + sideBlocks}) {
             for (double cornerZ : new double[] {minZ, minZ + sideBlocks}) {

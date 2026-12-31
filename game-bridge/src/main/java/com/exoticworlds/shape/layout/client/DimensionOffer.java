@@ -6,7 +6,7 @@ import java.util.function.BiFunction;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.registry.ResourceKeys;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.shape.layout.DimensionLayout;
 import com.exoticworlds.shape.layout.DimensionMode;
 import com.exoticworlds.shape.layout.WorldLayout;
@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.LevelStem;
 
 record DimensionOffer(ResourceKey<LevelStem> dimension, Component title, List<DimensionMode> modes, boolean hasNetherScale,
-        @Nullable BiFunction<DimensionLayout, Integer, @Nullable FlatShape> derivation) {
+        @Nullable BiFunction<DimensionLayout, Integer, @Nullable ShapeModel> derivation) {
     private static final List<DimensionMode> OWN_MODES = List.of(DimensionMode.NORMAL);
     private static final List<DimensionMode> DERIVED_MODES = List.of(DimensionMode.FROM_OVERWORLD, DimensionMode.NORMAL);
 

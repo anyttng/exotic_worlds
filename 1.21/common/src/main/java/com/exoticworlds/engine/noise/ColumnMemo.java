@@ -1,5 +1,7 @@
 package com.exoticworlds.engine.noise;
 
+import java.util.Objects;
+
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -9,11 +11,14 @@ public final class ColumnMemo implements DensityFunction {
 
     private final boolean isReadingAtHeightZero;
 
+    private final int hash;
+
     private final ThreadLocal<Column> last = ThreadLocal.withInitial(Column::new);
 
     private ColumnMemo(DensityFunction input, boolean isReadingAtHeightZero) {
         this.input = input;
         this.isReadingAtHeightZero = isReadingAtHeightZero;
+        this.hash = Objects.hash(input, isReadingAtHeightZero);
     }
 
     public static DensityFunction overColumnMarkers(DensityFunction density) {
@@ -64,6 +69,20 @@ public final class ColumnMemo implements DensityFunction {
     @Override
     public KeyDispatchDataCodec<? extends DensityFunction> codec() {
         throw new UnsupportedOperationException("Calling .codec() on ColumnMemo");
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other
+                || (other instanceof ColumnMemo memo
+                        && this.hash == memo.hash
+                        && this.isReadingAtHeightZero == memo.isReadingAtHeightZero
+                        && this.input.equals(memo.input));
+    }
+
+    @Override
+    public int hashCode() {
+        return this.hash;
     }
 
     private static final class Column {

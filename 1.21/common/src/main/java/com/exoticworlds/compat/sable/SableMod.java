@@ -26,6 +26,7 @@ public final class SableMod {
     public static void register() {
         if (isAdmitted()) {
             ForeignFrames.register(new SableFrames());
+            SableBodyShift.register(SableRopeFrame::onGroupShifted);
         }
     }
 

@@ -14,8 +14,8 @@ import com.exoticworlds.compat.sable.SableConstraintEdgeHolder;
 import com.exoticworlds.compat.sable.SableConstraintGraph;
 import com.exoticworlds.compat.sable.SableConstraintGraphHolder;
 import com.exoticworlds.compat.sable.SableConstraintJoin;
-import com.exoticworlds.compat.sable.SableMotorGoal;
-import com.exoticworlds.compat.sable.SableMotorGoalHolder;
+import com.exoticworlds.compat.sable.SableStaticAnchor;
+import com.exoticworlds.compat.sable.SableStaticJoint;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 
@@ -65,8 +65,10 @@ public class RapierPhysicsPipelineMixin implements SableConstraintGraphHolder {
             return;
         }
 
-        if (bodyA == null && bodyB != null && handle instanceof SableMotorGoalHolder holder) {
-            holder.exotic_worlds$motorGoal(SableMotorGoal.of(fold, bodyB, configuration));
+        PhysicsPipelineBody body = bodyA == null ? bodyB : bodyA;
+        if (body != null && handle instanceof SableStaticJoint joint) {
+            joint.exotic_worlds$anchorToWorld(new SableStaticAnchor(fold, SableStaticAnchor.plotsOf(this.level), body,
+                    bodyA == null, configuration), this.exotic_worlds$constraintGraph);
         }
     }
 }

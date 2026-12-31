@@ -4,6 +4,7 @@ import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,10 @@ public final class SpawnPick {
     }
 
     private static int chunkInBounds(WorldFold fold, Direction.Axis axis, int block) {
-        int widthChunks = fold.isLooped(axis) ? fold.getWidthChunks(axis) : WorldLoopSizes.ENDLESS_AXIS_WIDTH;
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        int widthChunks = periodic != null && periodic.isLooped(axis)
+                ? periodic.getWidthChunks(axis)
+                : WorldLoopSizes.ENDLESS_AXIS_WIDTH;
         return Math.clamp(SectionPos.blockToSectionCoord(block), WorldLoopSizes.minSpawnChunk(widthChunks),
                 WorldLoopSizes.maxSpawnChunk(widthChunks));
     }

@@ -13,6 +13,7 @@ public final class FabricVanillaBootstrap implements BeforeAllCallback {
             Class.forName("net.minecraft.SharedConstants", true, knot).getMethod("tryDetectVersion").invoke(null);
             Class.forName("net.minecraft.server.Bootstrap", true, knot).getMethod("bootStrap").invoke(null);
             setPlatform(knot);
+            Class.forName("com.exoticworlds.shape.StartupRegistrations", true, knot).getMethod("options").invoke(null);
         } catch (ReflectiveOperationException e) {
             Throwable cause = e instanceof InvocationTargetException invocation ? invocation.getCause() : e;
             throw new IllegalStateException("Vanilla bootstrap under Fabric Loader failed", cause);

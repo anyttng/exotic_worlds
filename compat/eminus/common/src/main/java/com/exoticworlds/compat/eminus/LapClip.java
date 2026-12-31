@@ -23,12 +23,18 @@ public final class LapClip {
     private static final String SHADER_FOLDER = "shaders/";
     private static final String FRAGMENT_EXTENSION = ".fsh";
 
-    private record Entry(String marker, String origin, String voxel, String variant) {
+    private static final String BODY_EXTENSION = ".fsh.glsl";
+    private static final String UNCLIPPED_PREFIX = "toroidal_unclipped_";
+
+    private record Entry(String type, String name, String call, String origin, String voxel, String variant) {
+        private String marker() {
+            return type + " " + name + "() {";
+        }
     }
 
     private static final Map<String, Entry> ENTRIES = Map.of(
-            "core/far_quads", new Entry("void main() {", "cellOrigin", "voxelPoint", "variantInfo"),
-            "core/far_pack", new Entry("EminusFragment eminus_fragment() {", "eminus_cellOrigin",
+            "core/far_quads", new Entry("void", "main", "", "cellOrigin", "voxelPoint", "variantInfo"),
+            "core/far_pack", new Entry("EminusFragment", "eminus_fragment", "return ", "eminus_cellOrigin",
                     "eminus_voxelPoint", "eminus_variantInfo"));
 
     private record Frame(String sampler, String function) {
@@ -74,7 +80,7 @@ public final class LapClip {
             return builder;
         }
 
-        CellFold fold = CellFoldHolder.getFold(ClientSession.runtime());
+        CellFold fold = CellFoldHolder.getFold(ClientSession.getRuntime());
         if (!fold.isRepeating()) {
             return builder;
         }
@@ -102,7 +108,8 @@ public final class LapClip {
         }
 
         int marker = source.indexOf(entry.marker());
-        if (marker < 0) {
+        int include = source.indexOf("<" + NAMESPACE + ":" + path + BODY_EXTENSION + ">");
+        if (marker < 0 && include < 0) {
             LOGGER.warn("[ew/eminus-compat] lap_clip_skipped shader={} reason=no_entry_point", path);
             return source;
         }
@@ -113,7 +120,6 @@ public final class LapClip {
             return source;
         }
 
-        int body = marker + entry.marker().length();
         String discard = String.join(NEWLINE, "",
                 "#ifdef " + DEFINE,
                 "    if (toroidal_outside_lap(" + entry.origin() + ", " + entry.voxel() + ", " + entry.variant()
@@ -121,8 +127,27 @@ public final class LapClip {
                 "        discard;",
                 "    }",
                 "#endif");
+        if (marker < 0) {
+            return clipAroundInclude(source, include, entry, frame, discard);
+        }
+
+        int body = marker + entry.marker().length();
         return source.substring(0, marker) + frame.function() + source.substring(marker, body) + discard
                 + source.substring(body);
+    }
+
+    private static String clipAroundInclude(String source, int include, Entry entry, Frame frame, String discard) {
+        int lineStart = source.lastIndexOf(NEWLINE, include) + 1;
+        int newline = source.indexOf(NEWLINE, include);
+        int lineEnd = newline < 0 ? source.length() : newline;
+        String unclipped = UNCLIPPED_PREFIX + entry.name();
+        return String.join(NEWLINE,
+                source.substring(0, lineStart) + frame.function() + "#define " + entry.name() + " " + unclipped,
+                source.substring(lineStart, lineEnd),
+                "#undef " + entry.name(),
+                entry.marker() + discard,
+                "    " + entry.call() + unclipped + "();",
+                "}") + source.substring(lineEnd);
     }
 
     private static @Nullable Frame findFrame(String source) {

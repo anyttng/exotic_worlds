@@ -1,5 +1,6 @@
 package com.exoticworlds.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -13,7 +14,7 @@ import net.minecraft.core.component.DataComponentType;
 @Mixin(DataComponentHolder.class)
 public interface DataComponentHolderMixin {
     @ModifyReturnValue(method = {"get", "getOrDefault"}, at = @At("RETURN"), require = 2)
-    private Object exotic_worlds$seatNamedPosition(Object stored,
+    private @Nullable Object exotic_worlds$seatNamedPosition(@Nullable Object stored,
             @Local(argsOnly = true) DataComponentType<?> type) {
         return ComponentReadFold.seated(type, stored);
     }

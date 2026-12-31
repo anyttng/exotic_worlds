@@ -4,6 +4,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ContextScaledNoise;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_AMPLITUDES;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_FIRST_OCTAVE;
 import static com.exoticworlds.engine.noise.DensityFunctionFixture.CLIMATE_NOISE_DATA;
@@ -37,7 +38,6 @@ import com.ishland.c2me.opts.dfc.common.ast.misc.ConstantNode;
 import com.ishland.c2me.opts.dfc.common.ast.misc.CoordinateNode;
 import com.ishland.c2me.opts.dfc.common.ast.noise.GenericShiftedNoiseNode;
 
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -130,13 +130,13 @@ class C2meDfcAstTest {
                 CLIMATE_XZ_SCALE, CLIMATE_NOISE_DATA));
         AstNode folded = GenerationFoldContext.withRouterBuild(SQUARE, LevelStem.OVERWORLD, List.of(), () -> McToAst.toAst(source));
         Random random = new Random(SEED);
-        int xWidthBlocks = SQUARE.getBlockDomain(Direction.Axis.X).domainLength;
-        int zWidthBlocks = SQUARE.getBlockDomain(Direction.Axis.Z).domainLength;
+        int xWidthBlocks = SQUARE.getBlockLattice().getX().domainLength;
+        int zWidthBlocks = SQUARE.getBlockLattice().getZ().domainLength;
 
         for (int i = 0; i < PERIODICITY_SAMPLES; i++) {
-            int x = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.X));
+            int x = blockIn(random, SQUARE.getBlockLattice().getX());
             int y = blockY(random);
-            int z = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.Z));
+            int z = blockIn(random, SQUARE.getBlockLattice().getZ());
 
             assertEquals(sampleFolded(folded, x, y, z), sampleFolded(folded, x + xWidthBlocks, y, z),
                     "x lap at (" + x + ", " + y + ", " + z + ")");
@@ -175,15 +175,15 @@ class C2meDfcAstTest {
                 withLiveNoise(DensityFunctions.shift(NOISE_DATA)),
                 withLiveNoise(DensityFunctions.shiftA(NOISE_DATA)),
                 withLiveNoise(DensityFunctions.shiftB(NOISE_DATA)))) {
-            for (WorldFold worldFold : WORLDS) {
+            for (PeriodicFold worldFold : WORLDS) {
                 AstNode folded = GenerationFoldContext.withRouterBuild(worldFold, LevelStem.OVERWORLD, List.of(), () -> McToAst.toAst(source));
-                int xWidthBlocks = worldFold.getBlockDomain(Direction.Axis.X).domainLength;
-                int zWidthBlocks = worldFold.getBlockDomain(Direction.Axis.Z).domainLength;
+                int xWidthBlocks = worldFold.getBlockLattice().getX().domainLength;
+                int zWidthBlocks = worldFold.getBlockLattice().getZ().domainLength;
 
                 for (int i = 0; i < PERIODICITY_SAMPLES; i++) {
-                    int x = blockIn(random, worldFold.getBlockDomain(Direction.Axis.X));
+                    int x = blockIn(random, worldFold.getBlockLattice().getX());
                     int y = blockY(random);
-                    int z = blockIn(random, worldFold.getBlockDomain(Direction.Axis.Z));
+                    int z = blockIn(random, worldFold.getBlockLattice().getZ());
 
                     assertEquals(sampleFolded(folded, x, y, z), sampleFolded(folded, x + xWidthBlocks, y, z),
                             "x lap of " + source + " in " + worldFold + " at (" + x + ", " + y + ", " + z + ")");
@@ -297,9 +297,9 @@ class C2meDfcAstTest {
         Random random = new Random(SEED);
 
         for (int i = 0; i < GRID_SAMPLES; i++) {
-            int x = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.X));
+            int x = blockIn(random, SQUARE.getBlockLattice().getX());
             int y = blockY(random);
-            int z = blockIn(random, SQUARE.getBlockDomain(Direction.Axis.Z));
+            int z = blockIn(random, SQUARE.getBlockLattice().getZ());
             DensityFunction.FunctionContext at = new DensityFunction.SinglePointContext(x, y, z);
 
             double vanilla = GenerationFoldContext.withFold(SQUARE, () -> source.compute(at));
@@ -343,14 +343,14 @@ class C2meDfcAstTest {
                 "the climate fixture sits outside the compressed regime in " + fold + ", so the case proves nothing");
     }
 
-    private static void assertFoldMatchesVanillaOverGrid(DensityFunction source, WorldFold fold) {
+    private static void assertFoldMatchesVanillaOverGrid(DensityFunction source, PeriodicFold fold) {
         AstNode folded = GenerationFoldContext.withRouterBuild(fold, LevelStem.OVERWORLD, List.of(), () -> McToAst.toAst(source));
         Random random = new Random(SEED);
 
         for (int i = 0; i < GRID_SAMPLES; i++) {
-            int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
+            int x = blockIn(random, fold.getBlockLattice().getX());
             int y = blockY(random);
-            int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+            int z = blockIn(random, fold.getBlockLattice().getZ());
             DensityFunction.FunctionContext at = new DensityFunction.SinglePointContext(x, y, z);
 
             double vanilla = GenerationFoldContext.withFold(fold, () -> source.compute(at));

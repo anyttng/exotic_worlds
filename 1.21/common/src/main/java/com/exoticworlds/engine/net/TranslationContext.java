@@ -5,18 +5,15 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
 
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.TranslationLattice;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.fold.RelativePosition;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.engine.seam.HeldArea;
 import com.exoticworlds.platform.Platforms;
-import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,9 +39,8 @@ public record TranslationContext(
         IntFunction<@Nullable Vec3> entityPosition,
         IntFunction<TagPositions.@Nullable Subject> entity,
         Runnable rebase,
-        SeatPass seatPass) {
-
-    private static final Logger LOGGER = LogUtils.getLogger();
+        SeatPass seatPass,
+        boolean isSendingChunkSeats) {
 
     // Two chunks: one of lighting border vanilla tracks past the view, one more where it forgets what fell out.
     private static final int VIEW_REACH_SLACK_CHUNKS = 2;
@@ -58,9 +54,9 @@ public record TranslationContext(
     public TranslationContext(WorldFold fold, ClientPosition clientPosition,
             IntFunction<RegistryFriendlyByteBuf> bufferFactory, ResourceKey<Level> dimension, int trackedViewDistanceChunks,
             int heldViewDistanceChunks, IntFunction<@Nullable Vec3> entityPosition,
-            IntFunction<TagPositions.@Nullable Subject> entity, Runnable rebase) {
+            IntFunction<TagPositions.@Nullable Subject> entity, Runnable rebase, boolean isSendingChunkSeats) {
         this(fold, clientPosition, bufferFactory, dimension, trackedViewDistanceChunks, heldViewDistanceChunks, entityPosition,
-                entity, rebase, new SeatPass());
+                entity, rebase, new SeatPass(), isSendingChunkSeats);
     }
 
     public static TranslationContext followingCamera(ServerPlayer player, WorldFold fold) {
@@ -79,7 +75,8 @@ public record TranslationContext(
                 getHeldViewDistanceChunks(player, trackedViewDistanceChunks),
                 entityId -> getPosition(player, entityId),
                 entityId -> getSubject(player, entityId),
-                () -> ClientPosition.rebase(player));
+                () -> ClientPosition.rebase(player),
+                !fold.isPreservingLocalIndices() && Platforms.get().canSendChunkSeats(player));
     }
 
     private static int trackedViewDistanceChunksOf(ServerPlayer player, WorldFold fold) {
@@ -107,7 +104,14 @@ public record TranslationContext(
     }
 
     public BlockPos toClient(BlockPos pos) {
-        return fold.reseat(pos, toClient(new ChunkPos(pos), ChunkTraffic.MOD_REWRITER));
+        return toClient(pos, ChunkTraffic.MOD_REWRITER);
+    }
+
+    BlockPos toClient(BlockPos pos, ChunkTraffic traffic) {
+        ChunkPos chunkPos = new ChunkPos(pos);
+        return fold.isPreservingLocalIndices()
+                ? PositionSeats.movedToChunk(pos, toClient(chunkPos, traffic))
+                : toClientMove(chunkPos, traffic).apply(pos);
     }
 
     public ChunkPos toClient(ChunkPos chunkPos) {
@@ -115,81 +119,167 @@ public record TranslationContext(
     }
 
     public ChunkPos toClient(ChunkPos chunkPos, ChunkTraffic traffic) {
+        if (!fold.isPreservingLocalIndices()) {
+            return toClientMove(chunkPos, traffic).apply(chunkPos);
+        }
+
         ChunkPos anchor = getChunkAnchor();
-        ChunkPos clientPos = fold.nearestCopy(anchor, chunkPos);
-        if (isForeign(chunkPos)) {
-            return clientPos;
-        }
-
+        ChunkPos clientPos = clientPosition.nearestCopy(fold, anchor, chunkPos);
         int viewReachChunks = getViewReachChunks();
-        if (isWithinView(clientPos, anchor, viewReachChunks)) {
-            return seatInsideView(chunkPos, clientPos, viewReachChunks);
-        }
-
-        ChunkPos areaPos = heldAreaCopy(chunkPos);
-        if (areaPos != null) {
-            return areaPos;
-        }
-
-        ChunkPos cameraChunk = clientPosition.getCameraChunk();
-        if (cameraChunk != null) {
-            return fold.nearestCopy(cameraChunk, chunkPos);
+        ChunkPos seat = isForeign(chunkPos)
+                ? clientPos
+                : PositionSeats.seatOf(this, chunkPos, clientPos, anchor, viewReachChunks);
+        if (seat != null) {
+            return seat;
         }
 
         guardView(traffic, chunkPos, clientPos, anchor, viewReachChunks);
         return clientPos;
     }
 
-    // mc/1.21: Vista's zone re-check asks where a held zone's center would be seated now.
-    public ChunkPos viewSeat(ChunkPos chunkPos) {
-        ChunkPos anchor = getChunkAnchor();
-        ChunkPos clientPos = fold.nearestCopy(anchor, chunkPos);
-        ChunkPos cameraChunk = clientPosition.getCameraChunk();
-        return cameraChunk == null || isWithinView(clientPos, anchor, getViewReachChunks())
-                ? clientPos
-                : fold.nearestCopy(cameraChunk, chunkPos);
+    public DeckTransformation toClientMove(ChunkPos chunkPos, ChunkTraffic traffic) {
+        List<DeckTransformation> standing = clientPosition.getSeats().standingMoves(chunkPos);
+        return standing == null ? toUnseatedMove(chunkPos, traffic) : answered(chunkPos, standing);
     }
 
-    private ChunkPos seatInsideView(ChunkPos chunkPos, ChunkPos clientPos, int viewReachChunks) {
-        ChunkPos cameraPos = cameraCopyInsideView(chunkPos, clientPos, viewReachChunks);
-        List<HeldArea> areas = clientPosition.getHeldAreas();
-        if (cameraPos == null && areas.isEmpty()) {
-            return clientPos;
-        }
-
-        List<ChunkPos> seats = new ArrayList<>();
-        seats.add(clientPos);
-        if (cameraPos != null) {
-            seats.add(cameraPos);
-        }
-
-        for (HeldArea area : areas) {
-            ChunkPos areaPos = area.copyOf(fold, chunkPos);
-            if (areaPos != null) {
-                addCandidate(seats, areaPos);
+    DeckTransformation toClientChunkMove(Object packet, ChunkPos chunkPos, ChunkTraffic traffic) {
+        List<DeckTransformation> sending = clientPosition.getSeats().sendingMoves(packet, chunkPos);
+        if (sending == null) {
+            DeckTransformation move = toUnseatedMove(chunkPos, traffic);
+            if (!isForeign(chunkPos)) {
+                clientPosition.getSeats().standBeforeSeating(chunkPos, move);
             }
+
+            return move;
+        }
+
+        DeckTransformation move = answered(chunkPos, sending);
+        if (!sending.isEmpty()) {
+            clientPosition.getSeats().stand(chunkPos, move);
+        }
+
+        return move;
+    }
+
+    boolean isStanding(ChunkPos chunkPos) {
+        return clientPosition.getSeats().isStanding(chunkPos);
+    }
+
+    private DeckTransformation answered(ChunkPos chunkPos, List<DeckTransformation> seats) {
+        if (seats.isEmpty()) {
+            seatPass.sawNoSeat();
+            return clientPosition.nearestCopyTransformation(fold, getChunkAnchor(), chunkPos);
         }
 
         seatPass.sawSeats(seats.size());
         int answered = seatPass.getAnswered();
-        return answered < seats.size() ? seats.get(answered) : clientPos;
+        return answered < seats.size() ? seats.get(answered) : seats.getFirst();
     }
 
-    private @Nullable ChunkPos cameraCopyInsideView(ChunkPos chunkPos, ChunkPos clientPos, int viewReachChunks) {
+    private DeckTransformation toUnseatedMove(ChunkPos chunkPos, ChunkTraffic traffic) {
+        ChunkPos anchor = getChunkAnchor();
+        List<DeckTransformation> viewMoves = clientPosition.nearestCopyTransformationsInView(fold, anchor, chunkPos);
+        DeckTransformation clientMove = viewMoves.getFirst();
+        if (isForeign(chunkPos)) {
+            return clientMove;
+        }
+
+        ChunkPos clientPos = clientMove.apply(chunkPos);
+        int viewReachChunks = getViewReachChunks();
+        if (isWithinView(clientPos, anchor, viewReachChunks)) {
+            return answered(chunkPos, seatMovesInsideView(chunkPos, viewMoves, anchor, viewReachChunks));
+        }
+
+        DeckTransformation remoteMove = moveOutsideView(chunkPos);
+        if (remoteMove != null) {
+            return remoteMove;
+        }
+
+        guardView(traffic, chunkPos, clientPos, anchor, viewReachChunks);
+        return clientMove;
+    }
+
+    private @Nullable DeckTransformation moveOutsideView(ChunkPos chunkPos) {
+        DeckTransformation areaMove = heldAreaMove(chunkPos);
+        if (areaMove != null) {
+            return areaMove;
+        }
+
+        ChunkPos cameraChunk = clientPosition.getCameraChunk();
+        return cameraChunk == null ? null : clientPosition.nearestCopyTransformation(fold, cameraChunk, chunkPos);
+    }
+
+    // mc/1.21: Vista's zone re-check asks where a held zone's center would be seated now.
+    public ChunkPos viewSeat(ChunkPos chunkPos) {
+        ChunkPos anchor = getChunkAnchor();
+        ChunkPos clientPos = clientPosition.nearestCopy(fold, anchor, chunkPos);
+        ChunkPos cameraChunk = clientPosition.getCameraChunk();
+        return cameraChunk == null || isWithinView(clientPos, anchor, getViewReachChunks())
+                ? clientPos
+                : clientPosition.nearestCopy(fold, cameraChunk, chunkPos);
+    }
+
+    private List<DeckTransformation> seatMovesInsideView(ChunkPos chunkPos, List<DeckTransformation> viewMoves,
+            ChunkPos anchor, int viewReachChunks) {
+        DeckTransformation clientMove = viewMoves.getFirst();
+        DeckTransformation cameraMove = cameraMoveInsideView(chunkPos, clientMove.apply(chunkPos), viewReachChunks);
+        List<HeldArea> areas = clientPosition.getHeldAreas();
+        if (viewMoves.size() == 1 && cameraMove == null && areas.isEmpty()) {
+            return viewMoves;
+        }
+
+        List<DeckTransformation> seats = new ArrayList<>();
+        seats.add(clientMove);
+        for (DeckTransformation viewMove : viewMoves) {
+            if (isWithinView(viewMove.apply(chunkPos), anchor, viewReachChunks)) {
+                addSeat(seats, chunkPos, viewMove);
+            }
+        }
+
+        if (cameraMove != null) {
+            addSeat(seats, chunkPos, cameraMove);
+        }
+
+        for (HeldArea area : areas) {
+            DeckTransformation areaMove = area.moveOf(clientPosition, fold, chunkPos);
+            if (areaMove != null) {
+                addSeat(seats, chunkPos, areaMove);
+            }
+        }
+
+        return seats;
+    }
+
+    private static void addSeat(List<DeckTransformation> seats, ChunkPos chunkPos, DeckTransformation move) {
+        ChunkPos seat = move.apply(chunkPos);
+        for (DeckTransformation held : seats) {
+            if (held.apply(chunkPos).equals(seat)) {
+                return;
+            }
+        }
+
+        seats.add(move);
+    }
+
+    private @Nullable DeckTransformation cameraMoveInsideView(ChunkPos chunkPos, ChunkPos clientPos,
+            int viewReachChunks) {
         ChunkPos cameraChunk = clientPosition.getCameraChunk();
         if (cameraChunk == null) {
             return null;
         }
 
-        ChunkPos cameraPos = fold.nearestCopy(cameraChunk, chunkPos);
-        return !cameraPos.equals(clientPos) && isWithinView(cameraPos, cameraChunk, viewReachChunks) ? cameraPos : null;
+        DeckTransformation cameraMove = clientPosition.nearestCopyTransformation(fold, cameraChunk, chunkPos);
+        ChunkPos cameraPos = cameraMove.apply(chunkPos);
+        return !cameraPos.equals(clientPos) && isWithinView(cameraPos, cameraChunk, viewReachChunks)
+                ? cameraMove
+                : null;
     }
 
-    private @Nullable ChunkPos heldAreaCopy(ChunkPos chunkPos) {
+    private @Nullable DeckTransformation heldAreaMove(ChunkPos chunkPos) {
         for (HeldArea area : clientPosition.getHeldAreas()) {
-            ChunkPos copy = area.copyOf(fold, chunkPos);
-            if (copy != null) {
-                return copy;
+            DeckTransformation move = area.moveOf(clientPosition, fold, chunkPos);
+            if (move != null) {
+                return move;
             }
         }
 
@@ -204,32 +294,29 @@ public record TranslationContext(
         ChunkPos chunkPos = new ChunkPos(
                 SectionPos.blockToSectionCoord(position.x), SectionPos.blockToSectionCoord(position.z));
         ChunkPos anchor = getChunkAnchor();
-        if (isWithinView(fold.nearestCopy(anchor, chunkPos), anchor, getViewReachChunks())) {
+        if (isWithinView(clientPosition.nearestCopy(fold, anchor, chunkPos), anchor, getViewReachChunks())) {
             return null;
         }
 
-        ChunkPos areaPos = heldAreaCopy(chunkPos);
-        return areaPos == null ? null : fold.deckTransformation(chunkPos, areaPos).apply(position);
+        DeckTransformation areaMove = heldAreaMove(chunkPos);
+        return areaMove == null ? null : areaMove.apply(position);
     }
 
     private void guardView(ChunkTraffic traffic, ChunkPos chunkPos, ChunkPos clientPos, ChunkPos anchor,
             int viewReachChunks) {
         if (isChunkOutOfView(Direction.Axis.X, clientPos.x - anchor.x, viewReachChunks)
                 || isChunkOutOfView(Direction.Axis.Z, clientPos.z - anchor.z, viewReachChunks)) {
-            warnChunkFarFromAnchor(traffic, chunkPos, clientPos, anchor, viewReachChunks);
+            warnings().warnChunkFarFromAnchor("A " + traffic.getKey() + " chunk", chunkPos, clientPos, anchor,
+                    viewReachChunks);
         }
     }
 
     private boolean isForeign(ChunkPos chunkPos) {
-        TranslationLattice lattice = fold.getChunkLattice();
-        return lattice.getX().isForeign(chunkPos.x) || lattice.getZ().isForeign(chunkPos.z);
+        return ForeignFrames.isForeignChunk(fold, Direction.Axis.X, chunkPos.x)
+                || ForeignFrames.isForeignChunk(fold, Direction.Axis.Z, chunkPos.z);
     }
 
-    private boolean isForeign(Direction.Axis axis, double blockCoord) {
-        return fold.getBlockLattice().getAxis(axis).isForeign(blockCoord);
-    }
-
-    private static boolean isWithinView(ChunkPos pos, ChunkPos center, int viewReachChunks) {
+    static boolean isWithinView(ChunkPos pos, ChunkPos center, int viewReachChunks) {
         return Math.abs(pos.x - center.x) <= viewReachChunks && Math.abs(pos.z - center.z) <= viewReachChunks;
     }
 
@@ -253,68 +340,63 @@ public record TranslationContext(
     }
 
     public static ChunkPos nearestCopy(WorldFold fold, ClientPosition clientPosition, ChunkPos chunkPos) {
-        return fold.nearestCopy(clientPosition.getAnchorChunk(), chunkPos);
+        return clientPosition.nearestCopy(fold, clientPosition.getAnchorChunk(), chunkPos);
     }
 
     public static BlockPos nearestCopy(WorldFold fold, ClientPosition clientPosition, BlockPos pos) {
-        return fold.reseat(pos, nearestCopy(fold, clientPosition, new ChunkPos(pos)));
+        return clientPosition.nearestCopyTransformation(fold, clientPosition.getAnchorChunk(), new ChunkPos(pos))
+                .apply(pos);
+    }
+
+    List<ChunkPos> forgetSeats(Object packet, ChunkPos chunkPos) {
+        if (fold.isPreservingLocalIndices()) {
+            return forgetCandidates(chunkPos);
+        }
+
+        List<ChunkPos> standing = clientPosition.getSeats().forgetSeats(packet, chunkPos);
+        return standing == null ? clientPosition.getSeats().withoutStanding(forgetCandidates(chunkPos)) : standing;
     }
 
     public List<ChunkPos> forgetCandidates(ChunkPos chunkPos) {
-        ChunkPos anchor = clientPosition.getAnchorChunk();
-        ChunkPos nearest = fold.nearestCopy(anchor, chunkPos);
-        TranslationLattice lattice = fold.getChunkLattice();
-        int ambiguityReachLaps = copyAmbiguityReachLaps();
-        int[] xLaps = candidateLaps(lattice.getX(), nearest.x, nearest.x - anchor.x, ambiguityReachLaps);
-        int[] zLaps = candidateLaps(lattice.getZ(), nearest.z, nearest.z - anchor.z, ambiguityReachLaps);
-
-        List<ChunkPos> candidates = new ArrayList<>(xLaps.length * zLaps.length);
-        for (int xLap : xLaps) {
-            for (int zLap : zLaps) {
-                candidates.add(new ChunkPos(
-                        nearest.x + xLap * lattice.getX().domainLength + zLap * lattice.getSkew(),
-                        nearest.z + zLap * lattice.getZ().domainLength));
-            }
-        }
-
-        if (clientPosition.getCameraChunk() != null) {
-            addCandidate(candidates, fold.nearestCopy(getChunkAnchor(), chunkPos));
-        }
-
-        ChunkPos areaPos = heldAreaCopy(chunkPos);
-        if (areaPos != null) {
-            addCandidate(candidates, areaPos);
-        }
-
-        return candidates;
+        return fold.isPreservingLocalIndices()
+                ? PositionSeats.forgetCandidates(this, chunkPos, getChunkAnchor())
+                : seatsOf(chunkPos);
     }
 
-    private static void addCandidate(List<ChunkPos> candidates, ChunkPos candidate) {
-        if (!candidates.contains(candidate)) {
-            candidates.add(candidate);
-        }
-    }
-
-    private static int[] candidateLaps(WrapDomain domain, int nearest, int delta, int ambiguityReachLaps) {
-        if (Math.abs(delta) <= ambiguityReachLaps || !domain.isLooped() || domain.isForeign(nearest)) {
-            return new int[] {0};
+    private List<ChunkPos> seatsOf(ChunkPos chunkPos) {
+        ChunkPos anchor = getChunkAnchor();
+        List<DeckTransformation> viewMoves = clientPosition.nearestCopyTransformationsInView(fold, anchor, chunkPos);
+        ChunkPos clientPos = viewMoves.getFirst().apply(chunkPos);
+        if (isForeign(chunkPos)) {
+            return List.of(clientPos);
         }
 
-        return new int[] {0, delta > 0 ? -1 : 1};
+        int viewReachChunks = getViewReachChunks();
+        if (!isWithinView(clientPos, anchor, viewReachChunks)) {
+            DeckTransformation remoteMove = moveOutsideView(chunkPos);
+            return List.of(remoteMove == null ? clientPos : remoteMove.apply(chunkPos));
+        }
+
+        List<ChunkPos> seats = new ArrayList<>();
+        for (DeckTransformation move : seatMovesInsideView(chunkPos, viewMoves, anchor, viewReachChunks)) {
+            seats.add(move.apply(chunkPos));
+        }
+
+        return seats;
     }
 
     private int getViewReachChunks() {
-        return heldViewDistanceChunks + VIEW_REACH_SLACK_CHUNKS;
+        return viewReachChunks(heldViewDistanceChunks);
     }
 
-    private int copyAmbiguityReachLaps() {
-        return fold.getMaxViewDistanceChunks() + VIEW_REACH_SLACK_CHUNKS;
+    static int viewReachChunks(int viewDistanceChunks) {
+        return viewDistanceChunks + VIEW_REACH_SLACK_CHUNKS;
     }
 
     public Vec3 toClientRelative(Vec3 position, boolean isRelativeX, boolean isRelativeZ, PacketReach reach) {
         Vec3 anchor = clientPosition.anchor(position.y);
         Vec3 clientPos = RelativePosition.moved(position, isRelativeX, isRelativeZ, anchor,
-                held -> fold.nearestCopy(anchor, held));
+                held -> clientPosition.nearestCopy(fold, anchor, held));
         if (!isRelativeX) {
             guardReach(reach, Direction.Axis.X, position.x, clientPos.x, anchor.x);
         }
@@ -330,63 +412,30 @@ public record TranslationContext(
 
     private void guardReach(PacketReach reach, Direction.Axis axis, double serverValue, double clientValue,
             double anchor) {
-        if (!isWithinReach(clientValue, anchor, reach) && !isForeign(axis, serverValue)
-                && hasReach(fold.getBlockLattice().getAxis(axis), reach)) {
-            warnCoordFarFromAnchor(reach, axis, serverValue, clientValue, anchor);
+        if (!isWithinReach(clientValue, anchor, reach) && !ForeignFrames.isForeignBlock(fold, axis, serverValue)
+                && fold.canFitInHalfBlocks(axis, reachSpanBlocks(reach))) {
+            warnings().warnCoordFarFromAnchor(reach, axis, serverValue, clientValue, anchor);
         }
     }
 
     private boolean isChunkOutOfView(Direction.Axis axis, int delta, int viewReachChunks) {
-        return Math.abs(delta) > viewReachChunks && hasView(fold.getChunkLattice().getAxis(axis), viewReachChunks);
+        return Math.abs(delta) > viewReachChunks && fold.canFitInHalfChunks(axis, viewSpanChunks(viewReachChunks));
     }
 
     static boolean isWithinReach(double clientValue, double anchor, PacketReach reach) {
         return Math.abs(clientValue - anchor) <= reach.blocks() + reach.slackBlocks();
     }
 
-    static boolean hasReach(WrapDomain blockDomain, PacketReach reach) {
-        return blockDomain.canFitInHalf(reach.blocks() + reach.slackBlocks() + REACH_MARGIN_BLOCKS);
+    static double reachSpanBlocks(PacketReach reach) {
+        return reach.blocks() + reach.slackBlocks() + REACH_MARGIN_BLOCKS;
     }
 
-    static boolean hasView(WrapDomain chunkDomain, int viewReachChunks) {
-        return chunkDomain.canFitInHalf(viewReachChunks + CoordinateConstants.VIEW_DISTANCE_MARGIN_CHUNKS);
+    static int viewSpanChunks(int viewReachChunks) {
+        return viewReachChunks + CoordinateConstants.VIEW_DISTANCE_MARGIN_CHUNKS;
     }
 
-    private enum Warning {
-        CHUNK_FAR_FROM_ANCHOR,
-        COORD_FAR_FROM_ANCHOR_X,
-        COORD_FAR_FROM_ANCHOR_Z;
-
-        static Warning getCoord(Direction.Axis axis) {
-            return switch (axis) {
-                case X -> COORD_FAR_FROM_ANCHOR_X;
-                case Z -> COORD_FAR_FROM_ANCHOR_Z;
-                case Y -> throw new IllegalArgumentException("A packet's reach is never guarded on the Y axis");
-            };
-        }
-    }
-
-    private void warnChunkFarFromAnchor(ChunkTraffic traffic, ChunkPos serverPos, ChunkPos clientPos,
-            ChunkPos anchor, int viewReachChunks) {
-        if (!clientPosition.getTranslationWarnGates().tryPass(Warning.CHUNK_FAR_FROM_ANCHOR)) {
-            return;
-        }
-
-        LOGGER.warn("A {} chunk lands farther from the client anchor than the view reaches in {}:"
-                        + " server {} translated to client {} around anchor {}, view reach {} chunks",
-                traffic.getKey(), dimension.location(), serverPos, clientPos, anchor, viewReachChunks);
-    }
-
-    private void warnCoordFarFromAnchor(PacketReach reach, Direction.Axis axis,
-            double serverValue, double clientValue, double anchor) {
-        if (!clientPosition.getTranslationWarnGates().tryPass(Warning.getCoord(axis))) {
-            return;
-        }
-
-        LOGGER.warn("A {} packet's {} lands farther from the client anchor than it can reach in {}:"
-                        + " server {} translated to client {} around anchor {}, reach {} blocks, slack {} blocks",
-                reach.kind(), axis.getName(), dimension.location(), serverValue, clientValue, anchor,
-                reach.blocks(), reach.slackBlocks());
+    private TranslationWarnings warnings() {
+        return new TranslationWarnings(clientPosition.getTranslationWarnGates(), dimension.location());
     }
 
     public Vec3 toClient(Vec3 position) {
@@ -407,33 +456,46 @@ public record TranslationContext(
         }
 
         Vec3 anchor = clientPosition.anchor(position.y);
-        Vec3 clientPos = fold.nearestCopy(anchor, position);
+        Vec3 clientPos = clientPosition.nearestCopy(fold, anchor, position);
         guardReach(reach, Direction.Axis.X, position.x, clientPos.x, anchor.x);
         guardReach(reach, Direction.Axis.Z, position.z, clientPos.z, anchor.z);
         return clientPos;
     }
 
     public Vec3 nearestCopy(Vec3 position) {
-        return fold.nearestCopy(clientPosition.anchor(position.y), position);
+        return clientPosition.nearestCopy(fold, clientPosition.anchor(position.y), position);
     }
 
     public DeckTransformation nearestCopyTransformation(Vec3 position) {
-        return fold.nearestCopyTransformation(clientPosition.anchor(position.y), position);
+        return clientPosition.nearestCopyTransformation(fold, clientPosition.anchor(position.y), position);
     }
 
     public BlockPos toServer(BlockPos pos) {
-        return fold.fold(pos);
+        return fold.isPreservingLocalIndices() ? fold.fold(pos) : toServerMove(Vec3.atCenterOf(pos)).apply(pos);
     }
 
     public WorldFold.Folded<BlockPos> toServerOriented(BlockPos pos) {
-        return fold.foldOriented(pos);
+        if (fold.isPreservingLocalIndices()) {
+            return fold.foldOriented(pos);
+        }
+
+        DeckTransformation move = toServerMove(Vec3.atCenterOf(pos));
+        return new WorldFold.Folded<>(move.apply(pos), move.getOrientation());
     }
 
     public Vec3 toServer(Vec3 position) {
-        return fold.fold(position);
+        return fold.isPreservingLocalIndices() ? fold.fold(position) : toServerMove(position).apply(position);
     }
 
     public ChunkPos toServer(ChunkPos chunkPos) {
-        return fold.fold(chunkPos);
+        return fold.isPreservingLocalIndices()
+                ? fold.fold(chunkPos)
+                : toServerMove(Vec3.atCenterOf(chunkPos.getMiddleBlockPosition(0))).apply(chunkPos);
+    }
+
+    public DeckTransformation toServerMove(Vec3 clientPoint) {
+        return fold.isPreservingLocalIndices()
+                ? fold.foldTransformation(clientPoint)
+                : clientPosition.toServerMove(fold, clientPoint);
     }
 }

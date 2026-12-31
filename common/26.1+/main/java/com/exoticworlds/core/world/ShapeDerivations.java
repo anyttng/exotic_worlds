@@ -4,7 +4,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.registry.StartupRegistry;
 
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
 public final class ShapeDerivations {
@@ -12,27 +11,21 @@ public final class ShapeDerivations {
 
     @FunctionalInterface
     public interface Rule {
-        @Nullable FlatShape derive(FlatShape overworld, DerivedDimension dimension);
+        @Nullable ShapeModel derive(ShapeModel overworld, DerivedDimension dimension);
     }
 
     public static void register(Identifier shape, Rule rule) {
         RULES.register(shape, rule);
     }
 
-    public static @Nullable FlatShape derive(@Nullable Identifier overworldShape, @Nullable FlatShape overworld,
-            DerivedDimension dimension) {
-        if (overworld == null || overworld.mirror() != null || !isLooping(overworld)) {
+    public static @Nullable ShapeModel deriveShape(@Nullable Identifier overworldShape,
+            @Nullable ShapeModel overworld, DerivedDimension dimension) {
+        if (overworld == null || !overworld.canDeriveDimensions()) {
             return null;
         }
 
         Rule rule = overworldShape == null ? null : RULES.getEntries().get(overworldShape);
-        return rule != null
-                ? rule.derive(overworld, dimension)
-                : LegacyDerivation.derive(overworld, dimension.overworldScale(), dimension.coordinateScale());
-    }
-
-    private static boolean isLooping(FlatShape spans) {
-        return spans.bounds().isLooped(Direction.Axis.X) || spans.bounds().isLooped(Direction.Axis.Z);
+        return rule != null ? rule.derive(overworld, dimension) : overworld.deriveDimension(dimension);
     }
 
     private ShapeDerivations() {

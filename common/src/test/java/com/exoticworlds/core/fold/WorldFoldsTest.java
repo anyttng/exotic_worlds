@@ -11,17 +11,20 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.fold.loop.WorldLoopFold;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.WorldLoopFold;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
@@ -68,17 +71,16 @@ class WorldFoldsTest {
 
     @Test
     void aWorldTooNarrowToGenerateIsRefused() {
-        assertTrue(WorldFolds.verifyGeneratable(ShapeFixtures.torus(WorldLoopBounds.ofWidth(8))).isError());
-        assertTrue(WorldFolds.verifyGeneratable(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 8)))
+        assertTrue(ShapeFixtures.torus(WorldLoopBounds.ofWidth(8)).verifyGeneratable().isError());
+        assertTrue(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 8)).verifyGeneratable()
                 .isError());
     }
 
     @Test
     void aWorldAtTheGenerationFloorAndAnEndlessAxisAreAccepted() {
-        assertTrue(WorldFolds.verifyGeneratable(
-                ShapeFixtures.torus(WorldLoopBounds.ofWidth(WorldLoopSizes.MIN_WIDTH_CHUNKS)))
+        assertTrue(ShapeFixtures.torus(WorldLoopBounds.ofWidth(WorldLoopSizes.MIN_WIDTH_CHUNKS)).verifyGeneratable()
                 .result().isPresent());
-        assertTrue(WorldFolds.verifyGeneratable(FlatShape.rectangle()).result().isPresent());
+        assertTrue(FlatShape.rectangle().verifyGeneratable().result().isPresent());
     }
 
     @Test
@@ -86,8 +88,7 @@ class WorldFoldsTest {
         for (WorldLoopPresets preset : WorldLoopPresets.values()) {
             for (int widthChunks : new int[] {preset.getWidthChunks(), preset.getEndWidthChunks(),
                     preset.getWidthChunks() / preset.getNetherScale()}) {
-                assertTrue(WorldFolds.verifyGeneratable(
-                        ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks))).result().isPresent(),
+                assertTrue(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks)).verifyGeneratable().result().isPresent(),
                         preset.getId());
             }
         }
@@ -95,7 +96,7 @@ class WorldFoldsTest {
 
     @Test
     void theFoldContractIsNotHeldToTheGenerationFloor() {
-        assertTrue(WorldFolds.verifyFoldable(ShapeFixtures.torus(WorldLoopBounds.ofWidth(8)))
+        assertTrue(ShapeFixtures.torus(WorldLoopBounds.ofWidth(8)).verifyFoldable()
                 .result().isPresent(),
                 "narrow worlds are the arithmetic fixtures of half this suite; a width floor here breaks them");
     }
@@ -103,7 +104,7 @@ class WorldFoldsTest {
     @Test
     void aDecomposableShapeGetsAFoldOverItsOwnBounds() {
         for (FlatShape shape : decomposable()) {
-            assertEquals(shape.bounds(), WorldFolds.of(shape).getBounds(), shape.toString());
+            assertEquals(shape.bounds(), PeriodicFolds.of(shape).getBounds(), shape.toString());
         }
     }
 
@@ -125,8 +126,8 @@ class WorldFoldsTest {
     @Test
     void noopIsTheRectanglesFold() {
         assertFalse(WorldFolds.NOOP.isWrapped());
-        assertEquals(WorldLoopBounds.UNBOUNDED, WorldFolds.NOOP.getBounds());
-        assertTrue(WorldFolds.NOOP.isDecomposedPerAxis());
+        assertEquals(WorldLoopBounds.UNBOUNDED, PeriodicFolds.NOOP.getBounds());
+        assertTrue(PeriodicFolds.NOOP.isDecomposedPerAxis());
     }
 
     @Test
@@ -140,7 +141,7 @@ class WorldFoldsTest {
 
     @Test
     void aSkewedShapeGetsTheDeckGroupFoldOverItsLattice() {
-        WorldFold fold = WorldFolds.of(SKEWED, ShapeOptions.DEFAULT.with(OPTION, true));
+        PeriodicFold fold = PeriodicFolds.of(SKEWED, ShapeOptions.DEFAULT.with(OPTION, true));
 
         assertTrue(fold instanceof DeckGroupFold, fold.getClass().getName());
         assertEquals(SKEWED.bounds(), fold.getBounds());
@@ -164,10 +165,10 @@ class WorldFoldsTest {
 
     @Test
     void theLocalIndexFloorSeparatesASkewFromAMirror() {
-        assertSame(SKEWED, WorldFolds.verifyFoldable(SKEWED).getOrThrow());
+        assertSame(SKEWED, SKEWED.verifyFoldable().getOrThrow());
 
         for (FlatShape shape : mirrored()) {
-            DataResult<FlatShape> result = WorldFolds.verifyFoldable(shape);
+            DataResult<ShapeModel> result = shape.verifyFoldable();
             assertTrue(result.isError(), shape.toString());
             assertTrue(result.error().orElseThrow().message().contains(shape.getIdentification().toString()),
                     result.toString());
@@ -186,7 +187,7 @@ class WorldFoldsTest {
     @Test
     void theFoldableGatePassesEveryShapeTheEngineCanCarry() {
         for (FlatShape shape : Stream.concat(decomposable().stream(), Stream.of(SKEWED)).toList()) {
-            assertSame(shape, WorldFolds.verifyFoldable(shape).getOrThrow(), shape.toString());
+            assertSame(shape, shape.verifyFoldable().getOrThrow(), shape.toString());
         }
     }
 

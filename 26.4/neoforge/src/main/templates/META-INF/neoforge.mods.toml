@@ -65,11 +65,21 @@ Circumnavigate the world — walk, sail or fly past the border and come out on t
     ordering="NONE"
     side="BOTH"
 
+[[dependencies.${mod_id}]]
+    modId="eminus"
+    type="optional"
+    versionRange="[${eminus_min_version},)"
+    ordering="NONE"
+    side="CLIENT"
+
 [[mixins]]
 config="exotic_worlds.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.shape.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.cuboid.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.migration.mixins.json"
@@ -115,6 +125,9 @@ config="exotic_worlds.compat.sodium.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.compat.lithium.mixins.json"
+
+[[mixins]]
+config="exotic_worlds.compat.eminus.mixins.json"
 
 [[mixins]]
 config="exotic_worlds.compat.immersiveoverlays.mixins.json"

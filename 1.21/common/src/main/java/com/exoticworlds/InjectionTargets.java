@@ -20,6 +20,8 @@ public final class InjectionTargets {
 
     public static final String BEE = "net.minecraft.world.entity.animal.Bee";
 
+    public static final String BIOME_GET_TEMPERATURE = "getTemperature(Lnet/minecraft/core/BlockPos;)F";
+
     public static final String BIOME_SOURCE_GET_NOISE_BIOME =
             "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;";
 
@@ -38,6 +40,9 @@ public final class InjectionTargets {
 
     public static final String BLOCK_POS_CLOSER_TO_CENTER_THAN =
             "Lnet/minecraft/core/BlockPos;closerToCenterThan(Lnet/minecraft/core/Position;D)Z";
+
+    public static final String BLOCK_POS_CONTAINING =
+            "Lnet/minecraft/core/BlockPos;containing(Lnet/minecraft/core/Position;)Lnet/minecraft/core/BlockPos;";
 
     public static final String BLOCK_POS_DIST_MANHATTAN =
             "Lnet/minecraft/core/BlockPos;distManhattan(Lnet/minecraft/core/Vec3i;)I";
@@ -81,7 +86,15 @@ public final class InjectionTargets {
     public static final String BOUNDING_BOX_IS_INSIDE =
             "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;isInside(Lnet/minecraft/core/Vec3i;)Z";
 
+    public static final String CHUNK_ACCESS_MARK_POS_FOR_POST_PROCESSING =
+            "Lnet/minecraft/world/level/chunk/ChunkAccess;markPosForPostprocessing(Lnet/minecraft/core/BlockPos;)V";
+
     public static final String CHUNK_POS_PACK = "Lnet/minecraft/world/level/ChunkPos;asLong(II)J";
+
+    public static final String CHUNK_POS_OF_BLOCK_AT = "NEW";
+
+    public static final String CHUNK_POS_OF_BLOCK =
+            "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/ChunkPos;";
 
     public static final String CHUNK_POS_AS_LONG_BLOCK =
             "Lnet/minecraft/world/level/ChunkPos;asLong(Lnet/minecraft/core/BlockPos;)J";
@@ -111,6 +124,9 @@ public final class InjectionTargets {
 
     public static final String ENDERMAN = "net.minecraft.world.entity.monster.EnderMan";
 
+    public static final String EVOKER_ATTACK_SPELL_GOAL =
+            "net.minecraft.world.entity.monster.Evoker$EvokerAttackSpellGoal";
+
     public static final String EXPERIENCE_ORB_FOLLOW_PLAYER = "tick";
 
     public static final String FUNCTION_CONTEXT_BLOCK_X =
@@ -118,6 +134,10 @@ public final class InjectionTargets {
 
     public static final String FUNCTION_CONTEXT_BLOCK_Z =
             "Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;blockZ()I";
+
+    public static final String ENTITY_COLLECT_COLLIDERS =
+            "collectColliders(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;"
+                    + "Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;";
 
     public static final String ENTITY_GET_BOUNDING_BOX =
             "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;";
@@ -138,6 +158,8 @@ public final class InjectionTargets {
             "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V";
 
     public static final String GUI_GRAPHICS_FILL = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V";
+
+    public static final String INTERACT_WITH_DOOR_OTHER_MOBS_LAMBDA = "*";
 
     public static final String ITEM_ENTITY_POSITION =
             "Lnet/minecraft/world/entity/item/ItemEntity;position()Lnet/minecraft/world/phys/Vec3;";
@@ -184,6 +206,8 @@ public final class InjectionTargets {
 
     public static final String LOOK_CONTROL = "net.minecraft.world.entity.ai.control.LookControl";
 
+    public static final String MACE_ITEM_KNOCKBACK_LAMBDA = "*";
+
     public static final String MAP_ITEM_SAVED_DATA_CENTER_X =
             "Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;centerX:I";
 
@@ -215,6 +239,14 @@ public final class InjectionTargets {
     public static final String PHANTOM_MOVE_TARGET_POINT =
             "Lnet/minecraft/world/entity/monster/Phantom;moveTargetPoint:Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String PLACED_FEATURE_MODIFIER_LAMBDA = "lambda$placeWithContext$3";
+
+    public static final String PLACED_FEATURE_MODIFIER_LAMBDA_INTERMEDIARY = "method_39649";
+
+    public static final String PLACED_FEATURE_PLACE_LAMBDA = "lambda$placeWithContext$4";
+
+    public static final String PLACED_FEATURE_PLACE_LAMBDA_INTERMEDIARY = "method_39646";
+
     public static final String PLAYER_DETECTOR_STATIC_LAMBDA = "*";
 
     public static final String PLAYER_DETECTOR_STATIC_SECOND_LAMBDA = "*";
@@ -234,9 +266,17 @@ public final class InjectionTargets {
 
     public static final String PROJECTILE_ON_HIT = "onHit(Lnet/minecraft/world/phys/HitResult;)V";
 
+    public static final String RANDOM_STATE_GET_OR_CREATE_RANDOM_FACTORY =
+            "Lnet/minecraft/world/level/levelgen/RandomState;getOrCreateRandomFactory("
+                    + "Lnet/minecraft/resources/ResourceLocation;)"
+                    + "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;";
+
     public static final String RING_BELL_CREATE_LAMBDA = "*";
 
     public static final String SECTION_POS_OFFSET = "Lnet/minecraft/core/SectionPos;offset(JIII)J";
+
+    public static final String SERVER_LEVEL_GET_PLAYERS =
+            "Lnet/minecraft/server/level/ServerLevel;getPlayers(Ljava/util/function/Predicate;)Ljava/util/List;";
 
     public static final String SERVER_LEVEL_UNCACHED_BIOME = "getUncachedNoiseBiome";
 
@@ -252,6 +292,8 @@ public final class InjectionTargets {
     public static final String SET_CONTAINS = "Ljava/util/Set;contains(Ljava/lang/Object;)Z";
 
     public static final String SET_HIDDEN_STATE_CREATE_LAMBDA = "*";
+
+    public static final String SET_WALK_TARGET_AWAY_FROM_CREATE_LAMBDA = "*";
 
     public static final String SIGN_BLOCK_ENTITY_FACING_SIDE = "isFacingFrontText";
 
@@ -312,9 +354,22 @@ public final class InjectionTargets {
     public static final String VEC3_SUBTRACT =
             "Lnet/minecraft/world/phys/Vec3;subtract(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
 
+    public static final String VEC3_VECTOR_TO =
+            "Lnet/minecraft/world/phys/Vec3;vectorTo(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+
+    public static final String VECTOR3D_DISTANCE = "Lorg/joml/Vector3d;distance(Lorg/joml/Vector3dc;)D";
+
     public static final String VECTOR3D_SUB = "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;)Lorg/joml/Vector3d;";
 
+    public static final String VECTOR3D_SUB_INTO =
+            "Lorg/joml/Vector3d;sub(Lorg/joml/Vector3dc;Lorg/joml/Vector3d;)Lorg/joml/Vector3d;";
+
     public static final String WARDEN_SPAWN_TRACKER_GET_NEARBY_PLAYERS_LAMBDA = "*";
+
+    public static final String WORLD_BORDER_GET_COLLISION_SHAPE =
+            "Lnet/minecraft/world/level/border/WorldBorder;getCollisionShape()Lnet/minecraft/world/phys/shapes/VoxelShape;";
+
+    public static final String WORLD_GEN_REGION_MARK_POS_FOR_POST_PROCESSING = "markPosForPostprocessing";
 
     public static final String WORLD_SPAWN_POS =
             "Lnet/minecraft/server/level/ServerLevel;getSharedSpawnPos()Lnet/minecraft/core/BlockPos;";

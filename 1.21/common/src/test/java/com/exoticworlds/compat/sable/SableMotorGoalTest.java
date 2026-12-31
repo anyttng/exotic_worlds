@@ -16,6 +16,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.core.fold.DeckTransformation;
+
 import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.object.box.BoxPhysicsObject;
@@ -36,13 +38,13 @@ class SableMotorGoalTest {
     private static final Vector3dc BODY_ACROSS_THE_SEAM = new Vector3d(-250.0, HEIGHT, 3.0);
     private static final Vector3dc BODY_ON_THE_SAME_HALF = new Vector3d(240.0, HEIGHT, 3.0);
     private static final Vector3dc ONE_LAP_BACK = new Vector3d(-WORLD_BLOCKS, 0.0, 0.0);
+    private static final Vector3dc ANCHOR_PUTTING_THE_GOAL_ON_THE_BODY = new Vector3d(-500.0, 0.0, 0.0);
     private static final double STIFFNESS = 10.0;
     private static final double DAMPING = 2.0;
     private static final double MAX_FORCE = 100.0;
     private static final int ANGULAR_ORDINAL = SableMotorGoal.LINEAR_AXES;
     private static final double EPSILON = 1.0e-9;
     private static final int X_ONLY = 0b001;
-    private static final int Y_ONLY = 0b010;
     private static final int X_AND_Z = 0b101;
     private static final int ALL_LINEAR = 0b111;
 
@@ -58,9 +60,17 @@ class SableMotorGoalTest {
             return this.isDropped;
         }
 
+        void moveBy(Vector3dc offset) {
+            ((Pose3d) getPose()).position().add(offset);
+        }
+
         void drop() {
             this.isDropped = true;
         }
+    }
+
+    private static boolean isNeverPlot(Vector3dc position) {
+        return false;
     }
 
     private static Pose3d poseAt(Vector3dc position) {
@@ -70,8 +80,16 @@ class SableMotorGoalTest {
     }
 
     private static SableMotorGoal goalOver(LiveBox body, Vector3dc staticAnchor, Quaterniondc orientation) {
-        SableMotorGoal goal = SableMotorGoal.of(PER_AXIS, body,
+        return goalOn(anchorOver(body, staticAnchor, orientation));
+    }
+
+    private static SableStaticAnchor anchorOver(LiveBox body, Vector3dc staticAnchor, Quaterniondc orientation) {
+        return new SableStaticAnchor(PER_AXIS, SableMotorGoalTest::isNeverPlot, body, true,
                 new FixedConstraintConfiguration(staticAnchor, ORIGIN, orientation));
+    }
+
+    private static SableMotorGoal goalOn(SableStaticAnchor anchor) {
+        SableMotorGoal goal = SableMotorGoal.of(anchor);
         assertNotNull(goal);
         return goal;
     }
@@ -85,7 +103,7 @@ class SableMotorGoalTest {
     private static void aimAndSeat(SableMotorGoal goal, Vector3dc target) {
         for (int axis = 0; axis < SableMotorGoal.LINEAR_AXES; axis++) {
             assertTrue(goal.tryRecord(axis, target.get(axis), STIFFNESS, DAMPING, false, MAX_FORCE));
-            goal.reseat(axis);
+            goal.reseat();
         }
     }
 
@@ -116,18 +134,18 @@ class SableMotorGoalTest {
 
         goal.tryRecord(0, GOAL_NEAR_THE_SEAM.x(), STIFFNESS, DAMPING, false, MAX_FORCE);
 
-        assertEquals(X_ONLY, goal.reseat(0));
+        assertEquals(X_ONLY, goal.reseat());
         assertEquals(GOAL_NEAR_THE_SEAM.x() + ONE_LAP_BACK.x(), goal.getSeatedTarget(0), EPSILON);
     }
 
     @Test
-    void anUnchangedSeatResendsOnlyTheWrittenAxis() {
+    void anUnchangedSeatResendsNothing() {
         SableMotorGoal goal = goalOver(new LiveBox(BODY_ACROSS_THE_SEAM), ORIGIN, IDENTITY);
         aimAndSeat(goal, GOAL_NEAR_THE_SEAM);
 
         goal.tryRecord(1, HEIGHT + 1.0, STIFFNESS, DAMPING, false, MAX_FORCE);
 
-        assertEquals(Y_ONLY, goal.reseat(1));
+        assertEquals(0, goal.reseat());
         assertEquals(HEIGHT + 1.0, goal.getSeatedTarget(1), EPSILON);
     }
 
@@ -139,7 +157,7 @@ class SableMotorGoalTest {
 
         goal.tryRecord(0, GOAL_ACROSS_THE_SEAM.x(), STIFFNESS, DAMPING, false, MAX_FORCE);
 
-        assertEquals(ALL_LINEAR, goal.reseat(0));
+        assertEquals(ALL_LINEAR, goal.reseat());
         assertEquals(GOAL_ACROSS_THE_SEAM.x(), goal.getSeatedTarget(0), EPSILON);
         assertEquals(HEIGHT, goal.getSeatedTarget(1), EPSILON);
         assertEquals(GOAL_NEAR_THE_SEAM.z(), goal.getSeatedTarget(2), EPSILON);
@@ -149,11 +167,11 @@ class SableMotorGoalTest {
     void anAxisTheCallerNeverWroteIsNeverResent() {
         SableMotorGoal goal = goalOver(new LiveBox(BODY_ACROSS_THE_SEAM), ORIGIN, IDENTITY);
         goal.tryRecord(2, GOAL_NEAR_THE_SEAM.z(), STIFFNESS, DAMPING, false, MAX_FORCE);
-        goal.reseat(2);
+        goal.reseat();
 
         goal.tryRecord(0, GOAL_NEAR_THE_SEAM.x(), STIFFNESS, DAMPING, false, MAX_FORCE);
 
-        assertEquals(X_AND_Z, goal.reseat(0));
+        assertEquals(X_AND_Z, goal.reseat());
     }
 
     @Test
@@ -202,13 +220,39 @@ class SableMotorGoalTest {
 
     @Test
     void aMovedStaticFrameMovesTheGoalWithIt() {
-        SableMotorGoal goal = goalOver(new LiveBox(BODY_ACROSS_THE_SEAM), ORIGIN, IDENTITY);
-        aimAt(goal, GOAL_NEAR_THE_SEAM);
-        assertNotNull(goal.seatCorrection());
+        SableStaticAnchor anchor = anchorOver(new LiveBox(BODY_ACROSS_THE_SEAM), ORIGIN, IDENTITY);
+        SableMotorGoal goal = goalOn(anchor);
+        aimAndSeat(goal, GOAL_NEAR_THE_SEAM);
 
-        goal.staticFrame(ONE_LAP_BACK, IDENTITY);
+        anchor.place(true, ANCHOR_PUTTING_THE_GOAL_ON_THE_BODY, IDENTITY);
 
-        assertNull(goal.seatCorrection());
+        assertEquals(ALL_LINEAR, goal.reseat());
+        assertEquals(GOAL_NEAR_THE_SEAM.x(), goal.getSeatedTarget(0), EPSILON);
+    }
+
+    @Test
+    void anAnchorMoveBeforeAnyMotorSendsNothing() {
+        SableStaticAnchor anchor = anchorOver(new LiveBox(BODY_ACROSS_THE_SEAM), ORIGIN, IDENTITY);
+        SableMotorGoal goal = goalOn(anchor);
+
+        anchor.place(true, GOAL_NEAR_THE_SEAM, IDENTITY);
+
+        assertEquals(0, goal.reseat());
+    }
+
+    @Test
+    void aLapTakenByBodyAndAnchorTogetherNeedsNoResend() {
+        LiveBox body = new LiveBox(new Vector3d(257.0, HEIGHT, 3.0));
+        SableStaticAnchor anchor = anchorOver(body, new Vector3d(255.0, HEIGHT, 3.0), IDENTITY);
+        SableMotorGoal goal = goalOn(anchor);
+        aimAndSeat(goal, new Vector3d(2.0, 0.0, 0.0));
+        DeckTransformation lap = PER_AXIS.foldTransformation(toVec3(body.getPose().position()));
+
+        body.moveBy(ONE_LAP_BACK);
+        assertTrue(anchor.tryFollow(lap));
+
+        assertEquals(0, goal.reseat());
+        assertEquals(2.0, goal.getSeatedTarget(0), EPSILON);
     }
 
     @Test
@@ -224,9 +268,8 @@ class SableMotorGoalTest {
 
     @Test
     void aSeamThatMirrorsRefusesTheCorrection() {
-        SableMotorGoal goal = SableMotorGoal.of(MIRRORED, new LiveBox(BODY_ACROSS_THE_SEAM),
-                new FixedConstraintConfiguration(ORIGIN, ORIGIN, IDENTITY));
-        assertNotNull(goal);
+        SableMotorGoal goal = goalOn(new SableStaticAnchor(MIRRORED, SableMotorGoalTest::isNeverPlot,
+                new LiveBox(BODY_ACROSS_THE_SEAM), true, new FixedConstraintConfiguration(ORIGIN, ORIGIN, IDENTITY)));
         aimAt(goal, GOAL_NEAR_THE_SEAM);
 
         assertThrows(IllegalStateException.class, goal::seatCorrection);
@@ -234,8 +277,14 @@ class SableMotorGoalTest {
 
     @Test
     void aRotaryConstraintCarriesNoGoal() {
-        assertNull(SableMotorGoal.of(PER_AXIS, new LiveBox(BODY_ACROSS_THE_SEAM),
-                new RotaryConstraintConfiguration(ORIGIN, ORIGIN, UP, UP)));
+        assertNull(SableMotorGoal.of(new SableStaticAnchor(PER_AXIS, SableMotorGoalTest::isNeverPlot,
+                new LiveBox(BODY_ACROSS_THE_SEAM), true, new RotaryConstraintConfiguration(ORIGIN, ORIGIN, UP, UP))));
+    }
+
+    @Test
+    void aWorldOnTheSecondSideCarriesNoGoal() {
+        assertNull(SableMotorGoal.of(new SableStaticAnchor(PER_AXIS, SableMotorGoalTest::isNeverPlot,
+                new LiveBox(BODY_ACROSS_THE_SEAM), false, new FixedConstraintConfiguration(ORIGIN, ORIGIN, IDENTITY))));
     }
 
     private static Vec3 toVec3(Vector3dc vector) {

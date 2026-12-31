@@ -9,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.compat.trainmap.XaeroTrainMap;
 import com.exoticworlds.compat.create.CreateInjectionTargets;
-import com.exoticworlds.compat.xaero.XaeroWorldMapFold;
+import com.exoticworlds.compat.create.client.XaeroTrainMapCopies;
 import com.exoticworlds.engine.seam.MapSurfaceCopies;
 import com.exoticworlds.engine.seam.MapSurfaceCopies.Copies;
 
@@ -24,7 +24,7 @@ public abstract class XaeroTrainMapMixin {
                     target = CreateInjectionTargets.TRAIN_MAP_MANAGER_RENDER_AND_PICK))
     private static List<FormattedText> exotic_worlds$onTheWorldMapSurface(GuiGraphics graphics, int mouseX, int mouseY,
             boolean linearFiltering, Rect2i bounds, Operation<List<FormattedText>> original) {
-        Copies copies = XaeroWorldMapFold.worldMapCopies(bounds.getX(), bounds.getX() + bounds.getWidth(),
+        Copies copies = XaeroTrainMapCopies.worldMapCopies(bounds.getX(), bounds.getX() + bounds.getWidth(),
                 bounds.getY(), bounds.getY() + bounds.getHeight());
         Copies previous = MapSurfaceCopies.bind(copies);
         try {

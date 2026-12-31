@@ -11,9 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.exoticworlds.core.world.NetherScales;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.engine.gen.ShapedDimensions;
+import com.exoticworlds.engine.gen.StampedShapes;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
@@ -65,7 +66,7 @@ class LayoutModRowsTest {
 
         WorldDimensions created = LayoutDimensions.apply(vanillaDimensions(), chosen);
 
-        assertNull(ShapedDimensions.getShape(created, LevelStem.OVERWORLD));
+        assertNull(StampedShapes.getShape(created, LevelStem.OVERWORLD));
         assertEquals(2, ShapedDimensions.getDimensionTable(created).getEntries().size());
         assertEquals(chosen, LayoutDimensions.read(created));
     }

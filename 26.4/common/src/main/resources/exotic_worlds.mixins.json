@@ -43,6 +43,7 @@
     "BreezeShootMixin",
     "BreezeSlideMixin",
     "BreezeUtilMixin",
+    "BulkSectionAccessMixin",
     "CachedChunkBiomeResolverMixin",
     "ChargeAttackMixin",
     "ChargeCursorAccessor",
@@ -69,6 +70,7 @@
     "ChunkWaypointAccessor",
     "ClimateSamplerMixin",
     "CloneCommandsMixin",
+    "CollisionGetterMixin",
     "CommandCoordinatesMixin",
     "CommandSourceStackMixin",
     "CommandsMixin",
@@ -267,6 +269,7 @@
     "SpreadPlayersCommandMixin",
     "SpreadPositionAccessor",
     "SquidFleeAimMixin",
+    "StaticCache2DMixin",
     "StayCloseToTargetMixin",
     "StrollAroundPoiMixin",
     "StrollThroughVillageGoalMixin",
@@ -336,7 +339,8 @@
     "LevelHeldBlockEntityMixin",
     "LevelRendererMixin",
     "ModelBlockRendererMixin",
-    "RenderSectionRegionMixin"
+    "RenderSectionRegionMixin",
+    "ClientLevelChunkSeatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

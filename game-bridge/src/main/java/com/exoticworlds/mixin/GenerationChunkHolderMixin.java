@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.exoticworlds.accessors.SeamDriveScheduler;
+import com.exoticworlds.accessors.StepWindow;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,21 +28,19 @@ public abstract class GenerationChunkHolderMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/server/level/GenerationChunkHolder;acquireStatusBump(Lnet/minecraft/world/level/chunk/status/ChunkStatus;)Z"))
-    private boolean exotic_worlds$neverStepAcrossFrames(
+    private boolean exotic_worlds$stepOnlyInsideTheWindow(
             GenerationChunkHolder holder,
             ChunkStatus status,
             Operation<Boolean> original,
             @Local(argsOnly = true) StaticCache2D<GenerationChunkHolder> cache,
             @Local(argsOnly = true) GeneratingChunkMap chunkMap) {
         ChunkPos pos = this.getPos();
-        if (cache.contains(ChunkPositions.getX(pos), ChunkPositions.getZ(pos))) {
+        if (((StepWindow) cache).exotic_worlds$isStepAllowed(ChunkPositions.getX(pos), ChunkPositions.getZ(pos))
+                || !(chunkMap instanceof ChunkMap map)) {
             return original.call(holder, status);
         }
 
-        if (chunkMap instanceof ChunkMap map) {
-            ((SeamDriveScheduler) (Object) map).exotic_worlds$requestDrive(holder, status);
-        }
-
+        ((SeamDriveScheduler) (Object) map).exotic_worlds$requestDrive(holder, status);
         return false;
     }
 }

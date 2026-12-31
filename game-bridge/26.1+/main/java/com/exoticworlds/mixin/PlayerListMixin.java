@@ -4,6 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -13,14 +14,15 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
+import com.exoticworlds.engine.gen.structure.UnplacedNotice;
 import com.exoticworlds.engine.net.MeasuredReach;
 import com.exoticworlds.engine.noise.check.SeamNotice;
 import com.exoticworlds.engine.net.WorldShapeSync;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 
-import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerChunkCache;
@@ -38,18 +40,20 @@ public class PlayerListMixin {
     private static final String BROADCAST_ALL =
             "Lnet/minecraft/server/players/PlayerList;broadcastAll(Lnet/minecraft/network/protocol/Packet;)V";
 
-    @WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = InjectionTargets.SERVER_PLAYER_GET_X))
-    private double exotic_worlds$listenerXThroughSeam(ServerPlayer player, Operation<Double> original,
+    @ModifyVariable(method = "broadcast", at = @At("STORE"), name = "zd")
+    private double exotic_worlds$listenerDeltaThroughSeam(double zd, @Local(name = "xd") LocalDoubleRef xd,
+            @Local(name = "yd") double yd, @Local(name = "player") ServerPlayer player,
             @Local(argsOnly = true, name = "x") double x, @Local(argsOnly = true, name = "y") double y,
             @Local(argsOnly = true, name = "z") double z) {
-        return exotic_worlds$listenerCoord(player, Direction.Axis.X, new Vec3(x, y, z), original);
-    }
+        WorldFold fold = ((FoldSource) player).exotic_worlds$getWrappedFold();
+        if (fold == null) {
+            return zd;
+        }
 
-    @WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = InjectionTargets.SERVER_PLAYER_GET_Z))
-    private double exotic_worlds$listenerZThroughSeam(ServerPlayer player, Operation<Double> original,
-            @Local(argsOnly = true, name = "x") double x, @Local(argsOnly = true, name = "y") double y,
-            @Local(argsOnly = true, name = "z") double z) {
-        return exotic_worlds$listenerCoord(player, Direction.Axis.Z, new Vec3(x, y, z), original);
+        Vec3 event = new Vec3(x, y, z);
+        Vec3 nearest = NearestCopy.toward(fold, event, new Vec3(x - xd.get(), y - yd, z - zd));
+        xd.set(x - nearest.x);
+        return z - nearest.z;
     }
 
     @WrapOperation(
@@ -62,21 +66,13 @@ public class PlayerListMixin {
         }
     }
 
-    @Unique
-    private static double exotic_worlds$listenerCoord(ServerPlayer player, Direction.Axis axis, Vec3 event,
-            Operation<Double> original) {
-        WorldFold fold = ((FoldSource) player).exotic_worlds$getWrappedFold();
-        return fold == null
-                ? original.call(player)
-                : NearestCopy.toward(fold, axis, event, player.position());
-    }
-
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
     private void exotic_worlds$sendBoundsOnLogin(Connection connection, ServerPlayer player, CommonListenerCookie cookie,
             CallbackInfo ci) {
         WorldShapeSync.sendAllTo(player);
         DimensionChoicesCommand.hintTo(player);
         SeamNotice.hintTo(player);
+        UnplacedNotice.hintTo(player);
     }
 
     @WrapOperation(

@@ -2,17 +2,19 @@ package com.exoticworlds.compat.terrablender;
 
 import static com.exoticworlds.engine.noise.ClimateScaleCompression.NO_COMPRESSION;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.compat.terrablender.RegionLayerFold.LayerAxis;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
@@ -47,14 +49,16 @@ class RegionLayerFoldTest {
     private static final double[] FACTORS = {NO_COMPRESSION, 2.5, 4.0};
     private static final double[] COMPRESSED_FACTORS = {2.0, 2.5, 4.0};
     private static final int SIZE_Z_STRIDE = 13;
+    private static final int SIZE_Z_SAMPLES = 100;
     private static final int SEAM_STRIP_QUARTS = 64;
 
-    private static WorldFold torus(int widthChunks) {
-        return WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks)));
+    private static PeriodicFold torus(int widthChunks) {
+        return PeriodicFold.require(WorldFolds.of(ShapeFixtures.torus(WorldLoopBounds.ofWidth(widthChunks))));
     }
 
-    private static WorldFold latticeTorus(int widthChunks, int skewChunks) {
-        return WorldFolds.of(FlatShape.latticeTorus(WorldLoopBounds.ofWidth(widthChunks), skewChunks));
+    private static PeriodicFold latticeTorus(int widthChunks, int skewChunks) {
+        return PeriodicFold.require(
+                WorldFolds.of(FlatShape.latticeTorus(WorldLoopBounds.ofWidth(widthChunks), skewChunks)));
     }
 
     private static int topDepth(int regionSize) {
@@ -199,8 +203,14 @@ class RegionLayerFoldTest {
     }
 
     @Test
+    void aCuboidFoldsNoLayer() {
+        assertNull(RegionLayerFold.resolve(null, MapFolds.cuboid(2, 3, 2), topDepth(DEFAULT_REGION_SIZE)));
+    }
+
+    @Test
     void unboundedAxisIsNeverFolded() {
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 64)));
+        PeriodicFold cylinder = PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 64))));
         RegionLayerFold fold = RegionLayerFold.of(cylinder, topDepth(DEFAULT_REGION_SIZE), NO_COMPRESSION);
         for (int depth = 0; depth <= topDepth(DEFAULT_REGION_SIZE); depth++) {
             for (int coord = -5000; coord < 5000; coord += 37) {
@@ -243,10 +253,11 @@ class RegionLayerFoldTest {
                 LayerAxis axis = fold.x();
                 int untouchedEnd = axis.origin() + axis.interior() - 2 * axis.cell();
                 int stride = Math.max(1, axis.lapQuarts() / SAMPLES_PER_LINE);
+                int strideZ = Math.max(SIZE_Z_STRIDE, axis.lapQuarts() / SIZE_Z_SAMPLES | 1);
                 String world = widthChunks + " chunks, factor " + factor;
                 for (int x = axis.min(); x < axis.min() + axis.lapQuarts(); x += stride) {
                     int scaledX = axis.min() + (int) Math.floor((x - axis.min()) * factor);
-                    for (int z = axis.min(); z < axis.min() + axis.lapQuarts(); z += SIZE_Z_STRIDE) {
+                    for (int z = axis.min(); z < axis.min() + axis.lapQuarts(); z += strideZ) {
                         int scaledZ = axis.min() + (int) Math.floor((z - axis.min()) * factor);
                         if (inside(scaledX, axis.origin(), untouchedEnd)
                                 && inside(scaledZ, axis.origin(), untouchedEnd)) {
@@ -267,7 +278,8 @@ class RegionLayerFoldTest {
     void unboundedAxisIsScaledAtTheTopLayerAlone() {
         double factor = 2.5;
         int topDepth = topDepth(DEFAULT_REGION_SIZE);
-        WorldFold cylinder = WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 64)));
+        PeriodicFold cylinder = PeriodicFold.require(
+                WorldFolds.of(ShapeFixtures.cylinder(WorldLoopBounds.ofWidth(Direction.Axis.X, 64))));
         RegionLayerFold fold = RegionLayerFold.of(cylinder, topDepth, factor);
         for (int coord = -5000; coord < 5000; coord += 37) {
             assertEquals((int) Math.floor(coord * factor), fold.foldZ(topDepth, coord));

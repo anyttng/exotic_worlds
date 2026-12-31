@@ -51,7 +51,7 @@ public final class XaeroRegionFrame {
 
     public void begin() {
         this.fold = XaeroWorldMapFold.getBrowsedFold();
-        this.mapCopies = MapCopies.getCurrent();
+        this.mapCopies = MapCopies.of(this.fold);
         this.copiesX = AxisCopies.of(this.fold, Direction.Axis.X);
         this.copiesZ = AxisCopies.of(this.fold, Direction.Axis.Z);
         this.glueSlotSize = NO_SLOT_SIZE;

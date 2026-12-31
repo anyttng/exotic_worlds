@@ -4,7 +4,7 @@ import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
@@ -49,6 +49,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -441,6 +442,25 @@ class BakeStampTest {
         CarriedShape restored = carriedShapeOf(baked, LevelStem.OVERWORLD);
         assertNotNull(restored, "the datapack overworld carries no fold");
         assertEquals(ClimateScale.OFF, restored.getOptions().get(CompactBiomes.FEATURE.getOption()));
+    }
+
+    @Test
+    void aDimensionsShapeIsReadOffItsStemWithoutALevel() {
+        Registry<LevelStem> baked = bake(storedToroidalWorld(),
+                Map.of(LevelStem.NETHER, stem(NETHER_COORDINATE_SCALE, noiseGenerator(worldgen))));
+
+        CarriedShape nether = GeneratorShapes.getCarriedShape(baked, Level.NETHER);
+        assertNotNull(nether, "the Nether's stem gave no shape");
+        assertEquals(squareTorus(STORED_NETHER_WIDTH_CHUNKS), nether.getShape());
+    }
+
+    @Test
+    void aDimensionWithoutAShapeOrAStemReadsNone() {
+        Registry<LevelStem> flat = datapackRegistry(
+                Map.of(LevelStem.NETHER, stem(NETHER_COORDINATE_SCALE, foreignGenerator())));
+
+        assertNull(GeneratorShapes.getCarriedShape(flat, Level.NETHER));
+        assertNull(GeneratorShapes.getCarriedShape(flat, Level.END));
     }
 
     private static Map<ResourceKey<LevelStem>, LevelStem> storedToroidalWorld() {

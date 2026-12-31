@@ -16,7 +16,6 @@ import com.exoticworlds.accessors.FeatureStateHolder;
 import com.exoticworlds.accessors.PeriodicityMark;
 import com.exoticworlds.accessors.FoldCache;
 import com.exoticworlds.accessors.FoldHolder;
-import com.exoticworlds.core.ForeignFrame;
 import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.feature.GenerationFeature;
 import com.exoticworlds.core.feature.ShapeFeatures;
@@ -75,7 +74,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
             "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z";
 
     @Unique
-    private WorldFold exotic_worlds$fold;
+    private @Nullable WorldFold exotic_worlds$fold;
 
     @Unique
     private @Nullable List<GenerationFeature> exotic_worlds$activeFeatures;
@@ -225,14 +224,7 @@ public class LevelMixin implements FoldCache, ActiveFeaturesHolder, FeatureState
     @Unique
     private static WorldFold exotic_worlds$generatorFold(ServerLevel level) {
         CarriedShape carried = GeneratorShapes.getCarriedShape(level.getChunkSource().getGenerator());
-        if (carried == null) {
-            return WorldFolds.NOOP;
-        }
-
-        List<ForeignFrame> foreignFrames = ForeignFrames.of(level);
-        return foreignFrames.isEmpty()
-                ? carried.getFold()
-                : WorldFolds.of(carried.getShape(), foreignFrames, carried.getOptions());
+        return carried == null ? WorldFolds.NOOP : ForeignFrames.frameFold(carried.getFold(), level);
     }
 
     // Whether rain falls on a block is the same temperature field the ice is placed from, asked outside any

@@ -56,14 +56,14 @@ public class TreeTraversalMixin implements LapTest {
 
     @Inject(method = {"visit", "collectOutOfView"}, at = @At("HEAD"), cancellable = true)
     private void exotic_worlds$refineThroughTheMargin(CallbackInfo ci, @Local(argsOnly = true) TreeNode node) {
-        if (!exotic_worlds$isMeeting(node.key(), TreeRoots.MOVE_BLOCKS)) {
+        if (!exotic_worlds$isMeeting(node.getKey(), TreeRoots.MOVE_BLOCKS)) {
             ci.cancel();
         }
     }
 
     @Inject(method = {"listOutOfView", "draw"}, at = @At("HEAD"), cancellable = true)
     private void exotic_worlds$drawOneLap(CallbackInfo ci, @Local(argsOnly = true) TreeNode node) {
-        if (!exotic_worlds$isMeeting(node.key(), NO_MARGIN)) {
+        if (!exotic_worlds$isMeeting(node.getKey(), NO_MARGIN)) {
             ci.cancel();
         }
     }

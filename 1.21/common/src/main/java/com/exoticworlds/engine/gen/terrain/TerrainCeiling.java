@@ -88,7 +88,7 @@ public final class TerrainCeiling {
         DensityFunction headroom = DensityFunctions.mul(DensityFunctions.constant(lift), nonNegativeSpline);
         return DensityFunctions.add(
                 DensityFunctions.add(
-                        DensityFunctions.flatCache(new PreliminarySurfaceLevel(
+                        DensityFunctions.flatCache(PreliminarySurfaceLevel.of(
                                 source.initialDensityWithoutJaggedness(), bounds)),
                         DensityFunctions.constant(base)),
                 headroom);

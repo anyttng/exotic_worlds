@@ -4,6 +4,7 @@ import java.util.function.Predicate;
 
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import games.alejandrocoria.mapfrontiers.platform.services.WorldGeometry;
 import net.minecraft.core.BlockPos;
@@ -48,7 +49,8 @@ public record ExoticWorldsGeometry(WorldFold fold) implements WorldGeometry {
 
     @Override
     public boolean hasWrappedAxes() {
-        return this.fold.isLooped(Direction.Axis.X) || this.fold.isLooped(Direction.Axis.Z);
+        PeriodicFold periodic = PeriodicFold.of(this.fold);
+        return periodic != null && (periodic.isLooped(Direction.Axis.X) || periodic.isLooped(Direction.Axis.Z));
     }
 
     public boolean isAnyCopyInBounds(BlockPos point, double minX, double maxX, double minZ, double maxZ,
@@ -65,6 +67,9 @@ public record ExoticWorldsGeometry(WorldFold fold) implements WorldGeometry {
     }
 
     private int periodBlocks(Direction.Axis axis) {
-        return this.fold.isDecomposedPerAxis() && this.fold.isLooped(axis) ? this.fold.getWidthBlocks(axis) : 0;
+        PeriodicFold periodic = PeriodicFold.of(this.fold);
+        return periodic != null && periodic.isDecomposedPerAxis() && periodic.isLooped(axis)
+                ? periodic.getWidthBlocks(axis)
+                : 0;
     }
 }

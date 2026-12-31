@@ -2,6 +2,7 @@ package com.exoticworlds.compat.create.mixin;
 
 import java.lang.ref.WeakReference;
 
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -95,12 +96,12 @@ public abstract class CarriageAnchorMixin implements CarriageEntityFrame {
     }
 
     @ModifyReturnValue(method = "leadingAnchor", at = @At("RETURN"))
-    private Vec3 exotic_worlds$leadingAnchorInClientFrame(Vec3 anchor) {
+    private @Nullable Vec3 exotic_worlds$leadingAnchorInClientFrame(@Nullable Vec3 anchor) {
         return exotic_worlds$anchorInClientFrame(anchor);
     }
 
     @ModifyReturnValue(method = "trailingAnchor", at = @At("RETURN"))
-    private Vec3 exotic_worlds$trailingAnchorInClientFrame(Vec3 anchor) {
+    private @Nullable Vec3 exotic_worlds$trailingAnchorInClientFrame(@Nullable Vec3 anchor) {
         return exotic_worlds$anchorInClientFrame(anchor);
     }
 
@@ -166,6 +167,7 @@ public abstract class CarriageAnchorMixin implements CarriageEntityFrame {
     }
 
     @Unique
+    @Contract("!null -> !null")
     private @Nullable Vec3 exotic_worlds$anchorInClientFrame(@Nullable Vec3 anchor) {
         Entity carriageEntity = exotic_worlds$getEntity();
         if (anchor == null || carriageEntity == null || !carriageEntity.level().isClientSide()) {

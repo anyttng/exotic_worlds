@@ -38,8 +38,8 @@ public abstract class RegionTileMixin implements RegionTileCopies {
     private boolean exotic_worlds$showTilesWhoseCopyMeetsTheGrid(Rectangle2D.Double regionBounds, double regionX,
             double regionZ, Operation<Boolean> original) {
         return original.call(regionBounds, regionX, regionZ)
-                || JourneyMapFold.isActive()
-                        && JourneyMapFold.isRegionInView(regionBounds, (int) regionX, (int) regionZ);
+                || (JourneyMapFold.isActive()
+                        && JourneyMapFold.isRegionInView(regionBounds, (int) regionX, (int) regionZ));
     }
 
     @Override

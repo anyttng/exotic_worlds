@@ -7,8 +7,10 @@ import java.util.List;
 
 import com.exoticworlds.core.feature.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.noise.LapFloor;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
+import com.exoticworlds.shape.StartupRegistrations;
 
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.Holder;
@@ -28,6 +30,10 @@ import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 
 final class BlendedNoiseFixture {
     private static final String UNUSED_BY_BLENDED_NOISE = "blended noise draws only its own random";
+
+    static {
+        StartupRegistrations.options();
+    }
 
     record Params(double xzScale, double yScale, double xzFactor, double yFactor, double smear) {
         static final Params OVERWORLD = new Params(0.25, 0.125, 80.0, 160.0, 8.0);
@@ -111,19 +117,19 @@ final class BlendedNoiseFixture {
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale, double x, double y, double z, double verticalShare) {
+            PeriodicFold fold, double scale, double x, double y, double z, double verticalShare) {
         return sample(permutations, xOffset, yOffset, zOffset, fold, scale, x, y, z, verticalShare,
                 LapFloor.of(fold));
     }
 
     static double sample(byte[] permutations, double xOffset, double yOffset, double zOffset,
-            WorldFold fold, double scale, double x, double y, double z, double verticalShare, LapFloor floor) {
+            PeriodicFold fold, double scale, double x, double y, double z, double verticalShare, LapFloor floor) {
         return PeriodicNoiseSampler.sample(PeriodicNoiseSampler.lattice(permutations, xOffset, yOffset, zOffset,
                 PerlinMath.NO_FUDGE, fold, frameOf(verticalShare), scale, floor), x, y, z, y);
     }
 
     private static NoiseFrame frameOf(double verticalShare) {
-        return new NoiseFrame(SlotAxes.DEFAULT, NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED, verticalShare);
+        return new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED, verticalShare);
     }
 
     private BlendedNoiseFixture() {

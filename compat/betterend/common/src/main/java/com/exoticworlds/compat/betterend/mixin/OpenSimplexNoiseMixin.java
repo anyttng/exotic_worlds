@@ -1,6 +1,7 @@
 package com.exoticworlds.compat.betterend.mixin;
 
 import org.betterx.betterend.noise.OpenSimplexNoise;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +17,7 @@ public class OpenSimplexNoiseMixin implements StandInHolder {
     private long exotic_worlds$seed;
 
     @Unique
-    private OpenSimplexStandIn exotic_worlds$standIn;
+    private @Nullable OpenSimplexStandIn exotic_worlds$standIn;
 
     @Inject(method = "<init>(J)V", at = @At("RETURN"))
     private void exotic_worlds$keepSeed(long seed, CallbackInfo ci) {

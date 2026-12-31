@@ -3,6 +3,7 @@ package com.exoticworlds;
 import com.exoticworlds.compat.mapatlases.OpenAtlasScreenTranslation;
 import com.exoticworlds.compat.moonlight.MoonlightParticles;
 import com.exoticworlds.compat.northbound.NorthboundLatitude;
+import com.exoticworlds.compat.supplementaries.SupplementariesPackets;
 import com.exoticworlds.engine.gen.LegacyGenerators;
 import com.exoticworlds.engine.net.AuxiliaryLightTranslation;
 import com.exoticworlds.engine.net.BlockParticleTranslation;
@@ -34,6 +35,7 @@ public final class WorldLoop {
         StartupSetup.registerAll();
         NorthboundLatitude.register();
         MoonlightParticles.register();
+        SupplementariesPackets.register();
 
         CHUNK_GENERATORS.register(LegacyGenerators.TOROIDAL_ID, () -> LegacyGenerators.TOROIDAL_CODEC);
         CHUNK_GENERATORS.register(LegacyGenerators.TOROIDAL_FLAT_ID, () -> LegacyGenerators.TOROIDAL_FLAT_CODEC);

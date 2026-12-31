@@ -18,6 +18,10 @@ public final class DhLatticeMemo {
         }
 
         DhLattice lattice = DhLattice.of(fold);
+        if (lattice == null) {
+            return null;
+        }
+
         DhProbes.keyPeriod(lattice, DhKeys.LEAF);
         this.built = new Built(fold, lattice);
         return lattice;

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,7 +12,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.AxisCopies;
 import com.exoticworlds.compat.map.ClientFolds;
-import com.exoticworlds.compat.map.FullscreenZoomFloor;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.MapCopyBudget;
 import com.exoticworlds.compat.map.SeamLine;
@@ -121,11 +119,8 @@ public final class FtbChunksFold {
 
     public static int loopedAxes(ResourceKey<Level> dimension) {
         WorldFold fold = ClientFolds.of(dimension);
-        if (fold == null) {
-            return 0;
-        }
-
-        return (fold.isLooped(Direction.Axis.X) ? 1 : 0) + (fold.isLooped(Direction.Axis.Z) ? 1 : 0);
+        return (AxisCopies.of(fold, Direction.Axis.X).isLooped() ? 1 : 0)
+                + (AxisCopies.of(fold, Direction.Axis.Z).isLooped() ? 1 : 0);
     }
 
     public static List<WorldCopies.Copy> drawnCopies(ResourceKey<Level> dimension, int minX, int minZ, int maxX,
@@ -184,9 +179,9 @@ public final class FtbChunksFold {
             return 0;
         }
 
-        return MapCopies.getCurrent() == MapCopies.SINGLE
-                ? FullscreenZoomFloor.ftbChunksCoverZoom(fold, windowWidthPixels, windowHeightPixels)
-                : FullscreenZoomFloor.ftbChunksZoom(fold);
+        return MapCopies.of(fold) == MapCopies.SINGLE
+                ? FtbChunksZoomFloor.coverZoom(fold, windowWidthPixels, windowHeightPixels)
+                : FtbChunksZoomFloor.zoom(fold);
     }
 
     public record TileBlit(int x, int y, int width, int height, float u0, float v0, float u1, float v1) {
@@ -240,12 +235,13 @@ public final class FtbChunksFold {
 
     static int[] worldSpanInRegion(@Nullable WorldFold fold, Direction.Axis axis, int region) {
         int regionStart = region * REGION_BLOCKS;
-        if (fold == null || !fold.isLooped(axis)) {
+        AxisCopies copies = AxisCopies.of(fold, axis);
+        if (!copies.isLooped()) {
             return new int[] {0, REGION_BLOCKS};
         }
 
-        int from = Math.max(fold.getMinBlock(axis), regionStart) - regionStart;
-        int to = Math.min(fold.getMaxBlock(axis), regionStart + REGION_BLOCKS) - regionStart;
+        int from = Math.max(copies.getMin(), regionStart) - regionStart;
+        int to = Math.min(copies.getMax(), regionStart + REGION_BLOCKS) - regionStart;
         return new int[] {from, Math.max(from, to)};
     }
 
@@ -282,12 +278,14 @@ public final class FtbChunksFold {
 
         int chunkMinX = foldedChunkX * CHUNK_BLOCKS;
         int chunkMinZ = foldedChunkZ * CHUNK_BLOCKS;
-        AABB ring = new AABB(ringMin(fold, Direction.Axis.X, chunkMinX), 0.0, ringMin(fold, Direction.Axis.Z, chunkMinZ),
-                ringMax(fold, Direction.Axis.X, chunkMinX), 1.0, ringMax(fold, Direction.Axis.Z, chunkMinZ));
+        AxisCopies copiesX = AxisCopies.of(fold, Direction.Axis.X);
+        AxisCopies copiesZ = AxisCopies.of(fold, Direction.Axis.Z);
+        AABB ring = new AABB(ringMin(copiesX, chunkMinX), 0.0, ringMin(copiesZ, chunkMinZ),
+                ringMax(copiesX, chunkMinX), 1.0, ringMax(copiesZ, chunkMinZ));
         List<HaloPixel> halo = new ArrayList<>();
         for (int z = chunkMinZ; z < chunkMinZ + CHUNK_BLOCKS; z++) {
             for (int x = chunkMinX; x < chunkMinX + CHUNK_BLOCKS; x++) {
-                if (!isOnWorldEdge(fold, Direction.Axis.X, x) && !isOnWorldEdge(fold, Direction.Axis.Z, z)) {
+                if (!isOnWorldEdge(copiesX, x) && !isOnWorldEdge(copiesZ, z)) {
                     continue;
                 }
 
@@ -303,16 +301,16 @@ public final class FtbChunksFold {
         return halo;
     }
 
-    private static int ringMin(WorldFold fold, Direction.Axis axis, int chunkMin) {
-        return fold.isLooped(axis) ? fold.getMinBlock(axis) - 1 : chunkMin;
+    private static int ringMin(AxisCopies copies, int chunkMin) {
+        return copies.isLooped() ? copies.getMin() - 1 : chunkMin;
     }
 
-    private static int ringMax(WorldFold fold, Direction.Axis axis, int chunkMin) {
-        return fold.isLooped(axis) ? fold.getMaxBlock(axis) + 1 : chunkMin + CHUNK_BLOCKS;
+    private static int ringMax(AxisCopies copies, int chunkMin) {
+        return copies.isLooped() ? copies.getMax() + 1 : chunkMin + CHUNK_BLOCKS;
     }
 
-    private static boolean isOnWorldEdge(WorldFold fold, Direction.Axis axis, int coord) {
-        return fold.isLooped(axis) && (coord == fold.getMinBlock(axis) || coord == fold.getMaxBlock(axis) - 1);
+    private static boolean isOnWorldEdge(AxisCopies copies, int coord) {
+        return copies.isLooped() && (coord == copies.getMin() || coord == copies.getMax() - 1);
     }
 
     private static int regionIndex(int x, int z) {
@@ -348,7 +346,7 @@ public final class FtbChunksFold {
 
     static int[] minimapSplits(@Nullable WorldFold fold, Direction.Axis axis, int centerChunkX, int centerChunkZ,
             int[] unfolded) {
-        if (fold == null || !fold.isLooped(axis)) {
+        if (fold == null || !AxisCopies.of(fold, axis).isLooped()) {
             return unfolded;
         }
 
@@ -403,44 +401,6 @@ public final class FtbChunksFold {
 
     private static int regionOf(int chunk) {
         return Math.floorDiv(chunk, REGION_CHUNKS);
-    }
-
-    public static ChunkPos nearestChunk(ChunkPos ref, ChunkPos chunk) {
-        return nearestChunk(ClientFolds.getCurrent(), ref, chunk);
-    }
-
-    static ChunkPos nearestChunk(@Nullable WorldFold fold, ChunkPos ref, ChunkPos chunk) {
-        if (fold == null) {
-            return chunk;
-        }
-
-        BlockPos origin = chunk.getWorldPosition();
-        BlockPos nearest = fold.nearestCopy(ref.getWorldPosition(), origin);
-        return nearest == origin ? chunk : new ChunkPos(nearest);
-    }
-
-    public static Set<XZ> canonicalRegions(int regionX, int regionZ) {
-        return canonicalRegions(ClientFolds.getCurrent(), regionX, regionZ);
-    }
-
-    static Set<XZ> canonicalRegions(@Nullable WorldFold fold, int regionX, int regionZ) {
-        int minX = regionX * REGION_BLOCKS;
-        int minZ = regionZ * REGION_BLOCKS;
-        Set<XZ> regions = new LinkedHashSet<>();
-        for (WorldCopies.Piece piece : WorldCopies.pieces(fold, minX, minZ, minX + REGION_BLOCKS,
-                minZ + REGION_BLOCKS)) {
-            for (int x = regionOfBlock(piece.minX()); x <= regionOfBlock(piece.maxX() - 1); x++) {
-                for (int z = regionOfBlock(piece.minZ()); z <= regionOfBlock(piece.maxZ() - 1); z++) {
-                    regions.add(XZ.of(x, z));
-                }
-            }
-        }
-
-        return regions;
-    }
-
-    private static int regionOfBlock(int block) {
-        return Math.floorDiv(block, REGION_BLOCKS);
     }
 
     private FtbChunksFold() {

@@ -9,7 +9,7 @@ import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.PeriodicShape;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 
@@ -20,7 +20,7 @@ public final class CompactBiomesView implements FeatureView<ClimateScale> {
     private static final String OFF_FACTOR = "1";
     private static final String UNKNOWN_FACTOR = "";
 
-    private record Shown(ClimateScale scale, FlatShape spans) {
+    private record Shown(ClimateScale scale, PeriodicShape spans) {
     }
 
     public static void register() {
@@ -39,7 +39,7 @@ public final class CompactBiomesView implements FeatureView<ClimateScale> {
         }
 
         Screen creation = panel.getCreationScreen();
-        FlatShape spans = panel.getSpans();
+        PeriodicShape spans = PeriodicShape.of(panel.getSpans());
         if (creation == null || spans == null || scale.mode() == ClimateScale.Mode.CUSTOM) {
             return UNKNOWN_FACTOR;
         }

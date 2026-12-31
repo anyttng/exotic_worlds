@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.electroenergetics.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,7 +31,8 @@ public abstract class RailContactShoeBlockEntityMixin {
 
     @ModifyExpressionValue(method = "handleOnServer",
             at = @At(value = "INVOKE", target = ElectroEnergeticsInjectionTargets.NODE_GET_POSITION, ordinal = 1))
-    private Vec3 exotic_worlds$wireEndBesideStart(Vec3 end, @Share(WIRE_START) LocalRef<Vec3> seated) {
+    private @Nullable Vec3 exotic_worlds$wireEndBesideStart(@Nullable Vec3 end,
+            @Share(WIRE_START) LocalRef<Vec3> seated) {
         return WireSpan.seatIfPresent(((BlockEntity) (Object) this).getLevel(), seated.get(), end);
     }
 }

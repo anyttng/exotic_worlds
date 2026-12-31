@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.create.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -19,7 +20,7 @@ public class TrackTargetingClientMixin {
     @WrapOperation(method = "clientTick",
             at = @At(value = "INVOKE",
                     target = InjectionTargets.ITEM_STACK_GET))
-    private static Object exotic_worlds$dropUnheldTrack(ItemStack stack, DataComponentType<?> component,
+    private static @Nullable Object exotic_worlds$dropUnheldTrack(ItemStack stack, DataComponentType<?> component,
             Operation<Object> original) {
         Object value = original.call(stack, component);
         if (component != AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS

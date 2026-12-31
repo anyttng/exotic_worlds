@@ -4,14 +4,16 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
 
 import net.minecraft.core.Direction;
 
@@ -34,6 +36,10 @@ public final class MapFolds {
         return 
                 new DeckGroupFold(FlatShape.latticeTorus(new WorldLoopBounds(looped, looped), skewChunks),
                         ShapeOptions.DEFAULT);
+    }
+
+    public static WorldFold cuboid(int aChunks, int bChunks, int cChunks) {
+        return CuboidFixtures.cuboidFold(CuboidAtlas.of(aChunks, bChunks, cChunks, 0, 0));
     }
 
     public static List<WorldCopies.Window> windows(@Nullable WorldFold shape) {

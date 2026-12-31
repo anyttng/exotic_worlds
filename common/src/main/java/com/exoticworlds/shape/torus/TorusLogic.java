@@ -3,10 +3,11 @@ package com.exoticworlds.shape.torus;
 import java.util.Optional;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.dimension.DimensionContext;
-import com.exoticworlds.shape.dimension.LoopLogic;
+import com.exoticworlds.shape.flat.LoopLogic;
 
 import net.minecraft.core.Direction;
 
@@ -28,8 +29,9 @@ public final class TorusLogic extends LoopLogic {
     }
 
     @Override
-    public Optional<ShapeOptions> optionsFor(FlatShape spans) {
-        if (!spans.bounds().isLooped(Direction.Axis.X) || !spans.bounds().isLooped(Direction.Axis.Z)) {
+    public Optional<ShapeOptions> optionsFor(ShapeModel shape) {
+        if (!(shape instanceof FlatShape spans)
+                || !spans.bounds().isLooped(Direction.Axis.X) || !spans.bounds().isLooped(Direction.Axis.Z)) {
             return Optional.empty();
         }
 

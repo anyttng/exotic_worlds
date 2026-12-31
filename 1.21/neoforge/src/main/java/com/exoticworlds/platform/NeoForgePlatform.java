@@ -5,7 +5,8 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.IntFunction;
 
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.engine.net.ChunkSeatPayload;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;
 import com.exoticworlds.engine.net.PositionRowsPayload;
@@ -15,7 +16,6 @@ import io.netty.buffer.Unpooled;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -61,7 +61,7 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, FlatShape shape) {
+    public void sendWorldShape(ServerPlayer player, ResourceKey<Level> dimension, Optional<ShapeModel> shape) {
         if (player.connection.hasChannel(WrappingSettingsPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, new WrappingSettingsPayload(dimension, shape));
         }
@@ -72,6 +72,11 @@ public final class NeoForgePlatform implements Platform {
         if (player.connection.hasChannel(PositionRowsPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, rows);
         }
+    }
+
+    @Override
+    public boolean canSendChunkSeats(ServerPlayer player) {
+        return player.connection.hasChannel(ChunkSeatPayload.TYPE);
     }
 
     @Override

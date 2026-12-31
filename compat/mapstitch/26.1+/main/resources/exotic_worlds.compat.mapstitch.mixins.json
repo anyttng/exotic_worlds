@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.exoticworlds.compat.mapstitch.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.exoticworlds.compat.mapstitch.MapStitchMixinPlugin",
+  "mixins": [
+    "AtlasCartographyBuilderMixin",
+    "AtlasItemMixin"
+  ],
+  "client": [
+    "DetailTexturesMixin",
+    "ExplorationMarkersAccessor",
+    "HeldMapAccessor",
+    "MapPositionAccessor",
+    "MinimapOverlayMixin",
+    "MinimapViewMixin",
+    "WorldMapScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

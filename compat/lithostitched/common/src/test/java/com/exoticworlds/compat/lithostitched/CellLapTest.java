@@ -1,15 +1,19 @@
 package com.exoticworlds.compat.lithostitched;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.core.Direction;
 
@@ -53,6 +57,11 @@ class CellLapTest {
     }
 
     @Test
+    void aCuboidHasNoLapToFitCellsOn() {
+        assertNull(CellLap.of(CuboidFixtures.cuboidFold(CuboidAtlas.of(2, 3, 2, 0, 0)), 96));
+    }
+
+    @Test
     void aCellOneLapAwayIsTheSameCell() {
         CellLap lap = CellLap.of(torus(TINY_CHUNKS, WIDE_CHUNKS), 96);
         int xCells = TINY_CHUNKS * BLOCKS_PER_CHUNK / lap.widthBlocks();
@@ -68,7 +77,7 @@ class CellLapTest {
     void onASkewedTorusTheZLapCarriesTheSkewInWholeCells() {
         WorldFold fold = WorldFolds.of(FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-16, 16, -16, 16),
                 SKEW_CHUNKS));
-        TranslationLattice lattice = fold.getBlockLattice();
+        TranslationLattice lattice = PeriodicFold.require(fold).getBlockLattice();
         CellLap lap = CellLap.of(fold, 96);
         assertEquals(64, lap.widthBlocks());
         int xCells = lattice.getX().domainLength / lap.widthBlocks();

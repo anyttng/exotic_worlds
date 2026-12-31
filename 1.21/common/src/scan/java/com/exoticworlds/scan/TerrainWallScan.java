@@ -1,13 +1,13 @@
 package com.exoticworlds.scan;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.fold.WrapDomain;
 import com.exoticworlds.engine.noise.ClimateScanFixture;
 import com.exoticworlds.engine.noise.ClimateScanFixture.WorldType;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.OctaveVarianceCorrection;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
+import com.exoticworlds.shape.flat.noise.OctaveVarianceCorrection;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateCompression;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.TYPES;
 import static com.exoticworlds.engine.noise.ClimateScanFixture.noiseParameters;
@@ -26,9 +26,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseRouter;
@@ -102,7 +100,7 @@ class TerrainWallScan {
         List<SeedPasses> seeds = ScanSeeds.inOrder(WALL_SEEDS, s -> {
             long seed = WALL_SEED + s * SEED_STEP;
             Pass torus = pass("torus " + WIDTH_BLOCKS + " blocks", type, torusOfWidth(WIDTH_BLOCKS), seed);
-            Pass control = pass("control (unbounded vanilla)", type, WorldFolds.NOOP, seed);
+            Pass control = pass("control (unbounded vanilla)", type, PeriodicFolds.NOOP, seed);
             ScanReports.note(SCAN, "wall", "type=" + type.name() + " width=" + WIDTH_BLOCKS + " seed=" + seed
                     + " blades=" + torus.blades().size());
             return new SeedPasses(torus, control);
@@ -132,7 +130,7 @@ class TerrainWallScan {
                 .append("Every field row is read at sea level over the whole lap; grad = absolute change between")
                 .append(" corners ").append(CELL_WIDTH_BLOCKS).append(" blocks apart.").append(System.lineSeparator())
                 .append("per level = blades found at each level, lowest first.").append(System.lineSeparator())
-                .append("The control binds WorldFolds.NOOP, so it reads the same window of an unbounded vanilla")
+                .append("The control binds PeriodicFolds.NOOP, so it reads the same window of an unbounded vanilla")
                 .append(" world - the same seed, the same coordinates, no fold.").append(System.lineSeparator())
                 .append("Jaggedness is not a member of NoiseRouter and is not reported.")
                 .append(System.lineSeparator())
@@ -183,9 +181,9 @@ class TerrainWallScan {
 
     @Test
     void readsWhatTheFoldAppliesToEachOctaveOfEveryClimateField() {
-        WorldFold fold = torusOfWidth(WIDTH_BLOCKS);
-        WrapDomain xDomain = fold.getBlockDomain(Direction.Axis.X);
-        WrapDomain zDomain = fold.getBlockDomain(Direction.Axis.Z);
+        PeriodicFold fold = torusOfWidth(WIDTH_BLOCKS);
+        WrapDomain xDomain = fold.getBlockLattice().getX();
+        WrapDomain zDomain = fold.getBlockLattice().getZ();
 
         StringBuilder report = new StringBuilder();
         report.append("Octave table - what the fold applies to every octave of the router's climate fields on a ")

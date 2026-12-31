@@ -19,8 +19,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -96,16 +96,16 @@ class MaterialNoisePeriodicityTest {
     }
 
     private static void assertPeriodic(String name, Read read) {
-        for (WorldFold fold : WORLDS) {
+        for (PeriodicFold fold : WORLDS) {
             RandomState state = ClimateScanFixture.randomState(settings, fold, SEED);
             MaterialSystem surface = state.materialSystem();
-            int widthX = fold.getBlockDomain(Direction.Axis.X).domainLength;
-            int widthZ = fold.getBlockDomain(Direction.Axis.Z).domainLength;
+            int widthX = fold.getBlockLattice().getX().domainLength;
+            int widthZ = fold.getBlockLattice().getZ().domainLength;
             Random random = new Random(SEED);
             Set<Object> values = new HashSet<>();
             for (int i = 0; i < SAMPLES; i++) {
-                int x = blockIn(random, fold.getBlockDomain(Direction.Axis.X));
-                int z = blockIn(random, fold.getBlockDomain(Direction.Axis.Z));
+                int x = blockIn(random, fold.getBlockLattice().getX());
+                int z = blockIn(random, fold.getBlockLattice().getZ());
                 Object here = bound(fold, () -> read.at(surface, state, x, z));
                 values.add(here);
                 assertEquals(here, bound(fold, () -> read.at(surface, state, x + widthX, z)),

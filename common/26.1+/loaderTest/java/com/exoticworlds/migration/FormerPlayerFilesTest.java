@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -83,7 +84,8 @@ class FormerPlayerFilesTest {
             assertEquals(SELECTED_SLOT, player.getIntOr(VANILLA_KEY, -1), file);
             SeamTravel travel = TagValueInput.create(ProblemReporter.DISCARDING, registries, player)
                     .read(TRAVEL_KEY, SeamTravel.CODEC).orElseThrow();
-            assertEquals(new SeamTravel.LapProgress(TRAVELED_X, TRAVELED_Z), travel.getProgressIn(Level.OVERWORLD), file);
+            assertEquals(new SeamTravel.LapProgress(Map.of(LAP_X_KEY, TRAVELED_X, LAP_Z_KEY, TRAVELED_Z)),
+                    travel.getProgressIn(Level.OVERWORLD), file);
         }
 
         String written = Files.readString(advancements.resolve(ADVANCEMENTS), StandardCharsets.UTF_8);

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.exoticworlds.compat.xaero.XaeroMixinPlugin",
   "client": [
+    "DimensionHighlighterHandlerMixin",
     "InfoDisplayCompilerMixin",
     "MinimapElementRendererHandlerMixin",
     "MinimapWorldStateUpdaterMixin",

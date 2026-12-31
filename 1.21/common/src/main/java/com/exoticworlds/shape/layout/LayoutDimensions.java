@@ -1,6 +1,7 @@
 package com.exoticworlds.shape.layout;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -9,9 +10,9 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.CarriedShape;
 import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.FlatShape;
 import com.exoticworlds.core.world.LegacyShapeIds;
 import com.exoticworlds.core.world.NetherScales;
+import com.exoticworlds.core.world.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.exoticworlds.shape.dimension.DeclaredShapes;
@@ -72,26 +73,31 @@ public final class LayoutDimensions {
 
     private static WorldLayout derived(DimensionLayout overworld, DimensionLayout nether, DimensionLayout end,
             Map<ResourceKey<LevelStem>, DimensionLayout> modDimensions) {
-        FlatShape spans = overworld.spans();
+        ShapeModel spans = overworld.spans();
         if (spans == null) {
             return new WorldLayout(overworld, nether, end, modDimensions, NetherScales.DEFAULT);
         }
 
-        Integer netherScale = netherScaleOf(overworld, nether.spans());
-        FlatShape derivedEnd = WorldLayout.derivedEnd(overworld);
+        if (!spans.canDeriveDimensions()) {
+            return new WorldLayout(overworld, fromOverworldIfNormal(nether), fromOverworldIfNormal(end), modDimensions,
+                    NetherScales.DEFAULT);
+        }
+
+        Integer netherScale = netherScaleOf(overworld, spans.getNetherScales(), nether.spans());
+        ShapeModel derivedEnd = WorldLayout.derivedEnd(overworld);
         return new WorldLayout(overworld,
                 netherScale == null ? nether : DimensionLayout.fromOverworld(nether.options()),
                 derivedEnd != null && Objects.equals(derivedEnd, end.spans()) ?DimensionLayout.fromOverworld(end.options()) : end,
                 modDimensions, netherScale == null ? NetherScales.DEFAULT : netherScale);
     }
 
-    private static @Nullable Integer netherScaleOf(DimensionLayout overworld, @Nullable FlatShape nether) {
-        FlatShape spans = overworld.spans();
-        if (spans == null) {
-            return null;
-        }
+    private static DimensionLayout fromOverworldIfNormal(DimensionLayout read) {
+        return read.mode() == DimensionMode.NORMAL ? DimensionLayout.fromOverworld(read.options()) : read;
+    }
 
-        for (int scale : NetherScales.allowedFor(spans)) {
+    private static @Nullable Integer netherScaleOf(DimensionLayout overworld, List<Integer> scales,
+            @Nullable ShapeModel nether) {
+        for (int scale : scales) {
             if (Objects.equals(WorldLayout.derivedNether(overworld, scale), nether)) {
                 return scale;
             }
@@ -101,17 +107,14 @@ public final class LayoutDimensions {
     }
 
     private static @Nullable DimensionLayout readStem(WorldDimensions dimensions, ResourceKey<LevelStem> key) {
-        FlatShape stored = ShapedDimensions.getShape(dimensions, key);
-        FlatShape spans = stored == null || stored.mirror() != null ? null : stored;
-        if (spans == null) {
-            return ShapedDimensions.getCarriedShape(dimensions, key) == null
-                    ? DimensionLayout.normal(OptionFeatures.newWorldOptions())
-                    : null;
+        CarriedShape carried = ShapedDimensions.getCarriedShape(dimensions, key);
+        if (carried == null) {
+            return DimensionLayout.normal(OptionFeatures.newWorldOptions());
         }
 
-        CarriedShape carried = ShapedDimensions.getCarriedShape(dimensions, key);
-        return carried == null
-                ? layoutOf(spans, Optional.empty(), ShapeOptions.DEFAULT)
+        ShapeModel spans = carried.getShape();
+        return spans.verifyFoldable().isError()
+                ? null
                 : layoutOf(spans, carried.getShapeId(), carried.getOptions());
     }
 
@@ -139,15 +142,15 @@ public final class LayoutDimensions {
             return DimensionLayout.normal(OptionFeatures.newWorldOptions());
         }
 
-        FlatShape shape = carried.getShape();
-        if (shape.mirror() != null) {
+        ShapeModel shape = carried.getShape();
+        if (shape.verifyFoldable().isError()) {
             return null;
         }
 
         return layoutOf(shape, carried.getShapeId(), carried.getOptions());
     }
 
-    private static DimensionLayout layoutOf(FlatShape spans, Optional<ResourceLocation> stored, ShapeOptions options) {
+    private static DimensionLayout layoutOf(ShapeModel spans, Optional<ResourceLocation> stored, ShapeOptions options) {
         return stored.filter(id -> DeclaredShapes.of(id) != null)
                 .or(() -> LegacyShapeIds.recognize(spans))
                 .map(id -> DimensionLayout.shaped(id, spans, options))
@@ -165,20 +168,20 @@ public final class LayoutDimensions {
             return DimensionTable.Entry.FROM_OVERWORLD;
         }
 
-        FlatShape spans = layout.spans();
+        ShapeModel spans = layout.spans();
         return spans == null
                 ? DimensionTable.Entry.UNWRAPPED
                 : new DimensionTable.Entry(carried(getShapeId(layout, null), spans, layout.options()));
     }
 
     private static WorldDimensions withShape(WorldDimensions dimensions, ResourceKey<LevelStem> key,
-            @Nullable ResourceLocation shapeId, @Nullable FlatShape spans, ShapeOptions options) {
+            @Nullable ResourceLocation shapeId, @Nullable ShapeModel spans, ShapeOptions options) {
         return spans == null
                 ? dimensions
                 : ShapedDimensions.withShape(dimensions, key, carried(shapeId, spans, options));
     }
 
-    private static CarriedShape carried(@Nullable ResourceLocation shapeId, FlatShape spans, ShapeOptions options) {
+    private static CarriedShape carried(@Nullable ResourceLocation shapeId, ShapeModel spans, ShapeOptions options) {
         return new CarriedShape(shapeId, spans, options);
     }
 

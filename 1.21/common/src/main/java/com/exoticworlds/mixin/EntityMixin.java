@@ -11,10 +11,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.InjectionTargets;
+import com.exoticworlds.accessors.BorderWallOrienter;
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
-import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.seam.SeamAim;
 import com.exoticworlds.engine.seam.SeamSteering;
 import com.exoticworlds.engine.seam.circumnavigation.CircumnavigationTracker;
@@ -30,8 +30,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Mixin(Entity.class)
 public class EntityMixin implements FoldSource {
@@ -143,6 +145,14 @@ public class EntityMixin implements FoldSource {
         return folded == raw ? found : Optional.of(folded);
     }
 
+    @WrapOperation(
+            method = InjectionTargets.ENTITY_COLLECT_COLLIDERS,
+            at = @At(value = "INVOKE", target = InjectionTargets.WORLD_BORDER_GET_COLLISION_SHAPE))
+    private static VoxelShape exotic_worlds$borderWallInColliderFrame(WorldBorder border, Operation<VoxelShape> original,
+            @Local(argsOnly = true) Entity source) {
+        return ((BorderWallOrienter) border).exotic_worlds$orientWall(original.call(border), source.getX(), source.getZ());
+    }
+
     @ModifyReturnValue(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At("RETURN"))
     private BlockPos exotic_worlds$canonicalOnPos(BlockPos raw) {
         return WorldLoopAttachments.getFold(((Entity) (Object) this).level()).fold(raw);
@@ -166,17 +176,18 @@ public class EntityMixin implements FoldSource {
     private @Nullable Level exotic_worlds$foldLevel;
 
     @Unique
-    private WorldFold exotic_worlds$fold;
+    private @Nullable WorldFold exotic_worlds$fold;
 
     @Override
     public @Nullable WorldFold exotic_worlds$getWrappedFold() {
         Level level = ((Entity) (Object) this).level();
-        if (level != this.exotic_worlds$foldLevel) {
-            this.exotic_worlds$fold = WorldLoopAttachments.getFold(level);
+        WorldFold fold = this.exotic_worlds$fold;
+        if (fold == null || level != this.exotic_worlds$foldLevel) {
+            fold = WorldLoopAttachments.getFold(level);
+            this.exotic_worlds$fold = fold;
             this.exotic_worlds$foldLevel = level;
         }
 
-        WorldFold fold = this.exotic_worlds$fold;
         return fold.isWrapped() ? fold : null;
     }
 

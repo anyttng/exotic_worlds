@@ -13,6 +13,8 @@
     "ChunkUpdateQueueManagerMixin",
     "ChunkWrapperAccessor",
     "ChunkWrapperMixin",
+    "DhRoughStructureGeneratorMixin",
+    "DhRoughStructureMixin",
     "FullDataSourceProviderV2Mixin",
     "FullDataSourceV2RepoMixin",
     "GeneratedFullDataSourceProviderMixin",

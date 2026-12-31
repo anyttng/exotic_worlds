@@ -14,7 +14,7 @@ import com.exoticworlds.accessors.SeamKeyedBlockEntity;
 import com.exoticworlds.compat.create.ControllerFrameFold;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -33,8 +33,8 @@ public abstract class BeltBlockEntityControllerMixin implements SeamKeyedBlockEn
     }
 
     @Inject(method = "read", at = @At("RETURN"))
-    private void exotic_worlds$foldReadController(CompoundTag compound, Provider registries, boolean isClientPacket,
-            CallbackInfo ci) {
+    private void exotic_worlds$foldReadController(CompoundTag compound, HolderLookup.Provider registries,
+            boolean isClientPacket, CallbackInfo ci) {
         exotic_worlds$foldStoredController();
     }
 

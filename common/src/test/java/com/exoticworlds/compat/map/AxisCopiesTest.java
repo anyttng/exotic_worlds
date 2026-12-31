@@ -2,10 +2,16 @@ package com.exoticworlds.compat.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+
+import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.world.CoordinateConstants;
+
+import net.minecraft.core.Direction;
 
 class AxisCopiesTest {
     private static final int MIN = -512;
@@ -59,6 +65,16 @@ class AxisCopiesTest {
         AxisCopies axis = AxisCopies.UNBOUNDED;
         assertThrows(IllegalStateException.class, axis::getMin, "min answered on an unbounded axis");
         assertThrows(IllegalStateException.class, axis::getMax, "max answered on an unbounded axis");
+    }
+
+    @Test
+    void aCuboidLoopsNeitherAxis() {
+        WorldFold cuboid = MapFolds.cuboid(2, 3, 2);
+        for (Direction.Axis axis : CoordinateConstants.HORIZONTAL_AXES) {
+            assertSame(AxisCopies.UNBOUNDED, AxisCopies.of(cuboid, axis), "a cuboid's " + axis + " reads as looped");
+            assertSame(AxisCopies.UNBOUNDED, AxisCopies.ofChunks(cuboid, axis),
+                    "a cuboid's " + axis + " reads as looped in chunks");
+        }
     }
 
     @Test

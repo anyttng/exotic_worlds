@@ -2,9 +2,10 @@ package com.exoticworlds.engine.level;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.TranslationLattice;
+import com.exoticworlds.core.ForeignFrames;
 import com.exoticworlds.core.fold.WorldFold;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 public final class CurrentRay {
@@ -42,9 +43,8 @@ public final class CurrentRay {
 
     private boolean isMeetingForeign(WorldFold fold) {
         if (fold != this.decidedFor) {
-            TranslationLattice lattice = fold.getBlockLattice();
-            this.isMeetingForeign = lattice.getX().isMeetingForeign(this.minX, this.maxX)
-                    || lattice.getZ().isMeetingForeign(this.minZ, this.maxZ);
+            this.isMeetingForeign = ForeignFrames.isMeetingForeignBlocks(fold, Direction.Axis.X, this.minX, this.maxX)
+                    || ForeignFrames.isMeetingForeignBlocks(fold, Direction.Axis.Z, this.minZ, this.maxZ);
             this.decidedFor = fold;
         }
 

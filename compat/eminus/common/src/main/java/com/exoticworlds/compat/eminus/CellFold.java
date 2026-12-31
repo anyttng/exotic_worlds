@@ -7,6 +7,7 @@ import com.eminus.cell.DetailLevel;
 import com.exoticworlds.compat.lod.AlignedPeriod;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
 
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 
@@ -24,14 +25,14 @@ public final class CellFold {
     private static final String AXIS_SEPARATOR = ";";
     private static final String FIELD_SEPARATOR = ":";
 
-    private final @Nullable WorldFold fold;
+    private final @Nullable PeriodicFold fold;
     private final int skewBlocks;
     private final AlignedPeriod chunks;
     private final AlignedPeriod blocks;
     private final AlignedPeriod[] cells = new AlignedPeriod[DetailLevel.COUNT];
     private final String signature;
 
-    private CellFold(@Nullable WorldFold fold, int skewBlocks) {
+    private CellFold(@Nullable PeriodicFold fold, int skewBlocks) {
         this.fold = fold;
         this.skewBlocks = skewBlocks;
         if (fold == null) {
@@ -53,9 +54,10 @@ public final class CellFold {
     }
 
     public static CellFold of(@Nullable WorldFold fold) {
-        return fold == null || !fold.isWrapped()
+        PeriodicFold periodic = PeriodicFold.of(fold);
+        return periodic == null || !periodic.isWrapped()
                 ? NONE
-                : new CellFold(fold, fold.getBlockLattice().getSkew());
+                : new CellFold(periodic, periodic.getBlockLattice().getSkew());
     }
 
     public boolean isRepeating() {
@@ -232,7 +234,7 @@ public final class CellFold {
         return fold != null && fold.isLooped(axis) ? fold.getWidthBlocks(axis) : 0;
     }
 
-    private static String axisSignature(WorldFold fold, Direction.Axis axis) {
+    private static String axisSignature(PeriodicFold fold, Direction.Axis axis) {
         return fold.isLooped(axis)
                 ? fold.getMinBlock(axis) + FIELD_SEPARATOR + fold.getWidthBlocks(axis)
                 : OPEN_AXIS;

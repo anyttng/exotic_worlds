@@ -1,7 +1,6 @@
 package com.exoticworlds.engine.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,20 +12,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import com.exoticworlds.core.world.FlatShape;
+import com.exoticworlds.shape.StartupRegistrations;
+import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.api.v1.option.WorldOption;
-import com.exoticworlds.api.v1.option.WorldOptions;
+import com.exoticworlds.core.world.ShapeReport;
+import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.option.ShapeOption;
+import com.exoticworlds.core.option.ShapeOptionRegistry;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.dimension.LevelStem;
 
 class DatapackTemplatesJsonTest {
     private static final String REPO_ROOT_PROPERTY = "toroidal.repoRoot";
@@ -44,6 +47,11 @@ class DatapackTemplatesJsonTest {
     private static final int VANILLA_DIMENSIONS = 3;
 
     private static final String TEST_OPTION_PREFIX = "example_";
+
+    @BeforeAll
+    static void registerShapes() {
+        StartupRegistrations.options();
+    }
 
     @Test
     void theTorusTemplateLoopsBothAxesAndStatesEveryWorldOption() throws IOException {
@@ -79,14 +87,14 @@ class DatapackTemplatesJsonTest {
                 statesOptions);
         assertDimension(template, dimensions, "minecraft:the_nether", "minecraft:nether", identification,
                 statesOptions);
-        WorldLoopBounds end = assertDimension(template, dimensions, "minecraft:the_end", "minecraft:end",
+        FlatShape end = assertDimension(template, dimensions, "minecraft:the_end", "minecraft:end",
                 identification, statesOptions);
 
-        WorldShapeReport.Note width = WorldShapeReport.endWidthNote(end);
-        assertFalse(width.isBroken(), template + width.text());
+        List<ShapeReport.Note> notes = end.getReport().getNotes(StemTerrain.ofKey(LevelStem.END), null);
+        assertEquals(List.of(), notes, template);
     }
 
-    private static WorldLoopBounds assertDimension(String template, JsonObject dimensions, String dimensionId,
+    private static FlatShape assertDimension(String template, JsonObject dimensions, String dimensionId,
             String noiseSettingsId, FlatShape.Identification identification, boolean statesOptions) {
         String context = template + " " + dimensionId;
         JsonObject dimension = dimensions.getAsJsonObject(dimensionId);
@@ -101,19 +109,19 @@ class DatapackTemplatesJsonTest {
         assertNotNull(stated, context + ": no " + StampedGeneratorCodec.SHAPE_KEY + " object");
         assertEquals(identification == FlatShape.Identification.TORUS ? TORUS_ID : CYLINDER_ID,
                 stated.get(CarriedShape.ID_KEY).getAsString(), context + ": shape id");
-        FlatShape shape = CarriedShape.SHAPE_CODEC
+        FlatShape shape = (FlatShape) CarriedShape.SHAPE_CODEC
                 .parse(JsonOps.INSTANCE, stated.get(CarriedShape.WRAPPING_KEY))
                 .getOrThrow(message -> new AssertionError(context + ": wrapping is refused: " + message));
         assertEquals(identification, shape.getIdentification(), context + ": identification");
 
-        WorldOptions.all().stream()
+        ShapeOptionRegistry.getAll().stream()
                 .filter(option -> !option.key().startsWith(TEST_OPTION_PREFIX))
                 .forEach(option -> assertOption(context, stated, option, statesOptions));
 
-        return shape.bounds();
+        return shape;
     }
 
-    private static <V> void assertOption(String context, JsonObject shape, WorldOption<V> option,
+    private static <V> void assertOption(String context, JsonObject shape, ShapeOption<V> option,
             boolean isStated) {
         JsonElement value = shape.get(option.key());
         if (!isStated) {

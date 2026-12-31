@@ -2,6 +2,7 @@ package com.exoticworlds.compat.create.mixin;
 
 import java.nio.file.Path;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.Level;
 @Mixin(SchematicExport.class)
 public class SchematicExportMixin {
     @WrapMethod(method = "saveSchematic")
-    private static SchematicExport.SchematicExportResult exotic_worlds$refuseRegionWiderThanWorld(Path dir,
+    private static SchematicExport.@Nullable SchematicExportResult exotic_worlds$refuseRegionWiderThanWorld(Path dir,
             String fileName, boolean shouldOverwrite, Level level, BlockPos first, BlockPos second,
             Operation<SchematicExport.SchematicExportResult> original) {
         if (CreateSchematicFold.isRegionExceedingWorld(level, first, second)) {

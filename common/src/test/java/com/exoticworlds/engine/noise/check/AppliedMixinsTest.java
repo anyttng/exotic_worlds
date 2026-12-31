@@ -13,6 +13,7 @@ class AppliedMixinsTest {
     void candidatesLeaveOurOwnMixinsOutAndNameAnUnmappedMixinByItself() {
         List<AppliedMixins.Applied> applied = List.of(
                 new AppliedMixins.Applied("com.exoticworlds.mixin.ExampleMixin", ExoticWorlds.MODID),
+                new AppliedMixins.Applied("com.exoticworlds.mixin.SharedMixin", "exotic_worlds_common"),
                 new AppliedMixins.Applied("com.example.mixin.FirstMixin", "example_mod"),
                 new AppliedMixins.Applied("com.example.mixin.SecondMixin", "example_mod"),
                 new AppliedMixins.Applied("com.loose.mixin.LooseMixin", null));

@@ -9,18 +9,18 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;
 
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -79,7 +79,7 @@ class NetherColumnProbeTest {
         defaultBlock = netherSettings.defaultBlock();
     }
 
-    private record WorldSize(String name, int xChunks, int zChunks) {
+    record WorldSize(String name, int xChunks, int zChunks) {
         WorldFold fold() {
             if (this.zChunks == UNBOUNDED_CHUNKS) {
                 return WorldFolds.of(ShapeFixtures.cylinder(
@@ -109,7 +109,7 @@ class NetherColumnProbeTest {
         }
     }
 
-    private static final List<WorldSize> SIZES = List.of(
+    static final List<WorldSize> SIZES = List.of(
             new WorldSize("square 16x16 chunks (256x256 blocks)", 16, 16),
             new WorldSize("square 32x32 chunks (512x512 blocks)", 32, 32),
             new WorldSize("square 64x64 chunks (1024x1024 blocks)", 64, 64),
@@ -119,8 +119,14 @@ class NetherColumnProbeTest {
             new WorldSize("cylinder x=16 chunks (256 blocks), z unbounded", 16, UNBOUNDED_CHUNKS),
             new WorldSize("cylinder z=32 chunks (512 blocks), x unbounded", UNBOUNDED_CHUNKS, 32));
 
+    private static final List<WorldSize> GRADED_SIZES = List.of(SIZES.get(0), SIZES.get(4), SIZES.get(7));
+
     @Test
     void measuresNetherColumnsThroughTheRealChain() {
+        measure(GRADED_SIZES, Path.of("build", "reports", "nether-column-probe.txt"));
+    }
+
+    void measure(List<WorldSize> sizes, Path out) {
         StringBuilder report = new StringBuilder();
         report.append("Nether column probe — vanilla NoiseBasedChunkGenerator.getBaseColumn over")
                 .append(" NoiseGeneratorSettings.NETHER: full router, postProcess, cell interpolation (")
@@ -129,13 +135,13 @@ class NetherColumnProbeTest {
                 .append("chain = getBaseColumn, solid is the default block; density = router finalDensity > 0, no cells and no aquifer.\n")
                 .append("Folded and control runs are the same code — the control binds WorldFolds.NOOP.\n\n");
 
-        for (WorldSize size : SIZES) {
+        for (WorldSize size : sizes) {
             WorldFold fold = size.fold();
             double stepX = size.spanX() / (double) GRID;
             double stepZ = size.spanZ() / (double) GRID;
             Random windows = new Random(SEED_BASE);
             report.append("  ").append(size.name())
-                    .append(String.format(" stride %.0fx%.0f blocks%n", stepX, stepZ));
+                    .append(String.format(Locale.ROOT, " stride %.0fx%.0f blocks%n", stepX, stepZ));
             double vanillaTop1Sum = 0.0;
             double foldedTop1Sum = 0.0;
             double densityControlTop1Sum = 0.0;
@@ -161,21 +167,21 @@ class NetherColumnProbeTest {
                 foldedTop1Sum += folded.floorTop1Share();
                 densityControlTop1Sum += densityControl.floorTop1Share();
                 densityFoldedTop1Sum += densityFolded.floorTop1Share();
-                report.append(String.format("    seed %d chain   control: %s%n", s, control.line()));
-                report.append(String.format("    seed %d chain   folded:  %s%n", s, folded.line()));
-                report.append(String.format("    seed %d density control: %s%n", s, densityControl.line()));
-                report.append(String.format("    seed %d density folded:  %s%n", s, densityFolded.line()));
+                report.append(String.format(Locale.ROOT, "    seed %d chain   control: %s%n", s, control.line()));
+                report.append(String.format(Locale.ROOT, "    seed %d chain   folded:  %s%n", s, folded.line()));
+                report.append(String.format(Locale.ROOT,
+                        "    seed %d density control: %s%n", s, densityControl.line()));
+                report.append(String.format(Locale.ROOT, "    seed %d density folded:  %s%n", s, densityFolded.line()));
             }
-            report.append(String.format("    mean floor_top1 chain:   control %.3f | folded %.3f%n",
+            report.append(String.format(Locale.ROOT, "    mean floor_top1 chain:   control %.3f | folded %.3f%n",
                     vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
-            report.append(String.format("    mean floor_top1 density: control %.3f | folded %.3f%n",
+            report.append(String.format(Locale.ROOT, "    mean floor_top1 density: control %.3f | folded %.3f%n",
                     densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
             this.gates.add(new Gate(size.name(), "chain", vanillaTop1Sum / SEEDS, foldedTop1Sum / SEEDS));
             this.gates.add(new Gate(size.name(), "density",
                     densityControlTop1Sum / SEEDS, densityFoldedTop1Sum / SEEDS));
         }
 
-        Path out = Path.of("build", "reports", "nether-column-probe.txt");
         try {
             Files.createDirectories(out.getParent());
             Files.writeString(out, report.toString());
@@ -185,7 +191,7 @@ class NetherColumnProbeTest {
 
         for (Gate gate : this.gates) {
             double drift = Math.abs(gate.folded() - gate.control());
-            assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(
+            assertTrue(drift <= MAX_FOLDED_DRIFT, String.format(Locale.ROOT,
                     "%s (%s): folded floor_top1 %.3f drifted %.3f off the unfolded control %.3f",
                     gate.size(), gate.path(), gate.folded(), drift, gate.control()));
         }
@@ -194,7 +200,7 @@ class NetherColumnProbeTest {
     private record Relief(double floorTop1Share, double floorTop3Share, int distinctFloorLevels,
             double meanNeighborDelta, double ceilingTop1Share, int distinctCeilingLevels, double solidShare) {
         String line() {
-            return String.format(
+            return String.format(Locale.ROOT,
                     "floor_top1=%.3f floor_top3=%.3f floor_levels=%d neighbor_delta=%.2f blocks"
                             + " ceiling_top1=%.3f ceiling_levels=%d solid_share=%.3f",
                     this.floorTop1Share, this.floorTop3Share, this.distinctFloorLevels, this.meanNeighborDelta,

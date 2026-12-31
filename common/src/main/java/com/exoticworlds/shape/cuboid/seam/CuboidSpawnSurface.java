@@ -1,0 +1,25 @@
+package com.exoticworlds.shape.cuboid.seam;
+
+import com.exoticworlds.core.world.SpawnPoint;
+import com.exoticworlds.engine.mechanics.SpawnSurface;
+import com.exoticworlds.shape.cuboid.fold.CuboidFold;
+import com.exoticworlds.shape.cuboid.fold.CuboidStraightWalk;
+
+import net.minecraft.core.BlockPos;
+
+public record CuboidSpawnSurface(CuboidFold fold, CuboidStraightWalk walk) implements SpawnSurface {
+    public CuboidSpawnSurface(CuboidFold fold) {
+        this(fold, CuboidStraightWalk.of(fold.getAtlas()));
+    }
+
+    @Override
+    public BlockPos walked(BlockPos searchOrigin, int blockX, int blockZ) {
+        return this.walk.landedBlock(searchOrigin, blockX, blockZ);
+    }
+
+    @Override
+    public BlockPos nearestTo(SpawnPoint point, int blockX, int blockZ) {
+        return this.fold.nearestCopy(
+                new BlockPos(point.getBlockX(), 0, point.getBlockZ()), new BlockPos(blockX, 0, blockZ));
+    }
+}

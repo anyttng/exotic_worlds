@@ -6,12 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.compat.map.MapFolds;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
 
 import net.minecraft.core.Direction;
 
@@ -40,7 +41,7 @@ class RtfLapTest {
 
     @Test
     void aFeatureOnTheLapIsNeverLargerThanTheModsOwn() {
-        for (WorldFold fold : new WorldFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS),
+        for (PeriodicFold fold : new PeriodicFold[] {torus(NARROW_CHUNKS), torus(WIDE_CHUNKS),
                 cylinder(Direction.Axis.X, NARROW_CHUNKS), cylinder(Direction.Axis.Z, NARROW_CHUNKS)}) {
             try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
                 RtfLap.Frame getFrame = RtfLap.getFrame();
@@ -57,8 +58,8 @@ class RtfLapTest {
 
     @Test
     void aLatticeClosesOnWholeCellsPerLap() {
-        WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus(NARROW_CHUNKS);
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame getFrame = RtfLap.getFrame();
             int cells = getFrame.cells(Direction.Axis.X, CONTINENT_FREQUENCY);
@@ -95,7 +96,7 @@ class RtfLapTest {
 
     @Test
     void aTorusSnapsEachAxisOnItsOwnLap() {
-        WorldFold fold = skewed(NARROW_CHUNKS);
+        PeriodicFold fold = skewed(NARROW_CHUNKS);
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame getFrame = RtfLap.getFrame();
             for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -124,9 +125,24 @@ class RtfLapTest {
     }
 
     @Test
+    void aCuboidBindsNoLapAndKeepsTheModsOwnFrequency() {
+        try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(MapFolds.cuboid(4, 6, 5))) {
+            RtfLap.Frame frame = RtfLap.getFrame();
+            assertFalse(frame.isBound());
+            assertEquals(RtfLap.NO_SKEW, frame.getSkew());
+            for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
+                for (double frequency : FREQUENCIES) {
+                    assertEquals(RtfLap.NO_PERIOD, frame.cells(axis, frequency));
+                    assertEquals((float) frequency, frame.snappedFrequency(axis, (float) frequency));
+                }
+            }
+        }
+    }
+
+    @Test
     void aScaleCarriesTheLapIntoTheScaledUnits() {
-        WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus(NARROW_CHUNKS);
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold);
                 RtfLap.Frame.Scope scaled = RtfLap.getFrame().scale(0.5, 0.25)) {
             assertEquals(lapBlocks * 0.5, RtfLap.getFrame().lap(Direction.Axis.X));
@@ -138,8 +154,8 @@ class RtfLapTest {
 
     @Test
     void aPointIsSeatedOnTheCopyNearestItsAnchor() {
-        WorldFold fold = torus(NARROW_CHUNKS);
-        int lapBlocks = fold.getBlockDomain(Direction.Axis.X).domainLength;
+        PeriodicFold fold = torus(NARROW_CHUNKS);
+        int lapBlocks = fold.getBlockLattice().getX().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame getFrame = RtfLap.getFrame();
             assertEquals(100.0 + lapBlocks, getFrame.seatX(100.0, 0.0, lapBlocks - 50.0, 0.0));
@@ -149,7 +165,7 @@ class RtfLapTest {
 
     @Test
     void aSkewedLatticeBindsTheFrameWithItsSkew() {
-        WorldFold fold = skewed(NARROW_CHUNKS);
+        PeriodicFold fold = skewed(NARROW_CHUNKS);
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
             RtfLap.Frame getFrame = RtfLap.getFrame();
             assertEquals(fold.getBlockLattice().getX().domainLength, getFrame.lap(Direction.Axis.X));
@@ -184,7 +200,7 @@ class RtfLapTest {
 
     @Test
     void theSkewedSeamStepsByAWholeCellLatticeVector() {
-        WorldFold fold = skewed(NARROW_CHUNKS);
+        PeriodicFold fold = skewed(NARROW_CHUNKS);
         int xLapBlocks = fold.getBlockLattice().getX().domainLength;
         float seam = fold.getBlockLattice().getZ().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
@@ -213,7 +229,7 @@ class RtfLapTest {
 
     @Test
     void aLatticePositionReadsBackAsTheBlockItCameFrom() {
-        WorldFold fold = skewed(NARROW_CHUNKS);
+        PeriodicFold fold = skewed(NARROW_CHUNKS);
         int xLapBlocks = fold.getBlockLattice().getX().domainLength;
         int zLapBlocks = fold.getBlockLattice().getZ().domainLength;
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
@@ -231,7 +247,7 @@ class RtfLapTest {
 
     @Test
     void aPointOneZLapFromItsAnchorIsSeatedOnTheAnchorsCopy() {
-        WorldFold fold = skewed(NARROW_CHUNKS);
+        PeriodicFold fold = skewed(NARROW_CHUNKS);
         int zLapBlocks = fold.getBlockLattice().getZ().domainLength;
         int skew = fold.getBlockLattice().getSkew();
         try (RtfLap.Frame.Scope bound = RtfLap.getFrame().bind(fold)) {
@@ -254,17 +270,18 @@ class RtfLapTest {
         assertFalse(RtfLap.isActive(), "the flag outlived the server that set it");
     }
 
-    private static WorldFold skewed(int chunks) {
-        return WorldFolds.of(new FlatShape(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks), SKEW_CHUNKS, null));
+    private static PeriodicFold skewed(int chunks) {
+        return PeriodicFolds.of(
+                new FlatShape(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks), SKEW_CHUNKS, null));
     }
 
-    private static WorldFold torus(int chunks) {
-        return WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
+    private static PeriodicFold torus(int chunks) {
+        return PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-chunks, chunks, -chunks, chunks)));
     }
 
-    private static WorldFold cylinder(Direction.Axis loop, int chunks) {
+    private static PeriodicFold cylinder(Direction.Axis loop, int chunks) {
         AxisBounds looped = new AxisBounds.Looped(-chunks, chunks);
-        return WorldFolds.of(ShapeFixtures.cylinder(loop == Direction.Axis.X
+        return PeriodicFolds.of(ShapeFixtures.cylinder(loop == Direction.Axis.X
                 ? new WorldLoopBounds(looped, AxisBounds.Unbounded.INSTANCE)
                 : new WorldLoopBounds(AxisBounds.Unbounded.INSTANCE, looped)));
     }

@@ -51,7 +51,8 @@ public class ChunkStatusTasksMixin {
             PeriodicityCheck.verdictOf(context.level());
         }
 
-        try (GenerationFoldContext.Context.FoldScope scope = GenerationFoldContext.getContext().withFold(fold)) {
+        try (GenerationFoldContext.Context.FoldScope scope =
+                GenerationFoldContext.getContext().withFold(fold, chunk.getPos())) {
             return original.call(context, step, chunks, chunk);
         }
     }
@@ -80,7 +81,7 @@ public class ChunkStatusTasksMixin {
             ChunkAccess chunk) {
         return original.thenApply(lit -> {
             for (LitChunkFeature feature : ShapeFeatures.activeOn(context.level(), LitChunkFeature.class)) {
-                feature.atLit(context.level(), lit, chunks);
+                feature.atLit(context.level(), lit, chunks, context.level().getServer());
             }
             return lit;
         });

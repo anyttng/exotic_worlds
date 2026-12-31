@@ -7,19 +7,23 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.deck.DeckGroupFold;
-import com.exoticworlds.core.world.FlatShape;
-import com.exoticworlds.core.world.ShapeFixtures;
-import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.PeriodicLattice;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
-import com.exoticworlds.engine.noise.periodic.SimplexLattice;
-import com.exoticworlds.engine.noise.periodic.SimplexSlot;
+import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
+import com.exoticworlds.shape.cuboid.fold.CuboidFace;
+import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.fold.DeckGroupFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFold;
+import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.exoticworlds.shape.flat.noise.AxisDivisors;
+import com.exoticworlds.shape.flat.noise.LapFloor;
+import com.exoticworlds.shape.flat.noise.PeriodicLattice;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.noise.SimplexLattice;
 
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
@@ -28,22 +32,25 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 class SamplerGoldenValuesTest {
     private static final long SEED = 0x0153EL;
     private static final int POINTS = 512;
+    private static final int POINTS_PER_FACE = 32;
     private static final long FNV_OFFSET = 0xCBF29CE484222325L;
     private static final long FNV_PRIME = 0x100000001B3L;
 
     private static final WorldLoopBounds SQUARE = ShapeFixtures.loopedBounds(-32, 32, -32, 32);
-    private static final WorldFold TORUS = WorldFolds.of(ShapeFixtures.torus(SQUARE));
-    private static final WorldFold SMALL = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-8, 8, -8, 8)));
-    private static final WorldFold UNEVEN = WorldFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, 0, 16)));
-    private static final WorldFold CYLINDER = WorldFolds.of(ShapeFixtures.cylinder(
+    private static final PeriodicFold TORUS = PeriodicFolds.of(ShapeFixtures.torus(SQUARE));
+    private static final PeriodicFold SMALL =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-8, 8, -8, 8)));
+    private static final PeriodicFold UNEVEN =
+            PeriodicFolds.of(ShapeFixtures.torus(ShapeFixtures.loopedBounds(-32, 32, 0, 16)));
+    private static final PeriodicFold CYLINDER = PeriodicFolds.of(ShapeFixtures.cylinder(
             new WorldLoopBounds(new AxisBounds.Looped(-16, 16), AxisBounds.Unbounded.INSTANCE)));
-    private static final WorldFold SKEWED = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5),
+    private static final PeriodicFold SKEWED = new DeckGroupFold(FlatShape.latticeTorus(SQUARE, 5),
             ShapeOptions.DEFAULT);
-    private static final WorldFold SKEWED_BACK = new DeckGroupFold(
+    private static final PeriodicFold SKEWED_BACK = new DeckGroupFold(
             FlatShape.latticeTorus(ShapeFixtures.loopedBounds(-32, 32, 0, 16), -13), ShapeOptions.DEFAULT);
 
-    private static final List<WorldFold> PERLIN_FOLDS = List.of(TORUS, UNEVEN, CYLINDER, SKEWED, SKEWED_BACK);
-    private static final List<WorldFold> SIMPLEX_FOLDS = List.of(TORUS, SMALL, UNEVEN, CYLINDER, WorldFolds.NOOP,
+    private static final List<PeriodicFold> PERLIN_FOLDS = List.of(TORUS, UNEVEN, CYLINDER, SKEWED, SKEWED_BACK);
+    private static final List<PeriodicFold> SIMPLEX_FOLDS = List.of(TORUS, SMALL, UNEVEN, CYLINDER, PeriodicFolds.NOOP,
             SKEWED, SKEWED_BACK);
 
     private static final double[] PERLIN_SCALES = {1.0 / 2048.0, 0.0125, 0.05, 0.25, 1.0};
@@ -58,11 +65,11 @@ class SamplerGoldenValuesTest {
     private static final int GRASS_BELOW = 5;
     private static final int GRASS_ABOVE = 10;
 
-    private static final NoiseFrame DEFAULT_FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseConstants.UNDIVIDED,
-            NoiseConstants.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-    private static final NoiseFrame SHIFT_B = new NoiseFrame(DensityFunctionSlotAxes.SHIFT_B,
-            NoiseConstants.UNDIVIDED, NoiseConstants.UNDIVIDED, GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
-    private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, 64.0, 16.0,
+    private static final NoiseFrame DEFAULT_FRAME = new NoiseFrame(SlotAxes.DEFAULT, NoiseDivisors.UNDIVIDED,
+            GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+    private static final NoiseFrame SHIFT_B = new NoiseFrame(DensityFunctionSlotAxes.SHIFT_B, NoiseDivisors.UNDIVIDED,
+            GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
+    private static final NoiseFrame DIVIDED = new NoiseFrame(SlotAxes.DEFAULT, new AxisDivisors(64.0, 16.0),
             GenerationFoldContext.UNDECLARED_VERTICAL_SHARE);
 
     private static final PerlinNoise PERLIN = new PerlinNoise(new LegacyRandomSource(SEED));
@@ -106,7 +113,7 @@ class SamplerGoldenValuesTest {
     void simplexKeepsItsValues() {
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
-        for (WorldFold fold : SIMPLEX_FOLDS) {
+        for (PeriodicFold fold : SIMPLEX_FOLDS) {
             for (double scale : SIMPLEX_SCALES) {
                 SimplexLattice lattice = SimplexLattice.of(fold, scale);
                 for (int i = 0; i < POINTS; i++) {
@@ -122,11 +129,32 @@ class SamplerGoldenValuesTest {
     }
 
     @Test
+    void simplexOnACuboidKeepsItsValues() {
+        long hash = FNV_OFFSET;
+        Random random = new Random(SEED);
+        for (CuboidAtlas atlas : CuboidFixtures.atlases()) {
+            WorldFold fold = CuboidFixtures.cuboidFold(atlas);
+            for (double scale : SIMPLEX_SCALES) {
+                SimplexSlot slot = new SimplexSlot();
+                for (CuboidFace face : atlas.faces()) {
+                    for (int i = 0; i < POINTS_PER_FACE; i++) {
+                        double x = face.minBlockX() + random.nextDouble() * face.widthBlocks();
+                        double z = face.minBlockZ() + random.nextDouble() * face.depthBlocks();
+                        hash = mix(hash, Float.floatToRawIntBits(slot.sample(SIMPLEX, fold, scale, x, z)));
+                    }
+                }
+            }
+        }
+
+        assertEquals(0xAB8C5D7CEB8339E9L, hash);
+    }
+
+    @Test
     void aNoiseBasedCountKeepsItsValuesThroughOneSlotAcrossFoldsAndFactors() {
         SimplexSlot slot = new SimplexSlot();
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
-        for (WorldFold fold : SIMPLEX_FOLDS) {
+        for (PeriodicFold fold : SIMPLEX_FOLDS) {
             for (double factor : NOISE_FACTORS) {
                 for (int i = 0; i < POINTS; i++) {
                     int x = (int) Math.floor(coord(random));
@@ -144,7 +172,7 @@ class SamplerGoldenValuesTest {
     void aThresholdCountKeepsItsValuesAcrossFolds() {
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
-        for (WorldFold fold : SIMPLEX_FOLDS) {
+        for (PeriodicFold fold : SIMPLEX_FOLDS) {
             for (double level : NOISE_LEVELS) {
                 for (int i = 0; i < POINTS; i++) {
                     int x = (int) Math.floor(coord(random));
@@ -161,7 +189,7 @@ class SamplerGoldenValuesTest {
     private static long perlin(NoiseFrame frame, double[] fudges) {
         long hash = FNV_OFFSET;
         Random random = new Random(SEED);
-        for (WorldFold fold : PERLIN_FOLDS) {
+        for (PeriodicFold fold : PERLIN_FOLDS) {
             for (double scale : PERLIN_SCALES) {
                 for (double fudge : fudges) {
                     PeriodicLattice lattice = PeriodicNoiseSampler.lattice(PERLIN.perms, PERLIN.offsetX,

@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -18,6 +18,7 @@ public final class AppliedMixins {
     private static final String MIXIN_MERGED = "org.spongepowered.asm.mixin.transformer.meta.MixinMerged";
     private static final String MIXIN_MEMBER = "mixin";
     private static final String CLASS_SUFFIX = ".class";
+    private static final Set<String> OWN_MOD_IDS = Set.of(ExoticWorlds.MODID, ExoticWorlds.MODID + "_common");
 
     public record Applied(String mixin, @Nullable String modId) {
         String getOwner() {
@@ -47,7 +48,7 @@ public final class AppliedMixins {
 
     static List<String> foreign(Collection<Applied> applied) {
         return applied.stream()
-                .filter(mixin -> !Objects.equals(mixin.modId(), ExoticWorlds.MODID))
+                .filter(mixin -> mixin.modId() == null || !OWN_MOD_IDS.contains(mixin.modId()))
                 .map(Applied::getOwner)
                 .distinct()
                 .sorted()

@@ -1,5 +1,6 @@
 package com.exoticworlds.compat.cobblemon.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,12 +21,12 @@ public class SendOutPositionMixin {
 
     @WrapOperation(method = SEND_OUT_POSITION, at = @At(value = "INVOKE",
             target = "Lcom/cobblemon/mod/common/api/battles/model/actor/EntityBackedBattleActor;getInitialPos()Lnet/minecraft/world/phys/Vec3;"))
-    private Vec3 exotic_worlds$seatInitialPos(EntityBackedBattleActor<?> actor, Operation<Vec3> original) {
+    private @Nullable Vec3 exotic_worlds$seatInitialPos(EntityBackedBattleActor<?> actor, Operation<Vec3> original) {
         return BattleSeat.seated((ActiveBattlePokemon) (Object) this, original.call(actor));
     }
 
     @ModifyReturnValue(method = SEND_OUT_POSITION, at = @At("RETURN"))
-    private Vec3 exotic_worlds$canonicalSendOut(Vec3 sendOut) {
+    private @Nullable Vec3 exotic_worlds$canonicalSendOut(@Nullable Vec3 sendOut) {
         return BattleSeat.canonical((ActiveBattlePokemon) (Object) this, sendOut);
     }
 }

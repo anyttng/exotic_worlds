@@ -24,16 +24,25 @@ final class SableFrames implements ForeignFrameSource {
         }
 
         Vector2i origin = container.getOrigin();
-        int logPlotSize = container.getLogPlotSize();
-        int plotsPerSide = 1 << container.getLogSideLength();
-        return Optional.of(new ForeignFrame(
-                plotChunks(origin.x, plotsPerSide, logPlotSize),
-                plotChunks(origin.y, plotsPerSide, logPlotSize)));
+        return Optional.of(plotGrid(origin.x, origin.y, container.getLogSideLength(), container.getLogPlotSize()));
+    }
+
+    @Override
+    public Optional<ForeignFrame> getFrameBeforeLevel() {
+        return Optional.of(plotGrid(SubLevelContainer.DEFAULT_ORIGIN, SubLevelContainer.DEFAULT_ORIGIN,
+                SubLevelContainer.DEFAULT_LOG_SIZE_LENGTH, SubLevelContainer.DEFAULT_LOG_PLOT_SIZE));
     }
 
     @Override
     public Vec3 seatInWorld(@Nullable Level level, Vec3 stored) {
         return Sable.HELPER.projectOutOfSubLevel(level, stored);
+    }
+
+    private static ForeignFrame plotGrid(int originPlotX, int originPlotZ, int logPlotsPerSide, int logPlotSize) {
+        int plotsPerSide = 1 << logPlotsPerSide;
+        return new ForeignFrame(
+                plotChunks(originPlotX, plotsPerSide, logPlotSize),
+                plotChunks(originPlotZ, plotsPerSide, logPlotSize));
     }
 
     static ForeignSpan plotChunks(int originPlot, int plotsPerSide, int logPlotSize) {

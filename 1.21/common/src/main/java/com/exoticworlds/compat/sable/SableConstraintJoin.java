@@ -3,7 +3,6 @@ package com.exoticworlds.compat.sable;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
@@ -19,8 +18,6 @@ import dev.ryanhcode.sable.api.physics.constraint.FreeConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.GenericConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
-import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 
@@ -44,7 +41,7 @@ public final class SableConstraintJoin {
                 return seatStaticAnchor(level, fold, bodyA == null, bodyA == null ? bodyB : bodyA, configuration);
             }
 
-            seatIntoOneFrame(level, fold, pipeline, bodyA, bodyB, configuration);
+            seatIntoOneFrame(level, fold, pipeline, bodyA, bodyB, anchorsOf(configuration));
             return configuration;
         });
     }
@@ -52,37 +49,19 @@ public final class SableConstraintJoin {
     private static PhysicsConstraintConfiguration<?> seatStaticAnchor(ServerLevel level, WorldFold fold,
             boolean isStaticFirst, @Nullable PhysicsPipelineBody body,
             PhysicsConstraintConfiguration<?> configuration) {
-        if (body == null || body.isRemoved()) {
+        if (body == null) {
             return configuration;
         }
 
         Anchors anchors = anchorsOf(configuration);
         Vector3dc staticAnchor = isStaticFirst ? anchors.first() : anchors.second();
-        Vec3 raw = new Vec3(staticAnchor.x(), staticAnchor.y(), staticAnchor.z());
-        Vec3 bodyAnchor = SableBodyPose.anchorInWorld(body, isStaticFirst ? anchors.second() : anchors.first());
-        if (bodyAnchor == null) {
-            return configuration;
-        }
-
-        DeckTransformation seat = fold.nearestCopyTransformation(bodyAnchor, raw);
-        if (seat.isIdentity()) {
-            return configuration;
-        }
-
-        SableRigidShift.requireTranslation(seat);
-        Vec3 seated = seat.apply(raw);
-        Vector3d anchor = new Vector3d(seated.x, seated.y, seated.z);
-        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
-        if (container == null || container.inBounds(anchor)) {
-            return configuration;
-        }
-
-        return withAnchor(configuration, isStaticFirst, anchor);
+        Vector3dc bodyAnchor = isStaticFirst ? anchors.second() : anchors.first();
+        Vector3dc seated = SableStaticAnchor.seat(fold, SableStaticAnchor.plotsOf(level), body, bodyAnchor, staticAnchor);
+        return seated == staticAnchor ? configuration : withAnchor(configuration, isStaticFirst, seated);
     }
 
-    private static void seatIntoOneFrame(ServerLevel level, WorldFold fold, PhysicsPipeline pipeline,
-            PhysicsPipelineBody bodyA, PhysicsPipelineBody bodyB,
-            PhysicsConstraintConfiguration<?> configuration) {
+    static void seatIntoOneFrame(ServerLevel level, WorldFold fold, PhysicsPipeline pipeline,
+            PhysicsPipelineBody bodyA, PhysicsPipelineBody bodyB, Anchors anchors) {
         if (bodyA.isRemoved() || bodyB.isRemoved()) {
             return;
         }
@@ -92,7 +71,6 @@ public final class SableConstraintJoin {
             return;
         }
 
-        Anchors anchors = anchorsOf(configuration);
         Vec3 worldA = SableBodyPose.anchorInWorld(bodyA, anchors.first());
         Vec3 worldB = SableBodyPose.anchorInWorld(bodyB, anchors.second());
         if (worldA == null || worldB == null) {

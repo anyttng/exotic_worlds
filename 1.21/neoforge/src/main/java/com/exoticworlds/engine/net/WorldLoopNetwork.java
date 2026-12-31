@@ -3,6 +3,7 @@ package com.exoticworlds.engine.net;
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.engine.client.WorldLoopClientNetwork;
 import com.exoticworlds.engine.gen.DimensionChoicesCommand;
+import com.exoticworlds.engine.gen.structure.StructureFilesReloadListener;
 
 import net.minecraft.server.level.ServerPlayer;
 
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = ExoticWorlds.MODID)
 public final class WorldLoopNetwork {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     @SubscribeEvent
     @SuppressWarnings("FutureReturnValueIgnored")
@@ -30,6 +31,10 @@ public final class WorldLoopNetwork {
                 PositionRowsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.declarePositionRows(payload)));
         registrar.playToClient(
+                ChunkSeatPayload.TYPE,
+                ChunkSeatPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.recordChunkSeat(payload)));
+        registrar.playToClient(
                 DimensionChoicesPayload.TYPE,
                 DimensionChoicesPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> WorldLoopClientNetwork.openDimensionChoices(payload)));
@@ -43,6 +48,7 @@ public final class WorldLoopNetwork {
     @SubscribeEvent
     static void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new PositionRowsReloadListener());
+        event.addListener(new StructureFilesReloadListener());
     }
 
     @SubscribeEvent

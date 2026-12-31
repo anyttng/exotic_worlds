@@ -18,11 +18,11 @@ import com.exoticworlds.compat.map.MapFolds;
 import com.exoticworlds.compat.map.SeamLine;
 import com.exoticworlds.compat.map.WorldCopies;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.ShapeFixtures;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
-import com.exoticworlds.core.world.WorldLoopBounds;
-import com.exoticworlds.core.world.WorldLoopBounds.AxisBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds;
+import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.engine.level.PublishedShapes;
 import com.exoticworlds.engine.seam.MapSurfaceCopies.Copies;
 
@@ -42,6 +42,7 @@ class FtbChunksFoldTest {
     private static final WorldFold LATTICE = MapFolds.latticeTorus(0, 32, SKEW_CHUNKS);
     private static final WorldFold CENTERED_LATTICE = MapFolds.latticeTorus(-16, 16, SKEW_CHUNKS);
     private static final WorldFold CENTERED_TORUS = MapFolds.torus(-16, 16);
+    private static final WorldFold CUBOID = MapFolds.cuboid(2, 3, 2);
 
     @Test
     void anUnboundedAxisKeepsTheCutsFtbMade() {
@@ -50,6 +51,8 @@ class FtbChunksFoldTest {
                 "an unbounded axis was re-cut");
         assertSame(ftbCuts, FtbChunksFold.minimapSplits(null, Direction.Axis.X, 34, ROWS_INSIDE, ftbCuts),
                 "an unwrapped world was re-cut");
+        assertSame(ftbCuts, FtbChunksFold.minimapSplits(CUBOID, Direction.Axis.X, 34, ROWS_INSIDE, ftbCuts),
+                "a cuboid was re-cut");
     }
 
     @Test
@@ -125,79 +128,6 @@ class FtbChunksFoldTest {
                 "chunk 32 rows up is the world's row 0 moved 8 chunks west, so chunk 3 lands on 27");
         assertEquals(Set.of(XZ.of(27, 0)), FtbChunksFold.foldedChunks(LATTICE, Set.of(XZ.of(3, 32))),
                 "a claim past the skewed seam was folded one axis at a time");
-    }
-
-    @Test
-    void aPlayerALapOutComesBackBesideTheSelection() {
-        assertEquals(new ChunkPos(15, 3),
-                FtbChunksFold.nearestChunk(torus(512), new ChunkPos(14, 3), new ChunkPos(47, 3)),
-                "chunk 47 is chunk 15 one lap out of a 32-chunk world, and 15 is what sits beside 14");
-        ChunkPos beside = new ChunkPos(15, 3);
-        assertSame(beside, FtbChunksFold.nearestChunk(torus(512), new ChunkPos(14, 3), beside),
-                "a chunk already nearest the reference was rebuilt");
-    }
-
-    @Test
-    void theCopyAcrossTheSeamIsTheNearOne() {
-        assertEquals(new ChunkPos(-17, 3),
-                FtbChunksFold.nearestChunk(torus(512), new ChunkPos(-16, 3), new ChunkPos(15, 3)),
-                "chunk 15 is one chunk west of chunk -16 through the seam, so it reads as -17 beside it");
-    }
-
-    @Test
-    void aPlayerPastASkewedSeamComesBackMovedSideways() {
-        assertEquals(new ChunkPos(6, 34),
-                FtbChunksFold.nearestChunk(LATTICE, new ChunkPos(5, 33), new ChunkPos(30, 2)),
-                "chunk (30, 2) one Z lap up sits 8 chunks east, at (6, 34) beside the selection, not at (-2, 34)");
-    }
-
-    @Test
-    void anAxisThatDoesNotLoopKeepsTheChunk() {
-        assertEquals(new ChunkPos(47, 3),
-                FtbChunksFold.nearestChunk(cylinder(512), new ChunkPos(14, 3), new ChunkPos(47, 3)),
-                "an unbounded axis has no other copy to come back from");
-        ChunkPos chunk = new ChunkPos(47, 3);
-        assertSame(chunk, FtbChunksFold.nearestChunk(null, new ChunkPos(14, 3), chunk),
-                "an unwrapped world rebuilt the chunk");
-    }
-
-    @Test
-    void aRegionInsideTheWorldIsItself() {
-        assertEquals(Set.of(XZ.of(0, 0)), FtbChunksFold.canonicalRegions(torus(1024), 0, 0),
-                "chunks 0..31 of a 64-chunk world are region 0");
-        assertEquals(Set.of(XZ.of(1, 1)), FtbChunksFold.canonicalRegions(torus(1024), 1, 1),
-                "chunks 32..63 of a 64-chunk world are region 1");
-    }
-
-    @Test
-    void aRegionAWholeLapOutFoldsOntoTheOneItMirrors() {
-        assertEquals(Set.of(XZ.of(0, 1)), FtbChunksFold.canonicalRegions(torus(1024), 2, 1),
-                "chunks 64..95 wrap onto 0..31");
-        assertEquals(Set.of(XZ.of(1, 1)), FtbChunksFold.canonicalRegions(torus(1024), -1, 1),
-                "chunks -32..-1 wrap onto 32..63");
-    }
-
-    @Test
-    void aRegionSplitsWhereTheWorldIsNotAWholeNumberOfRegions() {
-        assertEquals(Set.of(XZ.of(1, 0), XZ.of(0, 0)), FtbChunksFold.canonicalRegions(torus(768), 1, 0),
-                "a 48-chunk world leaves chunks 32..47 in region 1 and wraps 48..63 onto region 0");
-        assertEquals(Set.of(XZ.of(0, 0)), FtbChunksFold.canonicalRegions(torus(768), 0, 0),
-                "chunks 0..31 of a 48-chunk world stay in region 0");
-    }
-
-    @Test
-    void aRegionPastASkewedSeamFoldsMovedSideways() {
-        assertEquals(Set.of(XZ.of(1, 0), XZ.of(0, 0)),
-                FtbChunksFold.canonicalRegions(MapFolds.latticeTorus(0, 64, SKEW_CHUNKS), 0, 2),
-                "one Z lap up a 64-chunk world moves 8 chunks west, so the region's first 8 columns land in region 1");
-    }
-
-    @Test
-    void anAxisThatDoesNotLoopKeepsTheRegion() {
-        assertEquals(Set.of(XZ.of(7, 0)), FtbChunksFold.canonicalRegions(cylinder(512), 7, 0),
-                "an unbounded axis has nothing to fold onto");
-        assertEquals(Set.of(XZ.of(7, 3)), FtbChunksFold.canonicalRegions(null, 7, 3),
-                "an unwrapped world has nothing to fold onto");
     }
 
     @Test
@@ -284,6 +214,7 @@ class FtbChunksFoldTest {
     void aChunkOffTheEdgesHasNoHalo() {
         assertEquals(List.of(), FtbChunksFold.haloPixels(LATTICE, 5, 5), "an inner chunk wrote a halo");
         assertEquals(List.of(), FtbChunksFold.haloPixels(null, 0, 0), "an unwrapped world wrote a halo");
+        assertEquals(List.of(), FtbChunksFold.haloPixels(CUBOID, 0, 0), "a cuboid wrote a halo");
     }
 
     @Test

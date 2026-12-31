@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.core.JomlVectors;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class PhysicsChunkTicketInhabitedMixin {
     @WrapOperation(
             method = "update",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getPlayers(Ljava/util/function/Predicate;)Ljava/util/List;"))
+            at = @At(value = "INVOKE", target = InjectionTargets.SERVER_LEVEL_GET_PLAYERS))
     private List<ServerPlayer> exotic_worlds$inhabitedAcrossSeam(ServerLevel level, Predicate<? super ServerPlayer> inhabits,
             Operation<List<ServerPlayer>> original, @Local(ordinal = 0) BoundingBox3d bounds) {
         WorldFold fold = WorldLoopAttachments.getWrappedFold(level);

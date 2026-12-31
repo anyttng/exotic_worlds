@@ -1,5 +1,7 @@
 package com.exoticworlds.compat.create.mixin;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,6 +32,10 @@ public abstract class BezierConnectionMixin implements BezierCurveFold {
     @Final
     public Couple<Vec3> starts;
 
+    @Shadow
+    @Final
+    private AtomicReference<?> lazyRuntime;
+
     @Unique
     private @Nullable ResourceKey<Level> exotic_worlds$dimension;
 
@@ -58,6 +64,10 @@ public abstract class BezierConnectionMixin implements BezierCurveFold {
         Vec3 farEnd = fold.nearestCopy(nearEnd, rawFarEnd);
         if (farEnd != rawFarEnd) {
             this.starts.setSecond(farEnd);
+        }
+
+        if (nearEnd != rawNearEnd || farEnd != rawFarEnd) {
+            this.lazyRuntime.set(null);
         }
     }
 

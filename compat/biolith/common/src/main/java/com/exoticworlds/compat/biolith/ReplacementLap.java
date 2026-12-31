@@ -1,10 +1,10 @@
 package com.exoticworlds.compat.biolith;
 
 import com.exoticworlds.compat.worldgen.LapCells;
-import com.exoticworlds.core.fold.TranslationLattice;
-import com.exoticworlds.core.fold.WrapDomain;
-import com.exoticworlds.engine.noise.periodic.LapFloor;
-import com.exoticworlds.engine.noise.periodic.PeriodicNoiseSampler;
+import com.exoticworlds.shape.flat.fold.TranslationLattice;
+import com.exoticworlds.shape.flat.fold.WrapDomain;
+import com.exoticworlds.shape.flat.noise.LapFloor;
+import com.exoticworlds.shape.flat.noise.PeriodicNoiseSampler;
 
 record ReplacementLap(long xPeriod, long zPeriod, double shrink) {
     private static final long FLOOR_CELLS = LapFloor.TWO_CELLS.period;

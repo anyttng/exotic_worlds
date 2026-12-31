@@ -30,6 +30,10 @@ public final class CompiledDensity {
         }
     };
 
+    public static DensityFunction.CompileContext getNoiselessContext() {
+        return NOISELESS_CONTEXT;
+    }
+
     public static float valueAt(DensityFunction function, int blockX, int blockY, int blockZ) {
         return new DensityFunctionCompiler(NOISELESS_CONTEXT).getSampler(function)
                 .sampleValue(SamplerContext.EMPTY_UNCACHED, blockX, blockY, blockZ);
