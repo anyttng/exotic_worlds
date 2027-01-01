@@ -136,6 +136,17 @@ class FullscreenZoomFloorTest {
                 "a cuboid capped the preview cover zoom");
     }
 
+    @Test
+    void embersAtlasHoldsTheWorldWithinItsZoomRange() {
+        assertEquals(0.0625F, FullscreenZoomFloor.embersAtlasZoom(torus(1024, 1024)), "64 px over 1024 blocks");
+        assertEquals(0.9375F, FullscreenZoomFloor.embersAtlasCoverZoom(torus(1024, 1024), 960, 540));
+        assertEquals(540.0F / 1024, FullscreenZoomFloor.embersAtlasCoverZoom(cylinder(1024), 960, 540),
+                "an axis without an end set the floor");
+        assertEquals(FullscreenZoomFloor.EMBERS_ATLAS_MAX_ZOOM,
+                FullscreenZoomFloor.embersAtlasCoverZoom(torus(64, 64), 960, 540),
+                "a floor past the map's deepest zoom never settles");
+    }
+
     private static WorldFold torus(int widthBlocksX, int widthBlocksZ) {
         return shape(looped(widthBlocksX), looped(widthBlocksZ));
     }

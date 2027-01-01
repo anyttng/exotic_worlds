@@ -47,6 +47,12 @@ public final class EmbersAtlasFold {
         return ClientFolds.fold(fold, new ChunkPos(chunkX, chunkZ));
     }
 
+    public static WorldCopies.Copy copyAt(@Nullable WorldFold fold, double blockX, double blockZ) {
+        BlockPos block = BlockPos.containing(blockX, 0.0, blockZ);
+        BlockPos folded = ClientFolds.fold(fold, block);
+        return new WorldCopies.Copy(block.getX() - folded.getX(), block.getZ() - folded.getZ());
+    }
+
     public static int regionOfBlock(int block) {
         return Math.floorDiv(block, REGION_BLOCKS);
     }

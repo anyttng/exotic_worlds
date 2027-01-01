@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.exoticworlds.compat.embersatlas.DrawnLand;
 import com.exoticworlds.compat.embersatlas.EmbersAtlasFold;
 import com.exoticworlds.compat.embersatlas.NearRegions;
 import com.exoticworlds.core.fold.WorldFold;
@@ -54,6 +55,9 @@ public abstract class MapWorldMixin {
 
     @Shadow
     private boolean passive;
+
+    @Shadow
+    private boolean viewActive;
 
     @Unique
     private final NearRegions exotic_worlds$drawnRegions = new NearRegions(DRAWN_REACH_REGIONS);
@@ -173,8 +177,14 @@ public abstract class MapWorldMixin {
 
     @ModifyReturnValue(method = "near", at = @At("RETURN"))
     private boolean exotic_worlds$nearAcrossEdge(boolean original, Region region) {
-        return original || (!this.passive && this.exotic_worlds$drawnRegions.isNear(exotic_worlds$getFold(),
-                this.playerRx, this.playerRz, region.rx, region.rz));
+        if (original) {
+            return true;
+        }
+
+        WorldFold fold = exotic_worlds$getFold();
+        boolean isOnWorldMap = fold != null && this.viewActive && DrawnLand.isRemembered(region.rx, region.rz);
+        return isOnWorldMap || (!this.passive && this.exotic_worlds$drawnRegions.isNear(fold, this.playerRx,
+                this.playerRz, region.rx, region.rz));
     }
 
     @ModifyReturnValue(method = "pinned", at = @At("RETURN"))

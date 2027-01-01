@@ -8,9 +8,16 @@
     "ChunkScannerMixin",
     "ClientPingsMixin",
     "LodLandMixin",
+    "MapExportJobMixin",
+    "MapExportMixin",
     "MapWorldMixin",
     "MinimapRendererMixin",
-    "RasterMixin"
+    "RasterMixin",
+    "SharedMapMixin",
+    "WorldMapEdgeMixin",
+    "WorldMapLandMixin",
+    "WorldMapMarkersMixin",
+    "WorldMapScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

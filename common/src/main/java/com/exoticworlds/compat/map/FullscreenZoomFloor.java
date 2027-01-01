@@ -13,6 +13,8 @@ public final class FullscreenZoomFloor {
 
     public static final int JOURNEYMAP_MAX_ZOOM = 16_384;
 
+    public static final float EMBERS_ATLAS_MAX_ZOOM = 8.0F;
+
     private interface PerLoopedAxis {
         double of(Direction.Axis axis, int widthBlocks);
     }
@@ -40,6 +42,17 @@ public final class FullscreenZoomFloor {
             float tilePixels) {
         return (float) maxOverLoopedAxes(fold, (axis, widthBlocks) -> simpleAtlasCoverZoom(widthBlocks,
                 windowSidePixels(axis, viewWidthPixels, viewHeightPixels), blocksPerTile, tilePixels));
+    }
+
+    public static float embersAtlasZoom(WorldFold fold) {
+        return (float) Math.min(maxOverLoopedAxes(fold, (axis, widthBlocks) -> (double) MIN_WORLD_PIXELS / widthBlocks),
+                EMBERS_ATLAS_MAX_ZOOM);
+    }
+
+    public static float embersAtlasCoverZoom(WorldFold fold, int windowWidthPixels, int windowHeightPixels) {
+        return (float) Math.min(maxOverLoopedAxes(fold, (axis, widthBlocks) ->
+                (double) windowSidePixels(axis, windowWidthPixels, windowHeightPixels) / widthBlocks),
+                EMBERS_ATLAS_MAX_ZOOM);
     }
 
     public static float atlasZoom(WorldFold fold, float viewWidthPixels, int mapBlocks) {
