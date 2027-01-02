@@ -1,8 +1,8 @@
 package com.exoticworlds.compat.apprenticecodex;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

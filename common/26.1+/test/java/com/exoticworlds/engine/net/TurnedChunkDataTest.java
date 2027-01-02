@@ -13,7 +13,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.engine.gen.WorldgenLookups;
 import com.mojang.serialization.Lifecycle;
 

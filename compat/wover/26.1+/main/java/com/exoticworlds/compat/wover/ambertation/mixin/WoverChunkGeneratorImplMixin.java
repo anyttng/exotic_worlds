@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.llamalad7.mixinextras.sugar.Local;

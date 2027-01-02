@@ -20,7 +20,7 @@ import com.exoticworlds.compat.map.FullscreenZoomFloor;
 import com.exoticworlds.compat.map.MapCopies;
 import com.exoticworlds.compat.map.MapViewSpan;
 import com.exoticworlds.compat.map.WorldCopies;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;

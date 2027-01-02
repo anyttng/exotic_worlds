@@ -11,8 +11,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.fold.FoldedCopies;
 import com.exoticworlds.engine.seam.ClientPosition;

@@ -11,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.DensityFunctionChildren;
-import com.exoticworlds.engine.noise.PreliminarySurfaceLevel;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;

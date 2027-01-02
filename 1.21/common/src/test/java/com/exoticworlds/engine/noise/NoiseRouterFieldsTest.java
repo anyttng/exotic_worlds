@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.feature.NoiseMoment;
-import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.gen.DensityNoises;

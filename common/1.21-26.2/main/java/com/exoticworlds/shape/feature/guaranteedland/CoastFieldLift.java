@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.feature.guaranteedland;
 
 import com.exoticworlds.accessors.FoldBoundState;
-import com.exoticworlds.core.feature.RandomStateMoment;
+import com.exoticworlds.core.feature.noise.RandomStateMoment;
 import com.exoticworlds.core.gen.DensityNoises;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 

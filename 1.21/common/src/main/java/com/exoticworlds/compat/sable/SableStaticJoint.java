@@ -2,7 +2,7 @@ package com.exoticworlds.compat.sable;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 public interface SableStaticJoint {
     @Nullable SableStaticAnchor exotic_worlds$staticAnchor();

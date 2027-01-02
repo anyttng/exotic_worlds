@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 

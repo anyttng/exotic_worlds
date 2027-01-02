@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.gen.StructureSection;
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.registry.RegistryReads;

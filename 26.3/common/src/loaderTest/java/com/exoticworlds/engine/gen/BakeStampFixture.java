@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.exoticworlds.accessors.ShapeStamp;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;

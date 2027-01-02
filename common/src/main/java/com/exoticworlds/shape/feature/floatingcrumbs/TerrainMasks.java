@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.ChunkPositions;
-import com.exoticworlds.core.world.NbtReads;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;

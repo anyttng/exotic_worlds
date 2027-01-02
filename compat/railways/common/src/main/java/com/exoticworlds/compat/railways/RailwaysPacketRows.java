@@ -3,7 +3,7 @@ package com.exoticworlds.compat.railways;
 import java.util.Map;
 
 import com.exoticworlds.compat.railways.PacketBodyMoves.BodyMove;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.net.TranslationContext;
 
 import io.netty.buffer.ByteBuf;

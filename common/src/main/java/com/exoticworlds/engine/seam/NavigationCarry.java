@@ -1,6 +1,6 @@
 package com.exoticworlds.engine.seam;
 
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;

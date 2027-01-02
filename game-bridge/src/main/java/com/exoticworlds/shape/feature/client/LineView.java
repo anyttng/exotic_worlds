@@ -4,7 +4,7 @@ import java.util.function.BiFunction;
 
 import com.ascendiacore.gui.widget.label.Label;
 import com.ascendiacore.gui.widget.label.model.LabelRole;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 
 import net.minecraft.network.chat.Component;
 

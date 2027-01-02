@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.NoiseOriginHolder;
-import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.gen.RouterField;

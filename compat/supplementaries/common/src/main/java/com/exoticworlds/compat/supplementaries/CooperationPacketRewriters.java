@@ -2,7 +2,7 @@ package com.exoticworlds.compat.supplementaries;
 
 import java.util.Set;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.fold.FoldedCopies;
 import com.exoticworlds.engine.net.PacketTranslator;
 import com.exoticworlds.engine.net.TranslationContext;

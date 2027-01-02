@@ -13,13 +13,13 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.world.NetherScales;
-import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.ShapeDerivations;
+import com.exoticworlds.core.world.shape.DerivedDimension;
+import com.exoticworlds.core.world.shape.ShapeDerivations;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.SpawnPoint;

@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;

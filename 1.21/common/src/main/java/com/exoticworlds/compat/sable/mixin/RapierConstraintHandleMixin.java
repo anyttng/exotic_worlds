@@ -22,7 +22,7 @@ import com.exoticworlds.compat.sable.SableMotorGoal;
 import com.exoticworlds.compat.sable.SableMotorGoalHolder;
 import com.exoticworlds.compat.sable.SableStaticAnchor;
 import com.exoticworlds.compat.sable.SableStaticJoint;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
 

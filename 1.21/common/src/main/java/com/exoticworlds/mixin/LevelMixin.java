@@ -25,7 +25,7 @@ import com.exoticworlds.engine.fold.BlockEntitySeat;
 import com.exoticworlds.engine.fold.ChunkFrame;
 import com.exoticworlds.engine.fold.SeamEntitySearch;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.noise.check.SeamVerdict;

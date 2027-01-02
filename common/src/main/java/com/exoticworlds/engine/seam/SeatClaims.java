@@ -10,8 +10,8 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.seam.ClientSeats.Around;
 import com.exoticworlds.engine.seam.ClientSeats.Ground;

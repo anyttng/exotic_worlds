@@ -14,7 +14,7 @@ import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.accessors.NavigationShifter;
 import com.exoticworlds.accessors.FoldSource;
 import com.exoticworlds.accessors.PathCarry;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.fold.FoldedCopies;
 import com.exoticworlds.engine.fold.SeamDelta;

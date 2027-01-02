@@ -21,9 +21,9 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.exoticworlds.shape.StartupRegistrations;
 import com.exoticworlds.shape.flat.model.FlatShape;
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.ShapeReport;
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.ShapeReport;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptionRegistry;
 

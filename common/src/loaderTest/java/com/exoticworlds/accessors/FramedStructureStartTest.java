@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Timeout;
 import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;

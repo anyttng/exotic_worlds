@@ -1,6 +1,6 @@
 package com.exoticworlds.shape.flat.noise;
 
-import com.exoticworlds.core.feature.NoiseOffset;
+import com.exoticworlds.core.feature.noise.NoiseOffset;
 import com.exoticworlds.shape.flat.fold.TranslationLattice;
 
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;

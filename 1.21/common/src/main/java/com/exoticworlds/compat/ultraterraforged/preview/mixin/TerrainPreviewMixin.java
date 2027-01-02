@@ -24,7 +24,7 @@ import com.exoticworlds.compat.preview.SpawnPin;
 import com.exoticworlds.compat.ultraterraforged.LapCarrier;
 import com.exoticworlds.compat.ultraterraforged.preview.DrawnPreview;
 import com.exoticworlds.compat.ultraterraforged.preview.PreviewSettings;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.shape.WorldShapes;

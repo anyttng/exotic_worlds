@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 

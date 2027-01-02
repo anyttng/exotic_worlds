@@ -8,10 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.feature.ShapeFeatures;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.core.registry.NamespaceOrder;
 import com.exoticworlds.core.registry.StartupRegistry;
-import com.exoticworlds.core.world.ShapeDerivations;
+import com.exoticworlds.core.world.shape.ShapeDerivations;
 
 import net.minecraft.resources.ResourceLocation;
 

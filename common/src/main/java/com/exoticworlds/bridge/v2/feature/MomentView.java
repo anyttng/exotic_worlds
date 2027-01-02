@@ -8,7 +8,7 @@ import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;

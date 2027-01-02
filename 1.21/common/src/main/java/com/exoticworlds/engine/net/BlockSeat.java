@@ -1,7 +1,7 @@
 package com.exoticworlds.engine.net;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;

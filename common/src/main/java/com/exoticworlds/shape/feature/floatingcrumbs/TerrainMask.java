@@ -8,8 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.exoticworlds.core.feature.ChunkWriteListener;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.world.NbtReads;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.core.BlockPos;

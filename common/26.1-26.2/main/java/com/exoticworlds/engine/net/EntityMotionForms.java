@@ -3,7 +3,7 @@ package com.exoticworlds.engine.net;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;

@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.electroenergetics;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;

@@ -6,7 +6,7 @@ import java.util.List;
 import com.exoticworlds.compat.arsnouveau.mixin.PacketANEffectAccessor;
 import com.exoticworlds.compat.arsnouveau.mixin.PacketAddFadingLightAccessor;
 import com.exoticworlds.compat.arsnouveau.mixin.PacketTimedEventAccessor;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.net.PacketTranslator;
 import com.exoticworlds.engine.net.TranslationContext;
 import com.hollingsworth.arsnouveau.api.event.ChimeraSummonEvent;

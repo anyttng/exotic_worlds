@@ -2,8 +2,8 @@ package com.exoticworlds.accessors;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;

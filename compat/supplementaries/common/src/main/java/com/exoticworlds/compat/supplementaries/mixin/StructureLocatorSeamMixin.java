@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.fold.WorldFold;

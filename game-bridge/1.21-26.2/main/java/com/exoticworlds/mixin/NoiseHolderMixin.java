@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.accessors.NoiseOriginHolder;
-import com.exoticworlds.core.feature.NoiseFeature;
 import com.exoticworlds.core.feature.ShapeFeatures;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
 import com.exoticworlds.engine.noise.GenerationFoldContext;
 import com.exoticworlds.engine.noise.NoiseOrigin;
 

@@ -1,7 +1,7 @@
 package com.exoticworlds.bridge.v2.feature;
 
 import com.exoticworlds.api.v2.feature.NoiseV2;
-import com.exoticworlds.core.feature.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;

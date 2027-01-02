@@ -2,7 +2,7 @@ package com.exoticworlds.engine.net;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;

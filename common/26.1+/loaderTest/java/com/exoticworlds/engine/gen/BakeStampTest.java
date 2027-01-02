@@ -3,7 +3,7 @@ package com.exoticworlds.engine.gen;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.world.WorldLoopSizes;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.StartupRegistrations;

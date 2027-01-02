@@ -5,10 +5,10 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.OutlinedFold;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.shape.flat.fold.PeriodicFold;
 

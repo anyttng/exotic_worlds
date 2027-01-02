@@ -8,11 +8,11 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
-import com.exoticworlds.core.world.LegacyShapeIds;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
+import com.exoticworlds.core.world.shape.LegacyShapeIds;
 import com.exoticworlds.core.world.NetherScales;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.exoticworlds.shape.dimension.DeclaredShapes;

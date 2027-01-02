@@ -6,7 +6,7 @@ import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.JomlVectors;
 
 import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;

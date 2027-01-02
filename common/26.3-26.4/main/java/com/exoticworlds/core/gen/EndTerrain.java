@@ -1,6 +1,6 @@
 package com.exoticworlds.core.gen;
 
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.StemTerrain;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.chunk.ChunkGenerator;

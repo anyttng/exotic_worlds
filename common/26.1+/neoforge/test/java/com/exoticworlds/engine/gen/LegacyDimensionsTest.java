@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.migration.FormerNamespace;
 import com.exoticworlds.shape.StartupRegistrations;

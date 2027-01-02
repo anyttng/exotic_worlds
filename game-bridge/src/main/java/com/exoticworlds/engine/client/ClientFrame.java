@@ -3,9 +3,9 @@ package com.exoticworlds.engine.client;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.fold.NearestCopy;
 

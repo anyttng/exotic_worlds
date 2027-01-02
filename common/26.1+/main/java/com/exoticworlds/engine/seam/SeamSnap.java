@@ -3,11 +3,11 @@ package com.exoticworlds.engine.seam;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.NavigationShifter;
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.FoldOrientation;
-import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.mixin.EntityAccessor;
 
 import net.minecraft.server.level.ServerPlayer;

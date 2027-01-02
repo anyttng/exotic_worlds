@@ -2,8 +2,8 @@ package com.exoticworlds.engine.fold;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;

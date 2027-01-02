@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.exoticworlds.accessors.ClientBoundsHolder;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.engine.level.PublishedShapes;

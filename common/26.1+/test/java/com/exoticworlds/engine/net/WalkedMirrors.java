@@ -1,6 +1,6 @@
 package com.exoticworlds.engine.net;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;

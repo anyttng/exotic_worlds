@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.accessors.SeatedChunk;
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;

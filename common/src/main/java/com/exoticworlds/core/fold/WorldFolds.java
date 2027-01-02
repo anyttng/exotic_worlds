@@ -3,7 +3,7 @@ package com.exoticworlds.core.fold;
 import java.util.ServiceLoader;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 
 public final class WorldFolds {
     public static final WorldFold NOOP = createUnwrappedFold();

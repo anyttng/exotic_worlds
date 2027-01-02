@@ -13,8 +13,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.seam.ClientPosition;
 import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;

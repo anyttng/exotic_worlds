@@ -5,11 +5,11 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
-import com.exoticworlds.core.fold.PackedCells;
+import com.exoticworlds.core.fold.transform.PackedCells;
 import com.exoticworlds.core.fold.PositionFold;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;

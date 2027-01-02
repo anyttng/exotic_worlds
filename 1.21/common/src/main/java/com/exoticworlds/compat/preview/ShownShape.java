@@ -2,7 +2,7 @@ package com.exoticworlds.compat.preview;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 

@@ -9,11 +9,11 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import com.exoticworlds.accessors.ClientPositionHolder;
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.engine.LogRateGate;
 import com.exoticworlds.engine.LogRateGates;

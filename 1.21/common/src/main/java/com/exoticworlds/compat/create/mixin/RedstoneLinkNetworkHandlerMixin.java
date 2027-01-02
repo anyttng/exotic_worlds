@@ -12,7 +12,7 @@ import com.simibubi.create.content.redstone.link.IRedstoneLinkable;
 import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.exoticworlds.compat.create.CreateSeamFold;
 import com.exoticworlds.compat.create.FoldedLinkable;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

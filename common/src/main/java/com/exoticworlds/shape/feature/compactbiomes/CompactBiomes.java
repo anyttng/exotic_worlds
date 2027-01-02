@@ -2,9 +2,9 @@ package com.exoticworlds.shape.feature.compactbiomes;
 
 import java.util.List;
 
-import com.exoticworlds.core.feature.ClimateFieldMoment;
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
+import com.exoticworlds.core.feature.noise.ClimateFieldMoment;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.feature.OptionFeature;

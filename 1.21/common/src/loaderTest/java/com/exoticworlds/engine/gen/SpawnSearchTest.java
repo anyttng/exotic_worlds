@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.exoticworlds.accessors.ShapeStamp;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;

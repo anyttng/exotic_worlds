@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;

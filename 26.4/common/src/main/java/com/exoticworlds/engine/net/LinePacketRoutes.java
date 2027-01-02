@@ -3,7 +3,7 @@ package com.exoticworlds.engine.net;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;

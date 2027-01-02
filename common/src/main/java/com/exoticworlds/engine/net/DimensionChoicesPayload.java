@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.exoticworlds.core.gen.StructureSection;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.engine.gen.DimensionChoices;
 
 import io.netty.buffer.ByteBuf;

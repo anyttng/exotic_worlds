@@ -2,10 +2,10 @@ package com.exoticworlds.compat.create;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.fold.NearestCopy;
 import com.exoticworlds.engine.level.CurrentServer;
 import com.exoticworlds.engine.seam.MapSeamFold;

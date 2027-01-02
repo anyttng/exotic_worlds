@@ -13,7 +13,7 @@ import com.exoticworlds.engine.gen.structure.StructureOffers;
 import com.exoticworlds.shape.client.WorldShapeRow;
 import com.exoticworlds.core.gen.EndTerrain;
 import com.exoticworlds.core.registry.ResourceKeys;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.engine.client.WorldLoopClientNetwork;
 import com.exoticworlds.shape.WorldShapes;
 import com.exoticworlds.shape.layout.LayoutShape;

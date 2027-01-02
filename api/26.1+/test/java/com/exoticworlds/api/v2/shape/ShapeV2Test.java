@@ -1,7 +1,18 @@
 package com.exoticworlds.api.v2.shape;
 
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
+import com.exoticworlds.api.v2.feature.OptionPartV2;
+import com.exoticworlds.core.option.ShapeOption;
+import com.exoticworlds.core.option.ShapeOptions;
+import com.exoticworlds.shape.flat.model.FlatShape;
+import com.exoticworlds.core.world.shape.DerivedDimension;
+import com.exoticworlds.core.world.shape.ShapeDerivations;
+import com.exoticworlds.shape.flat.model.ShapeFixtures;
+import com.exoticworlds.shape.WorldLoopPresets;
+import com.exoticworlds.shape.dimension.DeclaredShapes;
+import com.exoticworlds.shape.dimension.DimensionContext;
+import com.exoticworlds.shape.dimension.DimensionShape;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,17 +26,6 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.api.v2.feature.OptionPartV2;
-import com.exoticworlds.core.option.ShapeOption;
-import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.shape.flat.model.FlatShape;
-import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.ShapeDerivations;
-import com.exoticworlds.shape.flat.model.ShapeFixtures;
-import com.exoticworlds.shape.WorldLoopPresets;
-import com.exoticworlds.shape.dimension.DeclaredShapes;
-import com.exoticworlds.shape.dimension.DimensionContext;
-import com.exoticworlds.shape.dimension.DimensionShape;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.Direction;

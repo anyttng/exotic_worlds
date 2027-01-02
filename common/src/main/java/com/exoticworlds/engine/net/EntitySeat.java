@@ -1,6 +1,6 @@
 package com.exoticworlds.engine.net;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.world.phys.Vec3;
 

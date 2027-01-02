@@ -7,10 +7,10 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.gen.StructureSection;
-import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.ShapeDerivations;
-import com.exoticworlds.core.world.ShapeModel;
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.DerivedDimension;
+import com.exoticworlds.core.world.shape.ShapeDerivations;
+import com.exoticworlds.core.world.shape.ShapeModel;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.shape.layout.DimensionLayout;
 
 import net.minecraft.resources.ResourceKey;

@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
 import com.exoticworlds.accessors.FoldedCompileSource;
 import com.exoticworlds.core.fold.WorldFold;
 

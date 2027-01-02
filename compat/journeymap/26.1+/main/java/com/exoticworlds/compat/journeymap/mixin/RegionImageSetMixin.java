@@ -11,7 +11,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.exoticworlds.compat.journeymap.ChunkImageTurn;
 import com.exoticworlds.compat.journeymap.JourneyMapFold;
 import com.exoticworlds.compat.journeymap.JourneyMapInjectionTargets;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import journeymap.client.model.chunk.ChunkMD;
 import journeymap.client.model.map.MapType;

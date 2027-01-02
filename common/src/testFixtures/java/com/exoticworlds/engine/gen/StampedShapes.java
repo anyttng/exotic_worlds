@@ -2,7 +2,7 @@ package com.exoticworlds.engine.gen;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 
 import net.minecraft.resources.ResourceKey;

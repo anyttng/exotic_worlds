@@ -1,8 +1,6 @@
 package com.exoticworlds.bridge.v2.shape;
 
 import com.exoticworlds.bridge.v2.geometry.ShapeSpansAdapter;
-import org.jspecify.annotations.Nullable;
-
 import com.exoticworlds.api.v2.shape.DerivedDimensionV2;
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
 import com.exoticworlds.api.v2.shape.ParameterV2;
@@ -10,15 +8,17 @@ import com.exoticworlds.api.v2.shape.ShapeDimensionV2;
 import com.exoticworlds.api.v2.shape.ShapeV2;
 import com.exoticworlds.api.v2.shape.ShapeValuesV2;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.shape.DerivedDimension;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.LegacyDerivation;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 import com.exoticworlds.shape.dimension.AbstractDimensionShape;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.ShapeLogic;
 import com.exoticworlds.shape.dimension.ShapeStage;
+import org.jspecify.annotations.Nullable;
+
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;

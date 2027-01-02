@@ -12,8 +12,8 @@ import java.util.Map;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidFace;

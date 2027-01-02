@@ -2,7 +2,7 @@ package com.exoticworlds.engine.net;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;

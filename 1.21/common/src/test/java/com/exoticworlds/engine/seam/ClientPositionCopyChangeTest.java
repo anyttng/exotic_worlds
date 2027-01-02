@@ -11,9 +11,9 @@ import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
 import com.exoticworlds.shape.cuboid.fold.CuboidFace;
 import com.exoticworlds.shape.cuboid.fold.CuboidFixtures;

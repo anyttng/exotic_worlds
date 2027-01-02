@@ -2,7 +2,7 @@ package com.exoticworlds.compat.sable;
 
 import org.joml.Vector3d;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 final class SableRigidShift {
     static void requireTranslation(DeckTransformation seat) {

@@ -6,10 +6,10 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
-import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseOffset;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.RouterField;
 

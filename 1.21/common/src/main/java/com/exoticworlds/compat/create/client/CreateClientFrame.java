@@ -9,7 +9,7 @@ import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.compat.create.CreateSeamFold;
 import com.exoticworlds.engine.fold.FoldedBoxQuery;
 import com.exoticworlds.engine.fold.FoldedCopies;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.client.Minecraft;

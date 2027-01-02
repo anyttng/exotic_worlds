@@ -2,8 +2,8 @@ package com.exoticworlds.engine.gen;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.accessors.ShapeStamp;
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;

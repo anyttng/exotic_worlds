@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.gen.StructureSection;
 import com.exoticworlds.core.registry.ResourceKeys;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;

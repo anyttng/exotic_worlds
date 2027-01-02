@@ -2,7 +2,7 @@ package com.exoticworlds.shape.cuboid.fold;
 
 import java.util.List;
 
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import net.minecraft.core.Direction;
 

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.engine.gen.WorldgenLookups;

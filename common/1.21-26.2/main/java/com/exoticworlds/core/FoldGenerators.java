@@ -1,7 +1,7 @@
 package com.exoticworlds.core;
 
 import com.exoticworlds.core.fold.WorldFold;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import java.util.Map;
 

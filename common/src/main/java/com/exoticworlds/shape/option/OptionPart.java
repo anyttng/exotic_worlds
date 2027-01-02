@@ -7,7 +7,7 @@ import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.StemTerrain;
 
 import net.minecraft.network.chat.Component;
 

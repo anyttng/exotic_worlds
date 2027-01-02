@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;

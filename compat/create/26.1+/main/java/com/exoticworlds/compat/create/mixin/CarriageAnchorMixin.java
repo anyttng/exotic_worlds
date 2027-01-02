@@ -21,7 +21,7 @@ import com.exoticworlds.InjectionTargets;
 import com.exoticworlds.compat.create.CarriageEntityFrame;
 import com.exoticworlds.compat.create.CreateInjectionTargets;
 import com.exoticworlds.compat.create.CreateSeamFold;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.seam.SeamSnap;
 
 import net.minecraft.resources.ResourceKey;

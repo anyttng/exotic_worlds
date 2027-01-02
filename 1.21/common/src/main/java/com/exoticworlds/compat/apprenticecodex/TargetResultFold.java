@@ -1,7 +1,7 @@
 package com.exoticworlds.compat.apprenticecodex;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import jp.aquafactory.apprenticecodex.utility.RaycastTools.TargetResult;
 

@@ -8,8 +8,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 import com.exoticworlds.core.JomlVectors;
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
 import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;

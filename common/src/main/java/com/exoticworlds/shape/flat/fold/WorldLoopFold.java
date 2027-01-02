@@ -3,12 +3,12 @@ package com.exoticworlds.shape.flat.fold;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.FoldSlot;
-import com.exoticworlds.core.fold.PackedCells;
+import com.exoticworlds.core.fold.transform.PackedCells;
 import com.exoticworlds.core.fold.PositionFold;
-import com.exoticworlds.core.fold.SeamBoxes;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamBoxes;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;

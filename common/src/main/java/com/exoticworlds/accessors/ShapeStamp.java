@@ -2,8 +2,8 @@ package com.exoticworlds.accessors;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.DimensionTable;
 
 public interface ShapeStamp {
     default @Nullable CarriedShape exotic_worlds$getCarriedShape() {

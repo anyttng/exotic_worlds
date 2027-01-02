@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.ChunkPacketCopy;
 import com.exoticworlds.accessors.ChunkPacketPosition;
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.mixin.BlockEntityDataPacketAccessor;
 import com.exoticworlds.mixin.BlockPositionSourceAccessor;

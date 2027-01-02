@@ -2,7 +2,7 @@ package com.exoticworlds.compat.vista;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.net.TranslationContext;
 import com.exoticworlds.engine.seam.HeldArea;
 

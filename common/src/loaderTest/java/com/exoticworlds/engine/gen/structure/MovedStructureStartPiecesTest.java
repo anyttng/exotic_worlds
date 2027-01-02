@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;

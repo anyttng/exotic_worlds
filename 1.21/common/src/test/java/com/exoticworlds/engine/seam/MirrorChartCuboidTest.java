@@ -26,7 +26,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.net.ChunkTraffic;
 import com.exoticworlds.engine.net.TranslationContext;
 import com.exoticworlds.shape.cuboid.fold.CuboidEdge;

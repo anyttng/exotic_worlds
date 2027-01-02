@@ -3,12 +3,12 @@ package com.exoticworlds.engine.noise;
 import java.util.Arrays;
 import java.util.List;
 
-import com.exoticworlds.core.feature.ClimateFieldMoment;
 import com.exoticworlds.core.feature.GenerationFeature;
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
-import com.exoticworlds.core.feature.NoiseOffset;
-import com.exoticworlds.core.feature.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.ClimateFieldMoment;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseOffset;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
 
 public final class NoiseFeatures {
 

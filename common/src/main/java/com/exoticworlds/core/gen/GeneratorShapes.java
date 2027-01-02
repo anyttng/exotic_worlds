@@ -10,7 +10,7 @@ import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.registry.RegistryReads;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;

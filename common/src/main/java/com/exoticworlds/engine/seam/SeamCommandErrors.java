@@ -5,8 +5,8 @@ import java.util.OptionalDouble;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.AxisExtent;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.AxisExtent;
 import com.exoticworlds.engine.fold.SeamSpans;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;

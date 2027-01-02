@@ -2,8 +2,8 @@ package com.exoticworlds.engine.net;
 
 import java.util.Optional;
 
-import com.exoticworlds.core.world.CarriedShape;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.CarriedShape;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.engine.level.PlayerLevels;

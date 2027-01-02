@@ -4,6 +4,9 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.exoticworlds.core.fold.transform.AxisExtent;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.option.ShapeOptions;
 
 import net.minecraft.core.BlockPos;

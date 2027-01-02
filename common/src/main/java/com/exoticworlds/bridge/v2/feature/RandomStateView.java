@@ -2,7 +2,7 @@ package com.exoticworlds.bridge.v2.feature;
 
 import com.exoticworlds.api.v2.feature.RandomStateV2;
 import com.exoticworlds.core.feature.GenerationFeature;
-import com.exoticworlds.core.feature.RandomStateMoment;
+import com.exoticworlds.core.feature.noise.RandomStateMoment;
 
 import net.minecraft.world.level.levelgen.RandomState;
 

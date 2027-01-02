@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.exoticworlds.compat.create.CreateTrackFold;
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.seam.MapSurfaceCopies;
 import com.exoticworlds.engine.seam.MapSurfaceCopies.Copies;
 

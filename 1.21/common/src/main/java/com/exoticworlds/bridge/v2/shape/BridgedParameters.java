@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.exoticworlds.core.world.StemTerrain;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.api.v2.shape.ParameterV2;
 import com.exoticworlds.api.v2.shape.ShapeV2;
 import com.exoticworlds.bridge.v2.feature.FeatureBridge;

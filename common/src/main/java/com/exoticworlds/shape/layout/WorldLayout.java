@@ -6,10 +6,10 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.shape.DerivedDimension;
 import com.exoticworlds.core.world.NetherScales;
-import com.exoticworlds.core.world.ShapeDerivations;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeDerivations;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.shape.feature.OptionFeature;

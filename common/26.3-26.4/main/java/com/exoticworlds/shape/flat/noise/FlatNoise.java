@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.noise;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.feature.NoiseMoment;
-import com.exoticworlds.core.feature.NoiseOffset;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseOffset;
 import com.exoticworlds.engine.mechanics.ShapeNoise;
 import com.exoticworlds.engine.noise.CompiledOctaves;
 import com.exoticworlds.engine.noise.DensityFunctionSlotAxes;

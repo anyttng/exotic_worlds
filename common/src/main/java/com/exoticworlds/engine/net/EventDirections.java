@@ -2,7 +2,7 @@ package com.exoticworlds.engine.net;
 
 import java.util.Arrays;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BellBlock;

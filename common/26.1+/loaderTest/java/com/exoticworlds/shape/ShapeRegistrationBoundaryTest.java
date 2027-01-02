@@ -16,10 +16,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.engine.gen.WorldgenLookups;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
 import com.exoticworlds.ExoticWorlds;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
 import com.exoticworlds.core.option.ShapeOptions;
@@ -29,6 +27,8 @@ import com.exoticworlds.engine.gen.ShapedDimensions;
 import com.exoticworlds.engine.gen.StampedShapes;
 import com.exoticworlds.engine.net.WrappingSettingsPayload;
 import com.exoticworlds.shape.flat.fold.PeriodicFolds;
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;

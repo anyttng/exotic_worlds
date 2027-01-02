@@ -26,7 +26,7 @@ import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.fold.FoldedCopies;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;

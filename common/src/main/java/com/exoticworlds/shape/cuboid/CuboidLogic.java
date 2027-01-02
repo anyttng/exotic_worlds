@@ -3,7 +3,7 @@ package com.exoticworlds.shape.cuboid;
 import java.util.Optional;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.dimension.ShapeLogic;

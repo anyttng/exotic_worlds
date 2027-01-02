@@ -3,9 +3,9 @@ package com.exoticworlds.engine.net;
 import java.lang.reflect.Proxy;
 import java.util.List;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.engine.seam.ClientPosition;
 
 import net.minecraft.core.BlockPos;

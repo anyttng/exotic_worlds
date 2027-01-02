@@ -5,7 +5,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.MapCopies;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.shape.WorldShapes;

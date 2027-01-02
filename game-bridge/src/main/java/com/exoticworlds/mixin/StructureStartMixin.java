@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.accessors.FramedStructureStart;
 import com.exoticworlds.accessors.RegionPlacementFrame;
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldLoopAttachments;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.engine.gen.RegionReach;
 import com.exoticworlds.engine.gen.structure.MovedStructureStart;

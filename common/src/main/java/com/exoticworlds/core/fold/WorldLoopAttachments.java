@@ -6,7 +6,7 @@ import com.exoticworlds.accessors.ClientBoundsHolder;
 import com.exoticworlds.accessors.FoldCache;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.registry.RegistryReads;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;

@@ -2,7 +2,7 @@ package com.exoticworlds.shape;
 
 import java.util.List;
 
-import com.exoticworlds.core.feature.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
 import com.exoticworlds.core.feature.ShapeFeatures;
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.core.option.ShapeOptionRegistry;

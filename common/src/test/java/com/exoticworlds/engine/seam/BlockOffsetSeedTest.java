@@ -7,8 +7,8 @@ import java.lang.reflect.Proxy;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;

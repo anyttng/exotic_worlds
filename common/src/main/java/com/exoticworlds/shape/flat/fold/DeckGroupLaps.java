@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.flat.fold;
 
-import com.exoticworlds.core.fold.PackedCells;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.PackedCells;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 class DeckGroupLaps {
     static final long NONE = 0L;

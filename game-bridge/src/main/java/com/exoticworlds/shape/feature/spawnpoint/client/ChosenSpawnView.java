@@ -19,7 +19,7 @@ import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
-import com.exoticworlds.core.world.PeriodicShape;
+import com.exoticworlds.core.world.shape.PeriodicShape;
 import com.exoticworlds.core.world.SpawnPoint;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.dimension.LoopSizeLines;

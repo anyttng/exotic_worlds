@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.fold;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.exoticworlds.core.fold.FoldOrientation;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import org.junit.jupiter.api.Test;
 

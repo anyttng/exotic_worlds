@@ -1,6 +1,6 @@
 package com.exoticworlds.engine.fold;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.JomlVectors;
 import com.exoticworlds.core.fold.WorldFold;
 

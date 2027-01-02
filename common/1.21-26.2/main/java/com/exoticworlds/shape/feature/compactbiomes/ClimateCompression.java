@@ -2,7 +2,7 @@ package com.exoticworlds.shape.feature.compactbiomes;
 
 import java.util.function.DoubleSupplier;
 
-import com.exoticworlds.core.feature.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.noise.ClimateScaleCompression;
 import com.exoticworlds.shape.flat.noise.LapCompression;

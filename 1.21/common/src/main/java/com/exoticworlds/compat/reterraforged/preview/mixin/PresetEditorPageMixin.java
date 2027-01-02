@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.compat.preview.CreationShape;
 import com.exoticworlds.compat.preview.ShownShape;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetEditorPage;

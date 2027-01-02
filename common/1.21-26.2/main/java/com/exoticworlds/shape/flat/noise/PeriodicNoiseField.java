@@ -1,7 +1,7 @@
 package com.exoticworlds.shape.flat.noise;
 
 import com.exoticworlds.accessors.NoiseOriginHolder;
-import com.exoticworlds.core.feature.NoiseOffset;
+import com.exoticworlds.core.feature.noise.NoiseOffset;
 import com.exoticworlds.engine.noise.GenerationFoldContext.Context;
 import com.exoticworlds.engine.noise.NoiseConstants;
 import com.exoticworlds.engine.noise.NoiseField;

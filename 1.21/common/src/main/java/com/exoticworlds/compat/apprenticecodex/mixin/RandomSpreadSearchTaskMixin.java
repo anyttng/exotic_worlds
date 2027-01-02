@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.exoticworlds.core.fold.WorldLoopAttachments;
 import com.exoticworlds.core.gen.GeneratorShapes;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 import com.exoticworlds.engine.gen.structure.AddedStructureStarts;
 import com.exoticworlds.engine.gen.structure.SpreadRingScan;
 import com.exoticworlds.mixin.StructureManagerAccessor;

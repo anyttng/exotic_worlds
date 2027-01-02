@@ -1,5 +1,9 @@
 package com.exoticworlds.core.fold;
 
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.PackedCells;
+import com.exoticworlds.core.fold.transform.SeamBoxes;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
 

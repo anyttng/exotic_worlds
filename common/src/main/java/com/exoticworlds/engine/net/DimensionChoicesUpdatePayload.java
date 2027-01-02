@@ -3,7 +3,7 @@ package com.exoticworlds.engine.net;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;

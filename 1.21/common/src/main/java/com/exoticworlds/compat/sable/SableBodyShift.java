@@ -3,7 +3,7 @@ package com.exoticworlds.compat.sable;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
 

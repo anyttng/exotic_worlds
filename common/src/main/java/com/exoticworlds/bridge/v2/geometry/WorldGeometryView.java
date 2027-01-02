@@ -9,7 +9,7 @@ import com.exoticworlds.api.v2.geometry.OrientedV2;
 import com.exoticworlds.api.v2.geometry.SeamShiftV2;
 import com.exoticworlds.api.v2.geometry.WorldGeometryV2;
 import com.exoticworlds.api.v2.geometry.LoopSpansV2;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.core.fold.RectangleCopies;
 import com.exoticworlds.core.fold.WorldFold;

@@ -12,7 +12,7 @@ import com.exoticworlds.accessors.ActiveFeaturesHolder;
 import com.exoticworlds.core.gen.GeneratorShapes;
 import com.exoticworlds.core.registry.NamespaceOrder;
 import com.exoticworlds.core.registry.StartupRegistry;
-import com.exoticworlds.core.world.CarriedShape;
+import com.exoticworlds.core.world.shape.CarriedShape;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;

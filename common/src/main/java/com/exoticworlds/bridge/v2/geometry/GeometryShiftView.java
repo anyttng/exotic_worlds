@@ -2,7 +2,7 @@ package com.exoticworlds.bridge.v2.geometry;
 
 import com.exoticworlds.api.v2.geometry.OrientationV2;
 import com.exoticworlds.api.v2.geometry.SeamShiftV2;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;

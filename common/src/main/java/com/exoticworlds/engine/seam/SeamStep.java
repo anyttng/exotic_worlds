@@ -1,7 +1,7 @@
 package com.exoticworlds.engine.seam;
 
-import com.exoticworlds.core.fold.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 
 import net.minecraft.world.phys.Vec3;
 

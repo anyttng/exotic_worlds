@@ -85,8 +85,8 @@ class UnreachedMembersTest {
             "compat.gate.ModPresence.scanOwnedClasses",
             "compat.gate.ModPresence.scanClasses",
             "compat.gate.ModPresence.optional",
-            "core.fold.FoldOrientation.getStateMirror",
-            "core.fold.FoldOrientation.getStateRotation",
+            "core.fold.transform.FoldOrientation.getStateMirror",
+            "core.fold.transform.FoldOrientation.getStateRotation",
             "shape.cuboid.fold.CuboidFace.boxPoint");
     private static final Set<String> READ_BY_HARNESS = Set.of(
             "compat.gate.ModPresenceGatePlugin.getGates",

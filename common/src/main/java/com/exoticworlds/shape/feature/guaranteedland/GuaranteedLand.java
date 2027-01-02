@@ -1,9 +1,9 @@
 package com.exoticworlds.shape.feature.guaranteedland;
 
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
-import com.exoticworlds.core.feature.RandomStateFeature;
-import com.exoticworlds.core.feature.RandomStateMoment;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
+import com.exoticworlds.core.feature.noise.RandomStateFeature;
+import com.exoticworlds.core.feature.noise.RandomStateMoment;
 import com.exoticworlds.shape.feature.ToggleFeature;
 
 public final class GuaranteedLand extends ToggleFeature implements RandomStateFeature, NoiseFeature {

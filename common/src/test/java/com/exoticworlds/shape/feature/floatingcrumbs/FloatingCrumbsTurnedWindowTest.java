@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import com.exoticworlds.core.world.ChunkPositions;
 import com.exoticworlds.core.world.CoordinateConstants;
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;

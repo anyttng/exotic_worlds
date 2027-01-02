@@ -5,8 +5,8 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.DerivedDimension;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.DerivedDimension;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.shape.WorldLoopPresets;
 
 import net.minecraft.resources.ResourceKey;

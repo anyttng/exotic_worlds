@@ -3,10 +3,10 @@ package com.exoticworlds.engine.noise;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 
-import com.exoticworlds.core.feature.ClimateFieldMoment;
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
 import com.exoticworlds.core.feature.ShapeFeatures;
+import com.exoticworlds.core.feature.noise.ClimateFieldMoment;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.gen.RouterField;
 

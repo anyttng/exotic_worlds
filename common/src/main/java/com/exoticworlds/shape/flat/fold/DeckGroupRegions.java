@@ -6,8 +6,8 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.shape.flat.fold.DeckGroupLattice.Step;
 
 import net.minecraft.world.level.levelgen.structure.BoundingBox;

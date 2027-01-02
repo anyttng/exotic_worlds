@@ -2,8 +2,8 @@ package com.exoticworlds.shape.flat.fold;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.AxisExtent;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.AxisExtent;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;

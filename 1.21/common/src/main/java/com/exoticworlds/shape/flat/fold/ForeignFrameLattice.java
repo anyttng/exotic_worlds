@@ -3,7 +3,7 @@ package com.exoticworlds.shape.flat.fold;
 import java.util.List;
 
 import com.exoticworlds.core.ForeignFrame;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.shape.flat.model.FlatShape;
 
 import net.minecraft.core.Direction;

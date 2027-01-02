@@ -7,10 +7,10 @@ import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.feature.ClimateFieldMoment;
+import com.exoticworlds.core.feature.noise.ClimateFieldMoment;
 import com.exoticworlds.core.feature.GenerationFeature;
-import com.exoticworlds.core.feature.NoiseFeature;
-import com.exoticworlds.core.feature.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.core.gen.DensityNoises;

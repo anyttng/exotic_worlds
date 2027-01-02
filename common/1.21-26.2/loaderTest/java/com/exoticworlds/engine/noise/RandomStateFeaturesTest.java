@@ -10,8 +10,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import com.exoticworlds.core.feature.RandomStateFeature;
-import com.exoticworlds.core.feature.RandomStateMoment;
+import com.exoticworlds.core.feature.noise.RandomStateFeature;
+import com.exoticworlds.core.feature.noise.RandomStateMoment;
 import com.exoticworlds.core.fold.WorldFold;
 
 import net.minecraft.resources.ResourceKey;

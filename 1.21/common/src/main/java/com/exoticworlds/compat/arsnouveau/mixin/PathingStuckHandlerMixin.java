@@ -4,7 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 import com.exoticworlds.accessors.NavigationShifter;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.hollingsworth.arsnouveau.common.entity.pathfinding.PathingStuckHandler;
 
 import net.minecraft.core.BlockPos;

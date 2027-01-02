@@ -13,7 +13,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.feature.NoiseMoment;
+import com.exoticworlds.core.feature.noise.NoiseMoment;
 import com.exoticworlds.core.gen.RouterField;
 import com.exoticworlds.engine.noise.NoiseFeatures;
 

@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import com.exoticworlds.core.option.ShapeOptions;
 import com.exoticworlds.shape.flat.model.FlatShape;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.dimension.DimensionContext;
 import com.exoticworlds.shape.flat.LoopLogic;

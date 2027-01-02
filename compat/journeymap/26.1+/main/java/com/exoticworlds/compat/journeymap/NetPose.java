@@ -4,8 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.map.ClientFolds;
 import com.exoticworlds.compat.map.WorldCopies;
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.engine.client.HeldChunkSeats;
 

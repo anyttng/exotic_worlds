@@ -8,10 +8,10 @@ import java.util.TreeSet;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.SeamBoxes;
-import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold.Folded;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.SeamBoxes;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.shape.cuboid.fold.CuboidFold.Crossing;
 import com.exoticworlds.shape.cuboid.fold.CuboidFold.Rect;
 

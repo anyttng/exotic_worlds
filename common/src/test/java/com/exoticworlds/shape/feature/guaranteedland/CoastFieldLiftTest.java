@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.feature.NoiseOffsets;
-import com.exoticworlds.core.feature.RandomStateMoment;
+import com.exoticworlds.core.feature.noise.NoiseOffsets;
+import com.exoticworlds.core.feature.noise.RandomStateMoment;
 import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.fold.TranslationLattice;

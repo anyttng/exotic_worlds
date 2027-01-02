@@ -9,7 +9,7 @@ import com.exoticworlds.shape.feature.client.FeaturePanel;
 import com.exoticworlds.shape.feature.client.FeatureView;
 import com.exoticworlds.shape.feature.client.FeatureViews;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.PeriodicShape;
+import com.exoticworlds.core.world.shape.PeriodicShape;
 import com.exoticworlds.shape.feature.compactbiomes.ClimateScale;
 import com.exoticworlds.shape.feature.compactbiomes.CompactBiomes;
 

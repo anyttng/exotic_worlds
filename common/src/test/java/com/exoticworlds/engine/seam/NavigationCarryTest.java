@@ -7,8 +7,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.exoticworlds.core.fold.FoldOrientation;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 
 import net.minecraft.core.Vec3i;
 

@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Test;
 
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.exoticworlds.compat.create.client.TrainMapViewFold.NearestNodeKey;
-import com.exoticworlds.core.fold.DeckTransformation;
-import com.exoticworlds.core.fold.SeamTransform;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.engine.seam.MapSurfaceCopies.Copies;
 
 import net.minecraft.client.renderer.Rect2i;

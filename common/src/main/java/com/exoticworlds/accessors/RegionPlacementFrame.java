@@ -1,6 +1,6 @@
 package com.exoticworlds.accessors;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.gen.RegionReach;
 
 public interface RegionPlacementFrame {

@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.exoticworlds.core.gen.StructureSection;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.engine.gen.DimensionChoices;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;
 import com.exoticworlds.engine.net.DimensionChoicesUpdatePayload;

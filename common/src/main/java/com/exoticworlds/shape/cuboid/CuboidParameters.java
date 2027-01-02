@@ -6,8 +6,8 @@ import java.util.function.Function;
 
 import com.exoticworlds.core.option.ShapeOption;
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.StemTerrain;
 import com.exoticworlds.core.world.WorldLoopSizes;
+import com.exoticworlds.core.world.shape.StemTerrain;
 import com.exoticworlds.shape.dimension.LoopSizeLines;
 import com.exoticworlds.shape.dimension.ShapeParameters;
 import com.exoticworlds.shape.option.DimensionOption;

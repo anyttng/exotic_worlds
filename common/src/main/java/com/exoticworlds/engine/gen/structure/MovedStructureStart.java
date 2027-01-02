@@ -2,7 +2,7 @@ package com.exoticworlds.engine.gen.structure;
 
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.mixin.StructurePieceAccessor;
 
 import net.minecraft.core.BlockPos;

@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.world.CoordinateConstants;
 import com.exoticworlds.core.fold.OutlinedFold.Segment;
-import com.exoticworlds.core.fold.SeamTransform;
+import com.exoticworlds.core.fold.transform.SeamTransform;
 import com.exoticworlds.shape.cuboid.fold.CuboidFace.BoxVector;
 import com.exoticworlds.shape.cuboid.fold.CuboidFace.Side;
 

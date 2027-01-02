@@ -17,7 +17,7 @@ import com.exoticworlds.core.fold.WorldFolds;
 import com.exoticworlds.shape.cuboid.model.CuboidShape;
 import com.exoticworlds.shape.flat.model.FlatShape;
 import com.exoticworlds.shape.flat.model.ShapeFixtures;
-import com.exoticworlds.core.world.ShapeKinds;
+import com.exoticworlds.core.world.shape.ShapeKinds;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds.AxisBounds;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.shape.StartupRegistrations;

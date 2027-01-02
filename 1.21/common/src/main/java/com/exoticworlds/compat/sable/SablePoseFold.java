@@ -6,7 +6,7 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.compat.sable.mixin.SubLevelAccessor;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.core.JomlVectors;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.core.fold.WorldLoopAttachments;

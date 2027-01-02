@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.exoticworlds.accessors.NavigationShifter;
 import com.exoticworlds.accessors.NavigationStateShifter;
 import com.exoticworlds.accessors.PathCarry;
-import com.exoticworlds.core.fold.DeckTransformation;
+import com.exoticworlds.core.fold.transform.DeckTransformation;
 import com.exoticworlds.engine.seam.NavigationCarry;
 import com.exoticworlds.engine.seam.SeamSteering;
 import com.hollingsworth.arsnouveau.common.entity.pathfinding.AbstractAdvancedPathNavigate;

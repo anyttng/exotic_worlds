@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 import com.exoticworlds.ExoticWorlds;
 import com.exoticworlds.core.registry.ResourceKeys;
-import com.exoticworlds.core.world.DimensionTable;
+import com.exoticworlds.core.world.shape.DimensionTable;
 import com.exoticworlds.engine.ChatPrefix;
 import com.exoticworlds.engine.net.ClickEvents;
 import com.exoticworlds.engine.net.DimensionChoicesPayload;

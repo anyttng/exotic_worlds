@@ -1,6 +1,6 @@
 package com.exoticworlds.compat.journeymap;
 
-import com.exoticworlds.core.fold.FoldOrientation;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 
 import journeymap.client.texture.ComparableNativeImage;
 

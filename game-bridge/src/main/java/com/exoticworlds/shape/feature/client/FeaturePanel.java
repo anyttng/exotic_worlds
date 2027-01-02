@@ -11,7 +11,7 @@ import com.ascendiacore.gui.base.component.GuiComponent;
 import com.ascendiacore.gui.theme.Theme;
 import com.ascendiacore.gui.widget.panel.model.FillStyle;
 import com.exoticworlds.core.gen.StructureSection;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;

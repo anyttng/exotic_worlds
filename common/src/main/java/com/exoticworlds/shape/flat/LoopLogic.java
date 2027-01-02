@@ -3,9 +3,9 @@ package com.exoticworlds.shape.flat;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.core.option.ShapeOptions;
-import com.exoticworlds.core.world.DerivedDimension;
+import com.exoticworlds.core.world.shape.DerivedDimension;
 import com.exoticworlds.shape.flat.model.FlatShape;
-import com.exoticworlds.core.world.ShapeModel;
+import com.exoticworlds.core.world.shape.ShapeModel;
 import com.exoticworlds.shape.flat.model.WorldLoopBounds;
 import com.exoticworlds.core.world.WorldLoopSizes;
 import com.exoticworlds.shape.WorldLoopPresets;

@@ -3,8 +3,8 @@ package com.exoticworlds.engine.client;
 import org.jspecify.annotations.Nullable;
 
 import com.exoticworlds.accessors.SeatedChunk;
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.core.world.ChunkPositions;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;

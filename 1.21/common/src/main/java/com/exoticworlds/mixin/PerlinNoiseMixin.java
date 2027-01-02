@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import com.exoticworlds.accessors.NoiseHalfHolder;
 import com.exoticworlds.accessors.WrappedPerlinNoise;
-import com.exoticworlds.core.feature.NoiseFeature;
+import com.exoticworlds.core.feature.noise.NoiseFeature;
 import com.exoticworlds.core.fold.WorldFold;
 import com.exoticworlds.engine.mechanics.ShapeMechanics;
 import com.exoticworlds.engine.noise.ContextKeyedCache;

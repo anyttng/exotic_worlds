@@ -1,5 +1,7 @@
 package com.exoticworlds.core.world;
 
+import com.exoticworlds.core.world.shape.StemTerrain;
+
 import net.minecraft.world.level.border.WorldBorder;
 
 public final class WorldLoopSizes {

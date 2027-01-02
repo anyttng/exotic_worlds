@@ -6,8 +6,8 @@ import java.util.function.BooleanSupplier;
 import org.joml.Vector2d;
 import org.jspecify.annotations.Nullable;
 
-import com.exoticworlds.core.fold.FoldOrientation;
 import com.exoticworlds.core.fold.WorldFold;
+import com.exoticworlds.core.fold.transform.FoldOrientation;
 import com.exoticworlds.engine.client.ClientFrame;
 import com.exoticworlds.engine.client.HeldChunkSeats;
 import com.exoticworlds.shape.cuboid.fold.CuboidAtlas;
