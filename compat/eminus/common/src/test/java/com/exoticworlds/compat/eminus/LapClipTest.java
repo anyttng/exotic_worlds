@@ -47,13 +47,13 @@ class LapClipTest {
             """;
 
     @Test
-    void theFarFragmentDiscardsOutsideTheLapFirst() {
+    void theLapDiscardsOnlyAfterTheWholeBody() {
         String rewritten = LapClip.rewrite("eminus", "core/far_quads", QUADS);
         int function = rewritten.indexOf("bool toroidal_outside_lap(");
-        int main = rewritten.indexOf("void main() {");
-        int discard = rewritten.indexOf("toroidal_outside_lap(cellOrigin, voxelPoint, variantInfo.w)");
         int body = rewritten.indexOf("fragColor = vec4(1.0);");
-        assertTrue(function >= 0 && function < main && main < discard && discard < body, rewritten);
+        int call = rewritten.indexOf("    toroidal_unclipped_main();");
+        int discard = rewritten.indexOf("toroidal_outside_lap(cellOrigin, voxelPoint, variantInfo.w)");
+        assertTrue(function >= 0 && function < body && body < call && call < discard, rewritten);
     }
 
     @Test
@@ -92,8 +92,10 @@ class LapClipTest {
         assertEquals("#define eminus_fragment toroidal_unclipped_eminus_fragment", lines.get(body - 1), rewritten);
         assertEquals("#undef eminus_fragment", lines.get(body + 1), rewritten);
         assertEquals("EminusFragment eminus_fragment() {", lines.get(body + 2), rewritten);
-        assertEquals("    return toroidal_unclipped_eminus_fragment();", lines.get(lines.size() - 2), rewritten);
-        assertTrue(lines.indexOf("        discard;") > body + 2, rewritten);
+        assertEquals("    EminusFragment toroidal_kept = toroidal_unclipped_eminus_fragment();", lines.get(body + 3),
+                rewritten);
+        assertEquals("    return toroidal_kept;", lines.get(lines.size() - 2), rewritten);
+        assertTrue(lines.indexOf("        discard;") > body + 3, rewritten);
     }
 
     @ParameterizedTest
