@@ -4,7 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import com.eminus.mesh.BakeryModels;
+import com.eminus.mesh.model.BakeryModels;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,7 +28,7 @@ public class BakeryModelsMixin implements CellFoldHolder {
         exotic_worlds$fold = fold;
     }
 
-    @WrapOperation(method = "offset", at = @At(value = "INVOKE", target = "Lcom/eminus/mesh/QuadOffset;of"))
+    @WrapOperation(method = "offset", at = @At(value = "INVOKE", target = "Lcom/eminus/mesh/quad/QuadOffset;of"))
     private int exotic_worlds$offsetFromTheStoredBlock(BlockState state, int blockX, int blockY, int blockZ,
             Operation<Integer> original) {
         CellFold fold = exotic_worlds$fold;

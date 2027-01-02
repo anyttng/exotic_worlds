@@ -6,8 +6,8 @@ import java.util.List;
 import com.eminus.cell.CellFrame;
 import com.eminus.cell.CellKey;
 import com.eminus.cell.DetailLevel;
-import com.eminus.mesh.MeshSummary;
-import com.eminus.render.tree.RenderList;
+import com.eminus.mesh.output.MeshSummary;
+import com.eminus.render.tree.output.RenderList;
 
 public final class DrawnLap {
     private static final double NO_MARGIN = 0.0;

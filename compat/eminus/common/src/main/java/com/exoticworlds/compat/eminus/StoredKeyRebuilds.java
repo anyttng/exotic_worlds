@@ -7,8 +7,8 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 import com.eminus.cell.DetailLevel;
-import com.eminus.render.tree.NodeTable;
-import com.eminus.render.tree.TreeNode;
+import com.eminus.render.tree.node.NodeTable;
+import com.eminus.render.tree.node.TreeNode;
 
 import net.minecraft.core.SectionPos;
 

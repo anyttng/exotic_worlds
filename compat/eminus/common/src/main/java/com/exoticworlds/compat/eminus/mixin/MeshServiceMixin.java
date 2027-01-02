@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.eminus.cell.ColumnCoverage;
 import com.eminus.cell.cache.CellHandle;
-import com.eminus.mesh.CellMesh;
 import com.eminus.mesh.MeshListener;
 import com.eminus.mesh.MeshQueue;
 import com.eminus.mesh.MeshService;
 import com.eminus.mesh.MeshTask;
+import com.eminus.mesh.output.CellMesh;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.CopyBuilds;

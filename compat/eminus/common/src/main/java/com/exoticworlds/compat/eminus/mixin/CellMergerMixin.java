@@ -3,8 +3,8 @@ package com.exoticworlds.compat.eminus.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-import com.eminus.ingest.CellMerger;
-import com.eminus.ingest.SectionPyramid;
+import com.eminus.ingest.merge.CellMerger;
+import com.eminus.ingest.pyramid.SectionPyramid;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;

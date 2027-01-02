@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.eminus.render.tree.NodeTable;
-import com.eminus.render.tree.TreeNode;
+import com.eminus.render.tree.node.NodeTable;
+import com.eminus.render.tree.node.TreeNode;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.StoredKeyIndex;

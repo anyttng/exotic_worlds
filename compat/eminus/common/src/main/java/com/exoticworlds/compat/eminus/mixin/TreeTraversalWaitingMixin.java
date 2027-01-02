@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.exoticworlds.compat.eminus.LapTest;
 import com.llamalad7.mixinextras.sugar.Local;
 
-@Mixin(targets = "com.eminus.render.tree.TreeTraversal")
+@Mixin(targets = "com.eminus.render.tree.walk.TreeTraversal")
 public class TreeTraversalWaitingMixin {
     @Inject(method = "waiting", at = @At("HEAD"), cancellable = true)
     private void exotic_worlds$waitOnlyInsideTheLap(CallbackInfo ci, @Local(argsOnly = true) long key) {

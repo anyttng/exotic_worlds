@@ -1,0 +1,92 @@
+import java.util.regex.Pattern
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+configurations {
+    eminusPublished
+}
+
+dependencies {
+    eminusPublished "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+}
+
+def eminusRenamed = tasks.register('renameEminusClasses') {
+    def published = configurations.eminusPublished
+    def movedClasses = rootProject.file('../compat/eminus/moved-classes.properties')
+    def renamedJar = layout.buildDirectory.file('eminus/eminus-renamed.jar')
+    inputs.files(published)
+    inputs.file(movedClasses)
+    outputs.file(renamedJar)
+    doLast {
+        def root = 'com/eminus/'
+        def assets = 'assets/eminus/'
+        def moved = new Properties()
+        movedClasses.withInputStream { moved.load(it) }
+        def names = moved.collectEntries { from, to -> [(root + from.replace('.', '/')): root + to.replace('.', '/')] }
+        def pattern = Pattern.compile('(' + names.keySet().collect { Pattern.quote(it) }.join('|') + ')(?![\\w/])')
+        def rename = { String text -> pattern.matcher(text).replaceAll { names[it.group(1)] } }
+
+        int utf8 = 1
+        def wideEntries = [5, 6]
+        def entrySizes = [3: 4, 4: 4, 5: 8, 6: 8, 7: 2, 8: 2, 9: 4, 10: 4, 11: 4, 12: 4, 15: 3, 16: 2, 17: 4, 18: 4, 19: 2, 20: 2]
+        def renameClass = { byte[] bytes ->
+            def input = new DataInputStream(new ByteArrayInputStream(bytes))
+            def result = new ByteArrayOutputStream()
+            def output = new DataOutputStream(result)
+            output.writeLong(input.readLong())
+            int count = input.readUnsignedShort()
+            output.writeShort(count)
+            for (int i = 1; i < count; i++) {
+                int tag = input.readUnsignedByte()
+                output.writeByte(tag)
+                if (tag == utf8) {
+                    output.writeUTF(rename(input.readUTF()))
+                } else {
+                    output.write(input.readNBytes(entrySizes[tag]))
+                    if (tag in wideEntries) {
+                        i++
+                    }
+                }
+            }
+            output.write(input.readAllBytes())
+            return result.toByteArray()
+        }
+
+        def nestedBuild = ~/META-INF\/jarjar\/eminus-neoforge-.*\.jar/
+        def found = [] as Set
+        renamedJar.get().asFile.withOutputStream { file ->
+            def target = new ZipOutputStream(file)
+            def copy
+            copy = { InputStream source ->
+                def zip = new ZipInputStream(source)
+                for (def entry = zip.nextEntry; entry != null; entry = zip.nextEntry) {
+                    if (entry.name ==~ nestedBuild) {
+                        copy(new ByteArrayInputStream(zip.readAllBytes()))
+                    } else if (entry.name.startsWith(root) && entry.name.endsWith('.class')) {
+                        def renamed = rename(entry.name)
+                        if (renamed != entry.name) {
+                            found << entry.name
+                        }
+                        target.putNextEntry(new ZipEntry(renamed))
+                        target.write(renameClass(zip.readAllBytes()))
+                        target.closeEntry()
+                    } else if (entry.name.startsWith(assets) && !entry.directory) {
+                        target.putNextEntry(new ZipEntry(entry.name))
+                        target.write(zip.readAllBytes())
+                        target.closeEntry()
+                    }
+                }
+            }
+            published.singleFile.withInputStream { copy(it) }
+            target.finish()
+        }
+
+        def missing = names.keySet().findAll { !found.contains(it + '.class') }
+        if (missing) {
+            throw new GradleException("The published Eminus has no class under these old names: ${missing}")
+        }
+    }
+}
+
+ext.eminusClasses = files(eminusRenamed)

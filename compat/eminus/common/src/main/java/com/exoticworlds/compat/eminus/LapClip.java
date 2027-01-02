@@ -6,9 +6,9 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-import com.eminus.client.session.ClientSession;
 import com.eminus.gpu.Location;
 import com.eminus.gpu.pipeline.PipelineSpec;
+import com.eminus.session.client.ClientSession;
 import com.mojang.logging.LogUtils;
 
 public final class LapClip {

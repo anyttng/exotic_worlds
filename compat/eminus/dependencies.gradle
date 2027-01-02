@@ -1,7 +1,9 @@
+apply from: rootProject.file('../compat/eminus/published-classes.gradle')
+
 dependencies {
-    compileOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
-    testCompileOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
-    testRuntimeOnly "curse.maven:eminus-${eminus_cf_project}:${eminus_cf_file}"
+    compileOnly eminusClasses
+    testCompileOnly eminusClasses
+    testRuntimeOnly eminusClasses
 }
 
 compatManifestValues.neoforge.eminus_min_version = eminus_min_version

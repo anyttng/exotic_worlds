@@ -4,7 +4,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 
-import com.eminus.mesh.CellMesh;
+import com.eminus.mesh.output.CellMesh;
 
 public final class MeshKeys {
     private static final String KEY_COMPONENT = "key";

@@ -10,7 +10,7 @@ import com.exoticworlds.compat.eminus.LapClip;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
-@Mixin(targets = "com.eminus.client.gpu.opengl.GameHandles")
+@Mixin(targets = "com.eminus.gpu.client.opengl.GameHandles")
 public class GameHandlesMixin {
     @ModifyReturnValue(method = "resource", at = @At("RETURN"))
     private static Optional<String> exotic_worlds$clipToTheLap(Optional<String> source,

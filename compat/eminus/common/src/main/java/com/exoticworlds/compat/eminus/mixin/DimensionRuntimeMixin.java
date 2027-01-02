@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.eminus.cell.ColumnCoverage;
 import com.eminus.cell.cache.CellCache;
-import com.eminus.ingest.CellMerger;
+import com.eminus.ingest.merge.CellMerger;
 import com.eminus.session.DimensionRuntime;
 import com.eminus.session.WorldIdentity;
 import com.exoticworlds.compat.eminus.CellFold;

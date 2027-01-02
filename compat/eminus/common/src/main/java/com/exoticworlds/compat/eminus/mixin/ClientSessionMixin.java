@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.eminus.client.session.ClientSession;
 import com.eminus.session.DimensionRuntime;
+import com.eminus.session.client.ClientSession;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.EminusShapes;

@@ -9,14 +9,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.eminus.cell.CellFrame;
 import com.eminus.cell.DetailLevel;
-import com.eminus.client.session.ClientSession;
-import com.eminus.render.tree.TreeRoots;
+import com.eminus.render.tree.node.TreeRoots;
+import com.eminus.session.client.ClientSession;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
-@Mixin(targets = "com.eminus.render.tree.TreeRoots", remap = false)
+@Mixin(targets = "com.eminus.render.tree.node.TreeRoots", remap = false)
 public class TreeRootsMixin implements CellFoldHolder {
     @Unique
     private static final int MARGIN_BLOCKS = 2 * TreeRoots.MOVE_BLOCKS;

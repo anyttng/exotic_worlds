@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.eminus.cell.ColumnCoverage;
 import com.eminus.ingest.IngestService;
-import com.eminus.ingest.SectionPyramid;
+import com.eminus.ingest.pyramid.SectionPyramid;
 import com.eminus.ingest.saved.ImportTiles;
 import com.eminus.ingest.saved.SaveImport;
 import com.eminus.ingest.saved.SaveSource;

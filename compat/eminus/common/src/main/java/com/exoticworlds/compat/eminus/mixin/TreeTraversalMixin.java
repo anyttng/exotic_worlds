@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.eminus.cell.CellFrame;
 import com.eminus.cell.CellKey;
 import com.eminus.cell.DetailLevel;
-import com.eminus.render.tree.CameraFrame;
-import com.eminus.render.tree.NodeTable;
-import com.eminus.render.tree.RenderList;
-import com.eminus.render.tree.TreeNode;
-import com.eminus.render.tree.TreeRoots;
+import com.eminus.render.tree.node.NodeTable;
+import com.eminus.render.tree.node.TreeNode;
+import com.eminus.render.tree.node.TreeRoots;
+import com.eminus.render.tree.output.RenderList;
+import com.eminus.render.tree.view.CameraFrame;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.LapTest;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -25,7 +25,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
-@Mixin(targets = "com.eminus.render.tree.TreeTraversal")
+@Mixin(targets = "com.eminus.render.tree.walk.TreeTraversal")
 public class TreeTraversalMixin implements LapTest {
     @Shadow
     @Final

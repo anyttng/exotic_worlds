@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.eminus.beam.Beam;
-import com.eminus.client.frame.GameFrame;
-import com.eminus.client.render.beam.BeamPass;
-import com.eminus.client.session.ClientSession;
+import com.eminus.beam.client.BeamPass;
+import com.eminus.frame.client.GameFrame;
+import com.eminus.session.client.ClientSession;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -20,8 +20,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 @Mixin(BeamPass.class)
 public class BeamPassMixin {
     @WrapOperation(method = "update", at = @At(value = "INVOKE",
-            target = "Lcom/eminus/client/render/beam/BeamPass;unseenByTheGame(Ljava/util/List;"
-                    + "Lnet/minecraft/client/multiplayer/ClientLevel;Lcom/eminus/client/frame/GameFrame;)"
+            target = "Lcom/eminus/beam/client/BeamPass;unseenByTheGame(Ljava/util/List;"
+                    + "Lnet/minecraft/client/multiplayer/ClientLevel;Lcom/eminus/frame/client/GameFrame;)"
                     + "Ljava/util/List;"))
     private List<Beam> exotic_worlds$drawEachBeamAtItsLapCopy(List<Beam> beams, ClientLevel level,
             GameFrame game, Operation<List<Beam>> original) {

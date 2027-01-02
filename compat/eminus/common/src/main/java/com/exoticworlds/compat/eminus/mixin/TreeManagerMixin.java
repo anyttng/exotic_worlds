@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.eminus.client.session.ClientSession;
-import com.eminus.render.tree.NodeTable;
 import com.eminus.render.tree.TreeManager;
+import com.eminus.render.tree.node.NodeTable;
+import com.eminus.session.client.ClientSession;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 
 @Mixin(TreeManager.class)

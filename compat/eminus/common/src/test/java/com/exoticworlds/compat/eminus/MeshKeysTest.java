@@ -7,7 +7,7 @@ import java.lang.reflect.RecordComponent;
 
 import org.junit.jupiter.api.Test;
 
-import com.eminus.mesh.CellMesh;
+import com.eminus.mesh.output.CellMesh;
 
 class MeshKeysTest {
     private static final long KEY = 11L;

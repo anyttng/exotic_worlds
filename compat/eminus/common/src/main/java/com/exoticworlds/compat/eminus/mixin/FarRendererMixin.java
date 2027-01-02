@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.eminus.cell.CellFrame;
-import com.eminus.client.render.far.FarRenderer;
 import com.eminus.render.far.MeshOrder;
-import com.eminus.render.tree.RenderList;
+import com.eminus.render.far.client.FarRenderer;
+import com.eminus.render.tree.output.RenderList;
 import com.eminus.session.DimensionRuntime;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.DrawnLap;
@@ -28,7 +28,7 @@ public class FarRendererMixin {
     @WrapOperation(
             method = "stepFrame",
             at = @At(value = "INVOKE",
-                    target = "Lcom/eminus/render/far/MeshOrder;update(Lcom/eminus/render/tree/RenderList;"
+                    target = "Lcom/eminus/render/far/MeshOrder;update(Lcom/eminus/render/tree/output/RenderList;"
                             + "Lcom/eminus/cell/CellFrame;DDD)V"))
     private void exotic_worlds$drawTheLapOfThisFrame(MeshOrder order, RenderList list, CellFrame frame, double eyeX,
             double eyeY, double eyeZ, Operation<Void> original) {

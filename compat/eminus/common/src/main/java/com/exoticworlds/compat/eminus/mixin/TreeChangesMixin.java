@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.eminus.render.tree.CameraFrame;
-import com.eminus.render.tree.NodeTable;
-import com.eminus.render.tree.TreeNode;
+import com.eminus.render.tree.node.NodeTable;
+import com.eminus.render.tree.node.TreeNode;
+import com.eminus.render.tree.view.CameraFrame;
 import com.exoticworlds.compat.eminus.CellFold;
 import com.exoticworlds.compat.eminus.CellFoldHolder;
 import com.exoticworlds.compat.eminus.EminusInjectionTargets;
@@ -21,7 +21,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
-@Mixin(targets = "com.eminus.render.tree.TreeChanges")
+@Mixin(targets = "com.eminus.render.tree.request.TreeChanges")
 public class TreeChangesMixin {
     @Shadow
     @Final
@@ -55,7 +55,7 @@ public class TreeChangesMixin {
     }
 
     @WrapOperation(method = "tryApplyChange",
-            at = @At(value = "INVOKE", target = "Lcom/eminus/render/tree/TreeNode;tryChangeOccupancy(IJ)Z"))
+            at = @At(value = "INVOKE", target = "Lcom/eminus/render/tree/node/TreeNode;tryChangeOccupancy(IJ)Z"))
     private boolean exotic_worlds$changeEveryLapCopy(TreeNode node, int occupancy, long sequence,
             Operation<Boolean> original) {
         boolean isChanged = original.call(node, occupancy, sequence);
